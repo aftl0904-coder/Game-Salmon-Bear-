@@ -301,4 +301,7 @@ nav.top a[aria-current="page"] {
   font-size: 16px;
   font-weight: 700;
   padding: 28px 12px;
+  /* Stage is dark (#1a1420) — light text for mobile contrast */
+  color: #ffe9a8;
+  text-shadow: 0 1px 0 #000, 0 0 8px rgba(0, 0, 0, 0.55);
 }

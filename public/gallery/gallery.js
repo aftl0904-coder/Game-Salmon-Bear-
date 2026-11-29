@@ -272,7 +272,65 @@ function firstFrame(item) {
   return anim.start ?? 0
 }
 
-/** Paint card art; locked heroes/enemies use frame-0 silhouette (not a black box). */
+/** Multiply opaque pixels by a hex tint (used by stage-7 trainer still). */
+function applyTint(ctx, w, h, tint) {
+  if (!tint || typeof tint !== 'string') return
+  const m = /^#?([0-9a-f]{6})$/i.exec(tint.trim())
+  if (!m) return
+  const hex = m[1]
+  const tr = parseInt(hex.slice(0, 2), 16) / 255
+  const tg = parseInt(hex.slice(2, 4), 16) / 255
+  const tb = parseInt(hex.slice(4, 6), 16) / 255
+  const id = ctx.getImageData(0, 0, w, h)
+  const d = id.data
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 8) continue
+    d[i] = Math.min(255, Math.round(d[i] * tr))
+    d[i + 1] = Math.min(255, Math.round(d[i + 1] * tg))
+    d[i + 2] = Math.min(255, Math.round(d[i + 2] * tb))
+  }
+  ctx.putImageData(id, 0, 0)
+}
+
+/** Optional corner badge overlay (e.g. trainer whip). */
+async function paintBadge(ctx, item, w, h) {
+  if (!item.badge) return
+  const img = await loadSheet(item.badge)
+  if (!img) return
+  const bw = Math.max(16, Math.floor(w * 0.28))
+  const bh = Math.max(16, Math.floor((img.height / img.width) * bw))
+  ctx.imageSmoothingEnabled = false
+  ctx.drawImage(img, w - bw - 4, h - bh - 4, bw, bh)
+}
+
+/** Catalog markers are labels only — no separate art assets yet. */
+function paintMarkers(_ctx, _item, _w, _h) {
+  /* no-op: whistle/leash etc. are metadata until marker sprites ship */
+}
+
+/** Black silhouette keeping alpha outline (locked heroes / friends / enemies). */
+function toSilhouette(ctx, w, h) {
+  const id = ctx.getImageData(0, 0, w, h)
+  const d = id.data
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 8) {
+      d[i + 3] = 0
+      continue
+    }
+    d[i] = 0
+    d[i + 1] = 0
+    d[i + 2] = 0
+    d[i + 3] = 255
+  }
+  ctx.putImageData(id, 0, 0)
+}
+
+function lockHint(item) {
+  if (item?.kind === 'friend' || item?.unlock?.type === 'friend') return '救出佢先睇到。'
+  return '打過呢關先睇到。'
+}
+
+/** Paint card art; locked heroes/friends/enemies use frame-0 silhouette (not a black box). */
 async function paintCardCanvas(canvas, item, unlocked) {
   const img = await loadSheet(item.sheet)
   const ctx = canvas.getContext('2d')
@@ -301,23 +359,12 @@ async function paintCardCanvas(canvas, item, unlocked) {
   } else {
     drawFrame(ctx, img, item, frame, w, h)
   }
-  paintMarkers(ctx, item, w, h)
-  await paintBadge(ctx, item, w, h)
-  if (!unlocked) {
-    // Keep alpha so the sprite outline reads as a silhouette against the card.
-    const id = ctx.getImageData(0, 0, w, h)
-    const d = id.data
-    for (let i = 0; i < d.length; i += 4) {
-      if (d[i + 3] < 8) {
-        d[i + 3] = 0
-        continue
-      }
-      d[i] = 0
-      d[i + 1] = 0
-      d[i + 2] = 0
-      d[i + 3] = 255
-    }
-    ctx.putImageData(id, 0, 0)
+  // Skip overlays when locked — silhouette is the character shape only.
+  if (unlocked) {
+    paintMarkers(ctx, item, w, h)
+    await paintBadge(ctx, item, w, h)
+  } else {
+    toSilhouette(ctx, w, h)
   }
 }
 
@@ -448,7 +495,7 @@ async function openModal(item, unlocks) {
   </div>`
 
   if (!unlocked) {
-    document.getElementById('modal-stage').innerHTML = `<div class="lock-msg">打過呢關先睇到。</div>`
+    document.getElementById('modal-stage').innerHTML = `<div class="lock-msg">${lockHint(item)}</div>`
     document.getElementById('modal-actions').innerHTML = ''
   } else {
     const actions = document.getElementById('modal-actions')
