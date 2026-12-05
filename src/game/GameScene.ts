@@ -1240,7 +1240,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** Fill 絕招 MP from eating／拾取蜂蜜（max 1 charge）. */
-  private grantHoneySpecial(x: number, y: number, label = true) {
+  private grantHoneySpecial(x: number, y: number, label = true, by?: Hero | null) {
     this.honeyGot = Math.min(3, this.honeyGot + 1)
     buzz(HAPTIC.honey)
     if (this.specialCharges < 1) {
@@ -1250,6 +1250,26 @@ export class GameScene extends Phaser.Scene {
       floatText(this, x, y - 18, '蜂蜜＋１', '#ffcc44')
     }
     this.emitScore()
+    // fx-heal-1: honey jar uses medium-tier juice (pluses + glow); no HP / no bar.
+    const hero =
+      by?.alive
+        ? by
+        : [this.boy, this.girl]
+            .filter((h): h is Hero => !!h?.alive)
+            .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]
+    if (hero) {
+      playHealFx(
+        this,
+        {
+          x: hero.x,
+          y: hero.y,
+          feetY: hero.y,
+          sprite: hero,
+          role: hero.role === 'girl' ? 'girl' : 'boy',
+        },
+        { amount: 0, tier: 'medium', visualOnly: true },
+      )
+    }
     // systems-1: 琪寶寶在場時，執蜂蜜／打爛蜂巢都 call 噗噗（petJetting 中會跳過）。
     this.summonBearAssist()
   }
@@ -6748,7 +6768,9 @@ export class GameScene extends Phaser.Scene {
       else this.spike(this.boy)
     })
     this.physics.add.overlap(this.boy, this.coinPickups, (_b, c) => this.takeCoin(c as Phaser.Physics.Arcade.Sprite, this.boy))
-    this.physics.add.overlap(this.boy, this.honeyPickups, (_b, h) => this.takeHoneyPickup(h as Phaser.Physics.Arcade.Sprite))
+    this.physics.add.overlap(this.boy, this.honeyPickups, (_b, h) =>
+      this.takeHoneyPickup(h as Phaser.Physics.Arcade.Sprite, this.boy),
+    )
     this.physics.add.overlap(this.boy, this.truthPickups, (_b, t) => this.takeTruthFragment(t as Phaser.Physics.Arcade.Sprite))
     this.physics.add.overlap(this.boy, this.sushiPickups, (_b, s) => this.takeSushi(this.boy, s as Phaser.Physics.Arcade.Sprite))
     this.physics.add.overlap(this.boy, this.powerPickups, (_b, p) => this.takePowerUp(this.boy, p as Phaser.Physics.Arcade.Sprite))
@@ -6763,7 +6785,9 @@ export class GameScene extends Phaser.Scene {
         else this.spike(g)
       })
       this.physics.add.overlap(g, this.coinPickups, (_g, c) => this.takeCoin(c as Phaser.Physics.Arcade.Sprite, g))
-      this.physics.add.overlap(g, this.honeyPickups, (_g, h) => this.takeHoneyPickup(h as Phaser.Physics.Arcade.Sprite))
+      this.physics.add.overlap(g, this.honeyPickups, (_g, h) =>
+        this.takeHoneyPickup(h as Phaser.Physics.Arcade.Sprite, g),
+      )
       this.physics.add.overlap(g, this.truthPickups, (_g, t) => this.takeTruthFragment(t as Phaser.Physics.Arcade.Sprite))
       this.physics.add.overlap(g, this.sushiPickups, (_g, s) => this.takeSushi(g, s as Phaser.Physics.Arcade.Sprite))
       this.physics.add.overlap(g, this.powerPickups, (_g, p) => this.takePowerUp(g, p as Phaser.Physics.Arcade.Sprite))
@@ -7778,10 +7802,10 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private takeHoneyPickup(item: Phaser.Physics.Arcade.Sprite) {
+  private takeHoneyPickup(item: Phaser.Physics.Arcade.Sprite, by?: Hero | null) {
     if (!item.active) return
     item.disableBody(true, true)
-    this.grantHoneySpecial(item.x, item.y)
+    this.grantHoneySpecial(item.x, item.y, true, by)
     playFx(this, 'honey-sparkle', item.x, item.y)
     SFX.kill(); burst(this, item.x, item.y, 0xffc050, 12)
     if (item.getData('bossJar')) this.queenDefeated()

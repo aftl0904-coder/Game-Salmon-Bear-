@@ -36,6 +36,11 @@ export type HealFxOpts = {
   fromHp?: number
   toHp?: number
   maxHp?: number
+  /**
+   * Honey-jar / non-HP pickup juice: play world layers for the tier but skip
+   * heal number + HP bar (amount may be 0).
+   */
+  visualOnly?: boolean
 }
 
 /** Concurrent world FX budget (2P both healing + double-tap pickup). */
@@ -205,13 +210,14 @@ function emitBarFill(opts: HealFxOpts & { role?: 'boy' | 'girl' }) {
  */
 export function playHealFx(scene: Phaser.Scene, target: HealFxTarget, opts: HealFxOpts) {
   if (!scene?.sys?.isActive?.()) return
-  if (opts.amount <= 0 && (opts.toHp === undefined || opts.fromHp === undefined || opts.toHp <= (opts.fromHp ?? 0))) {
-    return
-  }
+  const hpGain =
+    opts.toHp !== undefined && opts.fromHp !== undefined ? opts.toHp - opts.fromHp : 0
+  const hasHeal = opts.amount > 0 || hpGain > 0
+  if (!hasHeal && !opts.visualOnly) return
   if (activeFx >= MAX_ACTIVE) {
     // Still show the number + bar so the heal reads; skip heavy particles.
-    if (opts.amount > 0) healNumber(scene, target.x, target.y, opts.amount)
-    emitBarFill({ ...opts, role: target.role })
+    if (!opts.visualOnly && opts.amount > 0) healNumber(scene, target.x, target.y, opts.amount)
+    if (!opts.visualOnly) emitBarFill({ ...opts, role: target.role })
     return
   }
   activeFx++
@@ -222,14 +228,15 @@ export function playHealFx(scene: Phaser.Scene, target: HealFxTarget, opts: Heal
 
   const feetY = target.feetY ?? target.y
   const chestY = target.y - 36
-  const amount = opts.amount > 0 ? opts.amount : Math.max(1, (opts.toHp ?? 0) - (opts.fromHp ?? 0))
+  const amount = opts.amount > 0 ? opts.amount : Math.max(0, hpGain)
 
   // 1 Rising Pluses — all tiers
   risingPluses(scene, target.x, chestY)
-  // 2 Heal Number — all tiers
-  healNumber(scene, target.x, chestY, amount)
-  // 5 Bar Fill — all tiers
-  emitBarFill({ ...opts, role: target.role })
+  // 2 Heal Number + 5 Bar Fill — only when HP actually moved
+  if (!opts.visualOnly && amount > 0) {
+    healNumber(scene, target.x, chestY, amount)
+    emitBarFill({ ...opts, role: target.role })
+  }
 
   if (opts.tier === 'medium' || opts.tier === 'large') {
     // 3 Glow
