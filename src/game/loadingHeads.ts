@@ -40,10 +40,11 @@ export const LOADING_CAST: ReadonlyArray<LoadingHeadSpec> = [
   {
     id: 'pupu',
     name: '噗噗',
+    // fix-loading-1：用 portraits/pupu.png 第一格（橙色圓面），同倫寶／琪寶寶一致。
     src: 'load-port-pupu',
-    url: '/art/custom/pupu-portrait.png',
+    url: '/art/portraits/pupu.png',
     size: 134,
-    crop: 'full',
+    crop: 'portrait-cell',
   },
 ]
 
@@ -134,24 +135,24 @@ export function allLoadingHeadSpecs() {
  * Cover: 3×134² + 11×92² ≈ 63.8%.
  */
 const POSTER_SLOTS: ReadonlyArray<{ id: string; x: number; y: number; angle: number }> = [
-  // Cast — largest, centre-bottom
-  { id: 'lunbo', x: 168, y: 265, angle: -6 },
-  { id: 'pupu', x: 320, y: 290, angle: 0 },
-  { id: 'kibobo', x: 472, y: 265, angle: 6 },
+  // Cast — largest, centre-bottom（頭頂 ≥246，進度條底 ≈234）
+  { id: 'lunbo', x: 168, y: 328, angle: -6 },
+  { id: 'pupu', x: 320, y: 342, angle: 0 },
+  { id: 'kibobo', x: 472, y: 328, angle: 6 },
   // Friends — top band (skip logo centre)
   { id: 'huihui', x: 50, y: 48, angle: -5 },
   { id: 'guard', x: 155, y: 46, angle: 4 },
   { id: 'denim', x: 485, y: 46, angle: -4 },
   { id: 'brownie', x: 590, y: 48, angle: 5 },
-  // Mid sides + mid band
-  { id: 'snowcat', x: 48, y: 150, angle: -3 },
-  { id: 'shiba', x: 592, y: 150, angle: 3 },
-  { id: 'ginger', x: 222, y: 148, angle: 6 },
-  { id: 'fleecy', x: 418, y: 148, angle: -6 },
-  { id: 'kuro', x: 320, y: 162, angle: -2 },
-  // Lower sides (avoid jar / stamp)
-  { id: 'gnome', x: 48, y: 255, angle: 4 },
-  { id: 'tigercub', x: 592, y: 255, angle: -4 },
+  // Mid sides only — centre kept clear for honey jar + progress (fix-loading-1)
+  { id: 'snowcat', x: 48, y: 135, angle: -3 },
+  { id: 'shiba', x: 592, y: 135, angle: 3 },
+  { id: 'ginger', x: 120, y: 200, angle: 6 },
+  { id: 'fleecy', x: 520, y: 200, angle: -6 },
+  { id: 'kuro', x: 48, y: 265, angle: -2 },
+  // Lower-mid sides (outside jar column x≈260–380, y≈150–250)
+  { id: 'gnome', x: 120, y: 265, angle: 4 },
+  { id: 'tigercub', x: 520, y: 265, angle: -4 },
 ]
 
 /** Non-overlapping poster layout for 640×360. Returns centre positions + angle. */
