@@ -21,8 +21,9 @@ export function mountTouchControls(scene: Phaser.Scene): Phaser.GameObjects.Cont
   root.setAlpha(ALPHA)
 
   const mkBtn = (spec: PadSpec) => {
-    const bw = spec.w ?? 44
-    const bh = spec.h ?? 44
+    // fix-play-2 手機掣：加大 hit area（隱形 padding）＋略放大可見掣，低解像度易撳中。
+    const bw = spec.w ?? 52
+    const bh = spec.h ?? 52
     const bg = scene.add
       .rectangle(spec.x, spec.y, bw, bh, 0x1a1420, 0.85)
       .setStrokeStyle(2, 0xffe08a, 0.9)
@@ -31,7 +32,7 @@ export function mountTouchControls(scene: Phaser.Scene): Phaser.GameObjects.Cont
     const tx = scene.add
       .text(spec.x, spec.y, spec.label, {
         fontFamily: FONT_UI,
-        fontSize: '12px',
+        fontSize: '13px',
         color: '#fff4d0',
         stroke: '#2a1810',
         strokeThickness: 3,
@@ -54,27 +55,25 @@ export function mountTouchControls(scene: Phaser.Scene): Phaser.GameObjects.Cont
   }
 
   // Bottom-left cluster — clear of centre playfield
-  const lx = 52
-  const ly = GAME_H - 36
-  mkBtn({ btn: 'left', x: lx - 40, y: ly, label: '←', w: 44, h: 40 })
-  mkBtn({ btn: 'right', x: lx + 40, y: ly, label: '→', w: 44, h: 40 })
-  mkBtn({ btn: 'crouch', x: lx, y: ly - 44, label: '蹲', w: 48, h: 40 })
+  const lx = 56
+  const ly = GAME_H - 40
+  mkBtn({ btn: 'left', x: lx - 46, y: ly, label: '←', w: 52, h: 48 })
+  mkBtn({ btn: 'right', x: lx + 46, y: ly, label: '→', w: 52, h: 48 })
+  mkBtn({ btn: 'crouch', x: lx, y: ly - 50, label: '蹲', w: 54, h: 44 })
 
   // Bottom-right actions
-  const rx = GAME_W - 56
-  const ry = GAME_H - 40
-  mkBtn({ btn: 'jump', x: rx, y: ry, label: '跳', w: 48, h: 48 })
-  mkBtn({ btn: 'attack', x: rx - 52, y: ry - 8, label: '攻', w: 44, h: 44 })
-  mkBtn({ btn: 'special', x: rx, y: ry - 56, label: '絕', w: 44, h: 40 })
+  const rx = GAME_W - 58
+  const ry = GAME_H - 44
+  mkBtn({ btn: 'jump', x: rx, y: ry, label: '跳', w: 56, h: 56 })
+  mkBtn({ btn: 'attack', x: rx - 58, y: ry - 6, label: '攻', w: 52, h: 52 })
+  mkBtn({ btn: 'special', x: rx, y: ry - 62, label: '絕', w: 50, h: 46 })
   // Weapon-switch (倫寶 連射/重擊, 琪寶寶 快劍/重劍) — 4th corner of the face-button
   // fan, between 攻 and 絕 so the cluster keeps the same "4 action keys" shape as the
   // keyboard/gamepad bindings (H / pad index 6, L2 on a standard layout — NOT R1, see
-  // gamepadBridge.ts). Was previously untestable on phone — there was no on-screen
-  // control for it at all. Cursor's device pass flagged the first version (40×36) as a
-  // touch target slightly small on low-res phones — bumped closer to 絕's own size.
-  mkBtn({ btn: 'weaponSwitch', x: rx - 52, y: ry - 56, label: '換', w: 46, h: 40 })
+  // gamepadBridge.ts).
+  mkBtn({ btn: 'weaponSwitch', x: rx - 58, y: ry - 62, label: '換', w: 50, h: 46 })
   // Start: pause in play, insert coin on the continue screen, skip in menus.
-  mkBtn({ btn: 'start', x: GAME_W - 30, y: 52, label: 'Ⅱ', w: 40, h: 28 })
+  mkBtn({ btn: 'start', x: GAME_W - 34, y: 54, label: 'Ⅱ', w: 48, h: 36 })
 
   scene.events.once('shutdown', () => {
     TouchInput.clearAll()

@@ -49,6 +49,13 @@ export class AnimEnemy extends Enemy {
     this.anim(first)
   }
 
+  /** Flyers share the enemies↔ground collider; solid separation pins land/rise FSMs (fix-play-2 女王蜂停住). */
+  protected disableGroundCollision() {
+    const body = this.body as Phaser.Physics.Arcade.Body | null
+    if (!body) return
+    body.checkCollision.none = true
+  }
+
   /** Play `<set>-<name>` once per state change (loops loop, one-shots hold their last frame). */
   anim(name: string) {
     if (this.animName === name) return
@@ -105,7 +112,13 @@ export class AnimEnemy extends Enemy {
       // Flyers get knocked sideways only (no hop into the canopy).
       this.setVelocity(dir * 120, 0)
     }
-    if (!r.killed) this.anim('hit')
+    if (!r.killed) {
+      // Queen (and some bosses) ship `hurt`, soldiers ship `hit`.
+      const keyHit = `${this.set}-hit`
+      const keyHurt = `${this.set}-hurt`
+      if (this.scene?.anims.exists(keyHit)) this.anim('hit')
+      else if (this.scene?.anims.exists(keyHurt)) this.anim('hurt')
+    }
     return r
   }
 
@@ -127,6 +140,7 @@ export class BeeSoldier extends AnimEnemy {
   constructor(scene: Phaser.Scene, x: number, hooks: Stage2Hooks) {
     super(scene, x, hooks.floorY() - 92, 'beesoldier', hooks, 'fly')
     this.flying = true
+    this.disableGroundCollision()
     this.hp = this.maxHp = 3
     this.hoverY = this.y
     this.bodyBox(26, 22)
@@ -291,6 +305,7 @@ export class MiniBee extends AnimEnemy {
   constructor(scene: Phaser.Scene, x: number, y: number, dir: 1 | -1, hooks: Stage2Hooks) {
     super(scene, x, y, 'minibee', hooks, 'fly')
     this.flying = true
+    this.disableGroundCollision()
     this.dir = dir
     this.baseY = y
     this.hp = this.maxHp = 1
@@ -392,6 +407,7 @@ export class QueenBee extends AnimEnemy {
     // Hovers above shot height: ground shots pass under her, jump to hit (or wait for her to land).
     super(scene, x, hooks.floorY() - 56, 'queen', hooks, 'hover')
     this.flying = true
+    this.disableGroundCollision()
     this.boss = true
     this.kind = 'boss'
     this.hp = this.maxHp = 36
@@ -400,6 +416,8 @@ export class QueenBee extends AnimEnemy {
     this.arenaX1 = arenaX1
     this.hoverY = this.y
     this.bodyBox(70, 84)
+    // Combat FSM so HURT→ATTACK recovery never hits the off-screen ATTACK guard.
+    this.setFsm('ATTACK')
   }
 
   /** Touching her hurts except while she is exhausted on the ground. */
@@ -453,6 +471,8 @@ export class QueenBee extends AnimEnemy {
   tick(dt: number, ctx: Ctx) {
     if (!this.active || this.act === 'defeat') return
     const now = this.scene.time.now
+    // Match MirrorOwl / BeeSoldier: brief attack hit-stop, then resume (fix-play-2).
+    if (isActorFrozen(this, now)) return
     this.contactCd = Math.max(0, this.contactCd - dt)
     this.t += dt
     const floor = this.s2.floorY()
@@ -461,19 +481,24 @@ export class QueenBee extends AnimEnemy {
       this.act = a
       this.t = 0
     }
+    const place = (x: number, y: number) => {
+      this.setPosition(x, y)
+      this.setVelocity(0, 0)
+    }
     switch (this.act) {
       case 'intro':
         this.anim('hover')
-        this.y = this.hoverY + Math.sin(now / 300) * 5
+        place(this.x, this.hoverY + Math.sin(now / 300) * 5)
         if (this.t > 1400) go('hover')
         break
       case 'hover': {
         this.anim('hover')
         const sp = this.qphase === 1 ? 70 : 90
-        this.x += this.dirX * sp * (dt / 1000)
-        if (this.x < this.arenaX0 + 90) this.dirX = 1
-        if (this.x > this.arenaX1 - 90) this.dirX = -1
-        this.y = this.hoverY + Math.sin(now / 300) * 6
+        let nx = this.x + this.dirX * sp * (dt / 1000)
+        if (nx < this.arenaX0 + 90) this.dirX = 1
+        if (nx > this.arenaX1 - 90) this.dirX = -1
+        nx = this.x + this.dirX * sp * (dt / 1000)
+        place(nx, this.hoverY + Math.sin(now / 300) * 6)
         this.face(tgt.x - this.x)
         const wait = this.qphase === 1 ? 2600 : 2000
         if (this.t > wait) {
@@ -499,14 +524,17 @@ export class QueenBee extends AnimEnemy {
         break
       case 'land':
         this.anim('land')
-        this.y = Math.min(floor, this.y + 160 * (dt / 1000))
-        if (this.y >= floor) {
+        place(this.x, Math.min(floor, this.y + 160 * (dt / 1000)))
+        // Failsafe: never stay in land forever if something blocks Y (fix-play-2).
+        if (this.y >= floor - 1 || this.t > 2500) {
+          place(this.x, floor)
           this.eggsLaid = 0
           go('eggs')
         }
         break
       case 'eggs':
         this.anim('lay-eggs')
+        place(this.x, floor)
         // Three eggs, spread out, one every 0.5s.
         if (this.eggsLaid < 3 && this.t > 400 + this.eggsLaid * 500) {
           const spread = [-70, 60, -140][this.eggsLaid]!
@@ -518,13 +546,16 @@ export class QueenBee extends AnimEnemy {
         break
       case 'rise':
         this.anim('hover')
-        this.y = Math.max(this.hoverY, this.y - 120 * (dt / 1000))
-        if (this.y <= this.hoverY) go('hover')
+        place(this.x, Math.max(this.hoverY, this.y - 120 * (dt / 1000)))
+        if (this.y <= this.hoverY + 1 || this.t > 2500) {
+          place(this.x, this.hoverY)
+          go('hover')
+        }
         break
       case 'spray':
         // Drop to the floor and spray along it.
         this.anim('spray')
-        this.y = Math.min(floor - 6, this.y + 200 * (dt / 1000))
+        place(this.x, Math.min(floor - 6, this.y + 200 * (dt / 1000)))
         this.face(tgt.x - this.x)
         if (this.t > 600 && this.t - dt <= 600) this.s2.spray?.(this.x, floor, this.flipX ? -1 : 1)
         if (this.t > 1500) {
@@ -534,7 +565,7 @@ export class QueenBee extends AnimEnemy {
         break
       case 'weak':
         this.anim('weak')
-        this.y = floor - 4
+        place(this.x, floor - 4)
         if (this.t > 2400) go('rise')
         break
     }

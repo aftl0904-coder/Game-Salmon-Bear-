@@ -38,6 +38,12 @@ function frame(scene: Phaser.Scene, title: string, dim = 0.72) {
   return { root, title: t, hint, bar }
 }
 
+function ensureMgTex(scene: Phaser.Scene, key: string, url: string) {
+  if (scene.textures.exists(key)) return
+  scene.load.image(key, url)
+  scene.load.start()
+}
+
 /**
  * 1–3 pages of "how to play" before a minigame (Alan, 2026-10-27). Shown in full the first
  * time, then as a one-line reminder. Start skips the whole minigame for the base reward.
@@ -442,14 +448,22 @@ export function pourGame(
   const touch = isTouchDevice()
   ui.hint.setText(touch ? '撳住畫面倒漿，啱啱滿就放手' : '撳住 攻擊鍵／空白鍵 倒漿，啱啱滿就放手')
   const cx = GAME_W / 2
-  const cy = GAME_H / 2 + 20
+  const cy = GAME_H / 2 + 28
   const W = 150
   const H = 54
   const liquid = opts?.liquid ?? 0xe8c060
+  // fix-play-2：接 ART-REQUEST-07 倒漿道具（waffle-iron / batter-jug）。
+  ensureMgTex(scene, 'mg-waffle-iron', '/art/minigames/waffle-iron.png')
+  ensureMgTex(scene, 'mg-batter-jug', '/art/minigames/batter-jug.png')
+  ensureMgTex(scene, 'mg-waffle-done', '/art/minigames/waffle-done.png')
+  ensureMgTex(scene, 'mg-medal-pour', '/art/minigames/medal-pour.png')
   const g = scene.add.graphics()
-  const jug = scene.add.graphics()
-  const label = scene.add.text(cx, cy - 72, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  ui.root.add([g, jug, label])
+  const iron = scene.add.image(cx, cy + 8, 'mg-waffle-iron').setDisplaySize(200, 110).setAlpha(0.95)
+  const jugSpr = scene.add.image(cx + 70, cy - 70, 'mg-batter-jug').setDisplaySize(56, 56).setAngle(-25)
+  const doneSpr = scene.add.image(cx, cy + 8, 'mg-waffle-done').setDisplaySize(72, 72).setVisible(false).setAlpha(0.9)
+  const medalBadge = scene.add.image(GAME_W - 52, 86, 'mg-medal-pour').setDisplaySize(36, 36).setAlpha(0.9)
+  const label = scene.add.text(cx, cy - 92, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
+  ui.root.add([iron, g, jugSpr, doneSpr, medalBadge, label])
 
   const SEG_TOL = [0.15, 0.1, 0.07] as const
   const SEG_FLOW = [1.0, 1.3, 1.6] as const
@@ -465,23 +479,21 @@ export function pourGame(
 
   const draw = () => {
     g.clear()
-    g.fillStyle(0x1a1210, 1).fillRect(cx - W / 2 - 4, cy - H / 2 - 4, W + 8, H + 8)
-    g.fillStyle(0x6a5038, 1).fillRect(cx - W / 2, cy - H / 2, W, H)
-    // The target band: stop anywhere inside it.
-    g.fillStyle(0x3a8a40, 0.5).fillRect(cx - W / 2, cy + H / 2 - H * 1.0, W, H * 0.12)
+    // Batter fill over the iron mould (target band near full).
+    g.fillStyle(0x1a1210, 0.55).fillRect(cx - W / 2 - 2, cy - H / 2 - 2, W + 4, H + 4)
+    g.fillStyle(0x3a8a40, 0.45).fillRect(cx - W / 2, cy + H / 2 - H * 0.12, W, H * 0.12)
     const h = Math.min(1.12, fill) * H
-    g.fillStyle(spilled ? 0x8a5a2a : liquid, 1).fillRect(cx - W / 2 + 2, cy + H / 2 - h, W - 4, Math.min(h, H - 2))
+    g.fillStyle(spilled ? 0x8a5a2a : liquid, 0.92).fillRect(cx - W / 2 + 2, cy + H / 2 - h, W - 4, Math.min(h, H - 2))
     if (fill > 1) {
-      g.fillStyle(liquid, 0.8).fillRect(cx - W / 2 - 10, cy + H / 2, 8, (fill - 1) * 80)
-      g.fillStyle(liquid, 0.8).fillRect(cx + W / 2 + 2, cy + H / 2, 8, (fill - 1) * 80)
+      g.fillStyle(liquid, 0.75).fillRect(cx - W / 2 - 10, cy + H / 2, 8, (fill - 1) * 60)
+      g.fillStyle(liquid, 0.75).fillRect(cx + W / 2 + 2, cy + H / 2, 8, (fill - 1) * 60)
     }
-    jug.clear()
+    jugSpr.setAngle(held ? -55 : -25)
+    jugSpr.setPosition(held ? cx + 36 : cx + 70, held ? cy - 88 : cy - 70)
     if (held) {
-      jug.fillStyle(liquid, 1).fillRect(cx - 4, cy - H / 2 - 44, 8, 40)
-      jug.fillStyle(0xfff0c0, 0.7).fillRect(cx - 2, cy - H / 2 - 44, 3, 40)
+      g.fillStyle(liquid, 0.95).fillRect(cx + 8, cy - H / 2 - 36, 6, 36)
     }
-    jug.fillStyle(0x1a1210, 1).fillRoundedRect(cx - 34, cy - H / 2 - 74, 60, 30, 6)
-    jug.fillStyle(0xc8c8d0, 1).fillRoundedRect(cx - 32, cy - H / 2 - 72, 56, 26, 6)
+    doneSpr.setVisible(settle > 0 && fill >= 0.85 && fill <= 1.08 && !spilled)
     label.setText(`第 ${round} ／ ${rounds} 底　　${Math.round(Math.min(fill, 1.2) * 100)}%`)
     ui.bar.width = 216 * Math.min(1, fill)
   }
@@ -996,7 +1008,12 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   ui.hint.setText(touch ? '左半＝紅旗　右半＝藍旗' : '←／A＝紅旗　→／D＝藍旗　　（1P；2P 暫同鍵）')
   const cx = GAME_W / 2
   const cy = GAME_H / 2 + 8
+  // fix-play-2：補咖啡媽媽立繪＋紀念章圖，旗仍用原 Graphics 畫（跟指令郁）。
+  ensureMgTex(scene, 'mg-mama', '/art/props/mama.png')
+  ensureMgTex(scene, 'mg-medal-flag', '/art/minigames/medal-flag.png')
   const g = scene.add.graphics()
+  const mama = scene.add.image(cx - 70, cy + 56, 'mg-mama').setOrigin(0.5, 1).setDisplaySize(78, 96)
+  const medalBadge = scene.add.image(GAME_W - 52, 86, 'mg-medal-flag').setDisplaySize(36, 36).setAlpha(0.9)
   const cmdTxt = scene.add
     .text(cx, 118, '', {
       fontFamily: FONT_UI,
@@ -1010,7 +1027,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   const scoreTxt = scene.add
     .text(cx, GAME_H - 96, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' })
     .setOrigin(0.5)
-  ui.root.add([g, cmdTxt, scoreTxt])
+  ui.root.add([mama, g, medalBadge, cmdTxt, scoreTxt])
 
   let redUp = false
   let blueUp = false
@@ -1034,16 +1051,10 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
 
   const drawHost = () => {
     g.clear()
-    // Host body (咖啡媽媽 silhouette — original Graphics)
+    // Host: mama sprite; arms + flags drawn on top so they still raise/lower.
     const hx = cx - 70
     const hy = cy + 40
-    g.fillStyle(0x2a1a10, 1).fillEllipse(hx, hy + 36, 54, 18)
-    g.fillStyle(0xf4c8a0, 1).fillCircle(hx, hy - 48, 22)
-    g.fillStyle(0x8a3a28, 1).fillRoundedRect(hx - 20, hy - 28, 40, 52, 8)
-    g.fillStyle(0xfff0d0, 1).fillRoundedRect(hx - 26, hy - 72, 52, 18, 6) // hair bun band
-    g.fillStyle(0x5a2818, 1).fillCircle(hx - 14, hy - 78, 10)
-    g.fillStyle(0x5a2818, 1).fillCircle(hx + 14, hy - 78, 10)
-    // Arms + flags
+    mama.setPosition(hx, hy + 48)
     const redY = redUp ? hy - 70 : hy - 10
     const blueY = blueUp ? hy - 70 : hy - 10
     g.lineStyle(4, 0x1a1210, 1)

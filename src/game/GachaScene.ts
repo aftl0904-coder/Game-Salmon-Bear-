@@ -15,6 +15,7 @@ import {
   TIMING_WINDOWS_MS,
   type MiniGrade,
 } from './minigameFramework'
+import { showTutorial } from './minigames'
 
 /**
  * 開局扭蛋 — minigame v1「停轉盤」時機技（docs/gdd/minigames-v1.md Claude 定案）.
@@ -151,6 +152,9 @@ export class GachaScene extends Phaser.Scene {
     })
 
     mountTouchControls(this)
+
+    // fix-play-2：20 格教學頁 — 開局扭蛋用 showTutorial（第一次多頁，之後一行）。
+    void this.runTutorialThenReady()
 
     const firePointer = (p: Phaser.Input.Pointer) => {
       if (this.time.now < this.inputReadyAt) return
@@ -291,6 +295,34 @@ export class GachaScene extends Phaser.Scene {
     this.tweens.killTweensOf(this.prompt)
     this.prompt.setVisible(false)
     void this.finishSkill(true)
+  }
+
+  /** fix-play-2: first-run multi-page how-to, then unlock intro input. */
+  private async runTutorialThenReady() {
+    this.inputReadyAt = Number.MAX_SAFE_INTEGER
+    this.prompt.setVisible(false)
+    this.skipBtn?.setVisible(false)
+    const choice = await showTutorial(this, 'gacha', [
+      {
+        title: '扭蛋・停轉盤',
+        lines: ['轉盤轉緊，撳一下停喺目標區。', '愈後面轉愈快、目標愈窄。'],
+        tip: this.twoP ? '2P：左半＝P1，右半＝P2，各停一盤。' : '手機撳畫面／電腦撳攻擊鍵停。',
+      },
+      {
+        title: '三段評級',
+        lines: ['三格都停啱先有機會金級。', '金級解鎖紀念章，再扭符咒。'],
+        tip: '跳過＝銅級，仍然有符咒。',
+      },
+    ])
+    if (!this.scene.isActive()) return
+    if (choice === 'skip') {
+      this.doSkip()
+      return
+    }
+    this.prompt.setVisible(true)
+    this.skipBtn?.setVisible(true)
+    this.inputReadyAt = this.time.now + 200
+    this.prompt.setText('撳一下開始').setAlpha(1)
   }
 
   private beginSkill() {
