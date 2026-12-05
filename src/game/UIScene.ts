@@ -19,8 +19,12 @@ import { FONT_UI } from './ui/fonts'
 export class UIScene extends Phaser.Scene {
   private hpFillL: Phaser.GameObjects.Rectangle | null = null
   private hpFillR: Phaser.GameObjects.Rectangle | null = null
+  private hpGhostL: Phaser.GameObjects.Rectangle | null = null
+  private hpGhostR: Phaser.GameObjects.Rectangle | null = null
   private hpBarWL = 1
   private hpBarWR = 1
+  /** While > now, skip soft HP lerp — heal FX owns the fill width. */
+  private healBarLockUntil = 0
   private coinText!: Phaser.GameObjects.Text
   private scoreText!: Phaser.GameObjects.Text
   private hud: SnesHud | null = null
@@ -74,6 +78,8 @@ export class UIScene extends Phaser.Scene {
       this.hud = hud
       this.hpFillL = hud.hpFillL
       this.hpFillR = hud.hpFillR
+      this.hpGhostL = hud.hpGhostL
+      this.hpGhostR = hud.hpGhostR
       this.hpBarWL = hud.hpBarWL
       this.hpBarWR = hud.hpBarWR
       this.coinText = hud.coinText
@@ -165,6 +171,7 @@ export class UIScene extends Phaser.Scene {
     EventBus.on(GameEvents.PLAYER_HEALTH_CHANGED, this.onHealth, this)
     EventBus.on(GameEvents.SCORE_UPDATED, this.onScore, this)
     EventBus.on(GameEvents.GAME_OVER, this.onGameOver, this)
+    EventBus.on(GameEvents.HEAL_BAR_FX, this.onHealBarFx, this)
 
     mountTouchControls(this)
 
@@ -175,21 +182,26 @@ export class UIScene extends Phaser.Scene {
   update(_t: number, dt: number) {
     // Stale bar from a previous run (scene restart) has no scene — skip until rebuilt.
     if (!this.hpFillL || !this.hpFillL.scene) return
-    const drain = Math.min(1, (dt / 1000) * 8)
-    const recover = Math.min(1, (dt / 1000) * 6)
-    this.dispHpL += (this.targetHpL - this.dispHpL) * (this.targetHpL < this.dispHpL ? drain : recover)
-    this.dispHpR += (this.targetHpR - this.dispHpR) * (this.targetHpR < this.dispHpR ? drain : recover)
-    this.dispMp += (this.targetMp - this.dispMp) * Math.min(1, (dt / 1000) * 10)
-    // HP gauge: one continuous bar, fill = % of current max (incl. gear bonus hearts).
-    // No number shown — just the fill, with a brighter red warning flash under 25%.
-    const pctL = this.maxHp > 0 ? Phaser.Math.Clamp(this.dispHpL / this.maxHp, 0, 1) : 0
-    this.hpFillL.width = Math.max(0, this.hpBarWL * pctL)
-    this.hpFillL.fillColor = pctL < 0.25 ? 0xff5a4a : 0xe8384a
-    if (this.hpFillR && this.hpFillR.scene) {
-      const pctR = this.maxHp > 0 ? Phaser.Math.Clamp(this.dispHpR / this.maxHp, 0, 1) : 0
-      this.hpFillR.width = Math.max(0, this.hpBarWR * pctR)
-      this.hpFillR.fillColor = pctR < 0.25 ? 0xff5a4a : 0xe8384a
+    const healLocked = this.time.now < this.healBarLockUntil
+    if (!healLocked) {
+      const drain = Math.min(1, (dt / 1000) * 8)
+      const recover = Math.min(1, (dt / 1000) * 6)
+      this.dispHpL += (this.targetHpL - this.dispHpL) * (this.targetHpL < this.dispHpL ? drain : recover)
+      this.dispHpR += (this.targetHpR - this.dispHpR) * (this.targetHpR < this.dispHpR ? drain : recover)
+      // HP gauge: one continuous bar, fill = % of current max (incl. gear bonus hearts).
+      // No number shown — just the fill, with a brighter red warning flash under 25%.
+      const pctL = this.maxHp > 0 ? Phaser.Math.Clamp(this.dispHpL / this.maxHp, 0, 1) : 0
+      this.hpFillL.width = Math.max(0, this.hpBarWL * pctL)
+      this.hpFillL.fillColor = pctL < 0.25 ? 0xff5a4a : 0xe8384a
+      if (this.hpGhostL?.scene) this.hpGhostL.width = this.hpFillL.width
+      if (this.hpFillR && this.hpFillR.scene) {
+        const pctR = this.maxHp > 0 ? Phaser.Math.Clamp(this.dispHpR / this.maxHp, 0, 1) : 0
+        this.hpFillR.width = Math.max(0, this.hpBarWR * pctR)
+        this.hpFillR.fillColor = pctR < 0.25 ? 0xff5a4a : 0xe8384a
+        if (this.hpGhostR?.scene) this.hpGhostR.width = this.hpFillR.width
+      }
     }
+    this.dispMp += (this.targetMp - this.dispMp) * Math.min(1, (dt / 1000) * 10)
     // 耐力 bars: blue when ready, red while winded.
     for (const [bar, v] of [[this.hud?.stamL, this.stamL], [this.hud?.stamR, this.stamR]] as const) {
       if (!bar || !bar.scene) continue
@@ -233,6 +245,7 @@ export class UIScene extends Phaser.Scene {
     EventBus.off(GameEvents.PLAYER_HEALTH_CHANGED, this.onHealth, this)
     EventBus.off(GameEvents.SCORE_UPDATED, this.onScore, this)
     EventBus.off(GameEvents.GAME_OVER, this.onGameOver, this)
+    EventBus.off(GameEvents.HEAL_BAR_FX, this.onHealBarFx, this)
   }
 
   private onHealth(p: GameEventMap['PLAYER_HEALTH_CHANGED']) {
@@ -249,6 +262,44 @@ export class UIScene extends Phaser.Scene {
     }
     if (p.role === 'boy') this.targetHpL = p.hp
     else this.targetHpR = p.hp
+  }
+
+  /** fx-heal-1: ghost jumps to new HP, red fill catches up in 0.4s, then flash. */
+  private onHealBarFx(p: GameEventMap['HEAL_BAR_FX']) {
+    const fill = p.role === 'girl' ? this.hpFillR : this.hpFillL
+    const ghost = p.role === 'girl' ? this.hpGhostR : this.hpGhostL
+    const barW = p.role === 'girl' ? this.hpBarWR : this.hpBarWL
+    if (!fill?.scene || !ghost?.scene || p.maxHp <= 0) return
+    const fromW = Math.max(0, barW * Phaser.Math.Clamp(p.fromHp / p.maxHp, 0, 1))
+    const toW = Math.max(0, barW * Phaser.Math.Clamp(p.toHp / p.maxHp, 0, 1))
+    if (toW <= fromW + 0.5) return
+    this.healBarLockUntil = this.time.now + p.duration + 180
+    if (p.role === 'girl') {
+      this.targetHpR = this.dispHpR = p.toHp
+    } else {
+      this.targetHpL = this.dispHpL = p.toHp
+    }
+    this.maxHp = Math.max(this.maxHp, p.maxHp)
+    fill.width = fromW
+    ghost.width = toW
+    ghost.setAlpha(0.9)
+    this.tweens.killTweensOf(fill)
+    this.tweens.add({
+      targets: fill,
+      width: toW,
+      duration: p.duration,
+      ease: 'Cubic.out',
+      onComplete: () => {
+        if (!fill.scene) return
+        const base = toW / barW < 0.25 ? 0xff5a4a : 0xe8384a
+        fill.fillColor = 0xfff0c0
+        this.time.delayedCall(90, () => {
+          if (!fill.scene) return
+          fill.fillColor = base
+        })
+        this.tweens.add({ targets: ghost, alpha: 0.35, duration: 160 })
+      },
+    })
   }
 
   private onScore(p: GameEventMap['SCORE_UPDATED']) {

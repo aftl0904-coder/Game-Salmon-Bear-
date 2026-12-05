@@ -21,6 +21,8 @@ const MAX_BONUS_HEARTS = 4
 
 type Side = {
   hpFill: Phaser.GameObjects.Rectangle
+  /** Lighter ghost behind fill — heal FX animates this first, then the red fill. */
+  hpGhost: Phaser.GameObjects.Rectangle
   hpBarW: number
   stam: Phaser.GameObjects.Rectangle
   combo: Phaser.GameObjects.Rectangle
@@ -32,6 +34,8 @@ type Side = {
 export type SnesHud = {
   hpFillL: Phaser.GameObjects.Rectangle
   hpFillR: Phaser.GameObjects.Rectangle
+  hpGhostL: Phaser.GameObjects.Rectangle
+  hpGhostR: Phaser.GameObjects.Rectangle
   hpBarWL: number
   hpBarWR: number
   stamL: Phaser.GameObjects.Rectangle
@@ -165,6 +169,11 @@ export function buildSnesHud(
     // gold rivets at both ends of the frame — the decorative touch the hearts had.
     g.fillStyle(0xffdf90, 1).fillCircle(hpX - 1, hpY + HP_BAR_H / 2, 1.6)
     g.fillStyle(0xffdf90, 1).fillCircle(hpX + hpBarW + 1, hpY + HP_BAR_H / 2, 1.6)
+    const hpGhost = scene.add
+      .rectangle(right ? hpX + hpBarW : hpX, hpY, 0, HP_BAR_H, 0xffc878, 0.85)
+      .setOrigin(right ? 1 : 0, 0)
+      .setScrollFactor(0)
+    root.add(hpGhost)
     const hpFill = scene.add
       .rectangle(right ? hpX + hpBarW : hpX, hpY, hpBarW, HP_BAR_H, 0xe8384a, 1)
       .setOrigin(right ? 1 : 0, 0)
@@ -200,7 +209,7 @@ export function buildSnesHud(
     g.fillStyle(0x0a1230, 1).fillRect(comboX, comboY, comboW, 5)
     const combo = scene.add.rectangle(right ? comboX + comboW : comboX, comboY, 0, 5, 0x3a78ff, 1).setOrigin(right ? 1 : 0, 0).setScrollFactor(0)
     root.add(combo)
-    return { hpFill, hpBarW, weapon, stam, combo, comboW, modeTag }
+    return { hpFill, hpGhost, hpBarW, weapon, stam, combo, comboW, modeTag }
   }
 
   const p1Who = opts.mode === '1p' && opts.soloCast === 'girl' ? 'kibobo' : 'lunbo'
@@ -210,6 +219,7 @@ export function buildSnesHud(
       ? makeSide(true, 'kibobo', '琪寶寶')
       : {
           hpFill: scene.add.rectangle(-99, -99, 1, 1).setVisible(false),
+          hpGhost: scene.add.rectangle(-99, -99, 1, 1).setVisible(false),
           hpBarW: 1,
           weapon: [],
           stam: scene.add.rectangle(-99, -99, 1, 1).setVisible(false),
@@ -296,6 +306,8 @@ export function buildSnesHud(
   return {
     hpFillL: L.hpFill,
     hpFillR: R.hpFill,
+    hpGhostL: L.hpGhost,
+    hpGhostR: R.hpGhost,
     hpBarWL: L.hpBarW,
     hpBarWR: R.hpBarW,
     stamL: L.stam,
