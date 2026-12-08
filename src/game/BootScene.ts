@@ -168,10 +168,11 @@ export class BootScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(20)
 
-    // fix-loading-1：蜜糖樽＋進度條喺畫面中段；三個主角頭喺更下面，垂直唔重疊。
-    this.buildHoneyJar(cx, 172)
+    // fix-loading-1：蜜糖樽＋進度條喺畫面中上；三個主角頭喺底，垂直空隙 ≥60px、唔重疊。
+    // Jar centre 148 → bottom ≈183；進度字 196；cast 頭頂 ≥281（134px @ y≥348）。
+    this.buildHoneyJar(cx, 148)
     this.progressText = this.add
-      .text(cx, 226, '載入中… 0%', {
+      .text(cx, 196, '載入中… 0%', {
         fontFamily: FONT_UI,
         fontSize: '16px',
         color: '#fff8e8',
