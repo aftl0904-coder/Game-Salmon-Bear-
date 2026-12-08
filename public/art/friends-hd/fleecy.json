@@ -1,0 +1,50 @@
+{
+  "frameWidth": 304,
+  "frameHeight": 368,
+  "columns": 4,
+  "anims": {
+    "caged-idle": {
+      "start": 0,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "cheer": {
+      "start": 1,
+      "count": 1,
+      "fps": 1,
+      "loop": false
+    },
+    "wave": {
+      "start": 2,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "sit": {
+      "start": 3,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "sourceOriginal": "/art/friends/fleecy.png",
+  "canvas4x": {
+    "originalPixels": [
+      46,
+      68
+    ],
+    "nominal4xPixels": [
+      184,
+      272
+    ],
+    "framePixels": [
+      304,
+      368
+    ],
+    "explanation": "184x272 is the source canvas scaled 4x; the larger frame adds transparent space for full standing poses and cage. The sprites are new AI drawings, not enlarged source artwork."
+  },
+  "note": "0-based single-frame handoff only; suggested fps and loop flags. No game integration or runtime resolution implied.",
+  "sheet": "/art/friends-hd/fleecy.png",
+  "handoff": "Single still frame per pose, for art handoff only; not connected to runtime."
+}
