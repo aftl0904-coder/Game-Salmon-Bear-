@@ -1,5 +1,10 @@
 # 鮭鮭熊項目狀態（2026-11-03）
 
+## Art-fix-2：噗噗與朋友熊（2026-12-09，進行中）
+- 由 main `7e5a5e4d357c0fa591de5806248a9732c0b3a01c` 開 `manus/art-fix-2-2612`，先重畫噗噗，再畫 11 隻朋友；每隻獨立 commit，最多修訂一輪。只交美術及資料，不改遊戲程式、不部署，PR 保持 draft。
+- 噗噗跟新版 `public/art/portraits/pupu.png`，保留 `data/anim/pupu.json` 的 116×126、22 格及現有格序。現有 JSON 有 idle、walk、cute-pose、tackle、hollow-idle、wake-up，沒有 jump／land；遊戲在空中會 fallback 到 walk。另畫跳躍及落地格的處理正在等確認，未改 JSON 或程式。
+- 朋友熊保留原造型、顏色及服飾，按要求重畫四格並附 JSON；素材接入由後續工作處理。
+
 > 第8關更新：#157 已 merge，Claude 選 B 接受現有板比例差異；下方 M8「draft／尚未完成」字句是舊狀態。後補決定及 QA 見 PR #172。
 
 ## M9／M10 五隻新敵人美術（`manus/m9-m10-enemies-2611`；2026-11-25）
