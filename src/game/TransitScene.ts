@@ -5,6 +5,7 @@ import { mountTouchControls } from './TouchControls'
 import { FONT_UI } from './ui/fonts'
 import { showTutorial, type RoundResult } from './minigames'
 import { gradeResult, showGradeResult } from './minigameFramework'
+import { isTouchDevice } from './phone'
 import {
   startTransitGame,
   TRANSIT_BY_LEG,
@@ -111,8 +112,14 @@ export class TransitScene extends Phaser.Scene {
 
   private async run() {
     const meta = TRANSIT_META[this.transitId]
+    // fix-play-2：每格至少兩頁教學（玩法＋分段提示）。
     const choice = await showTutorial(this, `transit-${this.transitId}`, [
       { title: meta.name, lines: [meta.hint], tip: meta.tip },
+      {
+        title: '三段挑戰',
+        lines: ['一共三段，愈後面愈難。', '金級解鎖紀念章。'],
+        tip: isTouchDevice() ? '手機用螢幕掣／半邊畫面。' : '鍵盤：方向＋攻擊。',
+      },
     ])
     if (this.leaving || !this.scene.isActive()) return
     if (choice === 'skip') return this.leave(null, true)

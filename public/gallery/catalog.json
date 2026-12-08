@@ -3830,9 +3830,9 @@
             "type": "medal",
             "medalId": "flag"
           },
-          "sheet": "/art/minigames/badge-base.png",
-          "frameWidth": 32,
-          "frameHeight": 32,
+          "sheet": "/art/minigames/medal-flag.png",
+          "frameWidth": 64,
+          "frameHeight": 64,
           "columns": 1,
           "still": true,
           "anims": {
@@ -3854,9 +3854,9 @@
             "type": "medal",
             "medalId": "bike-climb"
           },
-          "sheet": "/art/minigames/badge-base.png",
-          "frameWidth": 32,
-          "frameHeight": 32,
+          "sheet": "/art/minigames/medal-bike-climb.png",
+          "frameWidth": 64,
+          "frameHeight": 64,
           "columns": 1,
           "still": true,
           "anims": {
@@ -3878,9 +3878,9 @@
             "type": "medal",
             "medalId": "pour"
           },
-          "sheet": "/art/minigames/badge-base.png",
-          "frameWidth": 32,
-          "frameHeight": 32,
+          "sheet": "/art/minigames/medal-pour.png",
+          "frameWidth": 64,
+          "frameHeight": 64,
           "columns": 1,
           "still": true,
           "anims": {

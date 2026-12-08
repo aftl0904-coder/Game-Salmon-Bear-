@@ -10143,6 +10143,18 @@ export class GameScene extends Phaser.Scene {
     }
     const handle = playCutscene(this, this.tower ? 'C10' : this.market ? 'B3' : 'B2', reveal)
     this.storyIntro = handle
+    // fix-play-2：若 B2/B3 cutscene 卡住，唔好永久 block update（女王蜂／鏡鴞會停住）。
+    this.time.delayedCall(45000, () => {
+      if (this.storyIntro === handle && !this.ended && !this.bossFight) {
+        console.warn('[boss] reveal cutscene timed out — forcing reveal')
+        try {
+          handle.destroy()
+        } catch {
+          /* already gone */
+        }
+        reveal()
+      }
+    })
   }
 
   private buildBossBar() {

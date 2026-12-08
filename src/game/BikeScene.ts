@@ -9,6 +9,7 @@ import { p2Pad, btn as padBtn, padDir } from './gamepadBridge'
 import meta from '../../data/anim/map-bike.json'
 import { saveTransitionCoins } from './run'
 import { gradeResult, showGradeResult, showSegmentBanner } from './minigameFramework'
+import { showTutorial } from './minigames'
 
 /**
  * 單車追逐 — auto-scrolling ride between any two stages (destination + song come from `to`; art is shared).
@@ -360,6 +361,47 @@ export class BikeScene extends Phaser.Scene {
       kb.off('keydown-ESC', this.skipAll, this)
     })
     mountTouchControls(this)
+    // fix-play-2：單車追逐／追籠車教學頁（20 格之一）。
+    void this.runTutorial()
+  }
+
+  private async runTutorial() {
+    const pages = this.chase
+      ? [
+          {
+            title: '追籠車',
+            lines: ['↑↓／觸控上下轉線避障。', '攻擊鍵踩快；障礙有預警閃光。'],
+            tip: '2P 共用三線，任一架到終點就得。',
+          },
+          {
+            title: '三段加速',
+            lines: ['障礙愈嚟愈密，車速愈嚟愈快。', '金級解鎖「追籠車」紀念章。'],
+            tip: 'Start／Enter 可略過（銅級）。',
+          },
+        ]
+      : [
+          {
+            title: '單車追逐',
+            lines: ['跳過石／木／錐；蜂群要伏低。', '狂撳攻擊鍵踩快，金幣加倍。'],
+            tip: '蜜糖水坑會減速；撞到只係晃一下。',
+          },
+          {
+            title: '帶到下一關',
+            lines: ['騎到終點就入下一關。', '途中金幣變成續關幣。'],
+            tip: 'Start／Enter 可略過。',
+          },
+        ]
+    const id = this.chase ? 'bike-cage-chase' : 'bike-ride'
+    // Pause course briefly while tutorial is up (banner already may be busy).
+    const wasBusy = this.bannerBusy
+    this.bannerBusy = true
+    const choice = await showTutorial(this, id, pages)
+    if (!this.scene.isActive()) return
+    if (choice === 'skip') {
+      this.skipAll()
+      return
+    }
+    this.bannerBusy = wasBusy
   }
 
   private padJust(i: number) {

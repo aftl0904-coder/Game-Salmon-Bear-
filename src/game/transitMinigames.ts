@@ -170,9 +170,15 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, TRANSIT_META['bike-climb'].name)
   const coop = twoP(scene)
   ui.hint.setText(coop ? '兩架並排，左右交替踩' : isTouchDevice() ? '左右半邊交替踩' : '←→ 交替踩，平衡條唔好跌')
+  // fix-play-2：補單車／紀念章圖（路仍用 Graphics 斜坡）。
+  ensureMgTex(scene, 'mg-bike-road', '/art/bike/road.png')
+  ensureMgTex(scene, 'mg-medal-bike', '/art/minigames/medal-bike-climb.png')
   const g = scene.add.graphics()
+  const road = scene.add.image(GAME_W / 2, GAME_H - 70, 'mg-bike-road').setDisplaySize(GAME_W - 40, 48).setAlpha(0.55)
+  const medalBadge = scene.add.image(GAME_W - 52, 86, 'mg-medal-bike').setDisplaySize(36, 36).setAlpha(0.9)
   const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  ui.root.add([g, label])
+  const bikeSprs: Phaser.GameObjects.Container[] = []
+  ui.root.add([road, g, medalBadge, label])
 
   const total = CLIMB_PER_SEG * 3
   const res: RoundResult = { good: 0, total }
@@ -190,19 +196,33 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   let bikeX = [GAME_W / 2 - (coop ? 70 : 0), GAME_W / 2 + (coop ? 70 : 0)]
   let activeBike = 0
 
+  const mkBike = (tint: number) => {
+    const c = scene.add.container(0, 0)
+    const body = scene.add.circle(0, 0, 16, tint, 1)
+    const pupu = scene.add.circle(0, -20, 7, 0xffe08a, 1)
+    const w1 = scene.add.circle(-12, 12, 9).setStrokeStyle(3, 0xc8c8d0)
+    const w2 = scene.add.circle(12, 12, 9).setStrokeStyle(3, 0xc8c8d0)
+    c.add([body, pupu, w1, w2])
+    ui.root.add(c)
+    return c
+  }
+  bikeSprs.push(mkBike(0x4a90d0))
+  if (coop) bikeSprs.push(mkBike(0xe080a0))
+
   const draw = () => {
     g.clear()
     const slope = CLIMB_SLOPE[seg - 1]!
     g.fillStyle(0x3a6040, 1).fillTriangle(40, GAME_H - 90, GAME_W - 40, GAME_H - 90 - slope * 420, GAME_W - 40, GAME_H - 90)
-    g.fillStyle(0x5a5040, 1).fillRect(40, GAME_H - 96, GAME_W - 80, 10)
+    g.fillStyle(0x5a5040, 0.85).fillRect(40, GAME_H - 96, GAME_W - 80, 10)
+    road.setAngle((-slope * 180) / Math.PI * 0.35)
     const n = coop ? 2 : 1
     for (let i = 0; i < n; i++) {
       const x = bikeX[i]!
       const y = GAME_H / 2 + 40 + lean * (i === activeBike ? 1 : 0.4) * 40
-      g.fillStyle(i === 0 ? 0x4a90d0 : 0xe080a0, 1).fillCircle(x, y, 18)
-      g.fillStyle(0xffe08a, 1).fillCircle(x, y - 22, 8) // 噗噗 in basket
-      g.lineStyle(3, 0xc8c8d0, 1).strokeCircle(x - 14, y + 14, 10)
-      g.lineStyle(3, 0xc8c8d0, 1).strokeCircle(x + 14, y + 14, 10)
+      const spr = bikeSprs[i]!
+      spr.setPosition(x, y)
+      spr.setAngle(lean * (i === activeBike ? 18 : 8))
+      spr.setVisible(true)
     }
     // balance meter
     const mx = GAME_W / 2
