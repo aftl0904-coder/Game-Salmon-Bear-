@@ -2,7 +2,8 @@
 
 ## Art-fix-2：噗噗與朋友熊（2026-12-09，進行中）
 - 由 main `7e5a5e4d357c0fa591de5806248a9732c0b3a01c` 開 `manus/art-fix-2-2612`，先重畫噗噗，再畫 11 隻朋友；每隻獨立 commit，最多修訂一輪。只交美術及資料，不改遊戲程式、不部署，PR 保持 draft。
-- 噗噗跟新版 `public/art/portraits/pupu.png`，保留 `data/anim/pupu.json` 的 116×126、22 格及現有格序。現有 JSON 有 idle、walk、cute-pose、tackle、hollow-idle、wake-up，沒有 jump／land；遊戲在空中會 fallback 到 walk。另畫跳躍及落地格的處理正在等確認，未改 JSON 或程式。
+- 噗噗跟新版 `public/art/portraits/pupu.png`，保留 `data/anim/pupu.json` 的 116×126、22 格及現有格序。現有 JSON 有 idle、walk、cute-pose、tackle、hollow-idle、wake-up，沒有 jump／land；遊戲在空中會 fallback 到 walk。Alan 已確認另外畫跳起及落地兩格，暫不接線；不改 JSON 或遊戲程式。
+- 補充圖 `public/art/anim/pupu-jump-land.png` 左跳右落、各 116×126；獨立候選沒有接入，暫時不會改變遊戲跳躍畫面。跳躍笑嘴比站立稍大，邊緣有半透明；詳見 `docs/qa-art-fix-2/pupu/`。
 - 噗噗原有 22 格已完成一次修訂並交 draft：格序、尺寸及透明邊界已量度；build、資料驗證、桌面及三款橫向模擬手機純 touch smoke 通過，記錄與逐格預覽見 `docs/qa-art-fix-2/pupu/`。顏色超過舊限色規格，邊緣有半透明及極淡殘點，呼吸／步姿變化較含蓄，灰轉金較突然；未真機或完整逐動作接線驗證。
 - 朋友熊保留原造型、顏色及服飾，按要求重畫四格並附 JSON；素材接入由後續工作處理。
 
