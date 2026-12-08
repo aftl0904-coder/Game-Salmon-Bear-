@@ -4,8 +4,8 @@
 
 ## Art-fix-1 敵人美術（`manus/art-fix-1-2611`；2026-12-08，候選待審）
 - Claude 已收貨 `s7hop`、`s7shield`；其餘按最新指示最多各修一輪，未必合格，先提交候選由 Alan／Claude 判斷。
-- 已提交候選：`s7can`、`s7trainer`。
-- 本輪尚待提交：`s8drone`、`s8tube`、`s8cabinet`、`s9jailguard`、`s9lockbot`、`s10buildingguard`。
+- 已提交候選：`s7can`、`s7trainer`、`s8drone`。
+- 本輪尚待提交：`s8tube`、`s8cabinet`、`s9jailguard`、`s9lockbot`、`s10buildingguard`。
 - 剩餘問題及全動作預覽見 `docs/qa-art-fix-1/review-20261208/`；第7關圖集和 JSON 是交接提案，不是既有 runtime 格式，遊戲未接入。
 - 第8–10關圖已覆蓋原檔，仍待審；既有 1.55 倍顯示縮放、腳底與碰撞須於遊戲接入核對。
 - 不改遊戲程式、不部署、不自行 merge 或 close；自動化 build、資料、桌面及模擬手機 touch 回歸另記 QA。真機、真人及完整遊戲通關未驗證。
