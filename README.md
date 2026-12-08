@@ -73,7 +73,7 @@ npm run dev -- --host 0.0.0.0 --port 4637
 
 | | 位置 |
 |---|---|
-| **遊戲** | [https://sake-kuma.vercel.app](https://sake-kuma.vercel.app) |
+| **遊戲** | [https://salmonbearv3.vercel.app](https://salmonbearv3.vercel.app) |
 | **攻略** | `/guide/`（封面「攻略」掣；`public/guide/index.html`） |
 | **圖集** | `/gallery/`（封面「圖集」掣；角色／敵人／Boss／場景／故事） |
 | **預告／trailer** | `art-src/trailer/c2/`（Ken／Leon／第 2 大陸氣氛圖；未接遊戲流程） |
@@ -81,7 +81,7 @@ npm run dev -- --host 0.0.0.0 --port 4637
 
 ## 發佈
 
-**Production：** [https://sake-kuma.vercel.app](https://sake-kuma.vercel.app)
+**Production：** [https://salmonbearv3.vercel.app](https://salmonbearv3.vercel.app)
 
 GitHub 目標：`aftl0904-coder/Game-Salmon-Bear-`  
 Vercel 專案：`sake-kuma`（靜態 `dist`，見 `vercel.json`）

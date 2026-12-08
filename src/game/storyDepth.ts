@@ -175,16 +175,23 @@ export function showStoryLines(
   })
 
   const show = (line: StoryLine) => {
-    const mono = line.mono || opts?.monoDefault
-    const speaker = line.speaker === 'narr' ? '' : line.speaker
-    nameText.setText(speaker)
-    nameText.setColor(mono ? '#7ec8ff' : '#ffe08a')
-    bodyText.setFontFamily(mono ? 'monospace, "Courier New", monospace' : FONT_UI)
-    bodyText.setColor(mono ? '#b8e0ff' : '#fff6e0')
-    bodyText.setY(speaker ? BOX_Y + 30 : BOX_Y + 16)
-    bodyText.setText(line.text)
-    boxBg.setStrokeStyle(2, mono ? 0x4a90c0 : 0xe0b86a)
-    SFX.blip(line.mono ? 280 : 520)
+    // Guard: skip/finish can destroy the box while a pending tick still calls show().
+    // Phaser 4 Text.setText then hits a null canvas and throws on drawImage.
+    if (dead || !root.active || !nameText.active || !bodyText.active || !boxBg.active) return
+    try {
+      const mono = line.mono || opts?.monoDefault
+      const speaker = line.speaker === 'narr' ? '' : line.speaker
+      nameText.setText(speaker)
+      nameText.setColor(mono ? '#7ec8ff' : '#ffe08a')
+      bodyText.setFontFamily(mono ? 'monospace, "Courier New", monospace' : FONT_UI)
+      bodyText.setColor(mono ? '#b8e0ff' : '#fff6e0')
+      bodyText.setY(speaker ? BOX_Y + 30 : BOX_Y + 16)
+      bodyText.setText(line.text)
+      boxBg.setStrokeStyle(2, mono ? 0x4a90c0 : 0xe0b86a)
+      SFX.blip(line.mono ? 280 : 520)
+    } catch {
+      /* text canvas already torn down */
+    }
   }
 
   const finish = () => {

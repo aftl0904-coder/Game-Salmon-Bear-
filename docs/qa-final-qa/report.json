@@ -1,0 +1,25 @@
+{
+  "ticket": "final-qa",
+  "branch": "cursor/final-qa-2610",
+  "readme": {
+    "old": "sake-kuma.vercel.app",
+    "new": "salmonbearv3.vercel.app",
+    "ok": true
+  },
+  "fixes": [
+    {
+      "sev": "high",
+      "where": "src/game/storyDepth.ts",
+      "msg": "Guard Text.setText after dialogue destroy to prevent Phaser drawImage null crash (seen on stage 8 skip)."
+    }
+  ],
+  "checks": {
+    "stages_1_10_1p_2p_ending": "PASS (debug jump; no black screen / soft-lock)",
+    "minigames_20": "PASS (tutorial / skip bronze / gold medal / live start)",
+    "mobile_iphone13_pixel7_stages_1_5_8_10": "PASS controls on 1/5; 8/10 spawn gated until move clear (design)",
+    "mobile_transit_all": "PASS skip→grade→play with Enter",
+    "old_save_s7_continue_s8": "PASS migrateC3Progress; gallery preserved",
+    "gallery_after_s10": "PASS enemies 23/23 bosses 10/10 scenes 10/10 stories 32/32"
+  },
+  "issues": "冇（已修 storyDepth crash；其餘通過／屬關卡設計）"
+}
