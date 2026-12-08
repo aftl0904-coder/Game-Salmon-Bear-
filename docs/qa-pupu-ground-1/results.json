@@ -1,0 +1,588 @@
+[
+  {
+    "kind": "stage-1p",
+    "stage": 1,
+    "check": {
+      "ok": true,
+      "grounded": 16,
+      "bad": [],
+      "maxAbsSink": 0
+    },
+    "idle": {
+      "stage": 1,
+      "mode": "1p",
+      "petX": 460,
+      "petY": 285,
+      "ownerX": 500,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    },
+    "last": {
+      "stage": 1,
+      "mode": "1p",
+      "petX": 460,
+      "petY": 285,
+      "ownerX": 500,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "stage-1p",
+    "stage": 2,
+    "check": {
+      "ok": true,
+      "grounded": 16,
+      "bad": [],
+      "maxAbsSink": 2
+    },
+    "idle": {
+      "stage": 2,
+      "mode": "1p",
+      "petX": 916,
+      "petY": 287,
+      "ownerX": 980,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 2,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    },
+    "last": {
+      "stage": 2,
+      "mode": "1p",
+      "petX": 1048,
+      "petY": 285,
+      "ownerX": 1098,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "stage-1p",
+    "stage": 3,
+    "check": {
+      "ok": true,
+      "grounded": 16,
+      "bad": [],
+      "maxAbsSink": 2
+    },
+    "idle": {
+      "stage": 3,
+      "mode": "1p",
+      "petX": 560,
+      "petY": 285,
+      "ownerX": 600,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    },
+    "last": {
+      "stage": 3,
+      "mode": "1p",
+      "petX": 681,
+      "petY": 287,
+      "ownerX": 745,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 2,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "stage-1p",
+    "stage": 4,
+    "check": {
+      "ok": true,
+      "grounded": 16,
+      "bad": [],
+      "maxAbsSink": 0
+    },
+    "idle": {
+      "stage": 4,
+      "mode": "1p",
+      "petX": 580,
+      "petY": 285,
+      "ownerX": 620,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    },
+    "last": {
+      "stage": 4,
+      "mode": "1p",
+      "petX": 580,
+      "petY": 285,
+      "ownerX": 620,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "stage-1p",
+    "stage": 5,
+    "check": {
+      "ok": true,
+      "grounded": 16,
+      "bad": [],
+      "maxAbsSink": 2
+    },
+    "idle": {
+      "stage": 5,
+      "mode": "1p",
+      "petX": 336,
+      "petY": 287,
+      "ownerX": 400,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 2,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    },
+    "last": {
+      "stage": 5,
+      "mode": "1p",
+      "petX": 365,
+      "petY": 285,
+      "ownerX": 451,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "stage-1p",
+    "stage": 6,
+    "check": {
+      "ok": true,
+      "grounded": 16,
+      "bad": [],
+      "maxAbsSink": 2
+    },
+    "idle": {
+      "stage": 6,
+      "mode": "1p",
+      "petX": 460,
+      "petY": 285,
+      "ownerX": 500,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    },
+    "last": {
+      "stage": 6,
+      "mode": "1p",
+      "petX": 684,
+      "petY": 285,
+      "ownerX": 734,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "stage-1p",
+    "stage": 7,
+    "check": {
+      "ok": true,
+      "grounded": 16,
+      "bad": [],
+      "maxAbsSink": 2
+    },
+    "idle": {
+      "stage": 7,
+      "mode": "1p",
+      "petX": 460,
+      "petY": 285,
+      "ownerX": 500,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    },
+    "last": {
+      "stage": 7,
+      "mode": "1p",
+      "petX": 755,
+      "petY": 285,
+      "ownerX": 794,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "stage-1p",
+    "stage": 8,
+    "check": {
+      "ok": true,
+      "grounded": 16,
+      "bad": [],
+      "maxAbsSink": 0
+    },
+    "idle": {
+      "stage": 8,
+      "mode": "1p",
+      "petX": 360,
+      "petY": 285,
+      "ownerX": 400,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    },
+    "last": {
+      "stage": 8,
+      "mode": "1p",
+      "petX": 360,
+      "petY": 285,
+      "ownerX": 400,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "stage-1p",
+    "stage": 9,
+    "check": {
+      "ok": true,
+      "grounded": 16,
+      "bad": [],
+      "maxAbsSink": 0
+    },
+    "idle": {
+      "stage": 9,
+      "mode": "1p",
+      "petX": 460,
+      "petY": 285,
+      "ownerX": 500,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    },
+    "last": {
+      "stage": 9,
+      "mode": "1p",
+      "petX": 460,
+      "petY": 285,
+      "ownerX": 500,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "stage-1p",
+    "stage": 10,
+    "check": {
+      "ok": true,
+      "grounded": 16,
+      "bad": [],
+      "maxAbsSink": 0
+    },
+    "idle": {
+      "stage": 10,
+      "mode": "1p",
+      "petX": 460,
+      "petY": 285,
+      "ownerX": 500,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    },
+    "last": {
+      "stage": 10,
+      "mode": "1p",
+      "petX": 460,
+      "petY": 285,
+      "ownerX": 500,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "stage-2p",
+    "stage": 2,
+    "check": {
+      "ok": true,
+      "grounded": 17,
+      "bad": [],
+      "maxAbsSink": 0
+    },
+    "last": {
+      "stage": 2,
+      "mode": "2p",
+      "petX": 940,
+      "petY": 285,
+      "ownerX": 980,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "stage-2p",
+    "stage": 4,
+    "check": {
+      "ok": true,
+      "grounded": 17,
+      "bad": [],
+      "maxAbsSink": 0
+    },
+    "last": {
+      "stage": 4,
+      "mode": "2p",
+      "petX": 580,
+      "petY": 285,
+      "ownerX": 620,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "stage-2p",
+    "stage": 8,
+    "check": {
+      "ok": true,
+      "grounded": 17,
+      "bad": [],
+      "maxAbsSink": 0
+    },
+    "last": {
+      "stage": 8,
+      "mode": "2p",
+      "petX": 360,
+      "petY": 285,
+      "ownerX": 400,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "gif",
+    "tag": "height-step-s2",
+    "path": "docs/qa-pupu-ground-1/height-step-s2.gif",
+    "frames": 39
+  },
+  {
+    "kind": "gif-final-sample",
+    "tag": "height-step-s2",
+    "sample": {
+      "stage": 2,
+      "mode": "1p",
+      "petX": 980,
+      "petY": 285,
+      "ownerX": 1020,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "gif",
+    "tag": "pit-jump-s4",
+    "path": "docs/qa-pupu-ground-1/pit-jump-s4.gif",
+    "frames": 39
+  },
+  {
+    "kind": "gif-final-sample",
+    "tag": "pit-jump-s4",
+    "sample": {
+      "stage": 4,
+      "mode": "1p",
+      "petX": 640,
+      "petY": 285,
+      "ownerX": 680,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "gif",
+    "tag": "height-step-s8",
+    "path": "docs/qa-pupu-ground-1/height-step-s8.gif",
+    "frames": 39
+  },
+  {
+    "kind": "gif-final-sample",
+    "tag": "height-step-s8",
+    "sample": {
+      "stage": 8,
+      "mode": "2p",
+      "petX": 380,
+      "petY": 285,
+      "ownerX": 420,
+      "ownerY": 285,
+      "top": 285,
+      "sink": 0,
+      "jumping": false,
+      "stuckMs": 0,
+      "teleporting": false,
+      "allowG": false,
+      "terrain": true,
+      "anim": null
+    }
+  },
+  {
+    "kind": "teleport",
+    "teleport": {
+      "teleporting": true,
+      "alpha": 0.85,
+      "dx": 400,
+      "petY": 285,
+      "boyY": 285
+    }
+  }
+]

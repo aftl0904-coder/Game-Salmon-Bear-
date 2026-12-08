@@ -174,6 +174,7 @@ import { Stage2World } from './stage2World'
 import {
   setTerrain,
   groundTopBelow,
+  landingTopAt,
   pitDeathY,
   supportTopAt,
   terrainEnabled,
@@ -183,6 +184,7 @@ import {
   terrainSolids,
   type Solid,
 } from './engine/terrain'
+import { bindFootBody } from './footBody'
 import { groundVisualSpans } from './engine/terrainVisual'
 import {
   WORLD_W,
@@ -555,6 +557,23 @@ export class GameScene extends Phaser.Scene {
   private kenPropRead = false
   private leonFlashed = false
   private petJetting = false
+  /** pupu-ground-1: real jump / fall while following terrain. */
+  private petJumping = false
+  private petJumpHoldMs = 0
+  private petPrevFeetY = 0
+  private petStuckMs = 0
+  private petTeleporting = false
+  private readonly petFootHalfW = 8
+  /** Kinematic hop (friendWalk-style) — clears arcade ground collider fights. */
+  private petLeap: {
+    x0: number
+    y0: number
+    x1: number
+    y1: number
+    dur: number
+    arc: number
+    t: number
+  } | null = null
   private scorePts = 0
   private killBonus = 0
   private deaths = 0
@@ -773,6 +792,12 @@ export class GameScene extends Phaser.Scene {
     this.kenPropRead = false
     this.leonFlashed = false
     this.petJetting = false
+    this.petJumping = false
+    this.petJumpHoldMs = 0
+    this.petPrevFeetY = 0
+    this.petStuckMs = 0
+    this.petTeleporting = false
+    this.petLeap = null
     this.scorePts = 0
     this.killBonus = 0
     this.deaths = 0
@@ -2259,7 +2284,7 @@ export class GameScene extends Phaser.Scene {
       pet.setScale(this.petScaleForGirl(g))
       if (petAnimated) pet.anims.play('pupu-tackle')
       const frontX = g.x + g.facing * 52
-      const frontY = laneY(g.lane)
+      const frontY = this.petGroundY(frontX, g.y)
       this.tweens.add({
         targets: pet,
         x: frontX,
@@ -2984,25 +3009,144 @@ export class GameScene extends Phaser.Scene {
     return this.girlHero()
   }
 
-  /** 噗噗：跟住 petOwner（2P／1P 琪寶寶／1P 倫寶）。 */
+  /** Feet Y under the pet (nearest solid top), else lane floor. */
+  private petGroundY(x: number, feetY: number): number {
+    if (terrainEnabled()) {
+      const top =
+        supportTopAt(x, feetY, this.petFootHalfW, 12) ??
+        groundTopBelow(x, feetY + 2, this.petFootHalfW)
+      if (top !== null) return top
+    }
+    return laneY(0)
+  }
+
+  /**
+   * Hop onto the next footing in `dir` (tall step / pit). Uses a kinematic arc so
+   * Arcade ground colliders cannot cancel the takeoff.
+   */
+  private startPetJump(
+    pet: Phaser.Physics.Arcade.Sprite,
+    body: Phaser.Physics.Arcade.Body,
+    dir: number = 0,
+  ) {
+    if (this.petJumping || this.petLeap) return
+    const d = dir || 1
+    const half = this.petFootHalfW
+    // Find landing beyond the pit / step.
+    let toX = pet.x + d * 56
+    const lead = pet.x + d * (half + 4)
+    if (terrainEnabled()) {
+      const pit = terrainPits().find((q) => lead >= q.x0 - 4 && lead <= q.x1 + 4)
+      if (pit) toX = d > 0 ? pit.x1 + half + 6 : pit.x0 - half - 6
+      else {
+        const wall = terrainSolids().find(
+          (q) => !q.oneWay && q.kind === 'step' && Math.abs((d > 0 ? q.x0 : q.x1) - lead) < 18,
+        )
+        if (wall) toX = (d > 0 ? wall.x0 : wall.x1) + d * (half + 10)
+      }
+    }
+    const landTop =
+      (terrainEnabled() ? groundTopBelow(toX, pet.y - 50, half) : null) ??
+      this.petGroundY(toX, pet.y)
+    const width = Math.abs(toX - pet.x)
+    const rise = Math.max(0, pet.y - landTop)
+    this.petLeap = {
+      x0: pet.x,
+      y0: pet.y,
+      x1: toX,
+      y1: landTop,
+      dur: Math.min(520, 280 + width * 2.2),
+      arc: 22 + width * 0.18 + rise * 0.55,
+      t: 0,
+    }
+    this.petJumping = true
+    this.petJumpHoldMs = 0
+    this.petPrevFeetY = pet.y
+    body.allowGravity = false
+    body.setGravity(0, 0)
+    body.setVelocity(0, 0)
+  }
+
+  /** Fade out → snap beside owner on solid ground → fade in (anti-stuck). */
+  private teleportPetBesideOwner(owner: Hero) {
+    const pet = this.pet
+    if (!pet || this.petTeleporting) return
+    this.petTeleporting = true
+    this.petStuckMs = 0
+    this.petJumping = false
+    this.petLeap = null
+    this.tweens.killTweensOf(pet)
+    const body = pet.body as Phaser.Physics.Arcade.Body
+    body.setVelocity(0, 0)
+    body.allowGravity = false
+    body.setGravity(0, 0)
+    this.tweens.add({
+      targets: pet,
+      alpha: 0,
+      duration: 180,
+      onComplete: () => {
+        if (!this.pet || !owner.active) {
+          this.petTeleporting = false
+          return
+        }
+        let tx = owner.x - owner.facing * PET_FOLLOW_BEHIND
+        if (this.mode === '2p' && this.girl && Math.abs(tx - this.boy.x) < 56) {
+          tx = owner.x - owner.facing * (PET_FOLLOW_BEHIND + 40)
+        }
+        const ty = this.petGroundY(tx, owner.y)
+        pet.setPosition(tx, ty)
+        body.reset(tx, ty)
+        body.updateFromGameObject()
+        body.allowGravity = false
+        body.setGravity(0, 0)
+        body.setVelocity(0, 0)
+        this.petPrevFeetY = ty
+        this.petJumping = false
+        this.petJumpHoldMs = 0
+        this.petLeap = null
+        this.tweens.add({
+          targets: pet,
+          alpha: 0.85,
+          duration: 220,
+          onComplete: () => {
+            this.petTeleporting = false
+            if (this.pet) this.pet.setAlpha(0.85)
+          },
+        })
+      },
+    })
+  }
+
+  /** 噗噗：真 physics + terrain 腳底落地；遇高位／坑自動跳；卡住 >2s 傳送。 */
   private updatePet() {
     const g = this.petOwner()
     const pet = this.pet
     if (!g || !pet) return
+    if (this.petTeleporting) return
+
+    const dt = this.game.loop.delta
+    const body = pet.body as Phaser.Physics.Arcade.Body
+    const half = this.petFootHalfW
+    const STEP_UP = 18
+
     // s9-4: after safe_wait, 噗噗 stays in the C recess until S9_CLEAR.
     if (this.petHoldX != null) {
       const holdX = this.petHoldX
-      const holdY = LANE_FLOOR_Y
+      const holdY = this.petGroundY(holdX, LANE_FLOOR_Y)
       const dx = holdX - pet.x
       const dy = holdY - pet.y
       const dist = Math.hypot(dx, dy)
       if (dist > 4) {
-        const step = Math.min(dist, (180 * this.game.loop.delta) / 1000)
+        const step = Math.min(dist, (180 * dt) / 1000)
         pet.setPosition(pet.x + (dx / dist) * step, pet.y + (dy / dist) * step)
       } else {
         pet.setPosition(holdX, holdY)
       }
-      pet.setVelocity(0, 0)
+      body.setVelocity(0, 0)
+      body.allowGravity = false
+      body.setGravity(0, 0)
+      this.petJumping = false
+      this.petLeap = null
       if (pet.texture.key === animTex('pupu') && !this.petJetting) {
         if (pet.anims.currentAnim?.key !== 'pupu-idle') pet.anims.play('pupu-idle')
       }
@@ -3012,41 +3156,203 @@ export class GameScene extends Phaser.Scene {
       pet.setDepth(actorDepth('pet', 0, pet.y))
       return
     }
+
+    // Assist tackle uses its own tween — don't fight it with follow physics.
+    if (this.petJetting) {
+      pet.setDepth(actorDepth('pet', g.lane, pet.y))
+      pet.setData('lane', g.lane)
+      return
+    }
+
     let followX = g.x - g.facing * PET_FOLLOW_BEHIND
     if (this.mode === '2p' && this.girl && Math.abs(followX - this.boy.x) < 56) {
       followX = g.x - g.facing * (PET_FOLLOW_BEHIND + 40)
     }
-    // fix-play-1: match owner Y while airborne so 噗噗 jumps pits with them (not flat-float).
-    const airborne = !!g.laneJumping || (() => {
-      const b = g.body as Phaser.Physics.Arcade.Body | undefined
-      return !!b && !b.blocked.down && !b.touching.down && Math.abs(b.velocity.y) > 8
-    })()
-    const followY = airborne ? g.y : laneY(g.lane)
+
+    const ownerAirborne =
+      !!g.laneJumping ||
+      (() => {
+        const b = g.body as Phaser.Physics.Arcade.Body | undefined
+        return !!b && !b.blocked.down && !b.touching.down && Math.abs(b.velocity.y) > 8
+      })()
+
+    const speed = Math.round(360 * 0.8)
     const dx = followX - pet.x
-    const dy = followY - pet.y
-    // −20% with cast move pack (was 260 / 360). Airborne: snap Y faster so jumps read together.
-    const speed = this.petJetting ? Math.round(260 * 0.8) : Math.round(360 * 0.8)
-    const dist = Math.hypot(dx, dy)
-    if (dist > 6) {
-      const nx = dx / dist
-      const ny = dy / dist
-      const step = Math.min(dist, ((airborne ? speed * 1.35 : speed) * this.game.loop.delta) / 1000)
-      // Prefer locking Y to the jump arc when owner is in the air.
-      const nextY = airborne ? followY : pet.y + ny * step
-      pet.setPosition(pet.x + nx * step, nextY)
+    const dir = Math.sign(dx) || g.facing
+    let movedX = false
+    let blocked = false
+
+    // --- Airborne: kinematic hop onto next footing ---
+    if (this.petLeap) {
+      this.petJumpHoldMs += dt
+      this.petLeap.t += dt
+      const leap = this.petLeap
+      const p = Math.min(1, leap.t / leap.dur)
+      const lx = leap.x0 + (leap.x1 - leap.x0) * p
+      const ly = leap.y0 + (leap.y1 - leap.y0) * p - Math.sin(Math.PI * p) * leap.arc
+      pet.setPosition(lx, ly)
+      body.reset(lx, ly)
+      body.updateFromGameObject()
+      body.setVelocity(0, 0)
+      body.allowGravity = false
+      body.setGravity(0, 0)
+      this.petPrevFeetY = ly
+      movedX = true
+      if (p >= 1) {
+        const land = this.petGroundY(leap.x1, leap.y1)
+        pet.setPosition(leap.x1, land)
+        body.reset(leap.x1, land)
+        body.updateFromGameObject()
+        this.petLeap = null
+        this.petJumping = false
+        this.petJumpHoldMs = 0
+        this.petPrevFeetY = land
+      }
+    } else if (this.petJumping) {
+      // Fallback fall (walked off ledge) — drop onto nearest solid below.
+      this.petJumpHoldMs += dt
+      body.allowGravity = false
+      body.setGravity(0, 0)
+      const fall = Math.min(220 * (dt / 1000), 14)
+      const nextY = pet.y + fall
+      if (Math.abs(dx) > 4) {
+        const step = Math.min(Math.abs(dx), (speed * dt) / 1000)
+        pet.setX(pet.x + Math.sign(dx) * step)
+        movedX = true
+      }
+      const top =
+        (terrainEnabled()
+          ? landingTopAt(pet.x, this.petPrevFeetY || pet.y, nextY, half) ??
+            groundTopBelow(pet.x, nextY - 2, half)
+          : laneY(g.lane))
+      if (top !== null && nextY >= top) {
+        pet.setY(top)
+        body.reset(pet.x, top)
+        body.updateFromGameObject()
+        body.setVelocity(0, 0)
+        this.petJumping = false
+        this.petJumpHoldMs = 0
+        this.petPrevFeetY = top
+      } else {
+        pet.setY(nextY)
+        body.y = nextY - body.height
+        this.petPrevFeetY = nextY
+        if (pet.y > LANE_FLOOR_Y + 60) {
+          blocked = true
+          this.petStuckMs += dt * 3
+        }
+      }
+    } else if (terrainEnabled()) {
+      // --- Grounded terrain follow ---
+      const support =
+        supportTopAt(pet.x, pet.y, half, 12) ??
+        (Math.abs(pet.y - this.petGroundY(pet.x, pet.y)) < 20
+          ? groundTopBelow(pet.x, pet.y + 4, half)
+          : null)
+
+      if (support === null) {
+        // Walked off ledge → fall.
+        this.startPetJump(pet, body, dir || g.facing)
+        body.setVelocityY(Math.max(40, body.velocity.y))
+        this.petJumpHoldMs = 999
+      } else {
+        pet.setY(support)
+        body.allowGravity = false
+        body.setGravity(0, 0)
+        body.velocity.y = 0
+        body.velocity.x = 0
+        this.petPrevFeetY = support
+
+        if (Math.abs(dx) > 4) {
+          const step = Math.min(Math.abs(dx), (speed * dt) / 1000)
+          const nx = pet.x + Math.sign(dx) * step
+          const lead = nx + dir * (half + 2)
+          const rise = stepUpTop(nx, pet.y, dir, half + 2, STEP_UP)
+          const wall = wallClampX(nx, pet.y, dir, half + 2)
+          const aheadTop = supportTopAt(lead, pet.y, 1, 12)
+          const pitAhead = aheadTop === null
+          const tallStep = wall !== null && rise === null
+
+          // Auto-jump: tall obstacle ahead, or pit while owner is jumping / nearby.
+          if (tallStep || (pitAhead && (ownerAirborne || Math.abs(g.x - pet.x) < 140))) {
+            if (rise !== null) {
+              pet.setY(rise)
+              pet.setX(nx)
+              body.reset(pet.x, pet.y)
+              body.updateFromGameObject()
+              movedX = true
+            } else {
+              this.startPetJump(pet, body, dir || g.facing)
+              pet.setX(pet.x + dir * 10)
+              body.x = pet.x - body.halfWidth
+              movedX = true
+            }
+          } else if (pitAhead || (wall !== null && rise === null)) {
+            blocked = true
+          } else if (rise !== null) {
+            pet.setY(rise)
+            pet.setX(nx)
+            body.reset(pet.x, pet.y)
+            body.updateFromGameObject()
+            movedX = true
+          } else {
+            pet.setX(nx)
+            body.x = nx - body.halfWidth
+            const top = supportTopAt(pet.x, pet.y, half, 12) ?? groundTopBelow(pet.x, pet.y + 2, half)
+            if (top !== null) {
+              pet.setY(top)
+              body.y = top - body.height
+            }
+            movedX = true
+          }
+        }
+      }
+
+      // Owner jumped a pit — leap with them if still grounded nearby.
+      if (!this.petJumping && ownerAirborne && Math.abs(g.x - pet.x) < 160) {
+        const ownerLead = g.x + g.facing * 12
+        if (supportTopAt(ownerLead, g.y + 8, 1, 12) === null || Math.abs(g.y - pet.y) > 18) {
+          this.startPetJump(pet, body, Math.sign(g.x - pet.x) || g.facing)
+        }
+      }
     } else {
-      pet.setPosition(followX, followY)
+      // Flat-lane stages: stick to lane floor; mirror owner Y when airborne.
+      const followY = ownerAirborne ? g.y : laneY(g.lane)
+      if (Math.abs(dx) > 4) {
+        const step = Math.min(Math.abs(dx), ((ownerAirborne ? speed * 1.35 : speed) * dt) / 1000)
+        pet.setX(pet.x + Math.sign(dx) * step)
+        movedX = true
+      } else {
+        pet.setX(followX)
+      }
+      pet.setY(followY)
+      body.setVelocity(0, 0)
+      body.allowGravity = false
+      body.setGravity(0, 0)
     }
-    pet.setVelocity(0, 0)
-    if (pet.texture.key === animTex('pupu') && !this.petJetting) {
-      const want = airborne ? 'pupu-jump' : dist > 6 ? 'pupu-walk' : 'pupu-idle'
-      const animKey = this.anims.exists(want) ? want : dist > 6 || airborne ? 'pupu-walk' : 'pupu-idle'
+
+    // Stuck > 2s → fade + reappear beside owner.
+    const gapX = Math.abs(followX - pet.x)
+    const wantY = terrainEnabled() ? this.petGroundY(followX, g.y) : ownerAirborne ? g.y : laneY(g.lane)
+    const gapY = Math.abs(wantY - pet.y)
+    const cantFollow = blocked || gapX > 72 || (gapY > 48 && !this.petJumping && !ownerAirborne)
+    if (cantFollow) this.petStuckMs += dt
+    else this.petStuckMs = Math.max(0, this.petStuckMs - dt * 2)
+    if (this.petStuckMs >= 2000) {
+      this.teleportPetBesideOwner(g)
+      return
+    }
+
+    const moving = movedX || Math.abs(dx) > 6 || this.petJumping
+    if (pet.texture.key === animTex('pupu')) {
+      const want = this.petJumping || ownerAirborne ? 'pupu-jump' : moving ? 'pupu-walk' : 'pupu-idle'
+      const animKey = this.anims.exists(want) ? want : moving || this.petJumping ? 'pupu-walk' : 'pupu-idle'
       if (pet.anims.currentAnim?.key !== animKey) pet.anims.play(animKey)
     }
     pet.setFlipX(g.facing < 0)
-    if (!this.petJetting) pet.setScale(this.petScaleForGirl(g))
+    pet.setScale(this.petScaleForGirl(g))
     pet.setAngle(0)
-    pet.setAlpha(this.petJetting ? 1 : 0.85)
+    if (!this.petTeleporting) pet.setAlpha(0.85)
     pet.setVisible(true)
     pet.setActive(true)
     pet.setDepth(actorDepth('pet', g.lane, pet.y))
@@ -6638,17 +6944,28 @@ export class GameScene extends Phaser.Scene {
     if (puffAway()) return
     const petStartX = owner.x - PET_FOLLOW_BEHIND
     const petAnim = hasAnimSet(this, 'pupu')
-    this.pet = this.physics.add.sprite(petStartX, owner.y, petAnim ? animTex('pupu') : 'art-bear')
+    const feetY = this.petGroundY(petStartX, owner.y)
+    this.pet = this.physics.add.sprite(petStartX, feetY, petAnim ? animTex('pupu') : 'art-bear')
     if (petAnim) this.pet.anims.play('pupu-idle')
     this.pet.setOrigin(0.5, 1)
     enableActorSprite(this.pet)
+    bindFootBody(this.pet, { bodyW: 20, bodyH: 22 })
     this.pet
       .setScale(this.petScaleForGirl(owner))
       .setAlpha(0.85)
-      .setDepth(actorDepth('pet', lane, owner.y))
+      .setDepth(actorDepth('pet', lane, feetY))
       .setVisible(true)
     this.pet.setCollideWorldBounds(false)
-    ;(this.pet.body as Phaser.Physics.Arcade.Body).allowGravity = false
+    const body = this.pet.body as Phaser.Physics.Arcade.Body
+    body.allowGravity = false
+    body.setGravity(0, 0)
+    body.setVelocity(0, 0)
+    this.petJumping = false
+    this.petJumpHoldMs = 0
+    this.petPrevFeetY = feetY
+    this.petStuckMs = 0
+    this.petTeleporting = false
+    this.petLeap = null
     this.pet.setData('lane', lane)
     this.entities.add(this.pet, 'pet')
     this.petShadow = addGroundShadow(this, this.pet, (t) => this.groundYFor(t), 0.85)
@@ -6694,6 +7011,7 @@ export class GameScene extends Phaser.Scene {
     this.physics.add.collider(this.boy, this.ground)
     if (this.girl) this.physics.add.collider(this.girl, this.ground)
     this.physics.add.collider(this.enemies, this.ground)
+    if (this.pet) this.physics.add.collider(this.pet, this.ground)
     // No solidsLayer colliders — platforms removed (lane combat, not platformer).
 
     this.physics.add.overlap(this.shots, this.pots, (shot, pot) => {
