@@ -332,16 +332,16 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
     demoHint: 'mash',
   },
   'stall-flag': {
-    howTo: '跟指令舉紅或藍旗',
+    howTo: '跟住裁判口令做，時間條縮完前要做啱。',
     controls: [
-      { action: '紅旗', keys: ['A', '←'], pad: ['←'], touch: '←' },
-      { action: '藍旗', keys: ['D', '→'], pad: ['→'], touch: '→' },
+      { action: '紅旗舉／放', keys: ['W/↑', 'S/↓'], pad: ['十字↑', '十字↓'], touch: '紅▲▼' },
+      { action: '藍旗舉／放', keys: ['I', 'K'], pad: ['Y', 'A'], touch: '藍▲▼' },
     ],
     controls2p: [
-      { action: '紅旗', keys: ['←'], pad: ['←'], touch: '←' },
-      { action: '藍旗', keys: ['→'], pad: ['→'], touch: '→' },
+      { action: '1P 紅／藍', keys: ['W/S', 'I/K'], pad: ['P1十字', 'P1 Y/A'], touch: '左紅右藍' },
+      { action: '2P 紅／藍', keys: ['↑/↓', 'O/L'], pad: ['P2十字', 'P2 Y/A'], touch: '左紅右藍' },
     ],
-    demoHint: 'left',
+    demoHint: 'up',
   },
   'transit-bike-climb': {
     howTo: '連撳踩單車上斜',

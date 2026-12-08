@@ -4,7 +4,7 @@ import { GAME_H, GAME_W } from './engine/constants'
 import { FONT_UI } from './ui/fonts'
 import { TouchInput, isPhonePlay, type TouchBtn } from './touchInput'
 
-export type PadLayout = 'lr' | 'ud' | 'dir4' | 'confirm' | 'lr-confirm' | 'dir4-confirm' | 'mash'
+export type PadLayout = 'lr' | 'ud' | 'dir4' | 'confirm' | 'lr-confirm' | 'dir4-confirm' | 'mash' | 'none'
 
 type Spec = { btn: TouchBtn; x: number; y: number; label: string; w?: number; h?: number }
 
@@ -83,6 +83,8 @@ export function mountMinigamePads(
   }
 
   switch (layout) {
+    case 'none':
+      break
     case 'lr':
       leftRight()
       break
@@ -130,6 +132,7 @@ export function padLayoutFor(id: string): PadLayout {
     case 'timing':
       return 'mash'
     case 'flag':
+      return 'none'
     case 'lantern':
     case 'goldfish':
     case 'recipe':

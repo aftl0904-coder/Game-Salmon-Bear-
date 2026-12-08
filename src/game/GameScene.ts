@@ -6509,13 +6509,18 @@ export class GameScene extends Phaser.Scene {
               ? [
                   {
                     title: `${st.keeper}：舉旗大賽`,
-                    lines: ['聽指令舉紅旗／藍旗，', '←／A＝紅　→／D＝藍（觸控左右半）。'],
-                    tip: '「唔好舉」＝陷阱，乜都唔好撳；已經啱就唔好郁。',
+                    lines: [
+                      '紅旗＝左手、藍旗＝右手。',
+                      '電腦：紅 W／↑ 舉、S／↓ 放；藍 I 舉、K 放。',
+                      '手掣：十字上下＝紅旗；Y／A＝藍旗舉／放。',
+                      '手機：左下紅 ▲▼、右下藍 ▲▼。',
+                    ],
+                    tip: '跟住裁判口令做，時間條縮完前要做啱。',
                   },
                   {
-                    title: '一共十輪',
-                    lines: ['愈後面時間愈短。', '啱 +1、錯／過時 −1。'],
-                    tip: '噗噗只係觀眾，唔好跟錯佢！',
+                    title: '假口令',
+                    lines: ['聽到「唔好郁」就維持原狀，', '唔好亂舉亂放。'],
+                    tip: '愈後面時間愈短：1200→900→700ms。',
                   },
                 ]
               : st.game === 'memory'
@@ -6583,7 +6588,9 @@ export class GameScene extends Phaser.Scene {
                   { title: '三段：3／4／5 位', lines: ['提示 2／1／0 次。', '略過當銅級。'], tip: '第8–10關唔用顏色字。' },
                 ]
               : pages
-    const choice = await showTutorial(this, `stall-${st.game}`, pagesFinal)
+    // flag-redo: flagRace 自帶圖解＋「開始」閘；唔再叠多一層 party tutorial
+    const choice =
+      st.game === 'flag' ? ('play' as const) : await showTutorial(this, `stall-${st.game}`, pagesFinal)
     if (this.ended || !this.scene.isActive()) return
     const after = (coins: number, pts: number, split?: { boy: number; girl: number }) => {
       if (this.storyIntro === activeGate) this.storyIntro = null
