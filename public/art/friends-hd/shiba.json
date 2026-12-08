@@ -1,0 +1,36 @@
+{
+  "frameWidth": 344,
+  "frameHeight": 368,
+  "columns": 4,
+  "anims": {
+    "caged-idle": {
+      "start": 0,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "cheer": {
+      "start": 1,
+      "count": 1,
+      "fps": 1,
+      "loop": false
+    },
+    "wave": {
+      "start": 2,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "sit": {
+      "start": 3,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "sourceOriginal": "/art/friends/shiba.png",
+  "sourceCanvas4x": "The original source canvas is 68 × 68 px; four times that canvas is 272 × 272 px. The final 344 × 368 px cells add transparent layout space for the cage, ears, tail and raised paw. The independent 1920 × 1920 AI renders were scaled with nearest-neighbor to 344 × 344 for the caged frame and 272 × 272 for the other frames, then positioned in equal cells. This is artwork source sizing, not a claim about game runtime resolution.",
+  "note": "Four poses are AI redraws; one pose underwent one targeted AI revision. Not integrated into the game.",
+  "sheet": "/art/friends-hd/shiba.png",
+  "handoff": "Single still frame per pose, for art handoff only; not connected to runtime."
+}
