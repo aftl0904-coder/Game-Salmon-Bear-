@@ -6,7 +6,9 @@ import { pickTarget, type HeroRef } from '../enemyAi'
 import { actorDepth } from '../engine/depth'
 import { bossHitDamage } from '../engine/bossDamage'
 import { isActorFrozen } from '../fx'
-import { animTex, hasAnimSet } from '../heroAnims'
+import { animTex, hasAnimSet, type AnimSetId } from '../heroAnims'
+import { hasStage7Anim, stage7AnimTex } from '../stage7Art'
+import { applyC2SheetDisplayScale, S7_SHEET_DISPLAY_SCALE } from '../c2EnemyScale'
 
 /**
  * 第二大陸・購物中心 cast.
@@ -277,6 +279,9 @@ export class SecurityDirector extends AnimEnemy {
   private lastHitAt = 0
   private dh: DirectorHooks
 
+  /** art-wire-2: trainer uses s7trainer sheet; mall director still tinted triboss. */
+  private readonly trainerArt: boolean
+
   constructor(scene: Phaser.Scene, x: number, arenaX0: number, arenaX1: number, dh: DirectorHooks) {
     super(scene, x, dh.floorY(), 'triboss', { floorY: dh.floorY }, 'idle')
     this.species = dh.trainer ? 'trainer' : 'securitydirector'
@@ -287,6 +292,17 @@ export class SecurityDirector extends AnimEnemy {
     this.hurtMs = 160
     this.arenaX0 = arenaX0
     this.arenaX1 = arenaX1
+    this.trainerArt = !!(dh.trainer && hasStage7Anim(scene, 's7trainer'))
+    if (this.trainerArt) {
+      this.set = 's7trainer' as AnimSetId
+      this.setTexture(stage7AnimTex('s7trainer'), 0)
+      this.setOrigin(0.5, 1)
+      this.clearTint()
+      ;(this as unknown as { animName: string }).animName = ''
+      this.anim('idle')
+      applyC2SheetDisplayScale(this, 44, 56, S7_SHEET_DISPLAY_SCALE, 8)
+      return
+    }
     this.setTint(dh.trainer ? 0xc98c70 : UNIFORM_TINT)
     const body = this.body as Phaser.Physics.Arcade.Body
     body.setSize(44, 56)
@@ -294,7 +310,7 @@ export class SecurityDirector extends AnimEnemy {
   }
 
   protected override defaultTint() {
-    return UNIFORM_TINT
+    return this.trainerArt ? 0xffffff : UNIFORM_TINT
   }
 
   canHurtPlayer() {
@@ -332,7 +348,8 @@ export class SecurityDirector extends AnimEnemy {
     this.act = a
     this.t = 0
     this.fired = 0
-    this.setTint(this.dh.trainer ? 0xc98c70 : UNIFORM_TINT)
+    if (this.trainerArt) this.clearTint()
+    else this.setTint(this.dh.trainer ? 0xc98c70 : UNIFORM_TINT)
     this.setVelocity(0, 0)
     this.anim(ANIM[a])
   }

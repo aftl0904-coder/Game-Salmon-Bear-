@@ -55,7 +55,7 @@ export class BuildingGuard extends AnimEnemy {
     this.hp = this.maxHp = GUARD_HP
     this.hurtMs = 200
     this.realArt = bindStage910Sheet(this, 's10buildingguard', 'walk')
-    if (this.realArt) applyC2SheetDisplayScale(this, 36, 56)
+    if (this.realArt) applyC2SheetDisplayScale(this, 36, 56, undefined, 7)
     else this.bodyBox(28, 44)
     if (!this.realArt) {
       this.setTint(TINT_GUARD)
