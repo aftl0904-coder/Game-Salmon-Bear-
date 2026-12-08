@@ -1,0 +1,226 @@
+{
+  "log": [
+    {
+      "kind": "tutorial",
+      "id": "gacha",
+      "size": 142396,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/gacha-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "stall-flag",
+      "size": 140485,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/stall-flag-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "transit-bike-climb",
+      "size": 139276,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/transit-bike-climb-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "stall-pour",
+      "size": 141387,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/stall-pour-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "transit-umbrella",
+      "size": 134643,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/transit-umbrella-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "stall-lantern",
+      "size": 142630,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/stall-lantern-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "transit-kite",
+      "size": 133118,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/transit-kite-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "stall-tilt",
+      "size": 137486,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/stall-tilt-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "transit-ferry",
+      "size": 141092,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/transit-ferry-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "stall-sashimi",
+      "size": 136655,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/stall-sashimi-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "transit-memory-pics",
+      "size": 140589,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/transit-memory-pics-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "stall-goldfish",
+      "size": 139260,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/stall-goldfish-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "bike-cage-chase",
+      "size": 142073,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/bike-cage-chase-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "stall-memory",
+      "size": 140275,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/stall-memory-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "transit-stealth",
+      "size": 138146,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/transit-stealth-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "stall-recipe",
+      "size": 137926,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/stall-recipe-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "transit-coffee-tray",
+      "size": 135078,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/transit-coffee-tray-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "claw",
+      "size": 139668,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/claw-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "transit-photo",
+      "size": 137522,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/transit-photo-mobile.png"
+    },
+    {
+      "kind": "tutorial",
+      "id": "stall-shake",
+      "size": 138418,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/tutorials/stall-shake-mobile.png"
+    },
+    {
+      "kind": "art",
+      "id": "bike-climb",
+      "size": 555123,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/art/bike-climb-mobile.png"
+    },
+    {
+      "kind": "art",
+      "id": "bike-climb",
+      "ok": true,
+      "size": 555123
+    },
+    {
+      "kind": "art",
+      "id": "pour",
+      "size": 550132,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/art/pour-mobile.png"
+    },
+    {
+      "kind": "art",
+      "id": "pour",
+      "ok": true,
+      "size": 550132
+    },
+    {
+      "kind": "art",
+      "id": "flag",
+      "size": 564933,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/art/flag-mobile.png"
+    },
+    {
+      "kind": "art",
+      "id": "flag",
+      "ok": true,
+      "size": 564933
+    },
+    {
+      "kind": "art-desktop",
+      "id": "bike-climb",
+      "size": 318526,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/art/bike-climb-desktop.png"
+    },
+    {
+      "kind": "art-desktop",
+      "id": "pour",
+      "size": 305782,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/art/pour-desktop.png"
+    },
+    {
+      "kind": "art-desktop",
+      "id": "flag",
+      "size": 316393,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/art/flag-desktop.png"
+    },
+    {
+      "kind": "queen",
+      "id": "phase1-hover",
+      "size": 510268,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/queen/phase1-hover.png"
+    },
+    {
+      "kind": "queen",
+      "id": "phase2-half",
+      "size": 509130,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/queen/phase2-half.png"
+    },
+    {
+      "kind": "queen",
+      "id": "phase3-low",
+      "size": 509561,
+      "ok": true,
+      "file": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2/queen/phase3-low.png"
+    }
+  ],
+  "out": "/tmp/Game-Salmon-Bear-/docs/qa-fix-play-2"
+}

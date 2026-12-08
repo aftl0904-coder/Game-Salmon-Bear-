@@ -170,12 +170,16 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, TRANSIT_META['bike-climb'].name)
   const coop = twoP(scene)
   ui.hint.setText(coop ? '兩架並排，左右交替踩' : isTouchDevice() ? '左右半邊交替踩' : '←→ 交替踩，平衡條唔好跌')
-  // fix-play-2：補單車／紀念章圖（路仍用 Graphics 斜坡）。
+  // fix-play-2：補單車／紀念章圖（路用 Graphics 斜坡；PNG 有 cache 先叠）。
   ensureMgTex(scene, 'mg-bike-road', '/art/bike/road.png')
   ensureMgTex(scene, 'mg-medal-bike', '/art/minigames/medal-bike-climb.png')
   const g = scene.add.graphics()
-  const road = scene.add.image(GAME_W / 2, GAME_H - 70, 'mg-bike-road').setDisplaySize(GAME_W - 40, 48).setAlpha(0.55)
-  const medalBadge = scene.add.image(GAME_W - 52, 86, 'mg-medal-bike').setDisplaySize(36, 36).setAlpha(0.9)
+  const road = scene.textures.exists('mg-bike-road')
+    ? scene.add.image(GAME_W / 2, GAME_H - 70, 'mg-bike-road').setDisplaySize(GAME_W - 40, 48).setAlpha(0.55)
+    : scene.add.rectangle(GAME_W / 2, GAME_H - 70, GAME_W - 40, 48, 0x5a5040, 0.55)
+  const medalBadge = scene.textures.exists('mg-medal-bike')
+    ? scene.add.image(GAME_W - 52, 86, 'mg-medal-bike').setDisplaySize(36, 36).setAlpha(0.9)
+    : scene.add.circle(GAME_W - 52, 86, 16, 0xc8902a, 0.9)
   const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   const bikeSprs: Phaser.GameObjects.Container[] = []
   ui.root.add([road, g, medalBadge, label])
@@ -196,18 +200,47 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   let bikeX = [GAME_W / 2 - (coop ? 70 : 0), GAME_W / 2 + (coop ? 70 : 0)]
   let activeBike = 0
 
-  const mkBike = (tint: number) => {
+  /** art-props-1 style: three heroes on bikes (not circle blobs). tint = jersey. */
+  const mkBike = (tint: number, withPupu: boolean) => {
     const c = scene.add.container(0, 0)
-    const body = scene.add.circle(0, 0, 16, tint, 1)
-    const pupu = scene.add.circle(0, -20, 7, 0xffe08a, 1)
-    const w1 = scene.add.circle(-12, 12, 9).setStrokeStyle(3, 0xc8c8d0)
-    const w2 = scene.add.circle(12, 12, 9).setStrokeStyle(3, 0xc8c8d0)
-    c.add([body, pupu, w1, w2])
+    const gBike = scene.add.graphics()
+    // wheels
+    gBike.lineStyle(3, 0x2a2218, 1)
+    gBike.strokeCircle(-16, 14, 11)
+    gBike.strokeCircle(16, 14, 11)
+    gBike.lineStyle(2, 0xc8c8d0, 1)
+    gBike.strokeCircle(-16, 14, 7)
+    gBike.strokeCircle(16, 14, 7)
+    // frame
+    gBike.lineStyle(3, 0x1a1210, 1)
+    gBike.lineBetween(-16, 14, 0, 0)
+    gBike.lineBetween(0, 0, 16, 14)
+    gBike.lineBetween(-8, 4, 10, 4)
+    gBike.lineBetween(0, 0, 0, -10)
+    // seat + handle
+    gBike.fillStyle(0x3a2a20, 1).fillRect(-6, -4, 12, 4)
+    gBike.lineStyle(3, 0x2a2218, 1).lineBetween(14, 6, 18, -6)
+    // rider body
+    gBike.fillStyle(tint, 1).fillRoundedRect(-10, -28, 20, 24, 4)
+    gBike.fillStyle(0xffe0b8, 1).fillCircle(0, -36, 9)
+    gBike.fillStyle(0x2a1810, 1).fillCircle(-3, -37, 1.5).fillCircle(3, -37, 1.5)
+    // legs pedaling
+    gBike.fillStyle(0x3a4050, 1).fillRect(-8, -6, 6, 16).fillRect(2, -6, 6, 16)
+    c.add(gBike)
+    if (withPupu) {
+      // 噗噗 in rear basket
+      const basket = scene.add.graphics()
+      basket.fillStyle(0x6a4a28, 1).fillRoundedRect(-28, -8, 16, 12, 2)
+      basket.fillStyle(0xffe08a, 1).fillCircle(-20, -14, 7)
+      basket.fillStyle(0xffb040, 1).fillEllipse(-20, -10, 8, 4)
+      basket.fillStyle(0x2a1810, 1).fillCircle(-22, -15, 1.2).fillCircle(-18, -15, 1.2)
+      c.add(basket)
+    }
     ui.root.add(c)
     return c
   }
-  bikeSprs.push(mkBike(0x4a90d0))
-  if (coop) bikeSprs.push(mkBike(0xe080a0))
+  bikeSprs.push(mkBike(0x4a90d0, true)) // 倫寶 + 噗噗
+  if (coop) bikeSprs.push(mkBike(0xe080a0, false)) // 琪寶寶
 
   const draw = () => {
     g.clear()

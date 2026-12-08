@@ -14,6 +14,14 @@ import {
   type MiniGrade,
   type MiniKind,
 } from './minigameFramework'
+import {
+  briefFromPages,
+  showPartyTutorial,
+  TUTORIAL_CONTROLS,
+  type Page,
+} from './minigameTutorial'
+
+export type { Page }
 
 /**
  * Little phone-feel minigames shown as overlays (they never block the story: each has a
@@ -44,120 +52,51 @@ function ensureMgTex(scene: Phaser.Scene, key: string, url: string) {
   scene.load.start()
 }
 
+/** Prefer real texture when already cached; otherwise hide until load completes (no green missing box). */
+function mgSprite(
+  scene: Phaser.Scene,
+  key: string,
+  url: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): Phaser.GameObjects.Image {
+  ensureMgTex(scene, key, url)
+  if (!scene.textures.exists('__mg_blank')) {
+    const g = scene.make.graphics({ x: 0, y: 0 }, false)
+    g.fillStyle(0x000000, 0).fillRect(0, 0, 2, 2)
+    g.generateTexture('__mg_blank', 2, 2)
+    g.destroy()
+  }
+  const ready = scene.textures.exists(key)
+  const img = scene.add.image(x, y, ready ? key : '__mg_blank').setDisplaySize(w, h)
+  if (!ready) {
+    img.setVisible(false)
+    const onDone = () => {
+      if (!img.active) return
+      if (scene.textures.exists(key)) {
+        img.setTexture(key).setDisplaySize(w, h).setVisible(true)
+      }
+    }
+    scene.load.once(`filecomplete-image-${key}`, onDone)
+    scene.load.once(Phaser.Loader.Events.COMPLETE, onDone)
+  }
+  return img
+}
+
 /**
- * 1–3 pages of "how to play" before a minigame (Alan, 2026-10-27). Shown in full the first
- * time, then as a one-line reminder. Start skips the whole minigame for the base reward.
+ * Party-style pre-start tutorial (fix-play-2). Device-matched glyphs, auto demo,
+ * Start／略過. Legacy Page[] call sites keep working via briefFromPages.
  */
-const SEEN_KEY = 'sake-kuma-mg-seen-v1'
-
-function seen(id: string): boolean {
-  try {
-    return !!JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}')[id]
-  } catch {
-    return false
-  }
-}
-function markSeen(id: string) {
-  try {
-    const o = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}')
-    o[id] = true
-    localStorage.setItem(SEEN_KEY, JSON.stringify(o))
-  } catch {
-    /* private mode — the pages just show again */
-  }
-}
-
-export type Page = { title: string; lines: string[]; tip?: string }
-
-/** Resolves 'play' to start, or 'skip' when the player opts out (base reward only). */
 export function showTutorial(scene: Phaser.Scene, id: string, pages: Page[]): Promise<'play' | 'skip'> {
-  const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 270)
-  root.add(scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.9).setOrigin(0).setInteractive())
-  const g = scene.add.graphics()
-  g.fillStyle(0xc8902a, 1).fillRect(40, 60, GAME_W - 80, GAME_H - 130)
-  g.fillStyle(0x1a1210, 0.98).fillRect(43, 63, GAME_W - 86, GAME_H - 136)
-  root.add(g)
-  const short = seen(id)
-  const list = short ? pages.slice(0, 1) : pages
-  let i = 0
-  const title = scene.add
-    .text(GAME_W / 2, 92, '', { fontFamily: FONT_UI, fontSize: '17px', color: '#ffd76a', stroke: '#2a1408', strokeThickness: 4 })
-    .setOrigin(0.5)
-  const body = scene.add
-    .text(GAME_W / 2, 132, '', { fontFamily: FONT_UI, fontSize: '14px', color: '#fff6e0', align: 'center', lineSpacing: 9, wordWrap: { width: GAME_W - 130 } })
-    .setOrigin(0.5, 0)
-  const tip = scene.add
-    .text(GAME_W / 2, GAME_H - 104, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#8ad0ff', align: 'center', wordWrap: { width: GAME_W - 130 } })
-    .setOrigin(0.5, 0)
-  const nav = scene.add
-    .text(GAME_W / 2, GAME_H - 48, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#f0dcb0' })
-    .setOrigin(0.5)
-  const pageNo = scene.add.text(GAME_W - 56, 92, '', { fontFamily: FONT_UI, fontSize: '11px', color: '#c8b090' }).setOrigin(1, 0.5)
-  root.add([title, body, tip, nav, pageNo])
-
-  return new Promise<'play' | 'skip'>((resolve) => {
-    let gone = false
-    const end = (r: 'play' | 'skip') => {
-      if (gone) return
-      gone = true
-      markSeen(id)
-      scene.events.off('update', tick)
-      scene.input.keyboard?.off('keydown', onKey)
-      scene.input.off('pointerdown', onTap)
-      root.destroy(true)
-      resolve(r)
-    }
-    const draw = () => {
-      const p = list[i]!
-      title.setText(p.title)
-      body.setText(p.lines.join('\n'))
-      tip.setText(p.tip ?? '')
-      pageNo.setText(list.length > 1 ? `${i + 1}／${list.length}` : '')
-      nav.setText(i < list.length - 1 ? '撳一下 ▶ 下一頁　　Start＝跳過唔玩' : '撳一下 ▶ 開始　　Start＝跳過唔玩')
-    }
-    const next = () => {
-      if (i < list.length - 1) {
-        i++
-        SFX.blip(620)
-        draw()
-      } else end('play')
-    }
-    const onTap = () => next()
-    const onKey = (e: KeyboardEvent) => {
-      if (['Enter', 'Escape'].includes(e.code) || e.code === 'Enter') end('skip')
-      else next()
-    }
-    const tick = () => {
-      if (gone) return
-      if (TouchInput.justPressed('start') || TouchInput.justPressed('menu')) end('skip')
-      else if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump')) next()
-    }
-    scene.input.on('pointerdown', onTap)
-    scene.input.keyboard?.on('keydown', onKey)
-    scene.events.on('update', tick)
-    // Skip control — top-left, large hit target, clear of phone pads (fix-play-1).
-    const skipBg = scene.add
-      .rectangle(64, 32, 100, 36, 0x2a1a10, 0.95)
-      .setStrokeStyle(2, 0xc8902a)
-      .setDepth(DEPTH.UI + 500)
-      .setInteractive({ useHandCursor: true })
-    const skipBtn = scene.add
-      .text(64, 32, '跳過 ▶▶', {
-        fontFamily: FONT_UI,
-        fontSize: '13px',
-        color: '#e0b86a',
-      })
-      .setOrigin(0.5)
-      .setDepth(DEPTH.UI + 501)
-    const doSkip = (_p: Phaser.Input.Pointer, _x: number, _y: number, ev?: Phaser.Types.Input.EventData) => {
-      ev?.stopPropagation?.()
-      end('skip')
-    }
-    skipBg.on('pointerdown', doSkip)
-    skipBtn.setInteractive({ useHandCursor: true }).on('pointerdown', doSkip)
-    root.add([skipBg, skipBtn])
-    draw()
-  })
+  const extras = TUTORIAL_CONTROLS[id] ?? {}
+  const brief = briefFromPages(id, pages, extras)
+  if (extras.howTo) brief.howTo = extras.howTo
+  if (extras.controls) brief.controls = extras.controls
+  if (extras.controls2p) brief.controls2p = extras.controls2p
+  if (extras.demoHint) brief.demoHint = extras.demoHint
+  return showPartyTutorial(scene, brief)
 }
 
 const anyPress = () =>
@@ -446,24 +385,29 @@ export function pourGame(
 ): Mini<RoundResult> {
   const ui = frame(scene, opts?.title ?? '夾餅叔叔：倒啱啱滿')
   const touch = isTouchDevice()
-  ui.hint.setText(touch ? '撳住畫面倒漿，啱啱滿就放手' : '撳住 攻擊鍵／空白鍵 倒漿，啱啱滿就放手')
+  ui.hint.setText(touch ? '撳住「連撳／確定」倒漿，到線放手' : '撳住攻擊鍵／空白鍵倒漿，到線放手')
   const cx = GAME_W / 2
   const cy = GAME_H / 2 + 28
   const W = 150
   const H = 54
   const liquid = opts?.liquid ?? 0xe8c060
-  // fix-play-2：接 ART-REQUEST-07 倒漿道具（waffle-iron / batter-jug）。
-  ensureMgTex(scene, 'mg-waffle-iron', '/art/minigames/waffle-iron.png')
-  ensureMgTex(scene, 'mg-batter-jug', '/art/minigames/batter-jug.png')
-  ensureMgTex(scene, 'mg-waffle-done', '/art/minigames/waffle-done.png')
-  ensureMgTex(scene, 'mg-medal-pour', '/art/minigames/medal-pour.png')
+  // fix-play-2：art-props 程式畫法為主；有 cache 先叠真 PNG（避免缺圖綠格）。
   const g = scene.add.graphics()
-  const iron = scene.add.image(cx, cy + 8, 'mg-waffle-iron').setDisplaySize(200, 110).setAlpha(0.95)
-  const jugSpr = scene.add.image(cx + 70, cy - 70, 'mg-batter-jug').setDisplaySize(56, 56).setAngle(-25)
-  const doneSpr = scene.add.image(cx, cy + 8, 'mg-waffle-done').setDisplaySize(72, 72).setVisible(false).setAlpha(0.9)
-  const medalBadge = scene.add.image(GAME_W - 52, 86, 'mg-medal-pour').setDisplaySize(36, 36).setAlpha(0.9)
+  const iron = mgSprite(scene, 'mg-waffle-iron', '/art/minigames/waffle-iron.png', cx, cy + 8, 200, 110).setAlpha(0.95)
+  const jugSpr = mgSprite(scene, 'mg-batter-jug', '/art/minigames/batter-jug.png', cx + 70, cy - 70, 56, 56).setAngle(-25)
+  const doneSpr = mgSprite(scene, 'mg-waffle-done', '/art/minigames/waffle-done.png', cx, cy + 8, 72, 72).setVisible(false).setAlpha(0.9)
+  const medalBadge = mgSprite(scene, 'mg-medal-pour', '/art/minigames/medal-pour.png', GAME_W - 52, 86, 36, 36).setAlpha(0.9)
   const label = scene.add.text(cx, cy - 92, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  ui.root.add([iron, g, jugSpr, doneSpr, medalBadge, label])
+  const lineHint = scene.add
+    .text(cx + W / 2 + 8, cy - H / 2 + 4, '◀ 倒到呢條線', {
+      fontFamily: FONT_UI,
+      fontSize: '12px',
+      color: '#80ff90',
+      stroke: '#1a2a10',
+      strokeThickness: 3,
+    })
+    .setOrigin(0, 0.5)
+  ui.root.add([g, iron, jugSpr, doneSpr, medalBadge, label, lineHint])
 
   const SEG_TOL = [0.15, 0.1, 0.07] as const
   const SEG_FLOW = [1.0, 1.3, 1.6] as const
@@ -479,21 +423,54 @@ export function pourGame(
 
   const draw = () => {
     g.clear()
-    // Batter fill over the iron mould (target band near full).
+    // Procedural waffle iron (always visible — art-props style)
+    g.fillStyle(0x3a2a20, 1).fillRoundedRect(cx - 100, cy - 48, 200, 100, 8)
+    g.fillStyle(0x5a4030, 1).fillRoundedRect(cx - 92, cy - 40, 184, 84, 6)
+    // Grid mould cells
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 5; col++) {
+        const mx = cx - 70 + col * 32
+        const my = cy - 28 + row * 24
+        g.fillStyle(0x2a1810, 1).fillRoundedRect(mx, my, 26, 18, 3)
+      }
+    }
+    // Fill trough over mould
     g.fillStyle(0x1a1210, 0.55).fillRect(cx - W / 2 - 2, cy - H / 2 - 2, W + 4, H + 4)
-    g.fillStyle(0x3a8a40, 0.45).fillRect(cx - W / 2, cy + H / 2 - H * 0.12, W, H * 0.12)
+    const targetY = cy - H / 2 + 2
+    g.fillStyle(0x3a8a40, 0.35).fillRect(cx - W / 2, targetY, W, 10)
     const h = Math.min(1.12, fill) * H
     g.fillStyle(spilled ? 0x8a5a2a : liquid, 0.92).fillRect(cx - W / 2 + 2, cy + H / 2 - h, W - 4, Math.min(h, H - 2))
+    // Clear 「倒到呢條線」marker
+    g.lineStyle(3, 0x80ff90, 1).lineBetween(cx - W / 2 - 6, targetY + 5, cx + W / 2 + 6, targetY + 5)
+    g.fillStyle(0x80ff90, 1).fillTriangle(cx - W / 2 - 10, targetY + 5, cx - W / 2 - 2, targetY, cx - W / 2 - 2, targetY + 10)
+    lineHint.setPosition(cx + W / 2 + 10, targetY + 5)
+    lineHint.setAlpha(0.85 + 0.15 * Math.sin(scene.time.now / 200))
     if (fill > 1) {
       g.fillStyle(liquid, 0.75).fillRect(cx - W / 2 - 10, cy + H / 2, 8, (fill - 1) * 60)
       g.fillStyle(liquid, 0.75).fillRect(cx + W / 2 + 2, cy + H / 2, 8, (fill - 1) * 60)
     }
+    // Procedural jug (always) + optional PNG overlay
+    const jx = held ? cx + 36 : cx + 70
+    const jy = held ? cy - 88 : cy - 70
+    g.fillStyle(0xc8902a, 1).fillRoundedRect(jx - 14, jy - 18, 28, 36, 4)
+    g.fillStyle(0xe8c060, 1).fillRoundedRect(jx - 10, jy - 12, 20, 24, 3)
+    g.fillStyle(0x8a6030, 1).fillRect(jx - 6, jy - 24, 12, 8)
+    g.fillStyle(0x5a4030, 1).fillCircle(jx + 16, jy - 4, 5)
     jugSpr.setAngle(held ? -55 : -25)
-    jugSpr.setPosition(held ? cx + 36 : cx + 70, held ? cy - 88 : cy - 70)
+    jugSpr.setPosition(jx, jy)
     if (held) {
-      g.fillStyle(liquid, 0.95).fillRect(cx + 8, cy - H / 2 - 36, 6, 36)
+      // Batter stream from jug into mould
+      g.fillStyle(liquid, 0.95).fillTriangle(cx + 18, cy - H / 2 - 40, cx + 28, cy - H / 2 - 40, cx + 14, cy - H / 2 + 4)
+      g.fillStyle(liquid, 0.85).fillRect(cx + 10, cy - H / 2 - 8, 8, 14)
     }
-    doneSpr.setVisible(settle > 0 && fill >= 0.85 && fill <= 1.08 && !spilled)
+    if (settle > 0 && fill >= 0.85 && fill <= 1.08 && !spilled) {
+      doneSpr.setVisible(doneSpr.texture.key !== '__MISSING' && scene.textures.exists('mg-waffle-done'))
+      // cooked waffle highlight
+      g.fillStyle(0xe8c060, 0.85).fillRoundedRect(cx - 36, cy - 20, 72, 48, 6)
+      g.lineStyle(2, 0xc8902a, 1).strokeRoundedRect(cx - 36, cy - 20, 72, 48, 6)
+    } else {
+      doneSpr.setVisible(false)
+    }
     label.setText(`第 ${round} ／ ${rounds} 底　　${Math.round(Math.min(fill, 1.2) * 100)}%`)
     ui.bar.width = 216 * Math.min(1, fill)
   }
@@ -1005,15 +982,13 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
 } {
   const ui = frame(scene, '咖啡媽媽：舉旗大賽！')
   const touch = isTouchDevice()
-  ui.hint.setText(touch ? '左半＝紅旗　右半＝藍旗' : '←／A＝紅旗　→／D＝藍旗　　（1P；2P 暫同鍵）')
+  ui.hint.setText(touch ? '撳 ←＝紅旗　→＝藍旗' : '←／A＝紅旗　→／D＝藍旗')
   const cx = GAME_W / 2
   const cy = GAME_H / 2 + 8
-  // fix-play-2：補咖啡媽媽立繪＋紀念章圖，旗仍用原 Graphics 畫（跟指令郁）。
-  ensureMgTex(scene, 'mg-mama', '/art/props/mama.png')
-  ensureMgTex(scene, 'mg-medal-flag', '/art/minigames/medal-flag.png')
+  // fix-play-2：補咖啡媽媽立繪＋紀念章圖；玩家公仔舉紅／藍旗。
   const g = scene.add.graphics()
-  const mama = scene.add.image(cx - 70, cy + 56, 'mg-mama').setOrigin(0.5, 1).setDisplaySize(78, 96)
-  const medalBadge = scene.add.image(GAME_W - 52, 86, 'mg-medal-flag').setDisplaySize(36, 36).setAlpha(0.9)
+  const mama = mgSprite(scene, 'mg-mama', '/art/props/mama.png', cx - 110, cy + 56, 78, 96).setOrigin(0.5, 1)
+  const medalBadge = mgSprite(scene, 'mg-medal-flag', '/art/minigames/medal-flag.png', GAME_W - 52, 86, 36, 36).setAlpha(0.9)
   const cmdTxt = scene.add
     .text(cx, 118, '', {
       fontFamily: FONT_UI,
@@ -1049,42 +1024,62 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   const done = new Promise<RoundResult>((r) => (resolve = r))
   let finished = false
 
+  const drawFlagPerson = (x: number, y: number, jersey: number, flagCol: number, up: boolean, _label: string) => {
+    // Body
+    g.fillStyle(0x2a2218, 0.35).fillEllipse(x, y + 28, 28, 8)
+    g.fillStyle(jersey, 1).fillRoundedRect(x - 12, y - 8, 24, 28, 4)
+    g.fillStyle(0xffe0b8, 1).fillCircle(x, y - 18, 10)
+    g.fillStyle(0x2a1810, 1).fillCircle(x - 3, y - 19, 1.5).fillCircle(x + 3, y - 19, 1.5)
+    g.fillStyle(0x3a4050, 1).fillRect(x - 10, y + 18, 8, 14).fillRect(x + 2, y + 18, 8, 14)
+    // Flag pole + cloth
+    const fy = up ? y - 58 : y - 8
+    g.lineStyle(3, 0xc8a060, 1).lineBetween(x + 10, y - 4, x + 22, fy)
+    g.fillStyle(flagCol, 1).fillTriangle(x + 22, fy, x + 22, fy + 22, x + 48, fy + 10)
+    // Caption under feet
+    // (drawn via score area; small mark)
+    g.fillStyle(flagCol, 0.9).fillCircle(x, y + 40, 4)
+  }
+
   const drawHost = () => {
     g.clear()
-    // Host: mama sprite; arms + flags drawn on top so they still raise/lower.
-    const hx = cx - 70
+    // Host mama (demo flags) — procedural body if PNG still loading
+    const hx = cx - 110
     const hy = cy + 40
     mama.setPosition(hx, hy + 48)
-    const redY = redUp ? hy - 70 : hy - 10
-    const blueY = blueUp ? hy - 70 : hy - 10
-    g.lineStyle(4, 0x1a1210, 1)
-    g.lineBetween(hx - 18, hy - 10, hx - 48, redY)
-    g.lineBetween(hx + 18, hy - 10, hx + 48, blueY)
+    if (!mama.visible) {
+      g.fillStyle(0xc87040, 1).fillRoundedRect(hx - 18, hy - 20, 36, 48, 6)
+      g.fillStyle(0xffe0b8, 1).fillCircle(hx, hy - 28, 14)
+      g.fillStyle(0x2a1810, 1).fillCircle(hx - 4, hy - 30, 2).fillCircle(hx + 4, hy - 30, 2)
+      g.fillStyle(0x8a4030, 1).fillEllipse(hx, hy - 38, 28, 10)
+    }
+    const hostRedY = hy - 40
+    const hostBlueY = hy - 40
     g.lineStyle(3, 0xc8a060, 1)
-    g.lineBetween(hx - 48, redY + 28, hx - 48, redY - 4)
-    g.lineBetween(hx + 48, blueY + 28, hx + 48, blueY - 4)
-    g.fillStyle(0xe01828, 1).fillTriangle(hx - 48, redY - 4, hx - 48, redY + 22, hx - 78, redY + 10)
-    g.fillStyle(0x2868e0, 1).fillTriangle(hx + 48, blueY - 4, hx + 48, blueY + 22, hx + 78, blueY + 10)
-    // 噗噗 spectator — grey / weak (not host)
-    const px = cx + 110
+    g.lineBetween(hx - 20, hy - 10, hx - 40, hostRedY)
+    g.lineBetween(hx + 20, hy - 10, hx + 40, hostBlueY)
+    g.fillStyle(0xe01828, 1).fillTriangle(hx - 40, hostRedY, hx - 40, hostRedY + 20, hx - 66, hostRedY + 8)
+    g.fillStyle(0x2868e0, 1).fillTriangle(hx + 40, hostBlueY, hx + 40, hostBlueY + 20, hx + 66, hostBlueY + 8)
+
+    // Player figures — red-flag bearer + blue-flag bearer (raise with controls)
+    drawFlagPerson(cx + 10, cy + 20, 0x4a90d0, 0xe01828, redUp, '紅')
+    drawFlagPerson(cx + 100, cy + 20, 0xe080a0, 0x2868e0, blueUp, '藍')
+
+    // 噗噗 spectator — grey / weak (not host); may fake a raise on traps
+    const px = cx + 180
     const py = cy + 50
-    g.fillStyle(0x6a6a70, 1).fillEllipse(px, py + 20, 40, 14)
-    g.fillStyle(0x9a9aa0, 1).fillCircle(px, py - 8, 20)
-    g.fillStyle(0x7a7a80, 1).fillCircle(px - 12, py - 22, 8)
-    g.fillStyle(0x7a7a80, 1).fillCircle(px + 12, py - 22, 8)
-    g.fillStyle(0x4a4a50, 1).fillCircle(px - 6, py - 10, 3)
-    g.fillStyle(0x4a4a50, 1).fillCircle(px + 6, py - 10, 3)
-    // Pupu mimics the host; on trap rounds he fakes a raise to trick you.
+    g.fillStyle(0x6a6a70, 1).fillEllipse(px, py + 20, 36, 12)
+    g.fillStyle(0x9a9aa0, 1).fillCircle(px, py - 8, 16)
+    g.fillStyle(0x7a7a80, 1).fillCircle(px - 10, py - 20, 7)
+    g.fillStyle(0x7a7a80, 1).fillCircle(px + 10, py - 20, 7)
+    g.fillStyle(0x4a4a50, 1).fillCircle(px - 5, py - 10, 2.5)
+    g.fillStyle(0x4a4a50, 1).fillCircle(px + 5, py - 10, 2.5)
     if (phase === 'play' || phase === 'show') {
       if (pupuFake === 'red' || cmd === 'raise-red') {
-        g.lineStyle(2, 0x5a5a60, 1).lineBetween(px - 10, py, px - 28, py - 36)
-        g.fillStyle(0xb04040, 0.85).fillTriangle(px - 28, py - 36, px - 28, py - 18, px - 46, py - 28)
+        g.lineStyle(2, 0x5a5a60, 1).lineBetween(px - 8, py, px - 24, py - 30)
+        g.fillStyle(0xb04040, 0.85).fillTriangle(px - 24, py - 30, px - 24, py - 14, px - 42, py - 22)
       } else if (pupuFake === 'blue' || cmd === 'raise-blue') {
-        g.lineStyle(2, 0x5a5a60, 1).lineBetween(px + 10, py, px + 28, py - 36)
-        g.fillStyle(0x4060b0, 0.85).fillTriangle(px + 28, py - 36, px + 28, py - 18, px + 46, py - 28)
-      } else if (cmd === 'lower-red' || cmd === 'lower-blue') {
-        const side = cmd === 'lower-red' ? -1 : 1
-        g.lineStyle(2, 0x5a5a60, 1).lineBetween(px + side * 8, py, px + side * 22, py + 8)
+        g.lineStyle(2, 0x5a5a60, 1).lineBetween(px + 8, py, px + 24, py - 30)
+        g.fillStyle(0x4060b0, 0.85).fillTriangle(px + 24, py - 30, px + 24, py - 14, px + 42, py - 22)
       }
     }
   }

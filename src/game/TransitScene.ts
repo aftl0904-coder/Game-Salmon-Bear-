@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import { GAME_W } from './display'
 import { playSong, SFX, unlockAudio } from './audio'
 import { mountTouchControls } from './TouchControls'
+import { mountMinigamePads, padLayoutFor } from './minigamePads'
 import { FONT_UI } from './ui/fonts'
 import { showTutorial, type RoundResult } from './minigames'
 import { gradeResult, showGradeResult } from './minigameFramework'
@@ -125,7 +126,9 @@ export class TransitScene extends Phaser.Scene {
     if (choice === 'skip') return this.leave(null, true)
 
     // Pads after tutorial — keeps 「跳過」tappable on phone (fix-play-1 transit7).
+    // fix-play-2：專用小遊戲畫面掣（左右／上下／確定），唔可以只靠鍵盤字。
     mountTouchControls(this)
+    mountMinigamePads(this, padLayoutFor(`transit-${this.transitId}`))
 
     try {
       this.mini = startTransitGame(this, this.transitId)
