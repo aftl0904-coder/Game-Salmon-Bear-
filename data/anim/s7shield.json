@@ -1,0 +1,58 @@
+{
+  "frameWidth": 232,
+  "frameHeight": 114,
+  "res": 2,
+  "columns": 20,
+  "anims": {
+    "walk": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "warning": {
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "attack": {
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "hurt": {
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "defeat": {
+      "frames": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "fps": 7,
+      "loop": false
+    }
+  }
+}

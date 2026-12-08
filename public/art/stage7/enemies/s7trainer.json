@@ -1,0 +1,501 @@
+{
+  "id": "s7trainer",
+  "status": "candidate; art handoff proposal only; not integrated; pending Alan/Claude review",
+  "sheet": "s7trainer.png",
+  "frameWidth": 172,
+  "frameHeight": 204,
+  "anchorX": 86,
+  "anchorY": 189,
+  "res": 2,
+  "columns": 28,
+  "rows": 1,
+  "frameCount": 28,
+  "cell1x": [
+    86,
+    102
+  ],
+  "indexBase": 0,
+  "indexOrder": "left-to-right",
+  "anims": {
+    "idle": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "start": 0,
+      "count": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "start": 4,
+      "count": 4,
+      "fps": 7,
+      "loop": true
+    },
+    "warning": {
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "start": 8,
+      "count": 4,
+      "fps": 6,
+      "loop": false
+    },
+    "attack": {
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "start": 12,
+      "count": 4,
+      "fps": 8,
+      "loop": false
+    },
+    "exhausted": {
+      "frames": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "start": 16,
+      "count": 4,
+      "fps": 5,
+      "loop": true
+    },
+    "hurt": {
+      "frames": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "start": 20,
+      "count": 4,
+      "fps": 8,
+      "loop": false
+    },
+    "defeat": {
+      "frames": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "start": 24,
+      "count": 4,
+      "fps": 6,
+      "loop": false
+    }
+  },
+  "provenance": "Original 28-frame proposal retained byte-for-byte. Walk frames 4–7 from the earlier walk-repair-raw.png; other frames from previous candidate. This round generated opposite-step-raw.png for frame 6 but it was not adopted because the opposite stride was not clearly verifiable. triboss.json is a frame-dimension and resolution reference only.",
+  "runtimeIntegration": "not connected; not tested in Phaser; separately verify implementation, anchoring, collisions and scale",
+  "frames": [
+    {
+      "index": 0,
+      "action": "idle",
+      "phase": 1,
+      "boundsAlphaGt8XYXYExclusive": [
+        46,
+        27,
+        125,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "站立、微微呼吸；牽繩及胸前哨子可辨；與相鄰待機格近似。"
+    },
+    {
+      "index": 1,
+      "action": "idle",
+      "phase": 2,
+      "boundsAlphaGt8XYXYExclusive": [
+        46,
+        25,
+        124,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "站立重心略變；牽繩及哨子可辨；與相鄰待機格近似。"
+    },
+    {
+      "index": 2,
+      "action": "idle",
+      "phase": 3,
+      "boundsAlphaGt8XYXYExclusive": [
+        47,
+        26,
+        123,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "站立；牽繩及哨子可辨；待機位移較小。"
+    },
+    {
+      "index": 3,
+      "action": "idle",
+      "phase": 4,
+      "boundsAlphaGt8XYXYExclusive": [
+        47,
+        35,
+        125,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "站立；牽繩及哨子可辨；相鄰格動作幅度較小。"
+    },
+    {
+      "index": 4,
+      "action": "walk",
+      "phase": 1,
+      "boundsAlphaGt8XYXYExclusive": [
+        34,
+        30,
+        137,
+        189
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "左近腿向前、右遠腿向後；牽繩和哨子可辨。"
+    },
+    {
+      "index": 5,
+      "action": "walk",
+      "phase": 2,
+      "boundsAlphaGt8XYXYExclusive": [
+        48,
+        29,
+        124,
+        189
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "後腳抬起，牽繩和哨子可辨；屬過步中段。"
+    },
+    {
+      "index": 6,
+      "action": "walk",
+      "phase": 3,
+      "boundsAlphaGt8XYXYExclusive": [
+        36,
+        32,
+        135,
+        189
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "跨步方向與第4格近似，無法確證反向領步。"
+    },
+    {
+      "index": 7,
+      "action": "walk",
+      "phase": 4,
+      "boundsAlphaGt8XYXYExclusive": [
+        40,
+        32,
+        131,
+        189
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "前腳抬起但前後腿未清楚互換，循環仍不可靠。"
+    },
+    {
+      "index": 8,
+      "action": "warning",
+      "phase": 1,
+      "boundsAlphaGt8XYXYExclusive": [
+        35,
+        25,
+        135,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible_at_mouth",
+      "visualNote": "哨子在嘴邊、另一手抬起；牽繩垂落可見。"
+    },
+    {
+      "index": 9,
+      "action": "warning",
+      "phase": 2,
+      "boundsAlphaGt8XYXYExclusive": [
+        29,
+        26,
+        142,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible_at_mouth",
+      "visualNote": "哨子在嘴邊、手臂前指；牽繩可見。"
+    },
+    {
+      "index": 10,
+      "action": "warning",
+      "phase": 3,
+      "boundsAlphaGt8XYXYExclusive": [
+        25,
+        30,
+        146,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible_at_mouth",
+      "visualNote": "哨子在嘴邊、手臂前指；牽繩可見；與第 9 格姿勢接近。"
+    },
+    {
+      "index": 11,
+      "action": "warning",
+      "phase": 4,
+      "boundsAlphaGt8XYXYExclusive": [
+        38,
+        39,
+        133,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible_at_mouth",
+      "visualNote": "哨子在嘴邊、手臂上舉；牽繩可見。"
+    },
+    {
+      "index": 12,
+      "action": "attack",
+      "phase": 1,
+      "boundsAlphaGt8XYXYExclusive": [
+        35,
+        33,
+        135,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "雙手拉繩準備攻擊；哨子可見。"
+    },
+    {
+      "index": 13,
+      "action": "attack",
+      "phase": 2,
+      "boundsAlphaGt8XYXYExclusive": [
+        6,
+        30,
+        165,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "向前上方拉出繩圈；哨子可見；圈靠近格邊但未碰邊。"
+    },
+    {
+      "index": 14,
+      "action": "attack",
+      "phase": 3,
+      "boundsAlphaGt8XYXYExclusive": [
+        4,
+        38,
+        168,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "向前下方甩出繩圈；哨子可見；繩圈下有沿用的棕色動態短痕。"
+    },
+    {
+      "index": 15,
+      "action": "attack",
+      "phase": 4,
+      "boundsAlphaGt8XYXYExclusive": [
+        32,
+        34,
+        139,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "收回繩圈、回到防備姿勢；哨子可見。"
+    },
+    {
+      "index": 16,
+      "action": "exhausted",
+      "phase": 1,
+      "boundsAlphaGt8XYXYExclusive": [
+        41,
+        41,
+        130,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "疲累站立彎腰；繩圈及哨子可辨。"
+    },
+    {
+      "index": 17,
+      "action": "exhausted",
+      "phase": 2,
+      "boundsAlphaGt8XYXYExclusive": [
+        36,
+        40,
+        135,
+        188
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "疲累前傾；繩圈及哨子可辨。"
+    },
+    {
+      "index": 18,
+      "action": "exhausted",
+      "phase": 3,
+      "boundsAlphaGt8XYXYExclusive": [
+        35,
+        50,
+        135,
+        188
+      ],
+      "leash": "not_visible",
+      "whistle": "visible",
+      "visualNote": "更深的疲累彎腰，哨子可見，但沒有可辨認牽繩。"
+    },
+    {
+      "index": 19,
+      "action": "exhausted",
+      "phase": 4,
+      "boundsAlphaGt8XYXYExclusive": [
+        34,
+        56,
+        137,
+        188
+      ],
+      "leash": "not_visible",
+      "whistle": "visible",
+      "visualNote": "深彎腰、雙手下垂，哨子可見，但沒有可辨認牽繩。"
+    },
+    {
+      "index": 20,
+      "action": "hurt",
+      "phase": 1,
+      "boundsAlphaGt8XYXYExclusive": [
+        38,
+        29,
+        135,
+        189
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "受傷驚退，抬拳；繩圈和哨子可辨。"
+    },
+    {
+      "index": 21,
+      "action": "hurt",
+      "phase": 2,
+      "boundsAlphaGt8XYXYExclusive": [
+        19,
+        35,
+        153,
+        189
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "後仰受擊；繩圈及哨子可辨。"
+    },
+    {
+      "index": 22,
+      "action": "hurt",
+      "phase": 3,
+      "boundsAlphaGt8XYXYExclusive": [
+        36,
+        36,
+        137,
+        189
+      ],
+      "leash": "visible",
+      "whistle": "not_visible_or_occluded",
+      "visualNote": "按胸、露出痛苦表情；繩圈可見，哨子被胸前的手遮擋或無法辨認。"
+    },
+    {
+      "index": 23,
+      "action": "hurt",
+      "phase": 4,
+      "boundsAlphaGt8XYXYExclusive": [
+        34,
+        31,
+        138,
+        189
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "咬牙保護性受傷姿勢；繩圈及哨子可辨。"
+    },
+    {
+      "index": 24,
+      "action": "defeat",
+      "phase": 1,
+      "boundsAlphaGt8XYXYExclusive": [
+        40,
+        43,
+        132,
+        189
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "站立下垂、準備倒下；繩圈和哨子可辨。"
+    },
+    {
+      "index": 25,
+      "action": "defeat",
+      "phase": 2,
+      "boundsAlphaGt8XYXYExclusive": [
+        34,
+        82,
+        137,
+        189
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "跪下；繩圈和哨子可辨。"
+    },
+    {
+      "index": 26,
+      "action": "defeat",
+      "phase": 3,
+      "boundsAlphaGt8XYXYExclusive": [
+        23,
+        96,
+        149,
+        189
+      ],
+      "leash": "visible",
+      "whistle": "visible",
+      "visualNote": "雙膝俯身、繩圈觸地；哨子可辨。"
+    },
+    {
+      "index": 27,
+      "action": "defeat",
+      "phase": 4,
+      "boundsAlphaGt8XYXYExclusive": [
+        7,
+        129,
+        165,
+        189
+      ],
+      "leash": "visible",
+      "whistle": "not_visible_or_occluded",
+      "visualNote": "真正俯臥；繩圈在前手附近可見，哨子無法辨認；與前格間的姿勢銜接略突然。"
+    }
+  ]
+}

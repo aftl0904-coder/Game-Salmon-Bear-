@@ -94,7 +94,7 @@ export class LabDrone extends AnimEnemy {
     this.hoverH = h
     this.homeX = x
     this.realArt = bindStage8Sheet(this, 's8drone', 'idle')
-    if (this.realArt) applyC2SheetDisplayScale(this, 36, 28)
+    if (this.realArt) applyC2SheetDisplayScale(this, 36, 28, undefined, 19)
     else this.bodyBox(26, 22)
     if (!this.realArt) {
       this.setTint(TINT.drone)
@@ -239,7 +239,7 @@ export class TubeSoldier extends AnimEnemy {
     this.hp = this.maxHp = TUBE_HP
     this.hurtMs = 220
     this.realArt = bindStage8Sheet(this, 's8tube', 'walk')
-    if (this.realArt) applyC2SheetDisplayScale(this, 32, 56)
+    if (this.realArt) applyC2SheetDisplayScale(this, 32, 56, undefined, 8)
     else this.bodyBox(28, 44)
     if (!this.realArt) {
       this.setTint(TINT.tube)
@@ -407,7 +407,7 @@ export class FileCabinet extends AnimEnemy {
     this.hp = this.maxHp = CAB_HP
     this.hurtMs = 260
     this.realArt = bindStage8Sheet(this, 's8cabinet', 'walk')
-    if (this.realArt) applyC2SheetDisplayScale(this, 40, 60)
+    if (this.realArt) applyC2SheetDisplayScale(this, 40, 60, undefined, 8)
     else this.bodyBox(34, 48)
     if (!this.realArt) {
       this.setTint(TINT.cabinet)

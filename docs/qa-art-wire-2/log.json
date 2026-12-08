@@ -1,0 +1,337 @@
+{
+  "shots": [
+    "1p-s7",
+    "1p-s8",
+    "1p-s9",
+    "1p-s10",
+    "2p-s7",
+    "2p-s8",
+    "2p-s9",
+    "2p-s10",
+    "mobile-s7",
+    "mobile-s8",
+    "mobile-s9",
+    "mobile-s10",
+    "gallery-enemies-s7",
+    "gallery-boss-trainer"
+  ],
+  "reports": [
+    {
+      "label": "1p",
+      "stageNo": 7,
+      "report": {
+        "stageNo": 7,
+        "spawned": [
+          "s7charge",
+          "s7hop",
+          "s7shield",
+          "s7can",
+          "trainer"
+        ],
+        "textures": [
+          "anim-honeyzombie",
+          "anim-s7hop",
+          "anim-s7shield",
+          "anim-s7can",
+          "anim-s7trainer"
+        ],
+        "scales": [
+          1,
+          1.18,
+          1.18,
+          1.18,
+          1.18
+        ],
+        "sets": [
+          "honeyzombie",
+          "s7hop",
+          "s7shield",
+          "s7can",
+          "s7trainer"
+        ]
+      }
+    },
+    {
+      "label": "1p",
+      "stageNo": 8,
+      "report": {
+        "stageNo": 8,
+        "spawned": [
+          "s8drone",
+          "s8tube",
+          "s8cabinet"
+        ],
+        "textures": [
+          "anim-s8drone",
+          "anim-s8tube",
+          "anim-s8cabinet"
+        ],
+        "scales": [
+          1,
+          1,
+          1
+        ],
+        "sets": [
+          "s8drone",
+          "s8tube",
+          "s8cabinet"
+        ]
+      }
+    },
+    {
+      "label": "1p",
+      "stageNo": 9,
+      "report": {
+        "stageNo": 9,
+        "spawned": [
+          "s9guard",
+          "s9lockbot"
+        ],
+        "textures": [
+          "anim-s9jailguard",
+          "anim-s9lockbot"
+        ],
+        "scales": [
+          1,
+          1
+        ],
+        "sets": [
+          "s9jailguard",
+          "s9lockbot"
+        ]
+      }
+    },
+    {
+      "label": "1p",
+      "stageNo": 10,
+      "report": {
+        "stageNo": 10,
+        "spawned": [
+          "s10guard"
+        ],
+        "textures": [
+          "anim-s10buildingguard"
+        ],
+        "scales": [
+          1
+        ],
+        "sets": [
+          "s10buildingguard"
+        ]
+      }
+    },
+    {
+      "label": "2p",
+      "stageNo": 7,
+      "report": {
+        "stageNo": 7,
+        "spawned": [
+          "s7charge",
+          "s7hop",
+          "s7shield",
+          "s7can",
+          "trainer"
+        ],
+        "textures": [
+          "anim-honeyzombie",
+          "anim-s7hop",
+          "anim-s7shield",
+          "anim-s7can",
+          "anim-s7trainer"
+        ],
+        "scales": [
+          1,
+          1.18,
+          1.18,
+          1.18,
+          1.18
+        ],
+        "sets": [
+          "honeyzombie",
+          "s7hop",
+          "s7shield",
+          "s7can",
+          "s7trainer"
+        ]
+      }
+    },
+    {
+      "label": "2p",
+      "stageNo": 8,
+      "report": {
+        "stageNo": 8,
+        "spawned": [
+          "s8drone",
+          "s8tube",
+          "s8cabinet"
+        ],
+        "textures": [
+          "anim-s8drone",
+          "anim-s8tube",
+          "anim-s8cabinet"
+        ],
+        "scales": [
+          1,
+          1,
+          1
+        ],
+        "sets": [
+          "s8drone",
+          "s8tube",
+          "s8cabinet"
+        ]
+      }
+    },
+    {
+      "label": "2p",
+      "stageNo": 9,
+      "report": {
+        "stageNo": 9,
+        "spawned": [
+          "s9guard",
+          "s9lockbot"
+        ],
+        "textures": [
+          "anim-s9jailguard",
+          "anim-s9lockbot"
+        ],
+        "scales": [
+          1,
+          1
+        ],
+        "sets": [
+          "s9jailguard",
+          "s9lockbot"
+        ]
+      }
+    },
+    {
+      "label": "2p",
+      "stageNo": 10,
+      "report": {
+        "stageNo": 10,
+        "spawned": [
+          "s10guard"
+        ],
+        "textures": [
+          "anim-s10buildingguard"
+        ],
+        "scales": [
+          1
+        ],
+        "sets": [
+          "s10buildingguard"
+        ]
+      }
+    },
+    {
+      "label": "mobile",
+      "stageNo": 7,
+      "report": {
+        "stageNo": 7,
+        "spawned": [
+          "s7charge",
+          "s7hop",
+          "s7shield",
+          "s7can",
+          "trainer"
+        ],
+        "textures": [
+          "anim-honeyzombie",
+          "anim-s7hop",
+          "anim-s7shield",
+          "anim-s7can",
+          "anim-s7trainer"
+        ],
+        "scales": [
+          1,
+          1.18,
+          1.18,
+          1.18,
+          1.18
+        ],
+        "sets": [
+          "honeyzombie",
+          "s7hop",
+          "s7shield",
+          "s7can",
+          "s7trainer"
+        ]
+      }
+    },
+    {
+      "label": "mobile",
+      "stageNo": 8,
+      "report": {
+        "stageNo": 8,
+        "spawned": [
+          "s8drone",
+          "s8tube",
+          "s8cabinet"
+        ],
+        "textures": [
+          "anim-s8drone",
+          "anim-s8tube",
+          "anim-s8cabinet"
+        ],
+        "scales": [
+          1,
+          1,
+          1
+        ],
+        "sets": [
+          "s8drone",
+          "s8tube",
+          "s8cabinet"
+        ]
+      }
+    },
+    {
+      "label": "mobile",
+      "stageNo": 9,
+      "report": {
+        "stageNo": 9,
+        "spawned": [
+          "s9guard",
+          "s9lockbot"
+        ],
+        "textures": [
+          "anim-s9jailguard",
+          "anim-s9lockbot"
+        ],
+        "scales": [
+          1,
+          1
+        ],
+        "sets": [
+          "s9jailguard",
+          "s9lockbot"
+        ]
+      }
+    },
+    {
+      "label": "mobile",
+      "stageNo": 10,
+      "report": {
+        "stageNo": 10,
+        "spawned": [
+          "s10guard"
+        ],
+        "textures": [
+          "anim-s10buildingguard"
+        ],
+        "scales": [
+          1
+        ],
+        "sets": [
+          "s10buildingguard"
+        ]
+      }
+    }
+  ],
+  "errors": [
+    "1p: Cannot read properties of undefined (reading 'floorY')",
+    "2p: Cannot read properties of null (reading 'drawImage')",
+    "mobile: Cannot read properties of null (reading 'drawImage')"
+  ]
+}

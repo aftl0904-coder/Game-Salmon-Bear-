@@ -1,6 +1,7 @@
 import { GAME_W, GAME_H } from './display'
 import Phaser from 'phaser'
 import { createHeroAnims, markHd, preloadHeroAnims, REPLACED_STILLS } from './heroAnims'
+import { createStage7Anims, preloadStage7Art } from './stage7Art'
 import { createStage8Anims, preloadStage8Art } from './stage8Art'
 import { createStage910Anims, preloadStage910Art } from './stage910Art'
 import { markStageBgWire, preloadStageBgWire } from './stageBgWire'
@@ -405,6 +406,7 @@ export class BootScene extends Phaser.Scene {
     preloadArtOverrides(this)
     preloadPhotoSpot(this)
     preloadHeroAnims(this)
+    preloadStage7Art(this)
     preloadStage8Art(this)
     preloadStage910Art(this)
     preloadStageBgWire(this)
@@ -429,6 +431,7 @@ export class BootScene extends Phaser.Scene {
     this.registry.set('artOverrides', applyArtOverrides(this))
     hardenPhotoTexture(this)
     createHeroAnims(this)
+    createStage7Anims(this)
     createStage8Anims(this)
     createStage910Anims(this)
     markStageBgWire(this)

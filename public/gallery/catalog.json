@@ -1237,139 +1237,250 @@
             {
               "id": "s7hop",
               "name": "跳籠",
-              "blurb": "蹲低就係要跳。鋼藍＋頭上鐵籠。",
+              "blurb": "蹲低就係要跳。頭上鐵籠。",
               "stage": 7,
               "unlock": {
                 "type": "stageClear",
                 "stage": 7
               },
-              "sheet": "/art/stage7/gallery-s7hop.png",
-              "frameWidth": 115,
+              "sheet": "/art/stage7/enemies/s7hop.png",
+              "frameWidth": 232,
               "frameHeight": 114,
-              "columns": 1,
+              "columns": 20,
               "anims": {
                 "walk": {
                   "label": "行走",
-                  "start": 0,
-                  "count": 4,
                   "fps": 5,
-                  "loop": true
+                  "loop": true,
+                  "frames": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "start": 0,
+                  "count": 4
                 },
-                "reach": {
-                  "label": "reach",
-                  "start": 4,
-                  "count": 3,
+                "warning": {
+                  "label": "預警",
                   "fps": 6,
-                  "loop": false
+                  "loop": false,
+                  "frames": [
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "start": 4,
+                  "count": 4
                 },
-                "hit": {
+                "attack": {
+                  "label": "攻擊",
+                  "fps": 8,
+                  "loop": false,
+                  "frames": [
+                    8,
+                    9,
+                    10,
+                    11
+                  ],
+                  "start": 8,
+                  "count": 4
+                },
+                "hurt": {
                   "label": "受傷",
-                  "start": 7,
-                  "count": 2,
                   "fps": 10,
-                  "loop": false
+                  "loop": false,
+                  "frames": [
+                    12,
+                    13,
+                    14,
+                    15
+                  ],
+                  "start": 12,
+                  "count": 4
                 },
-                "die": {
+                "defeat": {
                   "label": "倒地",
-                  "start": 9,
-                  "count": 4,
                   "fps": 7,
-                  "loop": false
+                  "loop": false,
+                  "frames": [
+                    16,
+                    17,
+                    18,
+                    19
+                  ],
+                  "start": 16,
+                  "count": 4
                 }
               },
-              "still": true,
+              "still": false,
               "fit": "content"
             },
             {
               "id": "s7shield",
               "name": "盾兵",
-              "blurb": "正面擋，要繞到後面。鐵藍＋身前大盾。",
+              "blurb": "正面擋，要繞到後面。身前大盾。",
               "stage": 7,
               "unlock": {
                 "type": "stageClear",
                 "stage": 7
               },
-              "sheet": "/art/stage7/gallery-s7shield.png",
-              "frameWidth": 127,
+              "sheet": "/art/stage7/enemies/s7shield.png",
+              "frameWidth": 232,
               "frameHeight": 114,
-              "columns": 1,
+              "columns": 20,
               "anims": {
                 "walk": {
                   "label": "行走",
-                  "start": 0,
-                  "count": 4,
                   "fps": 5,
-                  "loop": true
+                  "loop": true,
+                  "frames": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "start": 0,
+                  "count": 4
                 },
-                "reach": {
-                  "label": "reach",
-                  "start": 4,
-                  "count": 3,
+                "warning": {
+                  "label": "預警",
                   "fps": 6,
-                  "loop": false
+                  "loop": false,
+                  "frames": [
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "start": 4,
+                  "count": 4
                 },
-                "hit": {
+                "attack": {
+                  "label": "攻擊",
+                  "fps": 8,
+                  "loop": false,
+                  "frames": [
+                    8,
+                    9,
+                    10,
+                    11
+                  ],
+                  "start": 8,
+                  "count": 4
+                },
+                "hurt": {
                   "label": "受傷",
-                  "start": 7,
-                  "count": 2,
                   "fps": 10,
-                  "loop": false
+                  "loop": false,
+                  "frames": [
+                    12,
+                    13,
+                    14,
+                    15
+                  ],
+                  "start": 12,
+                  "count": 4
                 },
-                "die": {
+                "defeat": {
                   "label": "倒地",
-                  "start": 9,
-                  "count": 4,
                   "fps": 7,
-                  "loop": false
+                  "loop": false,
+                  "frames": [
+                    16,
+                    17,
+                    18,
+                    19
+                  ],
+                  "start": 16,
+                  "count": 4
                 }
               },
-              "still": true,
+              "still": false,
               "fit": "content"
             },
             {
               "id": "s7can",
               "name": "罐頭兵",
-              "blurb": "喺後面擲罐頭。芥末色＋背囊罐頭。",
+              "blurb": "喺後面擲罐頭。背囊裝滿罐頭。",
               "stage": 7,
               "unlock": {
                 "type": "stageClear",
                 "stage": 7
               },
-              "sheet": "/art/stage7/gallery-s7can.png",
-              "frameWidth": 127,
+              "sheet": "/art/stage7/enemies/s7can.png",
+              "frameWidth": 232,
               "frameHeight": 114,
-              "columns": 1,
+              "columns": 20,
               "anims": {
                 "walk": {
                   "label": "行走",
-                  "start": 0,
-                  "count": 4,
                   "fps": 5,
-                  "loop": true
+                  "loop": true,
+                  "frames": [
+                    0,
+                    1,
+                    2,
+                    3
+                  ],
+                  "start": 0,
+                  "count": 4
                 },
-                "reach": {
-                  "label": "reach",
-                  "start": 4,
-                  "count": 3,
+                "warning": {
+                  "label": "預警",
                   "fps": 6,
-                  "loop": false
+                  "loop": false,
+                  "frames": [
+                    4,
+                    5,
+                    6,
+                    7
+                  ],
+                  "start": 4,
+                  "count": 4
                 },
-                "hit": {
+                "attack": {
+                  "label": "攻擊",
+                  "fps": 6,
+                  "loop": false,
+                  "frames": [
+                    8,
+                    9,
+                    10,
+                    11
+                  ],
+                  "start": 8,
+                  "count": 4
+                },
+                "hurt": {
                   "label": "受傷",
-                  "start": 7,
-                  "count": 2,
                   "fps": 10,
-                  "loop": false
+                  "loop": false,
+                  "frames": [
+                    12,
+                    13,
+                    14,
+                    15
+                  ],
+                  "start": 12,
+                  "count": 4
                 },
-                "die": {
+                "defeat": {
                   "label": "倒地",
-                  "start": 9,
-                  "count": 4,
                   "fps": 7,
-                  "loop": false
+                  "loop": false,
+                  "frames": [
+                    16,
+                    17,
+                    18,
+                    19
+                  ],
+                  "start": 16,
+                  "count": 4
                 }
               },
-              "still": true,
+              "still": false,
               "fit": "content"
             }
           ]
@@ -2284,70 +2395,105 @@
             "type": "stageClear",
             "stage": 7
           },
-          "sheet": "/art/anim/triboss.png",
+          "sheet": "/art/stage7/enemies/s7trainer.png",
           "frameWidth": 172,
           "frameHeight": 204,
-          "columns": 23,
+          "columns": 28,
           "anims": {
             "idle": {
               "label": "待機",
+              "fps": 5,
+              "loop": true,
+              "frames": [
+                0,
+                1,
+                2,
+                3
+              ],
               "start": 0,
-              "count": 4,
-              "fps": 6,
-              "loop": true
+              "count": 4
             },
-            "point": {
-              "label": "point",
+            "walk": {
+              "label": "行走",
+              "fps": 7,
+              "loop": true,
+              "frames": [
+                4,
+                5,
+                6,
+                7
+              ],
               "start": 4,
-              "count": 3,
-              "fps": 8,
-              "loop": false
+              "count": 4
             },
-            "rain": {
-              "label": "rain",
-              "start": 7,
-              "count": 4,
+            "warning": {
+              "label": "預警",
               "fps": 6,
-              "loop": true
+              "loop": false,
+              "frames": [
+                8,
+                9,
+                10,
+                11
+              ],
+              "start": 8,
+              "count": 4
             },
-            "shield": {
-              "label": "shield",
-              "start": 11,
-              "count": 4,
+            "attack": {
+              "label": "攻擊",
               "fps": 8,
-              "loop": true
+              "loop": false,
+              "frames": [
+                12,
+                13,
+                14,
+                15
+              ],
+              "start": 12,
+              "count": 4
+            },
+            "exhausted": {
+              "label": "疲勞",
+              "fps": 5,
+              "loop": true,
+              "frames": [
+                16,
+                17,
+                18,
+                19
+              ],
+              "start": 16,
+              "count": 4
             },
             "hurt": {
               "label": "受傷",
-              "start": 15,
-              "count": 2,
-              "fps": 10,
-              "loop": false
+              "fps": 8,
+              "loop": false,
+              "frames": [
+                20,
+                21,
+                22,
+                23
+              ],
+              "start": 20,
+              "count": 4
             },
             "defeat": {
               "label": "倒地",
-              "start": 17,
-              "count": 5,
               "fps": 6,
-              "loop": false
-            },
-            "unmask": {
-              "label": "unmask",
-              "start": 22,
-              "count": 5,
-              "fps": 7,
-              "loop": false
+              "loop": false,
+              "frames": [
+                24,
+                25,
+                26,
+                27
+              ],
+              "start": 24,
+              "count": 4
             }
           },
-          "tint": "#c98c70",
-          "badge": "/art/stage7/enemy-whip.png",
-          "badgeMode": "corner",
-          "markers": [
-            "whistle",
-            "leash"
-          ],
           "fitContent": true,
-          "fitPad": 0.24
+          "fitPad": 0.16
         },
         {
           "id": "researcher",

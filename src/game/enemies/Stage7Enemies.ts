@@ -5,37 +5,30 @@ import { HoneyZombie } from './Stage4Enemies'
 import { pickTarget, type HeroRef } from '../enemyAi'
 import { actorDepth } from '../engine/depth'
 import { isActorFrozen } from '../fx'
+import { hasStage7Anim, stage7AnimTex, type Stage7AnimId } from '../stage7Art'
+import type { AnimSetId } from '../heroAnims'
+import { applyC2SheetDisplayScale, S7_SHEET_DISPLAY_SCALE } from '../c2EnemyScale'
 
 /**
- * Stage 7 · 森友展銷中心 enemy variety (B4 + batch7 D5 reskin).
- * Behaviours unchanged; night-warehouse silhouettes distinct from Stage 6 mall skins.
- *   1. ChargeHoneyZombie  鞭手飼養員 — warn → 2.5× charge 200px → rest
- *   2. HopCage            籠車 — hop 140px; only hittable in air
- *   3. ShieldKeeper       鐵閘板看守員 — front blocks; hit from behind
- *   4. CanThrower         拋飼料桶員 — stationary parabolic cans
+ * Stage 7 · 森友展銷中心 enemy variety (art-wire-2).
+ * Behaviours unchanged; Manus sheets for hop / shield / can; charge keeps honeyzombie.
+ *   1. ChargeHoneyZombie  鞭手飼養員 — warn → charge → rest (honeyzombie art)
+ *   2. HopCage            跳籠 — hop; only hittable in air (s7hop)
+ *   3. ShieldKeeper       盾兵 — front blocks; hit from behind (s7shield)
+ *   4. CanThrower         罐頭兵 — stationary parabolic cans (s7can)
  */
 
 type Ctx = { boy: HeroRef; girl: HeroRef | null; leadX: number; prevLeadX: number }
 
-/**
- * s7-look: distinct multiply tints (match scripts/art/gen_s7_look_props.py TINTS).
- * Same honeyzombie body — colour + one prop overlay separates the four.
- */
-const C2 = {
-  charge: 0xc87840,
-  hop: 0x4070b0,
-  shield: 0x889098,
-  can: 0xb09048,
-} as const
-
-function attachProp(
-  scene: Phaser.Scene,
-  host: Phaser.GameObjects.Sprite,
-  key: string,
-  depthDelta = 2,
-): Phaser.GameObjects.Image | null {
-  if (!scene.textures.exists(key)) return null
-  return scene.add.image(host.x, host.y, key).setDepth(host.depth + depthDelta).setOrigin(0.5, 1)
+function bindStage7Sheet(enemy: AnimEnemy, id: Stage7AnimId, first: string) {
+  if (!hasStage7Anim(enemy.scene, id)) return false
+  enemy.set = id as AnimSetId
+  enemy.setTexture(stage7AnimTex(id), 0)
+  enemy.setOrigin(0.5, 1)
+  enemy.clearTint()
+  ;(enemy as unknown as { animName: string }).animName = ''
+  enemy.anim(first)
+  return true
 }
 
 /** Non-charge Stage7 walk speed (shield chase uses its own 16/28). Kept exported for QA/docs. */
@@ -71,18 +64,17 @@ export class ChargeHoneyZombie extends HoneyZombie {
   private dir: 1 | -1 = 1
   private chargeFrom = 0
   private flash: Phaser.GameObjects.Text | null = null
-  private prop: Phaser.GameObjects.Image | null = null
 
   constructor(scene: Phaser.Scene, x: number, hooks: Stage2Hooks) {
     super(scene, x, hooks)
     this.species = 's7charge'
     this.hp = this.maxHp = 9
-    this.setTint(C2.charge)
-    this.prop = attachProp(scene, this, 's7-prop-speedlines', -1)
+    // art-wire-2：衝刺蜜殭保留原本 honeyzombie，唔加 s7-look tint／overlay。
+    this.clearTint()
   }
 
   protected override defaultTint() {
-    return C2.charge
+    return 0xffffff
   }
 
   canHurtPlayer() {
@@ -107,7 +99,6 @@ export class ChargeHoneyZombie extends HoneyZombie {
     if (this.getData('leaping')) {
       this.setVelocity(0, 0)
       this.setDepth(actorDepth('enemy', this.lane, this.y))
-      this.syncProp()
       return
     }
     this.y = this.s2.floorY()
@@ -116,7 +107,6 @@ export class ChargeHoneyZombie extends HoneyZombie {
       if (this.think <= 0) this.setFsm('CHASE')
       this.setVelocity(0, 0)
       this.syncFlash()
-      this.syncProp()
       return
     }
     const tgt = pickTarget(this, ctx.boy, ctx.girl)
@@ -150,11 +140,10 @@ export class ChargeHoneyZombie extends HoneyZombie {
       this.anim('reach')
       const blink = Math.floor(now / 80) % 2 === 0
       if (blink) this.setTint(0xff4040)
-      else this.setTint(C2.charge)
+      else this.clearTint()
       this.syncFlash()
       if (this.t >= WARN_MS) {
         this.clearTint()
-        this.setTint(C2.charge)
         this.flash?.destroy()
         this.flash = null
         this.phase = 'charge'
@@ -187,23 +176,6 @@ export class ChargeHoneyZombie extends HoneyZombie {
       }
     }
     this.setDepth(actorDepth('enemy', this.lane, this.y))
-    this.syncProp()
-  }
-
-  private syncProp() {
-    if (!this.prop) return
-    const face = this.flipX ? -1 : 1
-    // Speed lines trail behind the body
-    const ox = this.x - face * 28
-    const oy = this.y - 18
-    const charging = this.phase === 'charge'
-    this.prop
-      .setPosition(ox, oy)
-      .setDepth(this.depth - 1)
-      .setFlipX(this.flipX)
-      .setAlpha(charging ? 1 : 0.72)
-      .setScale(charging ? 1.15 : 1, charging ? 1.1 : 1)
-      .setVisible(this.active && this.visible && this.fsm !== 'DEAD')
   }
 
   private syncFlash() {
@@ -214,16 +186,12 @@ export class ChargeHoneyZombie extends HoneyZombie {
   protected override die(dir: number) {
     this.flash?.destroy()
     this.flash = null
-    this.prop?.destroy()
-    this.prop = null
     super.die(dir)
   }
 
   override destroy(fromScene?: boolean) {
     this.flash?.destroy()
     this.flash = null
-    this.prop?.destroy()
-    this.prop = null
     super.destroy(fromScene)
   }
 }
@@ -235,20 +203,21 @@ export class HopCage extends HoneyZombie {
   private phase: 'idle' | 'crouch' | 'hop' = 'idle'
   private t = 0
   private airborne = false
-  private prop: Phaser.GameObjects.Image | null = null
   private shadow: Phaser.GameObjects.Ellipse | null = null
+  private readonly realArt: boolean
 
   constructor(scene: Phaser.Scene, x: number, hooks: Stage2Hooks) {
     super(scene, x, hooks)
     this.species = 's7hop'
     this.hp = this.maxHp = 9
-    this.setTint(C2.hop)
-    this.prop = attachProp(scene, this, 's7-prop-cage', 2)
+    this.realArt = bindStage7Sheet(this, 's7hop', 'walk')
+    if (this.realArt) applyC2SheetDisplayScale(this, 30, 44, S7_SHEET_DISPLAY_SCALE, 2)
+    this.clearTint()
     this.t = Phaser.Math.Between(200, 700)
   }
 
   protected override defaultTint() {
-    return C2.hop
+    return 0xffffff
   }
 
   /** Grounded = immune (GameScene.damageEnemy checks airOnly). */
@@ -338,7 +307,6 @@ export class HopCage extends HoneyZombie {
 
   override tick(dt: number, ctx: Ctx) {
     if (!this.active || this.fsm === 'DEAD') {
-      this.prop?.setVisible(false)
       this.clearShadow()
       return
     }
@@ -384,14 +352,7 @@ export class HopCage extends HoneyZombie {
   }
 
   private syncCostume() {
-    if (!this.prop) return
-    // Cage sits on the head
-    this.prop
-      .setPosition(this.x, this.y - 44)
-      .setDepth(this.depth + 2)
-      .setVisible(this.active && this.visible && this.fsm !== 'DEAD')
-      .setFlipX(this.flipX)
-      .setOrigin(0.5, 1)
+    /* art-wire-2: cage is painted into the s7hop sheet */
   }
 
   protected override die(dir: number) {
@@ -399,8 +360,6 @@ export class HopCage extends HoneyZombie {
     hop?.stop()
     this.airborne = false
     this.clearShadow()
-    this.prop?.destroy()
-    this.prop = null
     super.die(dir)
   }
 
@@ -408,8 +367,6 @@ export class HopCage extends HoneyZombie {
     const hop = this.getData('hopTween') as Phaser.Tweens.Tween | undefined
     hop?.stop()
     this.clearShadow()
-    this.prop?.destroy()
-    this.prop = null
     super.destroy(fromScene)
   }
 }
@@ -418,7 +375,6 @@ export class HopCage extends HoneyZombie {
 
 /** Front blocks bullets (ding); must jump behind and hit the back. HP 6. E1 turn delay. */
 export class ShieldKeeper extends AnimEnemy {
-  private prop: Phaser.GameObjects.Image | null = null
   /** Desired face: flipX true = facing left. */
   private wantFlipX: boolean | null = null
   private turnDelayLeft = 0
@@ -426,18 +382,21 @@ export class ShieldKeeper extends AnimEnemy {
   private turnCooldownLeft = 0
   private hint: Phaser.GameObjects.Text | null = null
 
+  private readonly realArt: boolean
+
   constructor(scene: Phaser.Scene, x: number, hooks: Stage2Hooks) {
     super(scene, x, hooks.floorY(), 'honeyzombie', hooks, 'walk')
     this.species = 's7shield'
     this.hp = this.maxHp = 6
     this.hurtMs = 240
-    this.bodyBox(30, 44)
-    this.setTint(C2.shield)
-    this.prop = attachProp(scene, this, 's7-prop-shield', 2)
+    this.realArt = bindStage7Sheet(this, 's7shield', 'walk')
+    if (this.realArt) applyC2SheetDisplayScale(this, 34, 44, S7_SHEET_DISPLAY_SCALE, 5)
+    else this.bodyBox(30, 44)
+    this.clearTint()
   }
 
   protected override defaultTint() {
-    return C2.shield
+    return 0xffffff
   }
 
   /** Same face-block rule as LobsterGuard / 霸鼻象 armour. */
@@ -474,7 +433,6 @@ export class ShieldKeeper extends AnimEnemy {
 
   tick(dt: number, ctx: Ctx) {
     if (!this.active || this.fsm === 'DEAD') {
-      this.prop?.setVisible(false)
       this.clearHint()
       return
     }
@@ -544,32 +502,16 @@ export class ShieldKeeper extends AnimEnemy {
   }
 
   private drawShield() {
-    if (!this.prop) return
-    if (!this.active || !this.visible || this.fsm === 'DEAD') {
-      this.prop.setVisible(false)
-      return
-    }
-    const face = this.flipX ? -1 : 1
-    // Large shield held in front of the body
-    this.prop
-      .setVisible(true)
-      .setPosition(this.x + face * 18, this.y - 8)
-      .setDepth(this.depth + 2)
-      .setFlipX(this.flipX)
-      .setOrigin(0.5, 1)
+    /* art-wire-2: shield is in the s7shield sheet */
   }
 
   protected override die(dir: number) {
     this.clearHint()
-    this.prop?.destroy()
-    this.prop = null
     super.die(dir)
   }
 
   override destroy(fromScene?: boolean) {
     this.clearHint()
-    this.prop?.destroy()
-    this.prop = null
     super.destroy(fromScene)
   }
 }
@@ -586,7 +528,7 @@ export class CanThrower extends AnimEnemy {
   private cd = 900
   private wind = 0
   private ch: CanHooks
-  private prop: Phaser.GameObjects.Image | null = null
+  private readonly realArt: boolean
 
   constructor(scene: Phaser.Scene, x: number, hooks: Stage2Hooks, ch: CanHooks) {
     super(scene, x, hooks.floorY(), 'honeyzombie', hooks, 'walk')
@@ -594,16 +536,16 @@ export class CanThrower extends AnimEnemy {
     this.ch = ch
     this.hp = this.maxHp = 9
     this.hurtMs = 220
-    this.bodyBox(28, 44)
-    this.setTint(C2.can)
-    // Bag of cans on the back (behind body)
-    this.prop = attachProp(scene, this, 's7-prop-canbag', -1)
+    this.realArt = bindStage7Sheet(this, 's7can', 'walk')
+    if (this.realArt) applyC2SheetDisplayScale(this, 28, 44, S7_SHEET_DISPLAY_SCALE, 2)
+    else this.bodyBox(28, 44)
+    this.clearTint()
     this.cd = Phaser.Math.Between(600, 1200)
     this.anims.pause()
   }
 
   protected override defaultTint() {
-    return C2.can
+    return 0xffffff
   }
 
   canHurtPlayer() {
@@ -620,7 +562,6 @@ export class CanThrower extends AnimEnemy {
 
   tick(dt: number, ctx: Ctx) {
     if (!this.active || this.fsm === 'DEAD') {
-      this.prop?.setVisible(false)
       return
     }
     const now = this.scene.time.now
@@ -643,10 +584,8 @@ export class CanThrower extends AnimEnemy {
     if (this.wind > 0) {
       this.wind -= dt
       this.anims.resume()
-      this.anim('reach')
-      this.setTint(0xffa060)
+      this.anim(this.realArt ? 'warning' : 'reach')
       if (this.wind <= 0) {
-        this.setTint(C2.can)
         this.ch.throwCan(this.x + (this.flipX ? -12 : 12), this.y - 36, tgt.x)
         this.cd = CAN_INTERVAL_MS
         this.anim('walk')
@@ -665,31 +604,14 @@ export class CanThrower extends AnimEnemy {
   }
 
   private drawCan() {
-    if (!this.prop) return
-    if (!this.active || !this.visible || this.fsm === 'DEAD') {
-      this.prop.setVisible(false)
-      return
-    }
-    const face = this.flipX ? -1 : 1
-    // Sack of cans on the back (trail side)
-    this.prop
-      .setVisible(true)
-      .setPosition(this.x - face * 14, this.y - 10)
-      .setDepth(this.depth - 1)
-      .setFlipX(this.flipX)
-      .setOrigin(0.5, 1)
-      .setAlpha(this.wind > 0 ? 0.85 : 1)
+    /* art-wire-2: can bag is in the s7can sheet */
   }
 
   protected override die(dir: number) {
-    this.prop?.destroy()
-    this.prop = null
     super.die(dir)
   }
 
   override destroy(fromScene?: boolean) {
-    this.prop?.destroy()
-    this.prop = null
     super.destroy(fromScene)
   }
 }

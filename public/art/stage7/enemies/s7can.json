@@ -1,0 +1,414 @@
+{
+  "id": "s7can",
+  "status": "candidate; art handoff proposal only; not integrated; pending Alan/Claude review",
+  "sheet": "s7can.png",
+  "frameWidth": 232,
+  "frameHeight": 114,
+  "res": 2,
+  "columns": 20,
+  "rows": 1,
+  "frameCount": 20,
+  "indexBase": 0,
+  "order": "row-major",
+  "anchorSuggestion": {
+    "x": 116,
+    "y": 109,
+    "units": "source pixels",
+    "status": "art preview suggestion only; verify in Phaser"
+  },
+  "anims": {
+    "walk": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "warning": {
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "attack": {
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "hurt": {
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "defeat": {
+      "frames": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "fps": 7,
+      "loop": false
+    }
+  },
+  "frameDescriptions": [
+    {
+      "index": 0,
+      "action": "walk",
+      "pose": "near bright leg forward, far darker leg back",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        76,
+        20,
+        157,
+        110
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        77,
+        21,
+        156,
+        109
+      ]
+    },
+    {
+      "index": 1,
+      "action": "walk",
+      "pose": "near bright leg planted, far darker leg lifted forward",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        75,
+        20,
+        157,
+        111
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        76,
+        21,
+        156,
+        109
+      ]
+    },
+    {
+      "index": 2,
+      "action": "walk",
+      "pose": "far darker leg forward, near bright leg back",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        75,
+        18,
+        159,
+        110
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        76,
+        21,
+        156,
+        109
+      ]
+    },
+    {
+      "index": 3,
+      "action": "walk",
+      "pose": "far darker leg planted, near bright leg lifted forward",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        74,
+        20,
+        157,
+        110
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        76,
+        21,
+        156,
+        109
+      ]
+    },
+    {
+      "index": 4,
+      "action": "warning",
+      "pose": "crouched alert",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        66,
+        28,
+        166,
+        111
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        68,
+        30,
+        165,
+        109
+      ]
+    },
+    {
+      "index": 5,
+      "action": "warning",
+      "pose": "reaching back to sack",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        68,
+        19,
+        163,
+        111
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        70,
+        20,
+        161,
+        109
+      ]
+    },
+    {
+      "index": 6,
+      "action": "warning",
+      "pose": "can lifted at shoulder",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        69,
+        20,
+        162,
+        111
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        71,
+        21,
+        161,
+        109
+      ]
+    },
+    {
+      "index": 7,
+      "action": "warning",
+      "pose": "can held far back",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        64,
+        20,
+        168,
+        111
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        66,
+        21,
+        166,
+        109
+      ]
+    },
+    {
+      "index": 8,
+      "action": "attack",
+      "pose": "windup holding can back and high",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        71,
+        18,
+        160,
+        109
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        72,
+        18,
+        160,
+        109
+      ]
+    },
+    {
+      "index": 9,
+      "action": "attack",
+      "pose": "mid-swing with the can still gripped in front of face",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        66,
+        22,
+        164,
+        110
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        68,
+        23,
+        164,
+        109
+      ]
+    },
+    {
+      "index": 10,
+      "action": "attack",
+      "pose": "outstretched arm and separated released can",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        59,
+        22,
+        210,
+        109
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        60,
+        23,
+        208,
+        109
+      ]
+    },
+    {
+      "index": 11,
+      "action": "attack",
+      "pose": "empty hand lowered in follow-through",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        68,
+        33,
+        162,
+        110
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        69,
+        34,
+        162,
+        109
+      ]
+    },
+    {
+      "index": 12,
+      "action": "hurt",
+      "pose": "crouching flinch",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        69,
+        27,
+        162,
+        111
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        71,
+        29,
+        161,
+        109
+      ]
+    },
+    {
+      "index": 13,
+      "action": "hurt",
+      "pose": "backward recoil",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        70,
+        19,
+        162,
+        111
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        72,
+        21,
+        161,
+        109
+      ]
+    },
+    {
+      "index": 14,
+      "action": "hurt",
+      "pose": "off balance with one foot raised",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        66,
+        20,
+        164,
+        111
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        68,
+        21,
+        163,
+        109
+      ]
+    },
+    {
+      "index": 15,
+      "action": "hurt",
+      "pose": "braced recovery",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        68,
+        25,
+        163,
+        111
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        70,
+        27,
+        161,
+        109
+      ]
+    },
+    {
+      "index": 16,
+      "action": "defeat",
+      "pose": "knees buckle",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        70,
+        32,
+        161,
+        111
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        72,
+        34,
+        159,
+        109
+      ]
+    },
+    {
+      "index": 17,
+      "action": "defeat",
+      "pose": "on hands and knees",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        67,
+        39,
+        166,
+        111
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        68,
+        41,
+        165,
+        109
+      ]
+    },
+    {
+      "index": 18,
+      "action": "defeat",
+      "pose": "slumped",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        53,
+        52,
+        178,
+        111
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        55,
+        54,
+        177,
+        109
+      ]
+    },
+    {
+      "index": 19,
+      "action": "defeat",
+      "pose": "lying prone",
+      "boundsAlphaGT0_xyxy_exclusive": [
+        41,
+        54,
+        191,
+        111
+      ],
+      "boundsAlphaGT20_xyxy_exclusive": [
+        43,
+        55,
+        189,
+        109
+      ]
+    }
+  ],
+  "note": "Unintegrated Stage 7 20x1 art proposal. honeyzombie.json supplies 232x114/res2 dimensions only: its 13-frame animation indices are not the index contract for this new art. This metadata retains the prior 20-frame proposal; fps, anchor, projectile handling and collision require integration validation."
+}

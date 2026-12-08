@@ -1,0 +1,15 @@
+{
+  "frameWidth": 232,
+  "frameHeight": 114,
+  "res": 2,
+  "columns": 20,
+  "rows": 1,
+  "anims": {
+    "walk": { "frames": [0, 1, 2, 3] },
+    "warning": { "frames": [4, 5, 6, 7] },
+    "attack": { "frames": [8, 9, 10, 11] },
+    "hurt": { "frames": [12, 13, 14, 15] },
+    "defeat": { "frames": [16, 17, 18, 19] }
+  },
+  "note": "Art handoff only. Frame indices are zero-based, row-major. Cell dimensions reference honeyzombie; this 20-frame layout is a new proposal, not an existing runtime contract. Timing, anchor, collision and integration remain to be verified."
+}

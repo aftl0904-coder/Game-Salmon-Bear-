@@ -78,7 +78,7 @@ export class JailGuard extends AnimEnemy {
     this.hp = this.maxHp = GUARD_HP
     this.hurtMs = 200
     this.realArt = bindStage910Sheet(this, 's9jailguard', 'walk')
-    if (this.realArt) applyC2SheetDisplayScale(this, 32, 56)
+    if (this.realArt) applyC2SheetDisplayScale(this, 32, 56, undefined, 6)
     else this.bodyBox(28, 44)
     if (!this.realArt) {
       this.setTint(TINT.guard)
@@ -245,7 +245,7 @@ export class LockBot extends AnimEnemy {
     this.hp = this.maxHp = LOCK_HP
     this.hurtMs = 220
     this.realArt = bindStage910Sheet(this, 's9lockbot', 'walk')
-    if (this.realArt) applyC2SheetDisplayScale(this, 40, 56)
+    if (this.realArt) applyC2SheetDisplayScale(this, 40, 56, undefined, 9)
     else this.bodyBox(36, 48)
     if (!this.realArt) {
       this.setTint(TINT.lockbot)
