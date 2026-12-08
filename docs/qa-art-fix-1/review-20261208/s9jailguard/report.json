@@ -1,0 +1,71 @@
+{
+  "id": "s9jailguard",
+  "status": "候選，待 Alan／Claude 美術審核；素材交接，未接入",
+  "selection": {
+    "source": "既有候選；最終 sheet.png、preview.png 及 preview.gif 與 /tmp/art-fix-1-next/s9jailguard/ 同名檔完全相同",
+    "revision": "針對走路左右腳交替不明，對候選四格只作一次 AI 圖像編輯。服務成功，但新稿的第一／三格及第二／四格仍像重複，未能確認改善，故沒有混入最終圖集，沒有再試。",
+    "attempt_raw": "raw_walk_final.png",
+    "attempt_reference": "walk_reference.png",
+    "previous_raw_used_in_candidate": "raw_attack_next.png（既有候選的 14、15 格）",
+    "previous_raw_unused": "raw_walk_next.png",
+    "prior_report": "/tmp/art-fix-1-next/s9jailguard/report.json"
+  },
+  "outputs": {
+    "sheet": "sheet.png",
+    "preview": "preview.png",
+    "gif": "preview.gif",
+    "metadata": "第9關角色不需要第7關素材提案 metadata.json"
+  },
+  "specification": {
+    "canvas_px": [3072, 704],
+    "original_canvas_px": [3072, 704],
+    "frame_px": [256, 352],
+    "grid_columns_rows": [12, 2],
+    "frame_count": 24,
+    "index_order": "0-based row-major，原 data/anim/s9jailguard.json 不變",
+    "res": 4,
+    "animation_map": {
+      "idle": {"frames": [0, 1, 2, 3], "fps": 4, "loop": true},
+      "walk": {"frames": [4, 5, 6, 7], "fps": 6, "loop": true},
+      "warning": {"frames": [8, 9, 10, 11], "fps": 4, "loop": false},
+      "attack": {"frames": [12, 13, 14, 15], "fps": 8, "loop": false},
+      "hurt": {"frames": [16, 17, 18, 19], "fps": 8, "loop": false},
+      "defeat": {"frames": [20, 21, 22, 23], "fps": 6, "loop": false}
+    },
+    "timing_caveat": "原 JSON 的 fps 為預覽建議，不是已確認的實際遊戲節奏。"
+  },
+  "mechanical_checks": {
+    "sheet_mode": "RGBA",
+    "transparent_pixels_alpha_0": 1361120,
+    "alpha_min_max": [0, 254],
+    "alpha_255_pixels": 0,
+    "alpha_1_to_15_pixels": 63368,
+    "all_cells_nonempty": true,
+    "all_cell_edges_alpha_zero": true,
+    "idle_bbox_heights_alpha_gt_128_px": [274, 274, 270, 272],
+    "idle_bbox_heights_fraction": [0.7784, 0.7784, 0.767, 0.7727],
+    "height_caveat": "邊界包含道具，並非純角色身高；站姿約 76.7–77.8% 格高，接近但非精確 80%。",
+    "preview_layout": "1024×2112，4 列 × 6 行，逐格排列 0–23；已與圖集逐格作合成像素比對。",
+    "gif": "256×352，24 格；解碼後按外觀最近比對圖集各格，序列 0–23 對應正確。背景為淺灰實底、GIF 量化；透明資產是 sheet.png。",
+    "gif_durations_ms": [250, 250, 250, 250, 170, 160, 170, 170, 250, 250, 250, 250, 120, 130, 130, 120, 120, 130, 130, 120, 170, 160, 170, 170],
+    "gif_timing_caveat": "依原 JSON 每組 fps 串接，GIF 的 10ms 精度令 6fps 及 8fps 延遲取近似值；整條預覽循環，不能表達各動作各自 loop 與非 loop。影格不同或像素配對不證明動作自然。"
+  },
+  "known_issues": [
+    "走路 4–7 格左右腳交替仍不清楚，4／6、5／7 姿勢非常近似。",
+    "按前一輪報告及逐格預覽，警棍握持位置在部分預警／攻擊相鄰姿勢有跳變；受擊、倒地的角色比例或位置亦有跳動，23 格橫倒較小。",
+    "候選有低 alpha 淡雜點／條紋；所有非透明像素的最大 alpha 為 254，並非完全不透明。"
+  ],
+  "unverified": [
+    "本輪沒有親自以原速觀看動畫；新稿未混入圖集，前一輪報告記錄其原候選播放觀察，但不代表真人審核。",
+    "未在 Phaser 或遊戲內驗證實際顯示比例、錨點、碰撞及鏡像；最新 main 已有 1.55 倍顯示放大，接入者須核對。",
+    "美術風格、動畫表現與原創性尚待 Alan／Claude 審核；未宣稱真人已驗收。"
+  ],
+  "sha256": {
+    "sheet.png": "9389dfab0387c291cb30f0e9b75ce667a3716c7f36e05553db060fdeabe50f52",
+    "preview.png": "e5edc28d9740a940e21ce0a1c57a0082dd9b06b35f2d9c9af68821e3b615389a",
+    "preview.gif": "ba103e90deec797b61e3b1ded22ccb83cbac6103c2ec9c27848ca834240eef07",
+    "raw_walk_final.png": "bab729ab0f1a72f9df0e366e7f738f39bf1976fcc64f4082ce2e9a82133f16c8",
+    "data/anim/s9jailguard.json": "343e13ef5c0260fcdd26710023608b5f2dbbb283f26f56b572dc53f398f016fb"
+  },
+  "scope": "只在 /tmp/art-fix-1-final/s9jailguard/ 寫入；沒有修改 repo、動畫 JSON，沒有 commit、push、deploy 或操作遊戲。"
+}
