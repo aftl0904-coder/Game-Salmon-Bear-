@@ -1,0 +1,36 @@
+{
+  "frameWidth": 336,
+  "frameHeight": 368,
+  "columns": 4,
+  "anims": {
+    "caged-idle": {
+      "start": 0,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "cheer": {
+      "start": 1,
+      "count": 1,
+      "fps": 1,
+      "loop": false
+    },
+    "wave": {
+      "start": 2,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "sit": {
+      "start": 3,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "sourceOriginal": "/art/friends/ginger.png",
+  "canvas4xSource": "原始角色圖為 42×72 px；4 倍參考為 168×288 px。每格 336×368 px 額外容納籠、帽和姿勢留白；這只說明圖像畫布，並非遊戲 runtime 邏輯解析度設定。",
+  "sheet": "/art/friends-hd/ginger.png",
+  "note": "Four poses are AI redraws; one pose underwent one targeted AI revision. Not integrated into the game.",
+  "handoff": "Single still frame per pose, for art handoff only; not connected to runtime."
+}

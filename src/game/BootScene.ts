@@ -1,6 +1,7 @@
 import { GAME_W, GAME_H } from './display'
 import Phaser from 'phaser'
 import { createHeroAnims, markHd, preloadHeroAnims, REPLACED_STILLS } from './heroAnims'
+import { createFriendAnims, preloadFriendArt } from './friends'
 import { createStage7Anims, preloadStage7Art } from './stage7Art'
 import { createStage8Anims, preloadStage8Art } from './stage8Art'
 import { createStage910Anims, preloadStage910Art } from './stage910Art'
@@ -400,8 +401,9 @@ export class BootScene extends Phaser.Scene {
       this.load.image(`c2-prop-${prop}`, `/art/c2/prop-${prop}.png`)
     }
     this.load.image('c2-mall-props', '/art/c2/mall-props.png')
-    // Friend full sprites already in boot pack; cage + remaining only.
+    // art-wire-3: HD friend sheets (caged/cheer/wave/sit) + cage collision art.
     this.load.image('friend-cage', '/art/friends/cage.png')
+    preloadFriendArt(this)
     this.load.image('art-enemy', '/art/fish-enemy.png')
     preloadArtOverrides(this)
     preloadPhotoSpot(this)
@@ -431,13 +433,14 @@ export class BootScene extends Phaser.Scene {
     this.registry.set('artOverrides', applyArtOverrides(this))
     hardenPhotoTexture(this)
     createHeroAnims(this)
+    createFriendAnims(this)
     createStage7Anims(this)
     createStage8Anims(this)
     createStage910Anims(this)
     markStageBgWire(this)
     for (const key of this.textures.getTextureKeys()) {
       if (
-        key.startsWith('friend-') ||
+        key === 'friend-cage' ||
         key === 'gacha-machine' ||
         key.startsWith('tile-ground-') ||
         key === 'bg-bush-strip'

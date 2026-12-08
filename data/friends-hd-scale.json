@@ -1,0 +1,200 @@
+{
+  "huihui": {
+    "originalPx": [
+      52,
+      76
+    ],
+    "targetLogicalH": 38.0,
+    "contentH": {
+      "caged": 334,
+      "cheer": 298,
+      "wave": 296,
+      "sit": 296
+    },
+    "displayScale": 0.12752,
+    "frameWidth": 360,
+    "frameHeight": 384,
+    "columns": 4,
+    "scrubbedLt16": 2882
+  },
+  "guard": {
+    "originalPx": [
+      32,
+      92
+    ],
+    "targetLogicalH": 46.0,
+    "contentH": {
+      "caged": 458,
+      "cheer": 351,
+      "wave": 368,
+      "sit": 318
+    },
+    "displayScale": 0.13105,
+    "frameWidth": 320,
+    "frameHeight": 512,
+    "columns": 4,
+    "scrubbedLt16": 4603
+  },
+  "denim": {
+    "originalPx": [
+      34,
+      76
+    ],
+    "targetLogicalH": 38.0,
+    "contentH": {
+      "caged": 424,
+      "cheer": 302,
+      "wave": 304,
+      "sit": 232
+    },
+    "displayScale": 0.12583,
+    "frameWidth": 320,
+    "frameHeight": 448,
+    "columns": 4,
+    "scrubbedLt16": 5114
+  },
+  "brownie": {
+    "originalPx": [
+      42,
+      76
+    ],
+    "targetLogicalH": 38.0,
+    "contentH": {
+      "caged": 396,
+      "cheer": 289,
+      "wave": 296,
+      "sit": 265
+    },
+    "displayScale": 0.13149,
+    "frameWidth": 448,
+    "frameHeight": 448,
+    "columns": 4,
+    "scrubbedLt16": 2815
+  },
+  "snowcat": {
+    "originalPx": [
+      50,
+      68
+    ],
+    "targetLogicalH": 34.0,
+    "contentH": {
+      "caged": 394,
+      "cheer": 276,
+      "wave": 276,
+      "sit": 276
+    },
+    "displayScale": 0.12319,
+    "frameWidth": 448,
+    "frameHeight": 440,
+    "columns": 4,
+    "scrubbedLt16": 3269
+  },
+  "shiba": {
+    "originalPx": [
+      68,
+      68
+    ],
+    "targetLogicalH": 34.0,
+    "contentH": {
+      "caged": 277,
+      "cheer": 229,
+      "wave": 203,
+      "sit": 206
+    },
+    "displayScale": 0.14847,
+    "frameWidth": 344,
+    "frameHeight": 368,
+    "columns": 4,
+    "scrubbedLt16": 2470
+  },
+  "ginger": {
+    "originalPx": [
+      42,
+      72
+    ],
+    "targetLogicalH": 36.0,
+    "contentH": {
+      "caged": 318,
+      "cheer": 258,
+      "wave": 258,
+      "sit": 249
+    },
+    "displayScale": 0.13953,
+    "frameWidth": 336,
+    "frameHeight": 368,
+    "columns": 4,
+    "scrubbedLt16": 1985
+  },
+  "fleecy": {
+    "originalPx": [
+      46,
+      68
+    ],
+    "targetLogicalH": 34.0,
+    "contentH": {
+      "caged": 341,
+      "cheer": 329,
+      "wave": 336,
+      "sit": 272
+    },
+    "displayScale": 0.10334,
+    "frameWidth": 304,
+    "frameHeight": 368,
+    "columns": 4,
+    "scrubbedLt16": 9291
+  },
+  "gnome": {
+    "originalPx": [
+      50,
+      96
+    ],
+    "targetLogicalH": 48.0,
+    "contentH": {
+      "caged": 422,
+      "cheer": 402,
+      "wave": 407,
+      "sit": 372
+    },
+    "displayScale": 0.1194,
+    "frameWidth": 416,
+    "frameHeight": 448,
+    "columns": 4,
+    "scrubbedLt16": 11168
+  },
+  "tigercub": {
+    "originalPx": [
+      52,
+      72
+    ],
+    "targetLogicalH": 36.0,
+    "contentH": {
+      "caged": 352,
+      "cheer": 284,
+      "wave": 284,
+      "sit": 284
+    },
+    "displayScale": 0.12676,
+    "frameWidth": 360,
+    "frameHeight": 384,
+    "columns": 4,
+    "scrubbedLt16": 2609
+  },
+  "kuro": {
+    "originalPx": [
+      42,
+      68
+    ],
+    "targetLogicalH": 34.0,
+    "contentH": {
+      "caged": 364,
+      "cheer": 247,
+      "wave": 276,
+      "sit": 241
+    },
+    "displayScale": 0.13765,
+    "frameWidth": 416,
+    "frameHeight": 560,
+    "columns": 4,
+    "scrubbedLt16": 4736
+  }
+}
