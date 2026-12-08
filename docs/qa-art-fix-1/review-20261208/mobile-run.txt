@@ -1,0 +1,11 @@
+iphone13L {"isPhonePlay":{"coarse":true,"touch":true,"w":750,"h":342},"canvas":{"x":71,"y":0,"w":608,"h":342,"vw":750,"vh":342,"bufW":1280,"bufH":720},"touchTargetsCssPx":{"left":"42x38","right":"42x38","crouch":"46x38","jump":"46x46","attack":"42x42","special":"42x38","weaponSwitch":"44x38","start":"38x27"},"offscreen":[],"right":72,"left":-72,"crouch":true,"jumpMinVy":-360,"attackCd":719.6799999999996,"weapon":["normal","heavy"],"multitouch":{"dx":108,"jumpMinVy":-360},"pauseByTouch":true,"errs":[],"passed":true}
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+page.waitForFunction: Timeout 30000ms exceeded.
+    at /tmp/salmon-art-fix-1-2611/scripts/qa/mobile.mjs:19:14 {
+  name: 'TimeoutError'
+}
+
+Node.js v22.23.4
