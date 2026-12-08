@@ -3,6 +3,7 @@ import Phaser from 'phaser'
 import { playSong, SFX, unlockAudio } from './audio'
 import { TouchInput } from './touchInput'
 import { mountTouchControls } from './TouchControls'
+import { mountMinigamePads, padLayoutFor } from './minigamePads'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import { animTex, hasAnimSet, markHd, type AnimSetId } from './heroAnims'
 import { p2Pad, btn as padBtn, padDir } from './gamepadBridge'
@@ -401,6 +402,7 @@ export class BikeScene extends Phaser.Scene {
       this.skipAll()
       return
     }
+    mountMinigamePads(this, padLayoutFor(id))
     this.bannerBusy = wasBusy
   }
 

@@ -3,6 +3,7 @@ import Phaser from 'phaser'
 import { unlockAudio, SFX } from './audio'
 import { TouchInput } from './touchInput'
 import { mountTouchControls } from './TouchControls'
+import { mountMinigamePads, padLayoutFor } from './minigamePads'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import { CHARMS, rollCharm, rollCharmPair, setActiveCharm, type CharmDef, type CharmId } from './charms'
 import { rememberCharm } from './run'
@@ -152,6 +153,7 @@ export class GachaScene extends Phaser.Scene {
     })
 
     mountTouchControls(this)
+    mountMinigamePads(this, padLayoutFor('gacha'))
 
     // fix-play-2：20 格教學頁 — 開局扭蛋用 showTutorial（第一次多頁，之後一行）。
     void this.runTutorialThenReady()

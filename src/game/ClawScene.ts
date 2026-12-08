@@ -2,6 +2,7 @@ import Phaser from 'phaser'
 import { GAME_W, GAME_H } from './display'
 import { playSong, SFX, unlockAudio } from './audio'
 import { mountTouchControls } from './TouchControls'
+import { mountMinigamePads, padLayoutFor } from './minigamePads'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import { DEST_NAMES } from './BikeScene'
 import { clawGame, showTutorial, type ClawResult } from './minigames'
@@ -64,6 +65,7 @@ export class ClawScene extends Phaser.Scene {
     ])
     if (this.leaving || !this.scene.isActive()) return
     if (choice === 'skip') return this.leave(null)
+    mountMinigamePads(this, padLayoutFor('claw'))
     this.mini = clawGame(this)
     const r = await this.mini.done
     if (this.leaving || !this.scene.isActive()) return
