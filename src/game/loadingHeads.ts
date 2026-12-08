@@ -135,10 +135,10 @@ export function allLoadingHeadSpecs() {
  * Cover: 3×134² + 11×92² ≈ 63.8%.
  */
 const POSTER_SLOTS: ReadonlyArray<{ id: string; x: number; y: number; angle: number }> = [
-  // Cast — largest, centre-bottom（頭頂 ≥246，進度條底 ≈234）
-  { id: 'lunbo', x: 168, y: 328, angle: -6 },
-  { id: 'pupu', x: 320, y: 342, angle: 0 },
-  { id: 'kibobo', x: 472, y: 328, angle: 6 },
+  // Cast — largest, centre-bottom（頭頂 ≥275；進度字 y≈214，垂直空隙 ≥60px）
+  { id: 'lunbo', x: 168, y: 334, angle: -6 },
+  { id: 'pupu', x: 320, y: 348, angle: 0 },
+  { id: 'kibobo', x: 472, y: 334, angle: 6 },
   // Friends — top band (skip logo centre)
   { id: 'huihui', x: 50, y: 48, angle: -5 },
   { id: 'guard', x: 155, y: 46, angle: 4 },
