@@ -1,0 +1,1 @@
+PASS: 80 rendered frames; desktop mouse + simulated phone touch only; standalone preview, not the game.

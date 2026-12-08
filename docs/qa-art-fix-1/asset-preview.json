@@ -1,0 +1,725 @@
+{
+  "scope": "standalone image preview; not game; not real device",
+  "results": [
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "walk",
+      "slot": 0,
+      "frame": 0,
+      "nonzeroPixels": 5960
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "walk",
+      "slot": 1,
+      "frame": 1,
+      "nonzeroPixels": 6081
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "walk",
+      "slot": 2,
+      "frame": 2,
+      "nonzeroPixels": 5758
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "walk",
+      "slot": 3,
+      "frame": 3,
+      "nonzeroPixels": 6017
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "warning",
+      "slot": 0,
+      "frame": 4,
+      "nonzeroPixels": 5956
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "warning",
+      "slot": 1,
+      "frame": 5,
+      "nonzeroPixels": 5904
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "warning",
+      "slot": 2,
+      "frame": 6,
+      "nonzeroPixels": 6048
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "warning",
+      "slot": 3,
+      "frame": 7,
+      "nonzeroPixels": 5820
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "attack",
+      "slot": 0,
+      "frame": 8,
+      "nonzeroPixels": 6027
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "attack",
+      "slot": 1,
+      "frame": 9,
+      "nonzeroPixels": 6086
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "attack",
+      "slot": 2,
+      "frame": 10,
+      "nonzeroPixels": 6132
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "attack",
+      "slot": 3,
+      "frame": 11,
+      "nonzeroPixels": 5855
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "hurt",
+      "slot": 0,
+      "frame": 12,
+      "nonzeroPixels": 5523
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "hurt",
+      "slot": 1,
+      "frame": 13,
+      "nonzeroPixels": 5719
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "hurt",
+      "slot": 2,
+      "frame": 14,
+      "nonzeroPixels": 5799
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "hurt",
+      "slot": 3,
+      "frame": 15,
+      "nonzeroPixels": 5991
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "defeat",
+      "slot": 0,
+      "frame": 16,
+      "nonzeroPixels": 6209
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "defeat",
+      "slot": 1,
+      "frame": 17,
+      "nonzeroPixels": 6242
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "defeat",
+      "slot": 2,
+      "frame": 18,
+      "nonzeroPixels": 6176
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7hop",
+      "action": "defeat",
+      "slot": 3,
+      "frame": 19,
+      "nonzeroPixels": 5279
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "walk",
+      "slot": 0,
+      "frame": 0,
+      "nonzeroPixels": 6109
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "walk",
+      "slot": 1,
+      "frame": 1,
+      "nonzeroPixels": 6325
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "walk",
+      "slot": 2,
+      "frame": 2,
+      "nonzeroPixels": 6404
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "walk",
+      "slot": 3,
+      "frame": 3,
+      "nonzeroPixels": 6192
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "warning",
+      "slot": 0,
+      "frame": 4,
+      "nonzeroPixels": 6664
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "warning",
+      "slot": 1,
+      "frame": 5,
+      "nonzeroPixels": 6213
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "warning",
+      "slot": 2,
+      "frame": 6,
+      "nonzeroPixels": 6287
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "warning",
+      "slot": 3,
+      "frame": 7,
+      "nonzeroPixels": 6418
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "attack",
+      "slot": 0,
+      "frame": 8,
+      "nonzeroPixels": 6170
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "attack",
+      "slot": 1,
+      "frame": 9,
+      "nonzeroPixels": 7021
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "attack",
+      "slot": 2,
+      "frame": 10,
+      "nonzeroPixels": 6803
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "attack",
+      "slot": 3,
+      "frame": 11,
+      "nonzeroPixels": 6108
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "hurt",
+      "slot": 0,
+      "frame": 12,
+      "nonzeroPixels": 6029
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "hurt",
+      "slot": 1,
+      "frame": 13,
+      "nonzeroPixels": 6240
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "hurt",
+      "slot": 2,
+      "frame": 14,
+      "nonzeroPixels": 6757
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "hurt",
+      "slot": 3,
+      "frame": 15,
+      "nonzeroPixels": 6316
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "defeat",
+      "slot": 0,
+      "frame": 16,
+      "nonzeroPixels": 5693
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "defeat",
+      "slot": 1,
+      "frame": 17,
+      "nonzeroPixels": 5794
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "defeat",
+      "slot": 2,
+      "frame": 18,
+      "nonzeroPixels": 5366
+    },
+    {
+      "mode": "desktop",
+      "input": "mouse",
+      "id": "s7shield",
+      "action": "defeat",
+      "slot": 3,
+      "frame": 19,
+      "nonzeroPixels": 4186
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "walk",
+      "slot": 0,
+      "frame": 0,
+      "nonzeroPixels": 5960
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "walk",
+      "slot": 1,
+      "frame": 1,
+      "nonzeroPixels": 6081
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "walk",
+      "slot": 2,
+      "frame": 2,
+      "nonzeroPixels": 5758
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "walk",
+      "slot": 3,
+      "frame": 3,
+      "nonzeroPixels": 6017
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "warning",
+      "slot": 0,
+      "frame": 4,
+      "nonzeroPixels": 5956
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "warning",
+      "slot": 1,
+      "frame": 5,
+      "nonzeroPixels": 5904
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "warning",
+      "slot": 2,
+      "frame": 6,
+      "nonzeroPixels": 6048
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "warning",
+      "slot": 3,
+      "frame": 7,
+      "nonzeroPixels": 5820
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "attack",
+      "slot": 0,
+      "frame": 8,
+      "nonzeroPixels": 6027
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "attack",
+      "slot": 1,
+      "frame": 9,
+      "nonzeroPixels": 6086
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "attack",
+      "slot": 2,
+      "frame": 10,
+      "nonzeroPixels": 6132
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "attack",
+      "slot": 3,
+      "frame": 11,
+      "nonzeroPixels": 5855
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "hurt",
+      "slot": 0,
+      "frame": 12,
+      "nonzeroPixels": 5523
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "hurt",
+      "slot": 1,
+      "frame": 13,
+      "nonzeroPixels": 5719
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "hurt",
+      "slot": 2,
+      "frame": 14,
+      "nonzeroPixels": 5799
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "hurt",
+      "slot": 3,
+      "frame": 15,
+      "nonzeroPixels": 5991
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "defeat",
+      "slot": 0,
+      "frame": 16,
+      "nonzeroPixels": 6209
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "defeat",
+      "slot": 1,
+      "frame": 17,
+      "nonzeroPixels": 6242
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "defeat",
+      "slot": 2,
+      "frame": 18,
+      "nonzeroPixels": 6176
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7hop",
+      "action": "defeat",
+      "slot": 3,
+      "frame": 19,
+      "nonzeroPixels": 5279
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "walk",
+      "slot": 0,
+      "frame": 0,
+      "nonzeroPixels": 6109
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "walk",
+      "slot": 1,
+      "frame": 1,
+      "nonzeroPixels": 6325
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "walk",
+      "slot": 2,
+      "frame": 2,
+      "nonzeroPixels": 6404
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "walk",
+      "slot": 3,
+      "frame": 3,
+      "nonzeroPixels": 6192
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "warning",
+      "slot": 0,
+      "frame": 4,
+      "nonzeroPixels": 6664
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "warning",
+      "slot": 1,
+      "frame": 5,
+      "nonzeroPixels": 6213
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "warning",
+      "slot": 2,
+      "frame": 6,
+      "nonzeroPixels": 6287
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "warning",
+      "slot": 3,
+      "frame": 7,
+      "nonzeroPixels": 6418
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "attack",
+      "slot": 0,
+      "frame": 8,
+      "nonzeroPixels": 6170
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "attack",
+      "slot": 1,
+      "frame": 9,
+      "nonzeroPixels": 7021
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "attack",
+      "slot": 2,
+      "frame": 10,
+      "nonzeroPixels": 6803
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "attack",
+      "slot": 3,
+      "frame": 11,
+      "nonzeroPixels": 6108
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "hurt",
+      "slot": 0,
+      "frame": 12,
+      "nonzeroPixels": 6029
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "hurt",
+      "slot": 1,
+      "frame": 13,
+      "nonzeroPixels": 6240
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "hurt",
+      "slot": 2,
+      "frame": 14,
+      "nonzeroPixels": 6757
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "hurt",
+      "slot": 3,
+      "frame": 15,
+      "nonzeroPixels": 6316
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "defeat",
+      "slot": 0,
+      "frame": 16,
+      "nonzeroPixels": 5693
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "defeat",
+      "slot": 1,
+      "frame": 17,
+      "nonzeroPixels": 5794
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "defeat",
+      "slot": 2,
+      "frame": 18,
+      "nonzeroPixels": 5366
+    },
+    {
+      "mode": "mobile-touch",
+      "input": "touch",
+      "id": "s7shield",
+      "action": "defeat",
+      "slot": 3,
+      "frame": 19,
+      "nonzeroPixels": 4186
+    }
+  ]
+}
