@@ -1,0 +1,36 @@
+{
+  "frameWidth": 320,
+  "frameHeight": 512,
+  "columns": 4,
+  "anims": {
+    "caged-idle": {
+      "start": 0,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "cheer": {
+      "start": 1,
+      "count": 1,
+      "fps": 1,
+      "loop": false
+    },
+    "wave": {
+      "start": 2,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "sit": {
+      "start": 3,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "sourceOriginal": "/art/friends/guard.png",
+  "canvas4x": "Original 32 x 92 pixels; 4x nominal character canvas is 128 x 368 pixels. Frame is expanded to 320 x 512 to accommodate cage, gestures, and transparent padding. Artwork is a new AI redraw, not an upscale of the original; no game runtime resolution is implied.",
+  "note": "Handoff metadata only; not integrated. 0-based frame order. Single-frame FPS and loop values are handoff defaults.",
+  "sheet": "/art/friends-hd/guard.png",
+  "handoff": "Single still frame per pose, for art handoff only; not connected to runtime."
+}
