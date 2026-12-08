@@ -1,0 +1,36 @@
+{
+  "frameWidth": 360,
+  "frameHeight": 384,
+  "columns": 4,
+  "anims": {
+    "caged-idle": {
+      "start": 0,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "cheer": {
+      "start": 1,
+      "count": 1,
+      "fps": 1,
+      "loop": false
+    },
+    "wave": {
+      "start": 2,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "sit": {
+      "start": 3,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "sourceOriginal": "/art/friends/tigercub.png",
+  "sourceCanvas4x": "原圖為 52×72 px；4 倍參考為 208×288 px。最終非籠角色圖像高度約 284 px，格子因容納木籠、動作和透明留白而擴為 360×384 px；這是素材像素尺寸，不假設遊戲 runtime resolution。",
+  "note": "僅供素材交接，尚未接入遊戲；每個動作只有一格，並非連續動畫。",
+  "sheet": "/art/friends-hd/tigercub.png",
+  "handoff": "Single still frame per pose, for art handoff only; not connected to runtime."
+}
