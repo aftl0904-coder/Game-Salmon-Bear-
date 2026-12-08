@@ -1,0 +1,44 @@
+{
+  "frameWidth": 448,
+  "frameHeight": 440,
+  "columns": 4,
+  "anims": {
+    "caged-idle": {
+      "start": 0,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "cheer": {
+      "start": 1,
+      "count": 1,
+      "fps": 1,
+      "loop": false
+    },
+    "wave": {
+      "start": 2,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "sit": {
+      "start": 3,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "sourceOriginal": "/art/friends/snowcat.png",
+  "sourceCanvas": {
+    "width": 50,
+    "height": 68,
+    "nominal4xCharacterCanvas": [
+      200,
+      272
+    ],
+    "description": "原角色畫布 50×68 px；角色各姿勢重新繪製並以約 4× 人物高度排版；每格為容納籠與動作加透明留白。此為素材像素說明，並非遊戲 runtime 邏輯 resolution。"
+  },
+  "note": "Four poses are AI redraws; one pose underwent one targeted AI revision. Not integrated into the game.",
+  "sheet": "/art/friends-hd/snowcat.png",
+  "handoff": "Single still frame per pose, for art handoff only; not connected to runtime."
+}

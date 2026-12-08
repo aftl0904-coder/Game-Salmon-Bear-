@@ -1,0 +1,222 @@
+{
+  "huihui": {
+    "sheet": [
+      1440,
+      384
+    ],
+    "frame": [
+      360,
+      384
+    ],
+    "alpha": [
+      0,
+      254
+    ],
+    "frameSha256": [
+      "247257d6d6916d3cef925fe6166306d1896aec7a1f3f04f978a47b92fedd80df",
+      "7b6bbb6b0852832099881632595badc0f8749a8e7509ba784dc3b8ec069e7891",
+      "58844197259e6fb812f34f62bf2669ceb5129c34487e16a721f198089b29e806",
+      "bb91cad3d8fa75903896996c9fc7557bf634cea140238a60377722a0a89b96a6"
+    ]
+  },
+  "guard": {
+    "sheet": [
+      1280,
+      512
+    ],
+    "frame": [
+      320,
+      512
+    ],
+    "alpha": [
+      0,
+      254
+    ],
+    "frameSha256": [
+      "3f8c6a097e7e20ff762c54d1c9c4887b51669c7f0c1bdff1958a4384ddcb1ce6",
+      "cc4cdcda1efdaec8276ad7437548ec441d1b03ca909ab88e51a9f4508956450a",
+      "1e758ac40333a4c314e826b9a6abab3e1d90039c58667435885441d88015a4b0",
+      "e8b0d7b21335b06fe2eec2e351cd2337aeea12b0f949219656e1751c203a0dc2"
+    ]
+  },
+  "denim": {
+    "sheet": [
+      1280,
+      448
+    ],
+    "frame": [
+      320,
+      448
+    ],
+    "alpha": [
+      0,
+      254
+    ],
+    "frameSha256": [
+      "9e1b27525806808352e57e94b1e100ca47f2d43965adaa507eccd76b0c184f50",
+      "7c0c6656a8a9bfc251b520f84347e1d97956aa1074e6d7ec013d828d75b8c8da",
+      "a360ec48226dd8a639a91c1fa43c22712ba761b5dfa73eb0a82f4a5f06b865f2",
+      "d6c5da2e4bfd2a9374257e4bcdf530747ab0d973b454273bd3c2f0bbbd76d75d"
+    ]
+  },
+  "brownie": {
+    "sheet": [
+      1792,
+      448
+    ],
+    "frame": [
+      448,
+      448
+    ],
+    "alpha": [
+      0,
+      254
+    ],
+    "frameSha256": [
+      "c5478c437130bb02835eecec0a8a423b1f2667a795b2b317e9845c044d2c44a0",
+      "f11cb80a18bfbb500f0cc8ea2c0ed1d57db1a120449582ae3e4fc47397e13aca",
+      "8ca2efc301b1aa606ca834a43d640d2b43a1919142950bf0d2be0b7ab8bb0f24",
+      "149bc15feff79e02d24579558f4e02e0b0af0aaa0710c4789bd9450ea2d1390c"
+    ]
+  },
+  "shiba": {
+    "sheet": [
+      1376,
+      368
+    ],
+    "frame": [
+      344,
+      368
+    ],
+    "alpha": [
+      0,
+      254
+    ],
+    "frameSha256": [
+      "d667007fcab38e44408ac3ba44620f85d8f101eedfa38a28df86e307ce970323",
+      "49c614643d03b71d7d6d2c3e5c2db3771cf1981c39e40761918564d198e69ba9",
+      "34949fc1aa8a1a8666e1c72dc16e2c45a3013e138eae275ac2c3c417395f5367",
+      "f4b26d171a7d6b319a112751b95a0a7ac00dcf2068e21caf0e0c5b07853177f2"
+    ]
+  },
+  "snowcat": {
+    "sheet": [
+      1792,
+      440
+    ],
+    "frame": [
+      448,
+      440
+    ],
+    "alpha": [
+      0,
+      254
+    ],
+    "frameSha256": [
+      "ceaf3cb4016e116fde8566ff9cf405528c015a029ae03d46ec744c6405250f05",
+      "889d0be9d270b5547067d5ed6a5927bf44550425a1cf695cf4b362f0f1b8fa9e",
+      "08967c2d0dfb8bc868202201d566e79feb4b66b17704fcdf1fefd2d11b73068e",
+      "342971a2ca5df8a922c0ec2012b7523868bed2c8e0c635b05bdb1c98113ee230"
+    ]
+  },
+  "ginger": {
+    "sheet": [
+      1344,
+      368
+    ],
+    "frame": [
+      336,
+      368
+    ],
+    "alpha": [
+      0,
+      254
+    ],
+    "frameSha256": [
+      "fff075e7e46d487c7c1487afeb6368df5c89beed5709e018a97e40f8f60fca7d",
+      "81a90286c48564414e2af28a8876c42d464fffa9c4af61579190a76830dbaec7",
+      "38609109dd42a2b666c90479638fabb0e16a334a67118bef06a1553a71d4250e",
+      "2e4bb761b4c7b7b27b5cf6151742db236316af15b071a4e101693fa812e1af12"
+    ]
+  },
+  "fleecy": {
+    "sheet": [
+      1216,
+      368
+    ],
+    "frame": [
+      304,
+      368
+    ],
+    "alpha": [
+      0,
+      254
+    ],
+    "frameSha256": [
+      "c1fc5054dd882237c673245e0af7c06f58933f3d479bd25d4e15f9a430efb3a1",
+      "5349377057ba283a6547bc05106a94f28971b0ae57bd61065acf12a53c776594",
+      "8c6d43f8720841eea2414f6521451ae41b6ec66154fc6357335a664e7221fd03",
+      "4b3e4f09dbf883dea923603fdaf4b1229908f4df3185c6bb8d68c06a163dfa7f"
+    ]
+  },
+  "kuro": {
+    "sheet": [
+      1664,
+      560
+    ],
+    "frame": [
+      416,
+      560
+    ],
+    "alpha": [
+      0,
+      254
+    ],
+    "frameSha256": [
+      "710c290a1fdc43dd250d4522000737d60cf62f36cf000a8d82760a66c12846c3",
+      "193c425e386e26dad0c24752ac1e9b1bd65a359fad74ae7b7981357fdc83b696",
+      "6d085f7b37010438541481bc321119a4bab01c18dde663effb0b89e76d27a75c",
+      "1248e30cf370517c1087334feb7a8d364b2e950ac94fc85cc8ca468908fe6668"
+    ]
+  },
+  "gnome": {
+    "sheet": [
+      1664,
+      448
+    ],
+    "frame": [
+      416,
+      448
+    ],
+    "alpha": [
+      0,
+      254
+    ],
+    "frameSha256": [
+      "ad9cc87b93504adc98ef6e453cfed9d87c7210a034eeea2ec6ece058e5e7eb61",
+      "3b2b035e17412729fcdf8f807d5a81ad3e0d00e5ef7caeb27a767cf0fb658401",
+      "8f59506715ff2c7209ecede013ba4219245ac3ce8a384dd5b270645dd597e395",
+      "1c7f60dee0cc181d5e0c00d1322c7d4bc0634af026f3761f22c38bd6fe50529e"
+    ]
+  },
+  "tigercub": {
+    "sheet": [
+      1440,
+      384
+    ],
+    "frame": [
+      360,
+      384
+    ],
+    "alpha": [
+      0,
+      254
+    ],
+    "frameSha256": [
+      "9ff7712cc0d685fc1986ec15c346c180b5cba46adc1121f7fefccffc352a3f7b",
+      "35f7470a3cd166b23edfabaa0eb34fbebf6a050b5507a307133a5351af4f8a85",
+      "2b7f2448c80324a04c8a78b2167bdbff640cdc320d5de78ccc70322486b386b1",
+      "8bf2b1054c2672df2d35142d6368a51b578ccdfb1f72eb0c35060ae0b5468a1c"
+    ]
+  }
+}
