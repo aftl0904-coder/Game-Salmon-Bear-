@@ -51,10 +51,20 @@ export type GameOverPayload = {
   win?: boolean
 }
 
+/** HUD HP bar heal fill (fx-heal-1) — shadow + 0.4s fill + flash. */
+export type HealBarFxPayload = {
+  role: 'boy' | 'girl'
+  fromHp: number
+  toHp: number
+  maxHp: number
+  duration: number
+}
+
 export type GameEventMap = {
   PLAYER_HEALTH_CHANGED: PlayerHealthPayload | AggregateHealthPayload
   SCORE_UPDATED: ScorePayload
   GAME_OVER: GameOverPayload
+  HEAL_BAR_FX: HealBarFxPayload
 }
 
 type EventKey = keyof GameEventMap
@@ -63,6 +73,7 @@ export const GameEvents = {
   PLAYER_HEALTH_CHANGED: 'PLAYER_HEALTH_CHANGED',
   SCORE_UPDATED: 'SCORE_UPDATED',
   GAME_OVER: 'GAME_OVER',
+  HEAL_BAR_FX: 'HEAL_BAR_FX',
 } as const satisfies { [K in EventKey]: K }
 
 export const BusEvent = GameEvents

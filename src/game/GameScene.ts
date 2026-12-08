@@ -1,6 +1,7 @@
 /** User QA handoff: see /QA_HANDOFF_GATE.md (Visual/Feel/Fun ≥7.5; overall ~8.0+ before user fine-feel). */
 import Phaser from 'phaser'
 import { burst, floatText, impactRing, scorePop, startIFrameBlink, JuiceManager, freezeActors, isActorFrozen, flashDamageSource } from './fx'
+import { playHealFx, type HealTier } from './healFx'
 import { playBossWeakHitFx } from './bossWeakFx'
 import { registerTiles } from './tiles'
 import { registerIsoArt } from './isoArt'
@@ -855,6 +856,7 @@ export class GameScene extends Phaser.Scene {
       this,
     )
     this.launchUi()
+    this.exposeHealFxDemo()
     this.showIntro()
     this.emitHealth()
     this.emitScore()
@@ -1238,7 +1240,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   /** Fill 絕招 MP from eating／拾取蜂蜜（max 1 charge）. */
-  private grantHoneySpecial(x: number, y: number, label = true) {
+  private grantHoneySpecial(x: number, y: number, label = true, by?: Hero | null) {
     this.honeyGot = Math.min(3, this.honeyGot + 1)
     buzz(HAPTIC.honey)
     if (this.specialCharges < 1) {
@@ -1248,6 +1250,26 @@ export class GameScene extends Phaser.Scene {
       floatText(this, x, y - 18, '蜂蜜＋１', '#ffcc44')
     }
     this.emitScore()
+    // fx-heal-1: honey jar uses medium-tier juice (pluses + glow); no HP / no bar.
+    const hero =
+      by?.alive
+        ? by
+        : [this.boy, this.girl]
+            .filter((h): h is Hero => !!h?.alive)
+            .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]
+    if (hero) {
+      playHealFx(
+        this,
+        {
+          x: hero.x,
+          y: hero.y,
+          feetY: hero.y,
+          sprite: hero,
+          role: hero.role === 'girl' ? 'girl' : 'boy',
+        },
+        { amount: 0, tier: 'medium', visualOnly: true },
+      )
+    }
     // systems-1: 琪寶寶在場時，執蜂蜜／打爛蜂巢都 call 噗噗（petJetting 中會跳過）。
     this.summonBearAssist()
   }
@@ -5934,11 +5956,61 @@ export class GameScene extends Phaser.Scene {
   private async stallGradeBanner(graded: GradedResult) {
     await showGradeResult(this, graded, {
       onGoldHeal: () => {
-        const healed = applyGoldHeal([this.boy, this.girl], (h) => this.heroMaxHp(h as Hero))
-        for (const p of healed) floatText(this, p.x, p.y - 58, '+1HP', '#6aea6a', { size: 13, dur: 900 })
+        const before = new Map<string, number>()
+        for (const h of [this.boy, this.girl]) {
+          if (h) before.set(h.role, h.hp)
+        }
+        applyGoldHeal([this.boy, this.girl], (h) => this.heroMaxHp(h as Hero))
+        for (const h of [this.boy, this.girl]) {
+          if (!h) continue
+          const from = before.get(h.role)
+          if (from === undefined || h.hp <= from) continue
+          this.playHeroHealFx(h, 'small', from)
+        }
         this.emitHealth()
       },
     })
+  }
+
+  /** Shared heal VFX helper — HP already applied by caller. */
+  private playHeroHealFx(h: Hero, tier: HealTier, fromHp: number) {
+    const gained = h.hp - fromHp
+    if (gained <= 0) return
+    playHealFx(
+      this,
+      {
+        x: h.x,
+        y: h.y,
+        feetY: h.y,
+        sprite: h,
+        role: h.role === 'girl' ? 'girl' : 'boy',
+      },
+      {
+        amount: gained,
+        tier,
+        fromHp,
+        toHp: h.hp,
+        maxHp: this.heroMaxHp(h),
+      },
+    )
+  }
+
+  /** QA: `window.__SAKE_HEAL_FX_DEMO__(tier, amount?)` — preview without changing HP math. */
+  exposeHealFxDemo() {
+    ;(
+      window as unknown as {
+        __SAKE_HEAL_FX_DEMO__?: (tier: HealTier, amount?: number) => void
+      }
+    ).__SAKE_HEAL_FX_DEMO__ = (tier, amount = 2) => {
+      const h = this.boy
+      if (!h) return
+      const from = Math.max(0, h.hp - amount)
+      playHealFx(
+        this,
+        { x: h.x, y: h.y, feetY: h.y, sprite: h, role: 'boy' },
+        { amount, tier, fromHp: from, toHp: from + amount, maxHp: this.heroMaxHp(h) },
+      )
+    }
   }
 
   /** The stage's stall: how-to pages, then its own minigame. Skipping still feeds you. */
@@ -6417,9 +6489,10 @@ export class GameScene extends Phaser.Scene {
     let healed = false
     for (const h of [this.boy, this.girl]) {
       if (h?.alive && h.hp < MAX_HP + bonusHearts(h.role as Who)) {
+        const from = h.hp
         h.hp += 1
         healed = true
-        floatText(this, h.x, h.y - 70, '+1HP', '#7dffb0', { size: 14 })
+        this.playHeroHealFx(h, 'medium', from)
       }
     }
     if (healed) {
@@ -6470,11 +6543,12 @@ export class GameScene extends Phaser.Scene {
     SFX.coin()
     burst(this, item.x, item.y, 0xff8899, 10)
     if (gained > 0) {
-      floatText(this, h.x, h.y - 56, `${def.label} +${gained}`, '#ff6688', {
-        size: 24,
-        rise: 28,
-        dur: 2500,
+      floatText(this, h.x, h.y - 72, def.label, '#ff6688', {
+        size: 14,
+        rise: 20,
+        dur: 1400,
       })
+      this.playHeroHealFx(h, 'small', before)
       this.emitHealth()
     } else {
       floatText(this, h.x, h.y - 48, 'HP已滿', '#aaaaaa', { size: 18, dur: 900 })
@@ -6694,7 +6768,9 @@ export class GameScene extends Phaser.Scene {
       else this.spike(this.boy)
     })
     this.physics.add.overlap(this.boy, this.coinPickups, (_b, c) => this.takeCoin(c as Phaser.Physics.Arcade.Sprite, this.boy))
-    this.physics.add.overlap(this.boy, this.honeyPickups, (_b, h) => this.takeHoneyPickup(h as Phaser.Physics.Arcade.Sprite))
+    this.physics.add.overlap(this.boy, this.honeyPickups, (_b, h) =>
+      this.takeHoneyPickup(h as Phaser.Physics.Arcade.Sprite, this.boy),
+    )
     this.physics.add.overlap(this.boy, this.truthPickups, (_b, t) => this.takeTruthFragment(t as Phaser.Physics.Arcade.Sprite))
     this.physics.add.overlap(this.boy, this.sushiPickups, (_b, s) => this.takeSushi(this.boy, s as Phaser.Physics.Arcade.Sprite))
     this.physics.add.overlap(this.boy, this.powerPickups, (_b, p) => this.takePowerUp(this.boy, p as Phaser.Physics.Arcade.Sprite))
@@ -6709,7 +6785,9 @@ export class GameScene extends Phaser.Scene {
         else this.spike(g)
       })
       this.physics.add.overlap(g, this.coinPickups, (_g, c) => this.takeCoin(c as Phaser.Physics.Arcade.Sprite, g))
-      this.physics.add.overlap(g, this.honeyPickups, (_g, h) => this.takeHoneyPickup(h as Phaser.Physics.Arcade.Sprite))
+      this.physics.add.overlap(g, this.honeyPickups, (_g, h) =>
+        this.takeHoneyPickup(h as Phaser.Physics.Arcade.Sprite, g),
+      )
       this.physics.add.overlap(g, this.truthPickups, (_g, t) => this.takeTruthFragment(t as Phaser.Physics.Arcade.Sprite))
       this.physics.add.overlap(g, this.sushiPickups, (_g, s) => this.takeSushi(g, s as Phaser.Physics.Arcade.Sprite))
       this.physics.add.overlap(g, this.powerPickups, (_g, p) => this.takePowerUp(g, p as Phaser.Physics.Arcade.Sprite))
@@ -7724,10 +7802,10 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private takeHoneyPickup(item: Phaser.Physics.Arcade.Sprite) {
+  private takeHoneyPickup(item: Phaser.Physics.Arcade.Sprite, by?: Hero | null) {
     if (!item.active) return
     item.disableBody(true, true)
-    this.grantHoneySpecial(item.x, item.y)
+    this.grantHoneySpecial(item.x, item.y, true, by)
     playFx(this, 'honey-sparkle', item.x, item.y)
     SFX.kill(); burst(this, item.x, item.y, 0xffc050, 12)
     if (item.getData('bossJar')) this.queenDefeated()
@@ -7986,7 +8064,11 @@ export class GameScene extends Phaser.Scene {
     })
     if (ok && this.canSleep()) {
       this.addCoins(payer.role as Who, -SLEEP_COST)
-      for (const h of this.clearHeroes()) h.hp = this.heroMaxHp(h)
+      for (const h of this.clearHeroes()) {
+        const from = h.hp
+        h.hp = this.heroMaxHp(h)
+        this.playHeroHealFx(h, 'large', from)
+      }
       this.emitHealth()
       SFX.sparkle()
       this.clearToast('Zzz…　瞓醒喇，回滿血！', '#9ad8ff')
@@ -8503,9 +8585,12 @@ export class GameScene extends Phaser.Scene {
     for (const h of heroes) {
       h.awaitingContinue = false
       h.lane = LANE_DEFAULT
+      const from = Math.max(0, h.hp)
       // fix-2p-1: revive to heroMaxHp (includes 大心心／運符). Dead hero's gear already wiped.
       reviveActor(h, cx + (h.role === 'girl' ? 60 : 0), laneY(LANE_DEFAULT), this.time.now, 2000, this.heroMaxHp(h))
       h.snapToLane(LANE_DEFAULT, h.x)
+      // 噗噗救援／續關全回 — large heal VFX
+      this.playHeroHealFx(h, 'large', from)
     }
     // Encounter-1: dying inside a lock → checkpoint revive resets the encounter.
     for (const enc of this.encounters) {
@@ -8514,7 +8599,6 @@ export class GameScene extends Phaser.Scene {
     this.emitHealth()
     floatText(this, this.boy.x, this.boy.y - 50, '續關！', '#ffe08a')
     this.emitScore('投幣續關！短暫無敵　繼續奪蜜')
-    this.cameras.main.flash(200, 255, 220, 100)
   }
 
   private refreshCoins() {
@@ -9166,14 +9250,14 @@ export class GameScene extends Phaser.Scene {
     for (const h of [this.boy, this.girl]) {
       if (!h) continue
       const who = h.role as Who
+      const from = h.hp
       h.hp = MAX_HP + bonusHearts(who)
       h.stam = stamMax(who)
-      burst(this, h.x, h.y - 30, 0x5ad0ff, 14)
+      this.playHeroHealFx(h, 'large', from)
     }
     this.refreshHearts()
     SFX.sparkle()
     floatText(this, this.boy?.x ?? this.leadX(), LANE_FLOOR_Y - 140, '溫泉回復！全回血！', '#9ad8ff', { size: 14, dur: 1800 })
-    this.cameras.main.flash(200, 150, 220, 255)
   }
 
   /** 泥鬃's nail-gun volley: alternates low (jump) / high (crouch), reusing 油甘魚's throw read. */
