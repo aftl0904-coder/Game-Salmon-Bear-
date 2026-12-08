@@ -5,7 +5,9 @@
 - 噗噗跟新版 `public/art/portraits/pupu.png`，保留 `data/anim/pupu.json` 的 116×126、22 格及現有格序。現有 JSON 有 idle、walk、cute-pose、tackle、hollow-idle、wake-up，沒有 jump／land；遊戲在空中會 fallback 到 walk。Alan 已確認另外畫跳起及落地兩格，暫不接線；不改 JSON 或遊戲程式。
 - 補充圖 `public/art/anim/pupu-jump-land.png` 左跳右落、各 116×126；獨立候選沒有接入，暫時不會改變遊戲跳躍畫面。跳躍笑嘴比站立稍大，邊緣有半透明；詳見 `docs/qa-art-fix-2/pupu/`。
 - 噗噗原有 22 格已完成一次修訂並交 draft：格序、尺寸及透明邊界已量度；build、資料驗證、桌面及三款橫向模擬手機純 touch smoke 通過，記錄與逐格預覽見 `docs/qa-art-fix-2/pupu/`。顏色超過舊限色規格，邊緣有半透明及極淡殘點，呼吸／步姿變化較含蓄，灰轉金較突然；未真機或完整逐動作接線驗證。
-- 朋友熊保留原造型、顏色及服飾，按要求重畫四格並附 JSON；素材接入由後續工作處理。
+- 11 隻朋友熊各自新畫四格、做一輪修訂並獨立 commit；新圖與交接 JSON 放 `public/art/friends-hd/`，原單圖不覆蓋，未接入遊戲。每動作只有一張靜格。已知未完全符合：huihui 揮手似摸頭、denim 褲色較鮮、tigercub 圓耳受帽遮；其他差異、各 commit 與尺寸見 `docs/qa-art-fix-2/friends/README.md`，候選由 Alan／Claude 審核。
+- 所有新朋友熊圖集真透明，alpha 範圍 0–254，部分有極淡殘點；尺寸含籠及留白，不代表 runtime 尺寸。彩色並排及 44 格預覽在 `docs/qa-art-fix-2/friends/`。
+- 全部素材加入後 tsc＋Vite build、13 項資料驗證通過；桌面鍵盤注入式遊戲 smoke、三款橫向模擬手機純 touch 控制 smoke，以及 11 圖獨立預覽的桌面／模擬手機觸控檢查均通過，證據在 `docs/qa-art-fix-2/friends/final-qa/`。未真機、真人完整通關或新朋友素材遊戲內接線驗證。歷史第1關雙指跳偶發未量到，原因仍未定位。
 
 > 第8關更新：#157 已 merge，Claude 選 B 接受現有板比例差異；下方 M8「draft／尚未完成」字句是舊狀態。後補決定及 QA 見 PR #172。
 
