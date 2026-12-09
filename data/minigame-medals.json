@@ -17,7 +17,7 @@
     { "id": "memory", "slot": 13, "name": "記住每個籠", "blurb": "每隻都返到自己個籠。", "kind": "memory", "stage": 7 },
     { "id": "stealth", "slot": 14, "name": "避燈潛入", "blurb": "燈照唔到我哋。", "kind": "timing", "stage": 7 },
     { "id": "recipe", "slot": 15, "name": "配方配對", "blurb": "原本嘅配方，冇刪過。", "kind": "puzzle", "stage": 8 },
-    { "id": "coffee-tray", "slot": 16, "name": "端咖啡落樓", "blurb": "兩杯都滿，一滴都冇瀉。", "kind": "balance", "stage": 8 },
+    { "id": "coffee-tray", "slot": 16, "name": "電視搶答", "blurb": "第二場搶答，題目唔重複。", "kind": "puzzle", "stage": 8 },
     { "id": "claw", "slot": 17, "name": "舊機夾公仔", "blurb": "你移左右，我移前後。", "kind": "aim", "stage": 9 },
     { "id": "photo", "slot": 18, "name": "合照", "blurb": "三個人，一張相。", "kind": "reaction", "stage": 9 },
     { "id": "shake", "slot": 19, "name": "搖蜜糖", "blurb": "搖勻晒，等大家一齊食。", "kind": "timing", "stage": 10 }

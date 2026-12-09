@@ -132,6 +132,7 @@ export function padLayoutFor(id: string): PadLayout {
     case 'flag':
     case 'lantern':
     case 'goldfish':
+    case 'coffee-tray':
     case 'recipe':
     case 'claw':
       return 'lr-confirm'
@@ -142,7 +143,6 @@ export function padLayoutFor(id: string): PadLayout {
     case 'ferry':
     case 'memory-pics':
     case 'stealth':
-    case 'coffee-tray':
     case 'photo':
       return 'dir4-confirm'
     case 'bike-climb':

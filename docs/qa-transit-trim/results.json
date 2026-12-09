@@ -1,0 +1,340 @@
+[
+  {
+    "kind": "auto-check",
+    "id": "umbrella",
+    "info": {
+      "active": true,
+      "hasLine": true,
+      "hasSkip": true,
+      "texts": [
+        "去第三關・月影夜市",
+        "撐傘送熊下山",
+        "落雨落山，傘遮住籃入面嘅熊。",
+        "略過 ▶"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "auto-umbrella",
+    "size": 38281
+  },
+  {
+    "kind": "medal",
+    "id": "umbrella",
+    "medals": {
+      "has": true,
+      "list": [
+        "umbrella"
+      ]
+    }
+  },
+  {
+    "kind": "auto-check",
+    "id": "kite",
+    "info": {
+      "active": true,
+      "hasLine": true,
+      "hasSkip": true,
+      "texts": [
+        "去第四關・鹽霧工地",
+        "放風箏過海",
+        "的士經海旁，噗噗喺車窗放風箏。",
+        "略過 ▶"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "auto-kite",
+    "size": 34658
+  },
+  {
+    "kind": "medal",
+    "id": "kite",
+    "medals": {
+      "has": true,
+      "list": [
+        "kite"
+      ]
+    }
+  },
+  {
+    "kind": "auto-check",
+    "id": "ferry",
+    "info": {
+      "active": true,
+      "hasLine": true,
+      "hasSkip": true,
+      "texts": [
+        "去第五關・△畝大廈",
+        "渡海小輪",
+        "小輪過海，遠處燈塔閃。",
+        "略過 ▶"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "auto-ferry",
+    "size": 33477
+  },
+  {
+    "kind": "medal",
+    "id": "ferry",
+    "medals": {
+      "has": true,
+      "list": [
+        "ferry"
+      ]
+    }
+  },
+  {
+    "kind": "auto-check",
+    "id": "stealth",
+    "info": {
+      "active": true,
+      "hasLine": true,
+      "hasSkip": true,
+      "texts": [
+        "去大陸2・第三關・配方控制中心",
+        "避燈潛入",
+        "燈一移開，我哋就行。",
+        "略過 ▶"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "auto-stealth",
+    "size": 35824
+  },
+  {
+    "kind": "medal",
+    "id": "stealth",
+    "medals": {
+      "has": true,
+      "list": [
+        "stealth"
+      ]
+    }
+  },
+  {
+    "kind": "playable-check",
+    "id": "bike-climb",
+    "info": {
+      "hasSkipTutorial": true,
+      "hasAutoSkipOnly": false,
+      "hasTitle": true,
+      "sample": [
+        "去第二關・蜜樹丘",
+        "單車上斜",
+        "連撳踩單車上斜",
+        "操作（鍵盤）",
+        "Z/J",
+        "踩踏",
+        "Z",
+        "▼ 撳呢度",
+        "▶ 開始",
+        "略過"
+      ]
+    }
+  },
+  {
+    "kind": "playable-check",
+    "id": "memory-pics",
+    "info": {
+      "hasSkipTutorial": true,
+      "hasAutoSkipOnly": false,
+      "hasTitle": true,
+      "sample": [
+        "去大陸2・第一關・購物中心",
+        "砌回憶",
+        "翻牌配對相同圖",
+        "操作（鍵盤）",
+        "←→↑↓",
+        "揀",
+        "Z",
+        "翻",
+        "←→↑↓",
+        "▼ 撳呢度"
+      ]
+    }
+  },
+  {
+    "kind": "playable-check",
+    "id": "coffee-tray",
+    "info": {
+      "hasSkipTutorial": true,
+      "hasAutoSkipOnly": false,
+      "hasTitle": true,
+      "sample": [
+        "去大陸2・第四關・地底監禁層",
+        "電視搶答節目",
+        "電視搶答：先撳先答",
+        "操作（鍵盤）",
+        "Z",
+        "搶答",
+        "↑↓/Z",
+        "揀答案",
+        "Z",
+        "▼ 撳呢度"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "tv-quiz-tutorial",
+    "size": 43508
+  },
+  {
+    "kind": "playable-check",
+    "id": "photo",
+    "info": {
+      "hasSkipTutorial": true,
+      "hasAutoSkipOnly": false,
+      "hasTitle": true,
+      "sample": [
+        "去大陸2・第五關・頂層控制室",
+        "合照",
+        "對準影相",
+        "操作（鍵盤）",
+        "WASD",
+        "移鏡",
+        "Z",
+        "影",
+        "WASD",
+        "▼ 撳呢度"
+      ]
+    }
+  },
+  {
+    "kind": "tv-quiz-ui",
+    "quizUi": {
+      "hasTvTitle": true,
+      "playing": true,
+      "noCoffee": true,
+      "sample": [
+        "去大陸2・第四關・地底監禁層",
+        "第 1 段",
+        "電視搶答節目",
+        "第 1／9　普通題",
+        "商場「公共地方」（按公契界定）例如？",
+        "搶答中… 6s",
+        "幣 0",
+        "A  中庭、走廊、扶手電梯",
+        "B  舖內私人貨倉",
+        "C  租戶員工休息室",
+        "D  租戶租用嘅舖位入面",
+        "搶",
+        "搶答：紅掣／攻擊｜揀答案：↑↓＋攻擊，或直接撳"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "tv-quiz-play",
+    "size": 46659
+  },
+  {
+    "kind": "bank-filter",
+    "bankCheck": {
+      "totalQs": 72,
+      "bannedHit": [],
+      "excludedHit": [],
+      "segs": [
+        {
+          "n": 9,
+          "d0": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "d1": [
+            "hard",
+            "hard",
+            "hard"
+          ],
+          "cat2": [
+            "developer",
+            "developer",
+            "developer"
+          ]
+        },
+        {
+          "n": 9,
+          "d0": [
+            "normal",
+            "normal",
+            "normal"
+          ],
+          "d1": [
+            "hard",
+            "hard",
+            "hard"
+          ],
+          "cat2": [
+            "developer",
+            "developer",
+            "developer"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "kind": "medal",
+    "id": "coffee-tray",
+    "medals": {
+      "has": true,
+      "list": [
+        "coffee-tray"
+      ]
+    }
+  },
+  {
+    "kind": "tv-2p",
+    "twoP": {
+      "active": true,
+      "hasP1": true,
+      "hasP2": true,
+      "hasTv": true,
+      "sample": [
+        "去大陸2・第四關・地底監禁層",
+        "第 1 段",
+        "電視搶答節目",
+        "第 1／9　普通題",
+        "客服上月接100宗投訴、到訪10萬人；本月接120宗、到訪15萬人。每萬到訪人次投訴率有何變化？",
+        "搶答中… 6s",
+        "倫0 琪0",
+        "A  由10宗升至12宗",
+        "B  由12宗降至10宗",
+        "C  由8宗升至10宗",
+        "D  由10宗降至8宗",
+        "P1",
+        "P2",
+        "搶答：紅掣／攻擊｜揀答案：↑↓＋攻擊，或直接撳"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "tv-quiz-2p",
+    "size": 53824
+  },
+  {
+    "kind": "shot",
+    "name": "smoke-mobile-umbrella",
+    "size": 38483
+  },
+  {
+    "kind": "smoke",
+    "mode": "mobile",
+    "ok": true
+  },
+  {
+    "kind": "summary",
+    "fails": 0,
+    "failKinds": []
+  }
+]

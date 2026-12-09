@@ -454,9 +454,16 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
     demoHint: 'confirm',
   },
   'transit-coffee-tray': {
-    howTo: '托盤唔好瀉咖啡',
-    controls: [{ action: '平衡', keys: ['←→'], pad: ['左棍'], touch: '← →' }],
-    demoHint: 'left',
+    howTo: '電視搶答：先撳先答',
+    controls: [
+      { action: '搶答', keys: ['Z'], pad: ['A'], touch: '紅掣' },
+      { action: '揀答案', keys: ['↑↓', 'Z'], pad: ['↑↓', 'A'], touch: '選項' },
+    ],
+    controls2p: [
+      { action: 'P1搶', keys: ['Z'], pad: ['A'], touch: '右紅掣' },
+      { action: 'P2搶', keys: ['.'], pad: ['B'], touch: '左紅掣' },
+    ],
+    demoHint: 'confirm',
   },
   claw: {
     howTo: '移爪落落夾公仔',
