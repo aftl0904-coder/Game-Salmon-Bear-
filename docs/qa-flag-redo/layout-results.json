@@ -17,7 +17,7 @@
     "kind": "shot",
     "name": "howto-1p",
     "path": "docs/qa-flag-redo/howto-1p.png",
-    "size": 59803
+    "size": 59807
   },
   {
     "kind": "1p-layout",
@@ -60,7 +60,7 @@
       {
         "text": "你",
         "x": 312,
-        "y": 284,
+        "y": 292,
         "w": 17,
         "h": 20
       }
@@ -75,7 +75,7 @@
     "kind": "shot",
     "name": "play-1p",
     "path": "docs/qa-flag-redo/play-1p.png",
-    "size": 101338
+    "size": 101345
   },
   {
     "kind": "2p-howto-phase",
@@ -95,7 +95,7 @@
     "kind": "shot",
     "name": "howto-2p",
     "path": "docs/qa-flag-redo/howto-2p.png",
-    "size": 51297
+    "size": 53840
   },
   {
     "kind": "2p-layout",
@@ -138,14 +138,14 @@
       {
         "text": "1P",
         "x": 201,
-        "y": 284,
+        "y": 292,
         "w": 19,
         "h": 20
       },
       {
         "text": "2P",
         "x": 421,
-        "y": 284,
+        "y": 292,
         "w": 19,
         "h": 20
       }
@@ -153,14 +153,14 @@
     "overlaps": [],
     "combatVisible": null,
     "padsVisible": [],
-    "phase": "play",
+    "phase": "settle",
     "cmd": "raise-red"
   },
   {
     "kind": "shot",
     "name": "play-2p",
     "path": "docs/qa-flag-redo/play-2p.png",
-    "size": 35552
+    "size": 111626
   },
   {
     "kind": "mobile-howto-phase",
@@ -180,7 +180,7 @@
     "kind": "shot",
     "name": "howto-mobile",
     "path": "docs/qa-flag-redo/howto-mobile.png",
-    "size": 55304
+    "size": 55337
   },
   {
     "kind": "mobile-layout",
@@ -230,7 +230,7 @@
       {
         "text": "你",
         "x": 312,
-        "y": 284,
+        "y": 292,
         "w": 17,
         "h": 20
       }
@@ -243,13 +243,13 @@
       "藍▲",
       "藍▼"
     ],
-    "phase": "play",
+    "phase": "settle",
     "cmd": "raise-blue"
   },
   {
     "kind": "shot",
     "name": "play-mobile",
     "path": "docs/qa-flag-redo/play-mobile.png",
-    "size": 106160
+    "size": 106801
   }
 ]

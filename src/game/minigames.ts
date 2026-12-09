@@ -1116,12 +1116,12 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     void tag
   }
 
-  // Player scale 1.55 (1P) / 1.35 (2P); referee ≈ 60% of player height.
+  // Player scale 1.55 (1P) / 1.35 (2P); referee ≈ 60–65% of player height (readable demo).
   const PLAYER_SCALE = twoP ? 1.35 : 1.55
-  const REF_SCALE = PLAYER_SCALE * 0.62
-  // Keep referee clear of 口令／時間條 band (y≤58).
-  const PLAYER_Y = 262
-  const REF_Y = 172
+  const REF_SCALE = PLAYER_SCALE * 0.65
+  // Vertical far/near: ref mid-upper, players lower — leave gap under timer (y≈52).
+  const PLAYER_Y = 270
+  const REF_Y = 158
 
   const drawRef = (x: number, y: number) => {
     const s = REF_SCALE
@@ -1131,13 +1131,14 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     g.fillStyle(0xffe0b8, 1).fillCircle(x, y - 48 * s, 12 * s)
     g.fillStyle(0x8a4030, 1).fillEllipse(x, y - 58 * s, 26 * s, 10 * s)
     g.fillStyle(0x2a1810, 1).fillCircle(x - 4 * s, y - 49 * s, 1.8 * s).fillCircle(x + 4 * s, y - 49 * s, 1.8 * s)
-    const redY = refRed ? y - 82 * s : y - 16 * s
-    const blueY = refBlue ? y - 82 * s : y - 16 * s
+    // Raise pose stays below the timer band even at REF_Y≈158.
+    const redY = refRed ? y - 70 * s : y - 14 * s
+    const blueY = refBlue ? y - 70 * s : y - 14 * s
     g.lineStyle(Math.max(2, 2.5 * s), 0xc8a060, 1)
     g.lineBetween(x - 14 * s, y - 24 * s, x - 26 * s, redY)
     g.lineBetween(x + 14 * s, y - 24 * s, x + 26 * s, blueY)
-    g.fillStyle(0xe01828, 1).fillTriangle(x - 26 * s, redY, x - 26 * s, redY + 18 * s, x - 48 * s, redY + 8 * s)
-    g.fillStyle(0x2868e0, 1).fillTriangle(x + 26 * s, blueY, x + 26 * s, blueY + 18 * s, x + 48 * s, blueY + 8 * s)
+    g.fillStyle(0xe01828, 1).fillTriangle(x - 26 * s, redY, x - 26 * s, redY + 20 * s, x - 50 * s, redY + 9 * s)
+    g.fillStyle(0x2868e0, 1).fillTriangle(x + 26 * s, blueY, x + 26 * s, blueY + 20 * s, x + 50 * s, blueY + 9 * s)
   }
 
   const drawScene = () => {
