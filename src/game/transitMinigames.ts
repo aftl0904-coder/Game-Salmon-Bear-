@@ -1607,7 +1607,7 @@ export function startTransitGame(scene: Phaser.Scene, id: TransitId): Mini<Round
     case 'photo':
       return photoGame(scene)
     case 'coffee-tray': {
-      // transit-trim #1: 8→9 電視搶答（reuse quiz bank; exclude stage-6 draws）.
+      // quiz-show: 8→9 電視搶答（reuse quiz bank; exclude stage-6 draws）.
       const quiz = goldfishQuiz(scene, {
         title: '電視搶答節目',
         medalId: 'coffee-tray',
