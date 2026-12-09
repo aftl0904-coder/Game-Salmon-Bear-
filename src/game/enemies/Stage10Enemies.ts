@@ -75,14 +75,6 @@ export class BuildingGuard extends AnimEnemy {
     return this.active && this.phase === 'swipe' && !this.hitThis && this.fsm !== 'DEAD'
   }
 
-  /** Front plastic shield blocks; jump behind to hit (hint-fix-1 / fix-play-3). */
-  blocks(dir: number) {
-    if (this.fsm === 'HURT' || this.fsm === 'DEAD') return false
-    // Swipe commit leaves the shield open for a beat.
-    if (this.phase === 'swipe') return false
-    const face = this.flipX ? -1 : 1
-    return dir === -face
-  }
 
   tick(dt: number, ctx: Ctx) {
     if (!this.active || this.fsm === 'DEAD') {
