@@ -221,7 +221,7 @@
           "sheet": "/art/anim/pupu.png",
           "frameWidth": 116,
           "frameHeight": 126,
-          "columns": 22,
+          "columns": 24,
           "anims": {
             "idle": {
               "label": "待機",
@@ -264,6 +264,20 @@
               "count": 5,
               "fps": 6,
               "loop": false
+            },
+            "jump": {
+              "label": "跳躍",
+              "start": 22,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "land": {
+              "label": "落地",
+              "start": 23,
+              "count": 1,
+              "fps": 10,
+              "loop": false
             }
           }
         },
@@ -276,11 +290,39 @@
             "type": "friend",
             "friendId": "huihui"
           },
-          "sheet": "/art/friends/huihui.png",
-          "frameWidth": 72,
-          "frameHeight": 72,
-          "columns": 1,
+          "sheet": "/art/friends-hd/huihui.png",
+          "frameWidth": 360,
+          "frameHeight": 384,
+          "columns": 4,
           "anims": {
+            "caged-idle": {
+              "label": "困籠",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "cheer": {
+              "label": "開心",
+              "start": 1,
+              "count": 1,
+              "fps": 1,
+              "loop": false
+            },
+            "wave": {
+              "label": "揮手",
+              "start": 2,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "sit": {
+              "label": "坐低",
+              "start": 3,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
             "idle": {
               "label": "待機",
               "start": 0,
@@ -289,7 +331,7 @@
               "loop": true
             }
           },
-          "still": true
+          "fit": "content"
         },
         {
           "id": "guard",
@@ -300,11 +342,39 @@
             "type": "friend",
             "friendId": "guard"
           },
-          "sheet": "/art/friends/guard.png",
-          "frameWidth": 72,
-          "frameHeight": 72,
-          "columns": 1,
+          "sheet": "/art/friends-hd/guard.png",
+          "frameWidth": 320,
+          "frameHeight": 512,
+          "columns": 4,
           "anims": {
+            "caged-idle": {
+              "label": "困籠",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "cheer": {
+              "label": "開心",
+              "start": 1,
+              "count": 1,
+              "fps": 1,
+              "loop": false
+            },
+            "wave": {
+              "label": "揮手",
+              "start": 2,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "sit": {
+              "label": "坐低",
+              "start": 3,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
             "idle": {
               "label": "待機",
               "start": 0,
@@ -313,7 +383,7 @@
               "loop": true
             }
           },
-          "still": true
+          "fit": "content"
         },
         {
           "id": "denim",
@@ -324,11 +394,39 @@
             "type": "friend",
             "friendId": "denim"
           },
-          "sheet": "/art/friends/denim.png",
-          "frameWidth": 72,
-          "frameHeight": 72,
-          "columns": 1,
+          "sheet": "/art/friends-hd/denim.png",
+          "frameWidth": 320,
+          "frameHeight": 448,
+          "columns": 4,
           "anims": {
+            "caged-idle": {
+              "label": "困籠",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "cheer": {
+              "label": "開心",
+              "start": 1,
+              "count": 1,
+              "fps": 1,
+              "loop": false
+            },
+            "wave": {
+              "label": "揮手",
+              "start": 2,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "sit": {
+              "label": "坐低",
+              "start": 3,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
             "idle": {
               "label": "待機",
               "start": 0,
@@ -337,7 +435,7 @@
               "loop": true
             }
           },
-          "still": true
+          "fit": "content"
         },
         {
           "id": "brownie",
@@ -348,11 +446,39 @@
             "type": "friend",
             "friendId": "brownie"
           },
-          "sheet": "/art/friends/brownie.png",
-          "frameWidth": 72,
-          "frameHeight": 72,
-          "columns": 1,
+          "sheet": "/art/friends-hd/brownie.png",
+          "frameWidth": 448,
+          "frameHeight": 448,
+          "columns": 4,
           "anims": {
+            "caged-idle": {
+              "label": "困籠",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "cheer": {
+              "label": "開心",
+              "start": 1,
+              "count": 1,
+              "fps": 1,
+              "loop": false
+            },
+            "wave": {
+              "label": "揮手",
+              "start": 2,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "sit": {
+              "label": "坐低",
+              "start": 3,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
             "idle": {
               "label": "待機",
               "start": 0,
@@ -361,7 +487,7 @@
               "loop": true
             }
           },
-          "still": true
+          "fit": "content"
         },
         {
           "id": "shiba",
@@ -372,11 +498,39 @@
             "type": "friend",
             "friendId": "shiba"
           },
-          "sheet": "/art/friends/shiba.png",
-          "frameWidth": 72,
-          "frameHeight": 72,
-          "columns": 1,
+          "sheet": "/art/friends-hd/shiba.png",
+          "frameWidth": 344,
+          "frameHeight": 368,
+          "columns": 4,
           "anims": {
+            "caged-idle": {
+              "label": "困籠",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "cheer": {
+              "label": "開心",
+              "start": 1,
+              "count": 1,
+              "fps": 1,
+              "loop": false
+            },
+            "wave": {
+              "label": "揮手",
+              "start": 2,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "sit": {
+              "label": "坐低",
+              "start": 3,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
             "idle": {
               "label": "待機",
               "start": 0,
@@ -385,7 +539,7 @@
               "loop": true
             }
           },
-          "still": true
+          "fit": "content"
         },
         {
           "id": "snowcat",
@@ -396,11 +550,39 @@
             "type": "friend",
             "friendId": "snowcat"
           },
-          "sheet": "/art/friends/snowcat.png",
-          "frameWidth": 72,
-          "frameHeight": 72,
-          "columns": 1,
+          "sheet": "/art/friends-hd/snowcat.png",
+          "frameWidth": 448,
+          "frameHeight": 440,
+          "columns": 4,
           "anims": {
+            "caged-idle": {
+              "label": "困籠",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "cheer": {
+              "label": "開心",
+              "start": 1,
+              "count": 1,
+              "fps": 1,
+              "loop": false
+            },
+            "wave": {
+              "label": "揮手",
+              "start": 2,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "sit": {
+              "label": "坐低",
+              "start": 3,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
             "idle": {
               "label": "待機",
               "start": 0,
@@ -409,7 +591,7 @@
               "loop": true
             }
           },
-          "still": true
+          "fit": "content"
         },
         {
           "id": "ginger",
@@ -420,11 +602,39 @@
             "type": "friend",
             "friendId": "ginger"
           },
-          "sheet": "/art/friends/ginger.png",
-          "frameWidth": 72,
-          "frameHeight": 72,
-          "columns": 1,
+          "sheet": "/art/friends-hd/ginger.png",
+          "frameWidth": 336,
+          "frameHeight": 368,
+          "columns": 4,
           "anims": {
+            "caged-idle": {
+              "label": "困籠",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "cheer": {
+              "label": "開心",
+              "start": 1,
+              "count": 1,
+              "fps": 1,
+              "loop": false
+            },
+            "wave": {
+              "label": "揮手",
+              "start": 2,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "sit": {
+              "label": "坐低",
+              "start": 3,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
             "idle": {
               "label": "待機",
               "start": 0,
@@ -433,7 +643,7 @@
               "loop": true
             }
           },
-          "still": true
+          "fit": "content"
         },
         {
           "id": "fleecy",
@@ -444,11 +654,39 @@
             "type": "friend",
             "friendId": "fleecy"
           },
-          "sheet": "/art/friends/fleecy.png",
-          "frameWidth": 72,
-          "frameHeight": 72,
-          "columns": 1,
+          "sheet": "/art/friends-hd/fleecy.png",
+          "frameWidth": 304,
+          "frameHeight": 368,
+          "columns": 4,
           "anims": {
+            "caged-idle": {
+              "label": "困籠",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "cheer": {
+              "label": "開心",
+              "start": 1,
+              "count": 1,
+              "fps": 1,
+              "loop": false
+            },
+            "wave": {
+              "label": "揮手",
+              "start": 2,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "sit": {
+              "label": "坐低",
+              "start": 3,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
             "idle": {
               "label": "待機",
               "start": 0,
@@ -457,7 +695,7 @@
               "loop": true
             }
           },
-          "still": true
+          "fit": "content"
         },
         {
           "id": "kuro",
@@ -468,11 +706,39 @@
             "type": "friend",
             "friendId": "kuro"
           },
-          "sheet": "/art/friends/kuro.png",
-          "frameWidth": 72,
-          "frameHeight": 72,
-          "columns": 1,
+          "sheet": "/art/friends-hd/kuro.png",
+          "frameWidth": 416,
+          "frameHeight": 560,
+          "columns": 4,
           "anims": {
+            "caged-idle": {
+              "label": "困籠",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "cheer": {
+              "label": "開心",
+              "start": 1,
+              "count": 1,
+              "fps": 1,
+              "loop": false
+            },
+            "wave": {
+              "label": "揮手",
+              "start": 2,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "sit": {
+              "label": "坐低",
+              "start": 3,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
             "idle": {
               "label": "待機",
               "start": 0,
@@ -481,7 +747,7 @@
               "loop": true
             }
           },
-          "still": true
+          "fit": "content"
         },
         {
           "id": "gnome",
@@ -492,11 +758,39 @@
             "type": "friend",
             "friendId": "gnome"
           },
-          "sheet": "/art/friends/gnome.png",
-          "frameWidth": 72,
-          "frameHeight": 72,
-          "columns": 1,
+          "sheet": "/art/friends-hd/gnome.png",
+          "frameWidth": 416,
+          "frameHeight": 448,
+          "columns": 4,
           "anims": {
+            "caged-idle": {
+              "label": "困籠",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "cheer": {
+              "label": "開心",
+              "start": 1,
+              "count": 1,
+              "fps": 1,
+              "loop": false
+            },
+            "wave": {
+              "label": "揮手",
+              "start": 2,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "sit": {
+              "label": "坐低",
+              "start": 3,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
             "idle": {
               "label": "待機",
               "start": 0,
@@ -505,7 +799,7 @@
               "loop": true
             }
           },
-          "still": true
+          "fit": "content"
         },
         {
           "id": "tigercub",
@@ -516,11 +810,39 @@
             "type": "friend",
             "friendId": "tigercub"
           },
-          "sheet": "/art/friends/tigercub.png",
-          "frameWidth": 72,
-          "frameHeight": 72,
-          "columns": 1,
+          "sheet": "/art/friends-hd/tigercub.png",
+          "frameWidth": 360,
+          "frameHeight": 384,
+          "columns": 4,
           "anims": {
+            "caged-idle": {
+              "label": "困籠",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "cheer": {
+              "label": "開心",
+              "start": 1,
+              "count": 1,
+              "fps": 1,
+              "loop": false
+            },
+            "wave": {
+              "label": "揮手",
+              "start": 2,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
+            "sit": {
+              "label": "坐低",
+              "start": 3,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            },
             "idle": {
               "label": "待機",
               "start": 0,
@@ -529,7 +851,7 @@
               "loop": true
             }
           },
-          "still": true
+          "fit": "content"
         }
       ]
     },

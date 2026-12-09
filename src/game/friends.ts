@@ -1,10 +1,11 @@
 import Phaser from 'phaser'
 import chatterRaw from '../../data/friend-chatter.json'
+import scaleRaw from '../../data/friends-hd-scale.json'
+import { markHd } from './heroAnims'
 
 /**
  * 噗噗's picnic friends (docs/bible/friends.md): plush toys locked in honey-crate cages.
- * Until Cursor's sheets arrive (art-src/anim/friends/<id>, batch 06) each friend is a small
- * procedurally drawn plush in its own colours; the cage likewise.
+ * art-wire-3: Manus HD sheets in public/art/friends-hd/<id>.png (4 stills: caged / cheer / wave / sit).
  */
 
 /** Fun-1 F14: clear / shop one-liners (docs/bible/friend-chatter-copilot.json). */
@@ -23,29 +24,76 @@ export function pickFriendChatter(ids: string[]): FriendChatter | null {
   return pool[Math.floor(Math.random() * pool.length)]!
 }
 
-export type FriendId = 'huihui' | 'guard' | 'denim' | 'brownie' | 'snowcat' | 'shiba' | 'ginger' | 'fleecy' | 'gnome' | 'tigercub' | 'kuro'
+export type FriendId =
+  | 'huihui'
+  | 'guard'
+  | 'denim'
+  | 'brownie'
+  | 'snowcat'
+  | 'shiba'
+  | 'ginger'
+  | 'fleecy'
+  | 'gnome'
+  | 'tigercub'
+  | 'kuro'
+
+export type FriendPose = 'caged-idle' | 'cheer' | 'wave' | 'sit'
 
 type Look = { name: string; fur: number; shirt: number; hat?: number; tall?: boolean }
 
 export const FRIENDS: Record<FriendId, Look> = {
-  huihui: { name: '熊仔', fur: 0xb78e6a, shirt: 0xf0c0cc }, // 杏色 fur (was grey) per owner request; renamed from 灰灰
-  guard: { name: '英國熊', fur: 0x9a6a40, shirt: 0xc8281c, hat: 0x141014, tall: true }, // renamed from 阿兵
-  denim: { name: '小熊仔', fur: 0xd8b07a, shirt: 0x2c3e6a }, // renamed from 牛仔
-  brownie: { name: '招積熊', fur: 0x8a5a30, shirt: 0x1c1c20 }, // renamed from 啡啡
-  snowcat: { name: '北極熊', fur: 0xf4f0f0, shirt: 0xf4d8e0 }, // renamed from 雪糕; concept changed cat -> polar bear
+  huihui: { name: '熊仔', fur: 0xb78e6a, shirt: 0xf0c0cc },
+  guard: { name: '英國熊', fur: 0x9a6a40, shirt: 0xc8281c, hat: 0x141014, tall: true },
+  denim: { name: '小熊仔', fur: 0xd8b07a, shirt: 0x2c3e6a },
+  brownie: { name: '招積熊', fur: 0x8a5a30, shirt: 0x1c1c20 },
+  snowcat: { name: '北極熊', fur: 0xf4f0f0, shirt: 0xf4d8e0 },
   shiba: { name: '柴柴', fur: 0xd8904a, shirt: 0xf8f0e0 },
   ginger: { name: '薑餅', fur: 0xa86a38, shirt: 0x3a8a40, hat: 0xd02828 },
-  fleecy: { name: '大pat熊', fur: 0x9a948c, shirt: 0xf8f6f0 }, // renamed from 毛毛
+  fleecy: { name: '大pat熊', fur: 0x9a948c, shirt: 0xf8f6f0 },
   gnome: { name: '聖誕伯伯', fur: 0xf0e8e0, shirt: 0xc82828, hat: 0xd83030, tall: true },
-  tigercub: { name: '虎仔', fur: 0xe8902a, shirt: 0xfaf0e0, hat: 0x3a6ac8 }, // redesigned in ART-REQUEST-12 after the first delivery turned out to be Tigger
-  kuro: { name: '喵仔', fur: 0x202026, shirt: 0x2a4a9a }, // renamed from 黑豆
+  tigercub: { name: '虎仔', fur: 0xe8902a, shirt: 0xfaf0e0, hat: 0x3a6ac8 },
+  kuro: { name: '喵仔', fur: 0x202026, shirt: 0x2a4a9a },
+}
+
+type ScaleMeta = {
+  originalPx: [number, number]
+  targetLogicalH: number
+  contentH: { caged: number; cheer: number; wave: number; sit: number }
+  displayScale: number
+  frameWidth: number
+  frameHeight: number
+  columns: number
+}
+
+const SCALE: Record<string, ScaleMeta> = scaleRaw as unknown as Record<string, ScaleMeta>
+
+const POSE_FRAME: Record<FriendPose, number> = {
+  'caged-idle': 0,
+  cheer: 1,
+  wave: 2,
+  sit: 3,
 }
 
 export function friendTex(id: string) {
   return `friend-${id}`
 }
 
-/** Placeholder plush (32×40): round head with ears, chubby body, shirt, dot eyes. */
+export function friendAnimKey(id: string, pose: FriendPose) {
+  return `friend-${id}-${pose}`
+}
+
+/** Relative display scale so HD content height ≈ original friends/ height ÷ 2. */
+export function friendDisplayScale(id: string): number {
+  return SCALE[id]?.displayScale ?? 0.13
+}
+
+export function friendFrameSize(id: string): { w: number; h: number; columns: number } {
+  const m = SCALE[id]
+  if (!m) return { w: 320, h: 384, columns: 4 }
+  return { w: m.frameWidth, h: m.frameHeight, columns: m.columns }
+}
+
+/** Placeholder plush (32×40) — only if HD sheet failed to load. */
 function drawFriend(scene: Phaser.Scene, id: FriendId) {
   const key = friendTex(id)
   if (scene.textures.exists(key)) return
@@ -55,7 +103,6 @@ function drawFriend(scene: Phaser.Scene, id: FriendId) {
   const H = 40
   const out = 0x1a1210
   const cx = W / 2
-  // outline pass then fill pass
   const blob = (dx: number, col: number) => {
     g.fillStyle(col, 1)
     g.fillCircle(cx - 8, 13 + dx * 0, 4 + dx)
@@ -79,7 +126,7 @@ function drawFriend(scene: Phaser.Scene, id: FriendId) {
   g.destroy()
 }
 
-/** Placeholder honey-crate cage (40×46): wooden frame, bars, a honey △ padlock. */
+/** Placeholder honey-crate cage (40×46). */
 function drawCage(scene: Phaser.Scene) {
   if (scene.textures.exists('friend-cage')) return
   const g = scene.make.graphics({ x: 0, y: 0 }, false)
@@ -97,11 +144,67 @@ function drawCage(scene: Phaser.Scene) {
   g.destroy()
 }
 
-export function ensureFriendArt(scene: Phaser.Scene) {
+export function preloadFriendArt(scene: Phaser.Scene) {
+  for (const id of Object.keys(FRIENDS) as FriendId[]) {
+    const { w, h } = friendFrameSize(id)
+    const key = friendTex(id)
+    if (!scene.textures.exists(key)) {
+      scene.load.spritesheet(key, `/art/friends-hd/${id}.png`, { frameWidth: w, frameHeight: h })
+    }
+  }
+}
+
+export function createFriendAnims(scene: Phaser.Scene) {
+  for (const id of Object.keys(FRIENDS) as FriendId[]) {
+    const key = friendTex(id)
+    if (!scene.textures.exists(key)) {
+      drawFriend(scene, id)
+      continue
+    }
+    scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+    // Sheets stay at native px; relative scale applied per-sprite via friendDisplayScale.
+    markHd(scene.textures.get(key), 1)
+    for (const pose of Object.keys(POSE_FRAME) as FriendPose[]) {
+      const anim = friendAnimKey(id, pose)
+      if (scene.anims.exists(anim)) continue
+      const frame = POSE_FRAME[pose]
+      scene.anims.create({
+        key: anim,
+        frames: [{ key, frame }],
+        frameRate: 1,
+        repeat: pose === 'cheer' ? 0 : -1,
+      })
+    }
+  }
   drawCage(scene)
-  for (const id of Object.keys(FRIENDS) as FriendId[]) drawFriend(scene, id)
+}
+
+/** Apply pose + relative scale (origin feet). */
+export function playFriendPose(
+  spr: Phaser.GameObjects.Sprite,
+  id: string,
+  pose: FriendPose,
+) {
+  const key = friendTex(id)
+  if (!spr.scene.textures.exists(key)) return
+  const anim = friendAnimKey(id, pose)
+  spr.setTexture(key, POSE_FRAME[pose])
+  spr.setScale(friendDisplayScale(id))
+  if (spr.scene.anims.exists(anim)) spr.anims.play(anim)
+}
+
+export function ensureFriendArt(scene: Phaser.Scene) {
+  createFriendAnims(scene)
+  for (const id of Object.keys(FRIENDS) as FriendId[]) {
+    if (!scene.textures.exists(friendTex(id))) drawFriend(scene, id)
+  }
+  drawCage(scene)
 }
 
 export function isFriendId(id: string): id is FriendId {
   return id in FRIENDS
+}
+
+export function friendIds(): FriendId[] {
+  return Object.keys(FRIENDS) as FriendId[]
 }

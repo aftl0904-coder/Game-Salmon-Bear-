@@ -6,7 +6,7 @@ import { SFX } from './audio'
 import { TouchInput, isPhonePlay } from './touchInput'
 import { buzz, HAPTIC } from './phone'
 import { GEAR, STAT_NAMES, buy, nextPrice, stats, tierOf, type GearDef, type StatId, type Who } from './gear'
-import { FRIENDS, ensureFriendArt, friendTex, isFriendId, pickFriendChatter } from './friends'
+import { FRIENDS, ensureFriendArt, friendTex, isFriendId, pickFriendChatter, playFriendPose } from './friends'
 
 /**
  * 小朋友檔口 (docs/bible/story.md §5): the friends you freed set up a stall beside the
@@ -62,10 +62,11 @@ export function openShop(scene: Phaser.Scene, hooks: ShopHooks): Shop {
     .setOrigin(0.5)
   root.add([title, sub])
 
-  // The rescued friends stand along the top of the counter.
+  // The rescued friends sit / wave along the top of the counter (art-wire-3 HD).
   ensureFriendArt(scene)
   freed.slice(0, 8).forEach((id, i) => {
-    const img = scene.add.image(GAME_W / 2 - Math.min(freed.length, 8) * 17 + i * 34 + 17, 124, friendTex(id)).setOrigin(0.5, 1).setScale(0.7)
+    const img = scene.add.sprite(GAME_W / 2 - Math.min(freed.length, 8) * 17 + i * 34 + 17, 124, friendTex(id)).setOrigin(0.5, 1)
+    playFriendPose(img, id, i % 2 === 0 ? 'sit' : 'wave')
     root.add(img)
     scene.tweens.add({ targets: img, y: 120, duration: 420, yoyo: true, repeat: -1, delay: i * 130, ease: 'Sine.inOut' })
   })

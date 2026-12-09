@@ -38,10 +38,22 @@
    "count": 5,
    "fps": 6,
    "loop": false
+  },
+  "jump": {
+   "start": 22,
+   "count": 1,
+   "fps": 1,
+   "loop": true
+  },
+  "land": {
+   "start": 23,
+   "count": 1,
+   "fps": 10,
+   "loop": false
   }
  },
  "res": 2,
- "columns": 22,
+ "columns": 24,
  "cell1x": [
   58,
   63

@@ -1,0 +1,45 @@
+{
+  "frameWidth": 320,
+  "frameHeight": 448,
+  "columns": 4,
+  "anims": {
+    "caged-idle": {
+      "start": 0,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "cheer": {
+      "start": 1,
+      "count": 1,
+      "fps": 1,
+      "loop": false
+    },
+    "wave": {
+      "start": 2,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "sit": {
+      "start": 3,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "sourceOriginal": "/art/friends/denim.png",
+  "sourceCanvas4x": {
+    "originalPixels": [
+      34,
+      76
+    ],
+    "referencePixelsAt4x": [
+      136,
+      304
+    ],
+    "note": "Reference scale is the source bitmap dimensions multiplied by four, not an assertion about game runtime resolution. Frames use transparent padding for the cage and expanded poses; the redrawn standing bear is approximately 304 pixels tall."
+  },
+  "sheet": "/art/friends-hd/denim.png",
+  "handoff": "Single still frame per pose, for art handoff only; not connected to runtime."
+}

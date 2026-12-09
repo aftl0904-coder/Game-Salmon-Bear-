@@ -1,0 +1,46 @@
+{
+  "frameWidth": 448,
+  "frameHeight": 448,
+  "columns": 4,
+  "anims": {
+    "caged-idle": {
+      "start": 0,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "cheer": {
+      "start": 1,
+      "count": 1,
+      "fps": 1,
+      "loop": false
+    },
+    "wave": {
+      "start": 2,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    },
+    "sit": {
+      "start": 3,
+      "count": 1,
+      "fps": 1,
+      "loop": true
+    }
+  },
+  "sourceOriginal": "/art/friends/brownie.png",
+  "canvas4xSource": {
+    "originalSizePx": [
+      42,
+      76
+    ],
+    "fourTimesOriginalPx": [
+      168,
+      304
+    ],
+    "description": "4× refers to source-pixel art sizing only, not runtime resolution. The 448×448 cell includes transparent space for the wider cage and raised arms. Individual original AI drawings were proportionally nearest-neighbor scaled and positioned; no original sprite was used as an output frame."
+  },
+  "sheet": "/art/friends-hd/brownie.png",
+  "note": "Four poses are AI redraws; one pose underwent one targeted AI revision. Not integrated into the game.",
+  "handoff": "Single still frame per pose, for art handoff only; not connected to runtime."
+}
