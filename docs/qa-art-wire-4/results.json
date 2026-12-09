@@ -1,0 +1,255 @@
+[
+  {
+    "kind": "tex",
+    "mode": "desktop",
+    "id": "flag",
+    "tex": [
+      {
+        "k": "aw4-flag-bg",
+        "ok": true
+      },
+      {
+        "k": "aw4-flag-mama",
+        "ok": true
+      },
+      {
+        "k": "aw4-flag-lunbo",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "desktop-flag",
+    "size": 1392681
+  },
+  {
+    "kind": "tex",
+    "mode": "desktop",
+    "id": "quiz",
+    "tex": [
+      {
+        "k": "aw4-quiz-bg",
+        "ok": true
+      },
+      {
+        "k": "aw4-quiz-host",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "desktop-quiz",
+    "size": 1166785
+  },
+  {
+    "kind": "tex",
+    "mode": "desktop",
+    "id": "bike",
+    "tex": [
+      {
+        "k": "aw4-bike-bg",
+        "ok": true
+      },
+      {
+        "k": "aw4-bike-lunbo",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "desktop-bike",
+    "size": 1452355
+  },
+  {
+    "kind": "tex",
+    "mode": "desktop",
+    "id": "pour",
+    "tex": [
+      {
+        "k": "aw4-waffle-iron",
+        "ok": true
+      },
+      {
+        "k": "aw4-waffle-uncle",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "desktop-pour",
+    "size": 368547
+  },
+  {
+    "kind": "tex",
+    "mode": "desktop",
+    "id": "photo",
+    "tex": [
+      {
+        "k": "aw4-photo-bg",
+        "ok": true
+      },
+      {
+        "k": "aw4-photo-lunbo",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "desktop-photo",
+    "size": 1488654
+  },
+  {
+    "kind": "tex",
+    "mode": "desktop",
+    "id": "sashimi",
+    "tex": [
+      {
+        "k": "aw4-sashimi-board",
+        "ok": true
+      },
+      {
+        "k": "aw4-sashimi-chef",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "desktop-sashimi",
+    "size": 232449
+  },
+  {
+    "kind": "tex",
+    "mode": "mobile",
+    "id": "flag",
+    "tex": [
+      {
+        "k": "aw4-flag-bg",
+        "ok": true
+      },
+      {
+        "k": "aw4-flag-mama",
+        "ok": true
+      },
+      {
+        "k": "aw4-flag-lunbo",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "mobile-flag",
+    "size": 645717
+  },
+  {
+    "kind": "tex",
+    "mode": "mobile",
+    "id": "quiz",
+    "tex": [
+      {
+        "k": "aw4-quiz-bg",
+        "ok": true
+      },
+      {
+        "k": "aw4-quiz-host",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "mobile-quiz",
+    "size": 1165184
+  },
+  {
+    "kind": "tex",
+    "mode": "mobile",
+    "id": "bike",
+    "tex": [
+      {
+        "k": "aw4-bike-bg",
+        "ok": true
+      },
+      {
+        "k": "aw4-bike-lunbo",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "mobile-bike",
+    "size": 1447476
+  },
+  {
+    "kind": "tex",
+    "mode": "mobile",
+    "id": "pour",
+    "tex": [
+      {
+        "k": "aw4-waffle-iron",
+        "ok": true
+      },
+      {
+        "k": "aw4-waffle-uncle",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "mobile-pour",
+    "size": 367637
+  },
+  {
+    "kind": "tex",
+    "mode": "mobile",
+    "id": "photo",
+    "tex": [
+      {
+        "k": "aw4-photo-bg",
+        "ok": true
+      },
+      {
+        "k": "aw4-photo-lunbo",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "mobile-photo",
+    "size": 1483432
+  },
+  {
+    "kind": "tex",
+    "mode": "mobile",
+    "id": "sashimi",
+    "tex": [
+      {
+        "k": "aw4-sashimi-board",
+        "ok": true
+      },
+      {
+        "k": "aw4-sashimi-chef",
+        "ok": true
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "mobile-sashimi",
+    "size": 232169
+  },
+  {
+    "kind": "summary",
+    "fails": 0,
+    "failKinds": []
+  }
+]

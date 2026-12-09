@@ -1,0 +1,284 @@
+/**
+ * art-wire-4: Manus minigame sheets (art-flag-1 / art-mini-1).
+ * Load helpers only — gameplay numbers stay untouched.
+ */
+import Phaser from 'phaser'
+import { GAME_W, GAME_H } from './display'
+
+export type SheetSpec = { key: string; url: string; fw: number; fh: number }
+
+/** Flag race (art-flag-1). */
+export const FLAG_ART = {
+  bg: { key: 'aw4-flag-bg', url: '/art/minigames/art-flag-1/forest-stage.png' },
+  mama: {
+    key: 'aw4-flag-mama',
+    url: '/art/minigames/art-flag-1/coffee-mama.png',
+    fw: 256,
+    fh: 320,
+  },
+  lunbo: { key: 'aw4-flag-lunbo', url: '/art/minigames/art-flag-1/lunbo.png', fw: 256, fh: 352 },
+  kibobo: { key: 'aw4-flag-kibobo', url: '/art/minigames/art-flag-1/kibobo.png', fw: 256, fh: 352 },
+} as const
+
+/** Mama frames: 待機 / 張口 / 舉紅 / 舉藍 / 紅藍同舉 */
+export function flagMamaFrame(red: boolean, blue: boolean, shouting: boolean): number {
+  if (red && blue) return 4
+  if (red) return 2
+  if (blue) return 3
+  return shouting ? 1 : 0
+}
+
+/** Player frames: 雙低 / 紅起藍低 / 紅低藍起 / 雙起 / 開心 / 尷尬 */
+export function flagPlayerFrame(red: boolean, blue: boolean, mood: 'none' | 'ok' | 'bad' = 'none'): number {
+  if (mood === 'ok') return 4
+  if (mood === 'bad') return 5
+  if (red && blue) return 3
+  if (red) return 1
+  if (blue) return 2
+  return 0
+}
+
+export const QUIZ_ART = {
+  bg: { key: 'aw4-quiz-bg', url: '/art/minigames/art-mini-1/quiz/quiz-stage.png' },
+  host: { key: 'aw4-quiz-host', url: '/art/minigames/art-mini-1/quiz/host.png', fw: 256, fh: 320 },
+  judgeH: {
+    key: 'aw4-quiz-judge-huihui',
+    url: '/art/minigames/art-mini-1/quiz/judge-huihui.png',
+    fw: 256,
+    fh: 320,
+  },
+  judgeG: {
+    key: 'aw4-quiz-judge-guard',
+    url: '/art/minigames/art-mini-1/quiz/judge-guard.png',
+    fw: 256,
+    fh: 320,
+  },
+  judgeD: {
+    key: 'aw4-quiz-judge-denim',
+    url: '/art/minigames/art-mini-1/quiz/judge-denim.png',
+    fw: 256,
+    fh: 320,
+  },
+  deskL: {
+    key: 'aw4-quiz-desk-lunbo',
+    url: '/art/minigames/art-mini-1/quiz/desk-lunbo.png',
+    fw: 256,
+    fh: 256,
+  },
+  deskK: {
+    key: 'aw4-quiz-desk-kibobo',
+    url: '/art/minigames/art-mini-1/quiz/desk-kibobo.png',
+    fw: 256,
+    fh: 256,
+  },
+} as const
+
+export const BIKE_ART = {
+  bg: { key: 'aw4-bike-bg', url: '/art/minigames/art-mini-1/bike/bike-mountain.png' },
+  lunbo: {
+    key: 'aw4-bike-lunbo',
+    url: '/art/minigames/art-mini-1/bike/bike-lunbo.png',
+    fw: 320,
+    fh: 240,
+  },
+  kibobo: {
+    key: 'aw4-bike-kibobo',
+    url: '/art/minigames/art-mini-1/bike/bike-kibobo.png',
+    fw: 320,
+    fh: 240,
+  },
+  pupu: { key: 'aw4-bike-pupu', url: '/art/minigames/art-mini-1/bike/bike-pupu.png', fw: 320, fh: 240 },
+} as const
+
+export const WAFFLE_ART = {
+  iron: {
+    key: 'aw4-waffle-iron',
+    url: '/art/minigames/art-mini-1/waffle/waffle-iron.png',
+    fw: 256,
+    fh: 256,
+  },
+  bottle: {
+    key: 'aw4-waffle-bottle',
+    url: '/art/minigames/art-mini-1/waffle/batter-bottle.png',
+    fw: 256,
+    fh: 256,
+  },
+  done: { key: 'aw4-waffle-done', url: '/art/minigames/art-mini-1/waffle/waffle-done.png' },
+  uncle: {
+    key: 'aw4-waffle-uncle',
+    url: '/art/minigames/art-mini-1/waffle/waffle-uncle.png',
+    fw: 256,
+    fh: 320,
+  },
+} as const
+
+export const PHOTO_ART = {
+  bg: { key: 'aw4-photo-bg', url: '/art/minigames/art-mini-1/photo/photo-background.png' },
+  lunbo: {
+    key: 'aw4-photo-lunbo',
+    url: '/art/minigames/art-mini-1/photo/photo-lunbo.png',
+    fw: 256,
+    fh: 352,
+  },
+  kibobo: {
+    key: 'aw4-photo-kibobo',
+    url: '/art/minigames/art-mini-1/photo/photo-kibobo.png',
+    fw: 256,
+    fh: 352,
+  },
+  pupu: {
+    key: 'aw4-photo-pupu',
+    url: '/art/minigames/art-mini-1/photo/photo-pupu.png',
+    fw: 256,
+    fh: 352,
+  },
+} as const
+
+export const SASHIMI_ART = {
+  board: { key: 'aw4-sashimi-board', url: '/art/minigames/art-mini-1/sashimi/cutting-board.png' },
+  knife: { key: 'aw4-sashimi-knife', url: '/art/minigames/art-mini-1/sashimi/knife.png' },
+  swim: {
+    key: 'aw4-sashimi-swim',
+    url: '/art/minigames/art-mini-1/sashimi/salmon-swim.png',
+    fw: 256,
+    fh: 128,
+  },
+  halves: { key: 'aw4-sashimi-halves', url: '/art/minigames/art-mini-1/sashimi/salmon-halves.png' },
+  slice: { key: 'aw4-sashimi-slice', url: '/art/minigames/art-mini-1/sashimi/sashimi-slice.png' },
+  chef: {
+    key: 'aw4-sashimi-chef',
+    url: '/art/minigames/art-mini-1/sashimi/sashimi-chef.png',
+    fw: 256,
+    fh: 320,
+  },
+} as const
+
+export function ensureMgImage(scene: Phaser.Scene, key: string, url: string) {
+  if (scene.textures.exists(key)) return
+  scene.load.image(key, url)
+  scene.load.start()
+}
+
+export function ensureMgSheet(scene: Phaser.Scene, key: string, url: string, fw: number, fh: number) {
+  if (scene.textures.exists(key)) return
+  scene.load.spritesheet(key, url, { frameWidth: fw, frameHeight: fh })
+  scene.load.start()
+}
+
+/** Full-bleed minigame background fitted to 640×360. */
+export function addMgBg(
+  scene: Phaser.Scene,
+  key: string,
+  url: string,
+  depth = 0,
+): Phaser.GameObjects.Image {
+  ensureMgImage(scene, key, url)
+  const blank = ensureBlank(scene)
+  const ready = scene.textures.exists(key)
+  const img = scene.add
+    .image(GAME_W / 2, GAME_H / 2, ready ? key : blank)
+    .setDisplaySize(GAME_W, GAME_H)
+    .setDepth(depth)
+    .setScrollFactor(0)
+  if (!ready) {
+    img.setVisible(false)
+    const onDone = () => {
+      if (!img.active) return
+      if (scene.textures.exists(key)) {
+        img.setTexture(key).setDisplaySize(GAME_W, GAME_H).setVisible(true)
+      }
+    }
+    scene.load.once(`filecomplete-image-${key}`, onDone)
+    scene.load.once(Phaser.Loader.Events.COMPLETE, onDone)
+  }
+  return img
+}
+
+function ensureBlank(scene: Phaser.Scene): string {
+  if (!scene.textures.exists('__aw4_blank')) {
+    const g = scene.make.graphics({ x: 0, y: 0 }, false)
+    g.fillStyle(0x000000, 0).fillRect(0, 0, 2, 2)
+    g.generateTexture('__aw4_blank', 2, 2)
+    g.destroy()
+  }
+  return '__aw4_blank'
+}
+
+/**
+ * Sprite from a sheet; display height drives width by frame aspect.
+ * Falls back to invisible blank until load completes.
+ */
+export function addMgSheetSprite(
+  scene: Phaser.Scene,
+  key: string,
+  url: string,
+  fw: number,
+  fh: number,
+  x: number,
+  y: number,
+  displayH: number,
+  frame = 0,
+): Phaser.GameObjects.Image {
+  ensureMgSheet(scene, key, url, fw, fh)
+  const blank = ensureBlank(scene)
+  const ready = scene.textures.exists(key)
+  const aspect = fw / fh
+  const dw = displayH * aspect
+  const img = scene.add
+    .image(x, y, ready ? key : blank, ready ? frame : undefined)
+    .setDisplaySize(dw, displayH)
+    .setOrigin(0.5, 1)
+    .setScrollFactor(0)
+  if (!ready) {
+    img.setVisible(false)
+    const onDone = () => {
+      if (!img.active) return
+      if (scene.textures.exists(key)) {
+        img.setTexture(key, frame).setDisplaySize(dw, displayH).setVisible(true)
+      }
+    }
+    scene.load.once(`filecomplete-spritesheet-${key}`, onDone)
+    scene.load.once(Phaser.Loader.Events.COMPLETE, onDone)
+  }
+  return img
+}
+
+export function setSheetFrame(img: Phaser.GameObjects.Image, frame: number) {
+  if (!img.texture || img.texture.key.startsWith('__')) return
+  try {
+    img.setFrame(frame)
+  } catch {
+    /* frame out of range while loading */
+  }
+}
+
+export function addMgImageFit(
+  scene: Phaser.Scene,
+  key: string,
+  url: string,
+  x: number,
+  y: number,
+  displayH: number,
+  originY = 1,
+): Phaser.GameObjects.Image {
+  ensureMgImage(scene, key, url)
+  const blank = ensureBlank(scene)
+  const ready = scene.textures.exists(key)
+  const img = scene.add
+    .image(x, y, ready ? key : blank)
+    .setOrigin(0.5, originY)
+    .setScrollFactor(0)
+  const apply = () => {
+    if (!img.active || !scene.textures.exists(key)) return
+    const tex = scene.textures.get(key).getSourceImage() as HTMLImageElement
+    const aspect = (tex.width || 1) / (tex.height || 1)
+    img.setTexture(key).setDisplaySize(displayH * aspect, displayH).setVisible(true)
+  }
+  if (ready) apply()
+  else {
+    img.setVisible(false)
+    scene.load.once(`filecomplete-image-${key}`, apply)
+    scene.load.once(Phaser.Loader.Events.COMPLETE, apply)
+  }
+  return img
+}

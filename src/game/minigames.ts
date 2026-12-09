@@ -22,6 +22,16 @@ import {
   TUTORIAL_CONTROLS,
   type Page,
 } from './minigameTutorial'
+import {
+  FLAG_ART,
+  WAFFLE_ART,
+  addMgBg,
+  addMgImageFit,
+  addMgSheetSprite,
+  flagMamaFrame,
+  flagPlayerFrame,
+  setSheetFrame,
+} from './minigameArt'
 
 export type { Page }
 
@@ -399,11 +409,42 @@ export function pourGame(
   const W = 150
   const H = 54
   const liquid = opts?.liquid ?? 0xe8c060
-  // fix-play-2：art-props 程式畫法為主；有 cache 先叠真 PNG（避免缺圖綠格）。
+  // art-wire-4：Manus 雞蛋仔模／漿樽／叔叔；缺圖時仍用程式畫。
   const g = scene.add.graphics()
-  const iron = mgSprite(scene, 'mg-waffle-iron', '/art/minigames/waffle-iron.png', cx, cy + 8, 200, 110).setAlpha(0.95)
-  const jugSpr = mgSprite(scene, 'mg-batter-jug', '/art/minigames/batter-jug.png', cx + 70, cy - 70, 56, 56).setAngle(-25)
-  const doneSpr = mgSprite(scene, 'mg-waffle-done', '/art/minigames/waffle-done.png', cx, cy + 8, 72, 72).setVisible(false).setAlpha(0.9)
+  const iron = addMgSheetSprite(
+    scene,
+    WAFFLE_ART.iron.key,
+    WAFFLE_ART.iron.url,
+    WAFFLE_ART.iron.fw,
+    WAFFLE_ART.iron.fh,
+    cx,
+    cy + 56,
+    140,
+    0,
+  ).setOrigin(0.5, 0.5)
+  const jugSpr = addMgSheetSprite(
+    scene,
+    WAFFLE_ART.bottle.key,
+    WAFFLE_ART.bottle.url,
+    WAFFLE_ART.bottle.fw,
+    WAFFLE_ART.bottle.fh,
+    cx + 70,
+    cy - 40,
+    72,
+    0,
+  ).setOrigin(0.5, 0.5)
+  const doneSpr = addMgImageFit(scene, WAFFLE_ART.done.key, WAFFLE_ART.done.url, cx, cy + 40, 72, 0.5).setVisible(false)
+  const uncle = addMgSheetSprite(
+    scene,
+    WAFFLE_ART.uncle.key,
+    WAFFLE_ART.uncle.url,
+    WAFFLE_ART.uncle.fw,
+    WAFFLE_ART.uncle.fh,
+    72,
+    GAME_H - 8,
+    110,
+    0,
+  )
   const medalBadge = mgSprite(scene, 'mg-medal-pour', '/art/minigames/medal-pour.png', GAME_W - 52, 86, 36, 36).setAlpha(0.9)
   const label = scene.add.text(cx, cy - 92, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   const lineHint = scene.add
@@ -415,7 +456,7 @@ export function pourGame(
       strokeThickness: 3,
     })
     .setOrigin(0, 0.5)
-  ui.root.add([g, iron, jugSpr, doneSpr, medalBadge, label, lineHint])
+  ui.root.add([g, iron, jugSpr, doneSpr, uncle, medalBadge, label, lineHint])
 
   const SEG_TOL = [0.15, 0.1, 0.07] as const
   const SEG_FLOW = [1.0, 1.3, 1.6] as const
@@ -431,24 +472,31 @@ export function pourGame(
 
   const draw = () => {
     g.clear()
-    // Procedural waffle iron (always visible — art-props style)
-    g.fillStyle(0x3a2a20, 1).fillRoundedRect(cx - 100, cy - 48, 200, 100, 8)
-    g.fillStyle(0x5a4030, 1).fillRoundedRect(cx - 92, cy - 40, 184, 84, 6)
-    // Grid mould cells
-    for (let row = 0; row < 3; row++) {
-      for (let col = 0; col < 5; col++) {
-        const mx = cx - 70 + col * 32
-        const my = cy - 28 + row * 24
-        g.fillStyle(0x2a1810, 1).fillRoundedRect(mx, my, 26, 18, 3)
-      }
-    }
-    // Fill trough over mould
-    g.fillStyle(0x1a1210, 0.55).fillRect(cx - W / 2 - 2, cy - H / 2 - 2, W + 4, H + 4)
+    const hasArt = scene.textures.exists(WAFFLE_ART.iron.key)
+    iron.setVisible(hasArt)
+    jugSpr.setVisible(hasArt)
+    uncle.setVisible(scene.textures.exists(WAFFLE_ART.uncle.key))
+    // Iron frame by fill: 空 / 半滿 / 全滿
+    const ironFrame = fill < 0.35 ? 0 : fill < 0.92 ? 1 : 2
+    setSheetFrame(iron, ironFrame)
+    setSheetFrame(jugSpr, held ? 1 : 0)
+    setSheetFrame(uncle, settle > 0 && fill >= 0.85 && fill <= 1.08 && !spilled ? 1 : 0)
     const targetY = cy - H / 2 + 2
+    if (!hasArt) {
+      g.fillStyle(0x3a2a20, 1).fillRoundedRect(cx - 100, cy - 48, 200, 100, 8)
+      g.fillStyle(0x5a4030, 1).fillRoundedRect(cx - 92, cy - 40, 184, 84, 6)
+      for (let row = 0; row < 3; row++) {
+        for (let col = 0; col < 5; col++) {
+          const mx = cx - 70 + col * 32
+          const my = cy - 28 + row * 24
+          g.fillStyle(0x2a1810, 1).fillRoundedRect(mx, my, 26, 18, 3)
+        }
+      }
+      g.fillStyle(0x1a1210, 0.55).fillRect(cx - W / 2 - 2, cy - H / 2 - 2, W + 4, H + 4)
+      const h = Math.min(1.12, fill) * H
+      g.fillStyle(spilled ? 0x8a5a2a : liquid, 0.92).fillRect(cx - W / 2 + 2, cy + H / 2 - h, W - 4, Math.min(h, H - 2))
+    }
     g.fillStyle(0x3a8a40, 0.35).fillRect(cx - W / 2, targetY, W, 10)
-    const h = Math.min(1.12, fill) * H
-    g.fillStyle(spilled ? 0x8a5a2a : liquid, 0.92).fillRect(cx - W / 2 + 2, cy + H / 2 - h, W - 4, Math.min(h, H - 2))
-    // Clear 「倒到呢條線」marker
     g.lineStyle(3, 0x80ff90, 1).lineBetween(cx - W / 2 - 6, targetY + 5, cx + W / 2 + 6, targetY + 5)
     g.fillStyle(0x80ff90, 1).fillTriangle(cx - W / 2 - 10, targetY + 5, cx - W / 2 - 2, targetY, cx - W / 2 - 2, targetY + 10)
     lineHint.setPosition(cx + W / 2 + 10, targetY + 5)
@@ -457,25 +505,16 @@ export function pourGame(
       g.fillStyle(liquid, 0.75).fillRect(cx - W / 2 - 10, cy + H / 2, 8, (fill - 1) * 60)
       g.fillStyle(liquid, 0.75).fillRect(cx + W / 2 + 2, cy + H / 2, 8, (fill - 1) * 60)
     }
-    // Procedural jug (always) + optional PNG overlay
     const jx = held ? cx + 36 : cx + 70
     const jy = held ? cy - 88 : cy - 70
-    g.fillStyle(0xc8902a, 1).fillRoundedRect(jx - 14, jy - 18, 28, 36, 4)
-    g.fillStyle(0xe8c060, 1).fillRoundedRect(jx - 10, jy - 12, 20, 24, 3)
-    g.fillStyle(0x8a6030, 1).fillRect(jx - 6, jy - 24, 12, 8)
-    g.fillStyle(0x5a4030, 1).fillCircle(jx + 16, jy - 4, 5)
-    jugSpr.setAngle(held ? -55 : -25)
+    jugSpr.setAngle(hasArt ? (held ? -18 : 0) : held ? -55 : -25)
     jugSpr.setPosition(jx, jy)
     if (held) {
-      // Batter stream from jug into mould
       g.fillStyle(liquid, 0.95).fillTriangle(cx + 18, cy - H / 2 - 40, cx + 28, cy - H / 2 - 40, cx + 14, cy - H / 2 + 4)
       g.fillStyle(liquid, 0.85).fillRect(cx + 10, cy - H / 2 - 8, 8, 14)
     }
     if (settle > 0 && fill >= 0.85 && fill <= 1.08 && !spilled) {
-      doneSpr.setVisible(doneSpr.texture.key !== '__MISSING' && scene.textures.exists('mg-waffle-done'))
-      // cooked waffle highlight
-      g.fillStyle(0xe8c060, 0.85).fillRoundedRect(cx - 36, cy - 20, 72, 48, 6)
-      g.lineStyle(2, 0xc8902a, 1).strokeRoundedRect(cx - 36, cy - 20, 72, 48, 6)
+      doneSpr.setVisible(scene.textures.exists(WAFFLE_ART.done.key))
     } else {
       doneSpr.setVisible(false)
     }
@@ -1017,6 +1056,12 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
 
   const g = scene.add.graphics()
   const bubble = scene.add.graphics()
+  // art-wire-4: Manus forest stage + sheet characters (fallback keeps procedural g).
+  const flagBg = addMgBg(scene, FLAG_ART.bg.key, FLAG_ART.bg.url, 0)
+  // Dim overlay (frame first child) — keep light so stage art reads.
+  const flagDim = ui.root.list[0] as Phaser.GameObjects.Rectangle | undefined
+  if (flagDim && 'setFillStyle' in flagDim) flagDim.setFillStyle(0x0c0806, 0.28)
+  ui.root.addAt(flagBg, 1)
   // Layout (no overlap): 口令頂 → 時間條 → 段數左上／分數右上 → 裁判中上 → 玩家下 → 標籤腳下
   const CMD_Y = 28
   const TIMER_Y = 52
@@ -1088,58 +1133,88 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   let howtoGone = false
   let kickHowtoFn: (() => void) | null = null
 
-  /** Procedural flag-bearer: left hand = red, right hand = blue. */
-  const drawBearer = (
-    x: number,
-    y: number,
-    pl: FlagPlayer,
-    scale: number,
-    tag: string,
-  ) => {
+  // art-wire-4 sizes: fit under timer (y≈52); pads at bottom must not cover feet.
+  const PLAYER_Y = 268
+  const REF_Y = 168
+  const PLAYER_H = twoP ? 118 : 132
+  const REF_H = 96
+  const p1Mood: { v: 'none' | 'ok' | 'bad' } = { v: 'none' }
+  const p2Mood: { v: 'none' | 'ok' | 'bad' } = { v: 'none' }
+  const mamaSpr = addMgSheetSprite(
+    scene,
+    FLAG_ART.mama.key,
+    FLAG_ART.mama.url,
+    FLAG_ART.mama.fw,
+    FLAG_ART.mama.fh,
+    cx,
+    REF_Y,
+    REF_H,
+    0,
+  )
+  const p1Spr = addMgSheetSprite(
+    scene,
+    FLAG_ART.lunbo.key,
+    FLAG_ART.lunbo.url,
+    FLAG_ART.lunbo.fw,
+    FLAG_ART.lunbo.fh,
+    twoP ? cx - 110 : cx,
+    PLAYER_Y,
+    PLAYER_H,
+    0,
+  )
+  const p2Spr = twoP
+    ? addMgSheetSprite(
+        scene,
+        FLAG_ART.kibobo.key,
+        FLAG_ART.kibobo.url,
+        FLAG_ART.kibobo.fw,
+        FLAG_ART.kibobo.fh,
+        cx + 110,
+        PLAYER_Y,
+        PLAYER_H,
+        0,
+      )
+    : null
+  ui.root.add([mamaSpr, p1Spr])
+  if (p2Spr) ui.root.add(p2Spr)
+
+  const hasFlagArt = () =>
+    scene.textures.exists(FLAG_ART.mama.key) && scene.textures.exists(FLAG_ART.lunbo.key)
+
+  /** Procedural fallback if Manus sheets not yet cached. */
+  const drawBearer = (x: number, y: number, pl: FlagPlayer, scale: number) => {
     const s = scale
     g.fillStyle(0x1a120c, 0.35).fillEllipse(x, y + 6 * s, 36 * s, 10 * s)
-    // legs
     g.fillStyle(0x2a3040, 1)
     g.fillRoundedRect(x - 12 * s, y - 8 * s, 10 * s, 18 * s, 2)
     g.fillRoundedRect(x + 2 * s, y - 8 * s, 10 * s, 18 * s, 2)
-    // body
     g.fillStyle(pl.jersey, 1).fillRoundedRect(x - 14 * s, y - 36 * s, 28 * s, 30 * s, 5)
-    // head
     g.fillStyle(pl.skin, 1).fillCircle(x, y - 48 * s, 11 * s)
     g.fillStyle(0x2a1810, 1).fillCircle(x - 4 * s, y - 49 * s, 1.6 * s).fillCircle(x + 4 * s, y - 49 * s, 1.6 * s)
-    // left arm + red flag
     const redY = pl.red ? y - 78 * s : y - 22 * s
     const lx = x - 16 * s
     g.lineStyle(Math.max(2, 3 * s), 0xc8a060, 1)
     g.lineBetween(lx, y - 28 * s, lx - 10 * s, redY)
     g.fillStyle(0xe01828, 1)
     g.fillTriangle(lx - 10 * s, redY, lx - 10 * s, redY + 18 * s, lx - 34 * s, redY + 8 * s)
-    // right arm + blue flag
     const blueY = pl.blue ? y - 78 * s : y - 22 * s
     const rx = x + 16 * s
     g.lineStyle(Math.max(2, 3 * s), 0xc8a060, 1)
     g.lineBetween(rx, y - 28 * s, rx + 10 * s, blueY)
     g.fillStyle(0x2868e0, 1)
     g.fillTriangle(rx + 10 * s, blueY, rx + 10 * s, blueY + 18 * s, rx + 34 * s, blueY + 8 * s)
-    void tag
   }
 
-  // Player scale 1.55 (1P) / 1.35 (2P); referee ≈ 60–65% of player height (readable demo).
   const PLAYER_SCALE = twoP ? 1.35 : 1.55
   const REF_SCALE = PLAYER_SCALE * 0.65
-  // Vertical far/near: ref mid-upper, players lower — leave gap under timer (y≈52).
-  const PLAYER_Y = 270
-  const REF_Y = 158
 
   const drawRef = (x: number, y: number) => {
     const s = REF_SCALE
-    // 咖啡媽媽 apron / hair — larger so demo flags read clearly
     g.fillStyle(0xc87040, 1).fillRoundedRect(x - 16 * s, y - 36 * s, 32 * s, 38 * s, 5)
     g.fillStyle(0xfff0d8, 1).fillRoundedRect(x - 14 * s, y - 18 * s, 28 * s, 16 * s, 3)
     g.fillStyle(0xffe0b8, 1).fillCircle(x, y - 48 * s, 12 * s)
     g.fillStyle(0x8a4030, 1).fillEllipse(x, y - 58 * s, 26 * s, 10 * s)
     g.fillStyle(0x2a1810, 1).fillCircle(x - 4 * s, y - 49 * s, 1.8 * s).fillCircle(x + 4 * s, y - 49 * s, 1.8 * s)
-    // Raise pose stays below the timer band even at REF_Y≈158.
     const redY = refRed ? y - 70 * s : y - 14 * s
     const blueY = refBlue ? y - 70 * s : y - 14 * s
     g.lineStyle(Math.max(2, 2.5 * s), 0xc8a060, 1)
@@ -1151,18 +1226,27 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
 
   const drawScene = () => {
     g.clear()
-    // sky strip / stage floor — leave top band clear for 口令／時間／分數
+    const art = hasFlagArt()
+    mamaSpr.setVisible(art)
+    p1Spr.setVisible(art)
+    if (p2Spr) p2Spr.setVisible(art)
+    if (art) {
+      const shouting = phase === 'play' && !!cmd && !cmd.startsWith('trap')
+      setSheetFrame(mamaSpr, flagMamaFrame(refRed, refBlue, shouting))
+      setSheetFrame(p1Spr, flagPlayerFrame(p1.red, p1.blue, p1Mood.v))
+      if (p2 && p2Spr) setSheetFrame(p2Spr, flagPlayerFrame(p2.red, p2.blue, p2Mood.v))
+      return
+    }
+    // procedural fallback
     g.fillStyle(0x1a2838, 1).fillRect(24, 64, GAME_W - 48, 150)
     g.fillStyle(0x3a2a1c, 1).fillRect(24, 200, GAME_W - 48, 90)
     g.fillStyle(0x2a1c12, 1).fillRect(24, 280, GAME_W - 48, 16)
-    // far referee (~60% player height), upper-middle
     drawRef(cx, REF_Y)
-    // near players (large, bottom)
     if (twoP && p2) {
-      drawBearer(cx - 110, PLAYER_Y, p1, PLAYER_SCALE, p1.tag)
-      drawBearer(cx + 110, PLAYER_Y, p2, PLAYER_SCALE, p2.tag)
+      drawBearer(cx - 110, PLAYER_Y, p1, PLAYER_SCALE)
+      drawBearer(cx + 110, PLAYER_Y, p2, PLAYER_SCALE)
     } else {
-      drawBearer(cx, PLAYER_Y, p1, PLAYER_SCALE, p1.tag)
+      drawBearer(cx, PLAYER_Y, p1, PLAYER_SCALE)
     }
   }
 
@@ -1285,6 +1369,8 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
       pl.red0 = pl.red
       pl.blue0 = pl.blue
     }
+    p1Mood.v = 'none'
+    p2Mood.v = 'none'
     setRefFromCmd(cmd)
     phase = 'play'
     cmdTxt.setText(FLAG_LABEL[cmd])
@@ -1303,6 +1389,8 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
       const ok = playerOk(pl)
       if (ok) pl.score++
       flashOverHead(pl, xs[i] ?? cx, ok)
+      if (pl === p1) p1Mood.v = ok ? 'ok' : 'bad'
+      if (pl === p2) p2Mood.v = ok ? 'ok' : 'bad'
     })
     res.good = p1.score + (p2?.score ?? 0)
     phase = 'settle'

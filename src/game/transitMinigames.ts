@@ -20,6 +20,13 @@ import { gradeResult, showSegmentBanner, type MiniKind } from './minigameFramewo
 import { galleryMarkStory } from './galleryUnlock'
 import type { Mini, RoundResult } from './minigames'
 import { goldfishQuiz } from './membershipQuiz'
+import {
+  BIKE_ART,
+  PHOTO_ART,
+  addMgBg,
+  addMgSheetSprite,
+  setSheetFrame,
+} from './minigameArt'
 
 export type TransitId =
   | 'bike-climb'
@@ -174,19 +181,20 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, TRANSIT_META['bike-climb'].name)
   const coop = twoP(scene)
   ui.hint.setText(coop ? '兩架並排，左右交替踩' : isTouchDevice() ? '左右半邊交替踩' : '←→ 交替踩，平衡條唔好跌')
-  // fix-play-2：補單車／紀念章圖（路用 Graphics 斜坡；PNG 有 cache 先叠）。
-  ensureMgTex(scene, 'mg-bike-road', '/art/bike/road.png')
+  // art-wire-4：山路背景＋三人踩單車 4 格；缺圖時用舊程式單車。
   ensureMgTex(scene, 'mg-medal-bike', '/art/minigames/medal-bike-climb.png')
+  const bikeBg = addMgBg(scene, BIKE_ART.bg.key, BIKE_ART.bg.url, 0)
+  const dim = ui.root.list[0] as Phaser.GameObjects.Rectangle | undefined
+  if (dim && 'setFillStyle' in dim) dim.setFillStyle(0x0c0806, 0.25)
+  ui.root.addAt(bikeBg, 1)
   const g = scene.add.graphics()
-  const road = scene.textures.exists('mg-bike-road')
-    ? scene.add.image(GAME_W / 2, GAME_H - 70, 'mg-bike-road').setDisplaySize(GAME_W - 40, 48).setAlpha(0.55)
-    : scene.add.rectangle(GAME_W / 2, GAME_H - 70, GAME_W - 40, 48, 0x5a5040, 0.55)
   const medalBadge = scene.textures.exists('mg-medal-bike')
     ? scene.add.image(GAME_W - 52, 86, 'mg-medal-bike').setDisplaySize(36, 36).setAlpha(0.9)
     : scene.add.circle(GAME_W - 52, 86, 16, 0xc8902a, 0.9)
   const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
+  const bikeArtSprs: Phaser.GameObjects.Image[] = []
   const bikeSprs: Phaser.GameObjects.Container[] = []
-  ui.root.add([road, g, medalBadge, label])
+  ui.root.add([g, medalBadge, label])
 
   const total = CLIMB_PER_SEG * 3
   const res: RoundResult = { good: 0, total }
@@ -204,35 +212,29 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   let bikeX = [GAME_W / 2 - (coop ? 70 : 0), GAME_W / 2 + (coop ? 70 : 0)]
   let activeBike = 0
 
-  /** art-props-1 style: three heroes on bikes (not circle blobs). tint = jersey. */
+  /** art-props-1 style procedural bike fallback. */
   const mkBike = (tint: number, withPupu: boolean) => {
     const c = scene.add.container(0, 0)
     const gBike = scene.add.graphics()
-    // wheels
     gBike.lineStyle(3, 0x2a2218, 1)
     gBike.strokeCircle(-16, 14, 11)
     gBike.strokeCircle(16, 14, 11)
     gBike.lineStyle(2, 0xc8c8d0, 1)
     gBike.strokeCircle(-16, 14, 7)
     gBike.strokeCircle(16, 14, 7)
-    // frame
     gBike.lineStyle(3, 0x1a1210, 1)
     gBike.lineBetween(-16, 14, 0, 0)
     gBike.lineBetween(0, 0, 16, 14)
     gBike.lineBetween(-8, 4, 10, 4)
     gBike.lineBetween(0, 0, 0, -10)
-    // seat + handle
     gBike.fillStyle(0x3a2a20, 1).fillRect(-6, -4, 12, 4)
     gBike.lineStyle(3, 0x2a2218, 1).lineBetween(14, 6, 18, -6)
-    // rider body
     gBike.fillStyle(tint, 1).fillRoundedRect(-10, -28, 20, 24, 4)
     gBike.fillStyle(0xffe0b8, 1).fillCircle(0, -36, 9)
     gBike.fillStyle(0x2a1810, 1).fillCircle(-3, -37, 1.5).fillCircle(3, -37, 1.5)
-    // legs pedaling
     gBike.fillStyle(0x3a4050, 1).fillRect(-8, -6, 6, 16).fillRect(2, -6, 6, 16)
     c.add(gBike)
     if (withPupu) {
-      // 噗噗 in rear basket
       const basket = scene.add.graphics()
       basket.fillStyle(0x6a4a28, 1).fillRoundedRect(-28, -8, 16, 12, 2)
       basket.fillStyle(0xffe08a, 1).fillCircle(-20, -14, 7)
@@ -243,15 +245,62 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
     ui.root.add(c)
     return c
   }
-  bikeSprs.push(mkBike(0x4a90d0, true)) // 倫寶 + 噗噗
-  if (coop) bikeSprs.push(mkBike(0xe080a0, false)) // 琪寶寶
+  const lunboArt = addMgSheetSprite(
+    scene,
+    BIKE_ART.lunbo.key,
+    BIKE_ART.lunbo.url,
+    BIKE_ART.lunbo.fw,
+    BIKE_ART.lunbo.fh,
+    bikeX[0]!,
+    GAME_H / 2 + 80,
+    96,
+    0,
+  )
+  const pupuArt = addMgSheetSprite(
+    scene,
+    BIKE_ART.pupu.key,
+    BIKE_ART.pupu.url,
+    BIKE_ART.pupu.fw,
+    BIKE_ART.pupu.fh,
+    bikeX[0]! - 36,
+    GAME_H / 2 + 72,
+    56,
+    0,
+  )
+  ui.root.add([lunboArt, pupuArt])
+  bikeArtSprs.push(lunboArt)
+  let kiboboArt: Phaser.GameObjects.Image | null = null
+  if (coop) {
+    kiboboArt = addMgSheetSprite(
+      scene,
+      BIKE_ART.kibobo.key,
+      BIKE_ART.kibobo.url,
+      BIKE_ART.kibobo.fw,
+      BIKE_ART.kibobo.fh,
+      bikeX[1]!,
+      GAME_H / 2 + 80,
+      96,
+      0,
+    )
+    ui.root.add(kiboboArt)
+    bikeArtSprs.push(kiboboArt)
+  }
+  bikeSprs.push(mkBike(0x4a90d0, true))
+  if (coop) bikeSprs.push(mkBike(0xe080a0, false))
+  let pedalFrame = 0
 
   const draw = () => {
     g.clear()
     const slope = CLIMB_SLOPE[seg - 1]!
-    g.fillStyle(0x3a6040, 1).fillTriangle(40, GAME_H - 90, GAME_W - 40, GAME_H - 90 - slope * 420, GAME_W - 40, GAME_H - 90)
-    g.fillStyle(0x5a5040, 0.85).fillRect(40, GAME_H - 96, GAME_W - 80, 10)
-    road.setAngle((-slope * 180) / Math.PI * 0.35)
+    const hasArt = scene.textures.exists(BIKE_ART.lunbo.key)
+    for (const c of bikeSprs) c.setVisible(!hasArt)
+    lunboArt.setVisible(hasArt)
+    pupuArt.setVisible(hasArt)
+    if (kiboboArt) kiboboArt.setVisible(hasArt)
+    if (!hasArt) {
+      g.fillStyle(0x3a6040, 1).fillTriangle(40, GAME_H - 90, GAME_W - 40, GAME_H - 90 - slope * 420, GAME_W - 40, GAME_H - 90)
+      g.fillStyle(0x5a5040, 0.85).fillRect(40, GAME_H - 96, GAME_W - 80, 10)
+    }
     const n = coop ? 2 : 1
     for (let i = 0; i < n; i++) {
       const x = bikeX[i]!
@@ -259,9 +308,16 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
       const spr = bikeSprs[i]!
       spr.setPosition(x, y)
       spr.setAngle(lean * (i === activeBike ? 18 : 8))
-      spr.setVisible(true)
+      if (i === 0) {
+        lunboArt.setPosition(x, y + 36).setAngle(lean * (i === activeBike ? 12 : 6))
+        pupuArt.setPosition(x - 34, y + 28).setAngle(lean * 6)
+        setSheetFrame(lunboArt, pedalFrame)
+        setSheetFrame(pupuArt, pedalFrame)
+      } else if (kiboboArt) {
+        kiboboArt.setPosition(x, y + 36).setAngle(lean * (i === activeBike ? 12 : 6))
+        setSheetFrame(kiboboArt, pedalFrame)
+      }
     }
-    // balance meter
     const mx = GAME_W / 2
     const my = 140
     g.fillStyle(0x2a1a10, 1).fillRect(mx - 60, my, 120, 8)
@@ -327,14 +383,17 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const pedal = (dir: -1 | 1) => {
     if (finished || settle > 0) return
+    pedalFrame = (pedalFrame + 1) % 4
     if (lastPedal === dir) {
       lean = Phaser.Math.Clamp(lean + dir * 0.12, -1, 1)
+      draw()
       return
     }
     lastPedal = dir
     const slope = CLIMB_SLOPE[seg - 1]!
     lean = Phaser.Math.Clamp(lean - dir * 0.08 + slope * 0.02, -1, 1)
     if (Math.abs(lean) < 0.55) scoreTrial(true)
+    draw()
   }
 
   const onTap = (p: Phaser.Input.Pointer) => {
@@ -1412,9 +1471,46 @@ export function photoGame(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, TRANSIT_META.photo.name)
   const coop = twoP(scene)
   ui.hint.setText(coop ? '各自跟剪影擺姿勢' : isTouchDevice() ? '跟剪影撳方向' : '倒數完前撳啱方向；噗噗自動')
+  const photoBg = addMgBg(scene, PHOTO_ART.bg.key, PHOTO_ART.bg.url, 0)
+  const dim = ui.root.list[0] as Phaser.GameObjects.Rectangle | undefined
+  if (dim && 'setFillStyle' in dim) dim.setFillStyle(0x0c0806, 0.3)
+  ui.root.addAt(photoBg, 1)
   const g = scene.add.graphics()
   const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  ui.root.add([g, label])
+  const lunboPose = addMgSheetSprite(
+    scene,
+    PHOTO_ART.lunbo.key,
+    PHOTO_ART.lunbo.url,
+    PHOTO_ART.lunbo.fw,
+    PHOTO_ART.lunbo.fh,
+    GAME_W / 2 - (coop ? 90 : 50),
+    280,
+    120,
+    0,
+  )
+  const kiboboPose = addMgSheetSprite(
+    scene,
+    PHOTO_ART.kibobo.key,
+    PHOTO_ART.kibobo.url,
+    PHOTO_ART.kibobo.fw,
+    PHOTO_ART.kibobo.fh,
+    GAME_W / 2 + (coop ? 90 : 10),
+    280,
+    120,
+    0,
+  )
+  const pupuPose = addMgSheetSprite(
+    scene,
+    PHOTO_ART.pupu.key,
+    PHOTO_ART.pupu.url,
+    PHOTO_ART.pupu.fw,
+    PHOTO_ART.pupu.fh,
+    GAME_W / 2 + 55,
+    270,
+    90,
+    0,
+  )
+  ui.root.add([g, label, lunboPose, kiboboPose, pupuPose])
 
   const total = PHOTO_POSES[0]! + PHOTO_POSES[1]! + PHOTO_POSES[2]!
   const res: RoundResult = { good: 0, total }
@@ -1434,7 +1530,6 @@ export function photoGame(scene: Phaser.Scene): Mini<RoundResult> {
     const col = ghost ? 0x2a2030 : 0x4a90d0
     g.fillStyle(col, ghost ? 0.55 : 1).fillCircle(x, y - 20, 12)
     g.fillStyle(col, ghost ? 0.55 : 1).fillRect(x - 10, y - 8, 20, 28)
-    // arm pose
     if (dir === 0) g.fillStyle(col, 1).fillRect(x - 28, y - 4, 18, 6)
     if (dir === 1) g.fillStyle(col, 1).fillRect(x + 10, y - 4, 18, 6)
     if (dir === 2) g.fillStyle(col, 1).fillRect(x - 4, y - 36, 8, 16)
@@ -1443,21 +1538,26 @@ export function photoGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const draw = () => {
     g.clear()
-    // camera frame
-    if (scene.textures.exists('mg-cam')) {
-      /* decorative */
-    }
-    g.lineStyle(4, 0xe8e0d0, 1).strokeRect(80, 120, GAME_W - 160, 160)
-    g.fillStyle(0x1a1520, 0.5).fillRect(80, 120, GAME_W - 160, 160)
-    drawSilhouette(GAME_W / 2 - (coop ? 60 : 30), 200, target, true)
-    if (!coop) {
-      // pupu auto silhouette
-      g.fillStyle(0xe0a060, 0.7).fillCircle(GAME_W / 2 + 40, 210, 10)
+    const hasArt = scene.textures.exists(PHOTO_ART.lunbo.key)
+    lunboPose.setVisible(hasArt)
+    kiboboPose.setVisible(hasArt && coop)
+    pupuPose.setVisible(hasArt && !coop)
+    // Map dir 0–3 → pose frames 0–3; frame 4 = heart unused here.
+    const showFrame = (p1Pick ?? target) % 5
+    setSheetFrame(lunboPose, showFrame)
+    setSheetFrame(kiboboPose, (p2Pick ?? target) % 5)
+    setSheetFrame(pupuPose, target % 5)
+    if (!hasArt) {
+      g.lineStyle(4, 0xe8e0d0, 1).strokeRect(80, 120, GAME_W - 160, 160)
+      g.fillStyle(0x1a1520, 0.5).fillRect(80, 120, GAME_W - 160, 160)
+      drawSilhouette(GAME_W / 2 - (coop ? 60 : 30), 200, target, true)
+      if (!coop) g.fillStyle(0xe0a060, 0.7).fillCircle(GAME_W / 2 + 40, 210, 10)
+      else drawSilhouette(GAME_W / 2 + 60, 200, target, true)
+      if (p1Pick != null) drawSilhouette(GAME_W / 2 - (coop ? 60 : 30), 200, p1Pick, false)
+      if (coop && p2Pick != null) drawSilhouette(GAME_W / 2 + 60, 200, p2Pick, false)
     } else {
-      drawSilhouette(GAME_W / 2 + 60, 200, target, true)
+      g.lineStyle(3, 0xe8e0d0, 0.85).strokeRect(70, 100, GAME_W - 140, 180)
     }
-    if (p1Pick != null) drawSilhouette(GAME_W / 2 - (coop ? 60 : 30), 200, p1Pick, false)
-    if (coop && p2Pick != null) drawSilhouette(GAME_W / 2 + 60, 200, p2Pick, false)
     const sec = Math.max(0, cd / 1000)
     label.setText(`第 ${seg} 段　${POSE_DIRS[target]}　${sec.toFixed(1)}s`)
     ui.bar.width = 216 * (res.good / total)
