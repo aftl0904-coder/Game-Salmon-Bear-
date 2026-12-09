@@ -214,7 +214,7 @@ nav.top a[aria-current="page"] {
   font-size: 12px;
 }
 
-/* Modal */
+/* Modal — keep whole panel + ◀返回▶ inside the viewport (esp. phone landscape). */
 .modal {
   position: fixed;
   inset: 0;
@@ -222,47 +222,63 @@ nav.top a[aria-current="page"] {
   display: none;
   align-items: center;
   justify-content: center;
-  padding: 16px;
+  padding: 12px;
   z-index: 40;
+  box-sizing: border-box;
 }
 .modal.open { display: flex; }
 .modal-panel {
   width: min(640px, 100%);
+  max-height: calc(100dvh - 24px);
+  max-height: calc(100vh - 24px);
   background: var(--paper);
   border: 5px solid var(--ink);
   box-shadow: 10px 10px 0 var(--ink);
-  padding: 14px 14px 18px;
+  padding: 12px 12px 10px;
   position: relative;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-sizing: border-box;
 }
 .modal-panel h2 {
-  margin: 0 0 6px;
+  margin: 0 0 4px;
   font-size: 22px;
   color: var(--red);
+  flex-shrink: 0;
 }
 .modal-panel .desc {
   color: var(--muted);
   font-size: 13px;
-  margin-bottom: 10px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
 }
 .stage {
   display: grid;
   place-items: center;
   background: #1a1420;
   border: 3px solid var(--ink);
-  min-height: 220px;
-  margin-bottom: 10px;
+  min-height: 120px;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-bottom: 8px;
+  overflow: hidden;
 }
 .stage canvas {
   max-width: 100%;
-  max-height: 280px;
+  max-height: min(280px, 42vh);
   image-rendering: pixelated;
 }
 .actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 6px;
   justify-content: center;
-  margin-bottom: 12px;
+  margin-bottom: 8px;
+  flex: 0 1 auto;
+  max-height: 22vh;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
 }
 .actions .chip {
   border: 2px solid var(--ink);
@@ -281,6 +297,39 @@ nav.top a[aria-current="page"] {
   gap: 10px;
   justify-content: space-between;
   align-items: center;
+  flex-shrink: 0;
+  position: sticky;
+  bottom: 0;
+  background: var(--paper);
+  padding-top: 4px;
+  z-index: 1;
+}
+@media (orientation: landscape) and (max-height: 480px) {
+  .modal { padding: 8px; }
+  .modal-panel {
+    max-height: calc(100dvh - 16px);
+    max-height: calc(100vh - 16px);
+    padding: 8px 10px 6px;
+  }
+  .modal-panel h2 { font-size: 18px; }
+  .modal-panel .desc { font-size: 12px; margin-bottom: 4px; }
+  .stage { min-height: 72px; margin-bottom: 4px; }
+  .stage canvas { max-height: min(160px, 36vh); }
+  .actions {
+    max-height: 18vh;
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+  .actions .chip {
+    min-height: 32px;
+    padding: 4px 8px;
+    font-size: 11px;
+  }
+  .nav-row button,
+  .back-btn {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
 }
 .nav-row button,
 .back-btn {

@@ -75,6 +75,7 @@ export class BuildingGuard extends AnimEnemy {
     return this.active && this.phase === 'swipe' && !this.hitThis && this.fsm !== 'DEAD'
   }
 
+
   tick(dt: number, ctx: Ctx) {
     if (!this.active || this.fsm === 'DEAD') {
       this.baton?.setVisible(false)

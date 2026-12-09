@@ -1,0 +1,118 @@
+[
+  {
+    "kind": "constants",
+    "consts": {
+      "SHIELD_TURN_DELAY_MS": 2000
+    },
+    "ok": true
+  },
+  {
+    "kind": "spawn",
+    "spawned": {
+      "species": "s7shield",
+      "hp": 6,
+      "flipX": true,
+      "turnDelayConst": "ShieldKeeper"
+    }
+  },
+  {
+    "kind": "front-block",
+    "front": {
+      "blocked": true,
+      "hp0": 6,
+      "hp1": 6,
+      "tip": "繞去後面打！"
+    },
+    "tipOk": true,
+    "blockedOk": true
+  },
+  {
+    "kind": "back-stagger",
+    "back1": {
+      "ok": true,
+      "hp0": 6,
+      "hp1": 5,
+      "dead": false,
+      "think": 600,
+      "turnDelayLeft": 0,
+      "wantFlipX": null
+    },
+    "staggerOk": true,
+    "turnResetOk": true
+  },
+  {
+    "kind": "1p-behind-kill",
+    "killLog": [
+      {
+        "ok": true,
+        "hp0": 5,
+        "hp1": 3,
+        "dead": false,
+        "think": 600,
+        "turnDelayLeft": 0,
+        "wantFlipX": null
+      },
+      {
+        "ok": true,
+        "hp0": 3,
+        "hp1": 1,
+        "dead": false,
+        "think": 600,
+        "turnDelayLeft": 0,
+        "wantFlipX": null
+      },
+      {
+        "ok": true,
+        "hp0": 1,
+        "hp1": 0,
+        "dead": true,
+        "think": 240,
+        "turnDelayLeft": 0,
+        "wantFlipX": null
+      }
+    ],
+    "killed": true
+  },
+  {
+    "kind": "2p-girl-kill",
+    "girlKill": {
+      "hits": 3,
+      "dead": true,
+      "hp": 0
+    },
+    "ok": true
+  },
+  {
+    "kind": "gif",
+    "path": "docs/qa-fix-play-3/s7shield-behind-kill.gif",
+    "size": 33928
+  },
+  {
+    "kind": "gallery-cards",
+    "cardCount": 3
+  },
+  {
+    "kind": "gallery-modal",
+    "metrics": {
+      "vh": 342,
+      "vw": 750,
+      "panelTop": 16.65625,
+      "panelBottom": 325.34375,
+      "panelH": 308.6875,
+      "navBottom": 314.34375,
+      "navVisible": true,
+      "backVisible": true,
+      "modalOpen": true
+    },
+    "ok": true
+  },
+  {
+    "kind": "guide",
+    "hasShield": true,
+    "hasBoss": true,
+    "hasHazards": true,
+    "has2s": true,
+    "ok": true,
+    "len": 614
+  }
+]
