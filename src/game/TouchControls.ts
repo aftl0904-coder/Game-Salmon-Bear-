@@ -13,11 +13,39 @@ type PadSpec = { btn: TouchBtn; x: number; y: number; label: string; w?: number;
  * Left: ← → + 蹲；Right: 跳 / 攻 / 絕.
  * Pads sit in bottom corners so they don't cover mid-screen hero.
  */
+
+/**
+ * Hide / show UIScene combat pads (←→蹲／攻跳換絕) while a minigame owns the screen.
+ * pads-hide: minigames mount their own pads; restore when they finish.
+ */
+export function setPhoneCombatPadsVisible(fromScene: Phaser.Scene, visible: boolean) {
+  const ui = fromScene.scene.get('UIScene') as Phaser.Scene | undefined
+  if (!ui?.sys?.settings || ui.sys.settings.status === Phaser.Scenes.SHUTDOWN) return
+  let root =
+    (ui.children.getByName('touch-controls') as Phaser.GameObjects.Container | null) ?? null
+  if (!root) {
+    root =
+      (ui.children.list.find((c) => c.name === 'touch-controls') as
+        | Phaser.GameObjects.Container
+        | undefined) ?? null
+  }
+  if (!root) return
+  root.setVisible(visible)
+  root.setActive(visible)
+  if (!visible) {
+    root.setAlpha(0)
+    TouchInput.clearAll()
+  } else {
+    root.setAlpha(ALPHA)
+  }
+}
+
 export function mountTouchControls(scene: Phaser.Scene): Phaser.GameObjects.Container | null {
   if (!isPhonePlay()) return null
 
   // Above transit/minigame frames (UI+260) so phone pads stay tappable (fix-play-1).
   const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 400)
+  root.setName('touch-controls')
   root.setAlpha(ALPHA)
 
   const mkBtn = (spec: PadSpec) => {

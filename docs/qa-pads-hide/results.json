@@ -1,0 +1,81 @@
+[
+  {
+    "kind": "mobile-quiz",
+    "quizOk": {
+      "hasTv": true,
+      "hasBuzz": true,
+      "hasChoices": false,
+      "combatVisible": false,
+      "dirPads": false,
+      "labels": [
+        "搶",
+        "Ⅱ"
+      ],
+      "sample": [
+        "鮭鮭熊",
+        "百畝樹林野餐　｜　奪回蜂蜜與朋友",
+        "載入中… 72%",
+        "v2026-12-09 08:44（HK）· local",
+        "去大陸2・第四關・地底監禁層",
+        "第 1 段",
+        "電視搶答節目",
+        "第 1／9　普通題",
+        "大廈公契（DMC）主要規管？",
+        "搶答中… 6s",
+        "幣 0",
+        "搶",
+        "搶答：紅掣／攻擊｜揀答案：↑↓＋攻擊，或直接撳",
+        "Ⅱ"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "mobile-quiz",
+    "size": 46746
+  },
+  {
+    "kind": "mobile-flag",
+    "flagOk": {
+      "hasFlagTitle": true,
+      "combatVisible": false,
+      "labels": [
+        "Ⅱ"
+      ],
+      "sample": [
+        "鮭鮭熊",
+        "百畝樹林野餐　｜　奪回蜂蜜與朋友",
+        "載入中… 85%",
+        "v2026-12-09 08:44（HK）· local",
+        "前面有魚，試下你嘅攻擊。",
+        "斬同射都耗氣，停手會回氣。",
+        "窿前企穩，按耐啲跳。",
+        "見到上面閃，先避再行。",
+        "咖啡車・存檔",
+        "存檔點",
+        "存檔點",
+        "存檔點",
+        "樹頂・蜂巢",
+        "手機：左下紅色 ▲▼　右下藍色 ▲▼",
+        "第 1 段",
+        "1／12　分數 0"
+      ],
+      "uiPad": {
+        "visible": false,
+        "alpha": 0,
+        "name": "touch-controls",
+        "child": 16
+      }
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "mobile-flag",
+    "size": 108146
+  },
+  {
+    "kind": "summary",
+    "fails": 0,
+    "failKinds": []
+  }
+]

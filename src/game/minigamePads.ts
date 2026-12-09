@@ -3,15 +3,28 @@ import { DEPTH } from './engine/depth'
 import { GAME_H, GAME_W } from './engine/constants'
 import { FONT_UI } from './ui/fonts'
 import { TouchInput, isPhonePlay, type TouchBtn } from './touchInput'
+import { setPhoneCombatPadsVisible } from './TouchControls'
 
-export type PadLayout = 'lr' | 'ud' | 'dir4' | 'confirm' | 'lr-confirm' | 'dir4-confirm' | 'mash'
+export type PadLayout =
+  | 'lr'
+  | 'ud'
+  | 'dir4'
+  | 'confirm'
+  | 'lr-confirm'
+  | 'ud-confirm'
+  | 'dir4-confirm'
+  | 'mash'
+  /** Minigame draws its own controls (flag red/blue, quiz 搶／A–D); only Start remains. */
+  | 'own'
 
 type Spec = { btn: TouchBtn; x: number; y: number; label: string; w?: number; h?: number }
 
+const RELEASE_KEY = 'releaseMinigamePads'
+
 /**
- * Dedicated on-screen pads for minigames (fix-play-2).
- * Always mounts on phone; optional force for QA screenshots.
- * Labels match the tutorial glyphs so phone players never see A/D prompts alone.
+ * Dedicated on-screen pads for minigames (fix-play-2 / pads-hide).
+ * Hides UIScene combat pads for the duration; call releaseMinigamePads when done
+ * (or rely on scene shutdown).
  */
 export function mountMinigamePads(
   scene: Phaser.Scene,
@@ -20,7 +33,11 @@ export function mountMinigamePads(
 ): Phaser.GameObjects.Container | null {
   if (!opts?.force && !isPhonePlay()) return null
 
+  // pads-hide: never stack ←→蹲／攻跳換絕 under minigame pads.
+  setPhoneCombatPadsVisible(scene, false)
+
   const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 420)
+  root.setName('minigame-pads')
   root.setAlpha(0.62)
 
   const mk = (spec: Spec) => {
@@ -99,6 +116,10 @@ export function mountMinigamePads(
       leftRight()
       confirm()
       break
+    case 'ud-confirm':
+      upDown()
+      confirm()
+      break
     case 'dir4-confirm':
       dir4()
       confirm()
@@ -107,16 +128,43 @@ export function mountMinigamePads(
       mash()
       leftRight()
       break
+    case 'own':
+      // Flag / quiz draw their own hit targets — do not overlay ←→／攻／跳.
+      break
   }
 
   // Start stays reachable during play for pause/skip flows.
   mk({ btn: 'start', x: GAME_W - 34, y: 54, label: 'Ⅱ', w: 48, h: 36 })
 
-  scene.events.once('shutdown', () => {
+  let released = false
+  const release = () => {
+    if (released) return
+    released = true
     TouchInput.clearAll()
-    root.destroy(true)
-  })
+    setPhoneCombatPadsVisible(scene, true)
+    try {
+      root.destroy(true)
+    } catch {
+      /* ignore */
+    }
+  }
+  root.setData(RELEASE_KEY, release)
+  scene.events.once('shutdown', release)
   return root
+}
+
+/** End minigame pads early (stall overlay finished; scene stays on play). */
+export function releaseMinigamePads(root: Phaser.GameObjects.Container | null | undefined) {
+  if (!root) return
+  const fn = root.getData(RELEASE_KEY) as (() => void) | undefined
+  if (typeof fn === 'function') fn()
+  else {
+    try {
+      root.destroy(true)
+    } catch {
+      /* ignore */
+    }
+  }
 }
 
 /** Pad layout for each of the 20 minigame ids (stall / transit / scene). */
@@ -130,9 +178,11 @@ export function padLayoutFor(id: string): PadLayout {
     case 'timing':
       return 'mash'
     case 'flag':
-    case 'lantern':
     case 'goldfish':
     case 'coffee-tray':
+      // Own on-screen targets (紅／藍 or 搶／A–D) — never cover them with combat pads.
+      return 'own'
+    case 'lantern':
     case 'recipe':
     case 'claw':
       return 'lr-confirm'

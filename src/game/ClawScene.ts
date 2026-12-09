@@ -1,7 +1,6 @@
 import Phaser from 'phaser'
 import { GAME_W, GAME_H } from './display'
 import { playSong, SFX, unlockAudio } from './audio'
-import { mountTouchControls } from './TouchControls'
 import { mountMinigamePads, padLayoutFor } from './minigamePads'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import { DEST_NAMES } from './BikeScene'
@@ -54,7 +53,7 @@ export class ClawScene extends Phaser.Scene {
     const skip = () => this.leave(null)
     kb.on('keydown-ESC', skip)
     this.events.once('shutdown', () => kb.off('keydown-ESC', skip))
-    mountTouchControls(this)
+    // pads-hide: claw mounts its own pads after tutorial.
     void this.run()
   }
 

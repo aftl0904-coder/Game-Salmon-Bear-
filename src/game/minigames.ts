@@ -4,7 +4,9 @@ import { DEPTH } from './engine/depth'
 import { FONT_UI } from './ui/fonts'
 import { markHd } from './heroAnims'
 import { SFX } from './audio'
-import { TouchInput } from './touchInput'
+import { TouchInput, isPhonePlay } from './touchInput'
+import { btn, connectedPads, p2Pad, padDir } from './gamepadBridge'
+import { setPhoneCombatPadsVisible } from './TouchControls'
 import { floatText } from './fx'
 import { buzz, HAPTIC, isTouchDevice, startMotion, takeShake, tilt, tiltY } from './phone'
 import {
@@ -96,7 +98,13 @@ export function showTutorial(scene: Phaser.Scene, id: string, pages: Page[]): Pr
   if (extras.controls) brief.controls = extras.controls
   if (extras.controls2p) brief.controls2p = extras.controls2p
   if (extras.demoHint) brief.demoHint = extras.demoHint
-  return showPartyTutorial(scene, brief)
+  // pads-hide: combat cluster sits above tutorial (depth); hide for the whole card.
+  // Skip restores; play leaves hidden so mountMinigamePads can own the screen.
+  setPhoneCombatPadsVisible(scene, false)
+  return showPartyTutorial(scene, brief).then((choice) => {
+    if (choice === 'skip') setPhoneCombatPadsVisible(scene, true)
+    return choice
+  })
 }
 
 const anyPress = () =>
@@ -931,33 +939,44 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   return { done, destroy }
 }
 
-// ── 舉旗大賽（第 1 關・咖啡媽媽）──────────────────────────────────────────
+// ── 舉旗大賽（第 1 關・咖啡媽媽）flag-redo ───────────────────────────────
 
 export type FlagCmd = 'raise-red' | 'lower-red' | 'raise-blue' | 'lower-blue' | 'trap-red' | 'trap-blue'
 
 const FLAG_LABEL: Record<FlagCmd, string> = {
-  'raise-red': '舉紅旗',
-  'lower-red': '放低紅旗',
-  'raise-blue': '舉藍旗',
-  'lower-blue': '放低藍旗',
-  'trap-red': '唔好舉紅旗',
-  'trap-blue': '唔好舉藍旗',
+  'raise-red': '紅旗舉起',
+  'lower-red': '紅旗放低',
+  'raise-blue': '藍旗舉起',
+  'lower-blue': '藍旗放低',
+  'trap-red': '紅旗唔好郁',
+  'trap-blue': '藍旗唔好郁',
 }
 
 const FLAG_CMDS: FlagCmd[] = ['raise-red', 'lower-red', 'raise-blue', 'lower-blue', 'trap-red', 'trap-blue']
 
-/** Reaction window for round `r` (1-based); 3 segments × 4 cmds. */
+/** Reaction window for round `r` (1-based); 3 segments × 4 cmds — 1200 / 900 / 700. */
 export function flagWindowMs(round: number): number {
   const seg = Math.min(3, Math.ceil(Math.max(1, round) / 4))
-  return [900, 700, 550][seg - 1] ?? 550
+  return [1200, 900, 700][seg - 1] ?? 700
 }
 
-const FLAG_GAP_MS = [1200, 900, 700] as const
-const FLAG_FAKE_RATE = [0, 0.2, 0.35] as const
+const FLAG_GAP_MS = [500, 420, 360] as const
+const FLAG_FAKE_RATE = [0.1, 0.25, 0.4] as const
+
+type FlagPlayer = {
+  red: boolean
+  blue: boolean
+  red0: boolean
+  blue0: boolean
+  pressed: boolean
+  score: number
+  tag: string
+  jersey: number
+  skin: number
+}
 
 /**
- * 舉旗大賽 — 咖啡媽媽主持紅／藍旗；噗噗旁觀（灰色無力）。1P：←/A 紅、→/D 藍；
- * 觸控左半紅右半藍。2P：暫無專用 mapping，同 1P 鍵。結果 RoundResult。
+ * flag-redo: 圖解→裁判遠／玩家近、紅左手藍右手、明確舉／放、2P 分分、叮啱錯反饋。
  */
 export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & {
   debug: () => {
@@ -971,117 +990,238 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     phase: string
     pressed: boolean
   }
-  /** Test hook: force the next/current command. */
   forceCmd: (cmd: FlagCmd) => void
-  /** Test hook: set player flag states. */
   setFlags: (red: boolean, blue: boolean) => void
-  /** Test hook: toggle a flag (counts as a press). */
   qaPress: (which: 'red' | 'blue') => void
-  /** Test hook: end the active window immediately. */
   endWindow: () => void
+  /** Test hook: dismiss howto gate. */
+  kickHowto: () => void
 } {
-  const ui = frame(scene, '咖啡媽媽：舉旗大賽！')
-  const touch = isTouchDevice()
-  ui.hint.setText(touch ? '撳 ←＝紅旗　→＝藍旗' : '←／A＝紅旗　→／D＝藍旗')
+  const twoP = scene.registry.get('playMode') === '2p'
+  const touch = isPhonePlay() || isTouchDevice() || !!scene.registry.get('qaForceTouch')
   const cx = GAME_W / 2
-  const cy = GAME_H / 2 + 8
-  // fix-play-2：補咖啡媽媽立繪＋紀念章圖；玩家公仔舉紅／藍旗。
+  /** Shared 1P／2P copy — howto gate + in-play hint must match. */
+  const controlsHint = touch
+    ? twoP
+      ? '手機：1P 左下紅▲▼／藍▲▼　｜　2P 右下紅▲▼／藍▲▼'
+      : '手機：左下紅色 ▲▼　右下藍色 ▲▼'
+    : twoP
+      ? '1P：紅 W／S、藍 I／K　｜　2P：紅 ↑／↓、藍 O／L\n手掣：十字上下＝紅旗；Y／A＝藍旗舉／放'
+      : '紅旗 W／↑ 舉起、S／↓ 放低；藍旗 I 舉起、K 放低\n手掣：十字上下＝紅旗；Y／A＝藍旗舉／放'
+  const ui = frame(scene, '咖啡媽媽：舉旗大賽！', 0.78)
+  // Title/hint move out of the playfield — we own the top band.
+  ui.title.setVisible(false)
+  ui.hint.setText(controlsHint)
+  ui.hint.setPosition(cx, GAME_H - 18)
+  ui.hint.setFontSize(touch || twoP ? '11px' : '12px')
+
   const g = scene.add.graphics()
-  const mama = mgSprite(scene, 'mg-mama', '/art/props/mama.png', cx - 110, cy + 56, 78, 96).setOrigin(0.5, 1)
-  const medalBadge = mgSprite(scene, 'mg-medal-flag', '/art/minigames/medal-flag.png', GAME_W - 52, 86, 36, 36).setAlpha(0.9)
-  const cmdTxt = scene.add
-    .text(cx, 118, '', {
+  const bubble = scene.add.graphics()
+  // Layout (no overlap): 口令頂 → 時間條 → 段數左上／分數右上 → 裁判中上 → 玩家下 → 標籤腳下
+  const CMD_Y = 28
+  const TIMER_Y = 52
+  const segTxt = scene.add
+    .text(36, 14, '第 1 段', {
       fontFamily: FONT_UI,
-      fontSize: '32px',
+      fontSize: '13px',
+      color: '#ffe08a',
+      stroke: '#1a0e06',
+      strokeThickness: 4,
+    })
+    .setOrigin(0, 0.5)
+  const scoreTxt = scene.add
+    .text(GAME_W - 36, 14, '', {
+      fontFamily: FONT_UI,
+      fontSize: '13px',
+      color: '#ffe08a',
+      stroke: '#1a0e06',
+      strokeThickness: 4,
+    })
+    .setOrigin(1, 0.5)
+  const cmdTxt = scene.add
+    .text(cx, CMD_Y, '', {
+      fontFamily: FONT_UI,
+      fontSize: '20px',
       color: '#fff6e0',
       stroke: '#2a1408',
-      strokeThickness: 6,
+      strokeThickness: 5,
       align: 'center',
     })
     .setOrigin(0.5)
-  const scoreTxt = scene.add
-    .text(cx, GAME_H - 96, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' })
-    .setOrigin(0.5)
-  ui.root.add([mama, g, medalBadge, cmdTxt, scoreTxt])
+  const timerBg = scene.add.rectangle(cx, TIMER_Y, 220, 12, 0x2a1a10).setStrokeStyle(2, 0xc8902a)
+  const timerBar = scene.add.rectangle(cx - 108, TIMER_Y, 216, 8, 0xffc040).setOrigin(0, 0.5)
+  ui.root.add([g, bubble, cmdTxt, segTxt, scoreTxt, timerBg, timerBar])
+  // Hide default frame bar — we use the command timer under the bubble.
+  ui.bar.setVisible(false)
+  // flag-redo fix: only red/blue pads — hide ←→蹲／攻跳換絕 while flag owns the screen.
+  setPhoneCombatPadsVisible(scene, false)
 
-  let redUp = false
-  let blueUp = false
+  const mkPlayer = (tag: string, jersey: number, skin: number): FlagPlayer => ({
+    red: false,
+    blue: false,
+    red0: false,
+    blue0: false,
+    pressed: false,
+    score: 0,
+    tag,
+    jersey,
+    skin,
+  })
+  const p1 = mkPlayer(twoP ? '1P' : '你', 0x3a78c8, 0xffe0b8)
+  const p2 = twoP ? mkPlayer('2P', 0xe07098, 0xffe0b8) : null
+  const players = p2 ? [p1, p2] : [p1]
+
   let round = 1
-  let score = 0
   let cmd: FlagCmd | null = null
   let forced: FlagCmd | null = null
   let windowMs = flagWindowMs(1)
   let windowStart = 0
   let settle = 0
   let gapWait = 0
-  let phase: 'show' | 'play' | 'settle' | 'gap' | 'end' = 'show'
-  let pressed = false
-  let roundRed0 = false
-  let roundBlue0 = false
-  let pupuFake: 'red' | 'blue' | null = null
+  let phase: 'howto' | 'play' | 'settle' | 'gap' | 'end' = 'howto'
+  let refRed = false
+  let refBlue = false
   const res: RoundResult = { good: 0, total: rounds }
   let resolve!: (r: RoundResult) => void
   const done = new Promise<RoundResult>((r) => (resolve = r))
   let finished = false
+  let howtoGone = false
+  let kickHowtoFn: (() => void) | null = null
 
-  const drawFlagPerson = (x: number, y: number, jersey: number, flagCol: number, up: boolean, _label: string) => {
-    // Body
-    g.fillStyle(0x2a2218, 0.35).fillEllipse(x, y + 28, 28, 8)
-    g.fillStyle(jersey, 1).fillRoundedRect(x - 12, y - 8, 24, 28, 4)
-    g.fillStyle(0xffe0b8, 1).fillCircle(x, y - 18, 10)
-    g.fillStyle(0x2a1810, 1).fillCircle(x - 3, y - 19, 1.5).fillCircle(x + 3, y - 19, 1.5)
-    g.fillStyle(0x3a4050, 1).fillRect(x - 10, y + 18, 8, 14).fillRect(x + 2, y + 18, 8, 14)
-    // Flag pole + cloth
-    const fy = up ? y - 58 : y - 8
-    g.lineStyle(3, 0xc8a060, 1).lineBetween(x + 10, y - 4, x + 22, fy)
-    g.fillStyle(flagCol, 1).fillTriangle(x + 22, fy, x + 22, fy + 22, x + 48, fy + 10)
-    // Caption under feet
-    // (drawn via score area; small mark)
-    g.fillStyle(flagCol, 0.9).fillCircle(x, y + 40, 4)
+  /** Procedural flag-bearer: left hand = red, right hand = blue. */
+  const drawBearer = (
+    x: number,
+    y: number,
+    pl: FlagPlayer,
+    scale: number,
+    tag: string,
+  ) => {
+    const s = scale
+    g.fillStyle(0x1a120c, 0.35).fillEllipse(x, y + 6 * s, 36 * s, 10 * s)
+    // legs
+    g.fillStyle(0x2a3040, 1)
+    g.fillRoundedRect(x - 12 * s, y - 8 * s, 10 * s, 18 * s, 2)
+    g.fillRoundedRect(x + 2 * s, y - 8 * s, 10 * s, 18 * s, 2)
+    // body
+    g.fillStyle(pl.jersey, 1).fillRoundedRect(x - 14 * s, y - 36 * s, 28 * s, 30 * s, 5)
+    // head
+    g.fillStyle(pl.skin, 1).fillCircle(x, y - 48 * s, 11 * s)
+    g.fillStyle(0x2a1810, 1).fillCircle(x - 4 * s, y - 49 * s, 1.6 * s).fillCircle(x + 4 * s, y - 49 * s, 1.6 * s)
+    // left arm + red flag
+    const redY = pl.red ? y - 78 * s : y - 22 * s
+    const lx = x - 16 * s
+    g.lineStyle(Math.max(2, 3 * s), 0xc8a060, 1)
+    g.lineBetween(lx, y - 28 * s, lx - 10 * s, redY)
+    g.fillStyle(0xe01828, 1)
+    g.fillTriangle(lx - 10 * s, redY, lx - 10 * s, redY + 18 * s, lx - 34 * s, redY + 8 * s)
+    // right arm + blue flag
+    const blueY = pl.blue ? y - 78 * s : y - 22 * s
+    const rx = x + 16 * s
+    g.lineStyle(Math.max(2, 3 * s), 0xc8a060, 1)
+    g.lineBetween(rx, y - 28 * s, rx + 10 * s, blueY)
+    g.fillStyle(0x2868e0, 1)
+    g.fillTriangle(rx + 10 * s, blueY, rx + 10 * s, blueY + 18 * s, rx + 34 * s, blueY + 8 * s)
+    void tag
   }
 
-  const drawHost = () => {
+  // Player scale 1.55 (1P) / 1.35 (2P); referee ≈ 60–65% of player height (readable demo).
+  const PLAYER_SCALE = twoP ? 1.35 : 1.55
+  const REF_SCALE = PLAYER_SCALE * 0.65
+  // Vertical far/near: ref mid-upper, players lower — leave gap under timer (y≈52).
+  const PLAYER_Y = 270
+  const REF_Y = 158
+
+  const drawRef = (x: number, y: number) => {
+    const s = REF_SCALE
+    // 咖啡媽媽 apron / hair — larger so demo flags read clearly
+    g.fillStyle(0xc87040, 1).fillRoundedRect(x - 16 * s, y - 36 * s, 32 * s, 38 * s, 5)
+    g.fillStyle(0xfff0d8, 1).fillRoundedRect(x - 14 * s, y - 18 * s, 28 * s, 16 * s, 3)
+    g.fillStyle(0xffe0b8, 1).fillCircle(x, y - 48 * s, 12 * s)
+    g.fillStyle(0x8a4030, 1).fillEllipse(x, y - 58 * s, 26 * s, 10 * s)
+    g.fillStyle(0x2a1810, 1).fillCircle(x - 4 * s, y - 49 * s, 1.8 * s).fillCircle(x + 4 * s, y - 49 * s, 1.8 * s)
+    // Raise pose stays below the timer band even at REF_Y≈158.
+    const redY = refRed ? y - 70 * s : y - 14 * s
+    const blueY = refBlue ? y - 70 * s : y - 14 * s
+    g.lineStyle(Math.max(2, 2.5 * s), 0xc8a060, 1)
+    g.lineBetween(x - 14 * s, y - 24 * s, x - 26 * s, redY)
+    g.lineBetween(x + 14 * s, y - 24 * s, x + 26 * s, blueY)
+    g.fillStyle(0xe01828, 1).fillTriangle(x - 26 * s, redY, x - 26 * s, redY + 20 * s, x - 50 * s, redY + 9 * s)
+    g.fillStyle(0x2868e0, 1).fillTriangle(x + 26 * s, blueY, x + 26 * s, blueY + 20 * s, x + 50 * s, blueY + 9 * s)
+  }
+
+  const drawScene = () => {
     g.clear()
-    // Host mama (demo flags) — procedural body if PNG still loading
-    const hx = cx - 110
-    const hy = cy + 40
-    mama.setPosition(hx, hy + 48)
-    if (!mama.visible) {
-      g.fillStyle(0xc87040, 1).fillRoundedRect(hx - 18, hy - 20, 36, 48, 6)
-      g.fillStyle(0xffe0b8, 1).fillCircle(hx, hy - 28, 14)
-      g.fillStyle(0x2a1810, 1).fillCircle(hx - 4, hy - 30, 2).fillCircle(hx + 4, hy - 30, 2)
-      g.fillStyle(0x8a4030, 1).fillEllipse(hx, hy - 38, 28, 10)
+    // sky strip / stage floor — leave top band clear for 口令／時間／分數
+    g.fillStyle(0x1a2838, 1).fillRect(24, 64, GAME_W - 48, 150)
+    g.fillStyle(0x3a2a1c, 1).fillRect(24, 200, GAME_W - 48, 90)
+    g.fillStyle(0x2a1c12, 1).fillRect(24, 280, GAME_W - 48, 16)
+    // far referee (~60% player height), upper-middle
+    drawRef(cx, REF_Y)
+    // near players (large, bottom)
+    if (twoP && p2) {
+      drawBearer(cx - 110, PLAYER_Y, p1, PLAYER_SCALE, p1.tag)
+      drawBearer(cx + 110, PLAYER_Y, p2, PLAYER_SCALE, p2.tag)
+    } else {
+      drawBearer(cx, PLAYER_Y, p1, PLAYER_SCALE, p1.tag)
     }
-    const hostRedY = hy - 40
-    const hostBlueY = hy - 40
-    g.lineStyle(3, 0xc8a060, 1)
-    g.lineBetween(hx - 20, hy - 10, hx - 40, hostRedY)
-    g.lineBetween(hx + 20, hy - 10, hx + 40, hostBlueY)
-    g.fillStyle(0xe01828, 1).fillTriangle(hx - 40, hostRedY, hx - 40, hostRedY + 20, hx - 66, hostRedY + 8)
-    g.fillStyle(0x2868e0, 1).fillTriangle(hx + 40, hostBlueY, hx + 40, hostBlueY + 20, hx + 66, hostBlueY + 8)
+  }
 
-    // Player figures — red-flag bearer + blue-flag bearer (raise with controls)
-    drawFlagPerson(cx + 10, cy + 20, 0x4a90d0, 0xe01828, redUp, '紅')
-    drawFlagPerson(cx + 100, cy + 20, 0xe080a0, 0x2868e0, blueUp, '藍')
-
-    // 噗噗 spectator — grey / weak (not host); may fake a raise on traps
-    const px = cx + 180
-    const py = cy + 50
-    g.fillStyle(0x6a6a70, 1).fillEllipse(px, py + 20, 36, 12)
-    g.fillStyle(0x9a9aa0, 1).fillCircle(px, py - 8, 16)
-    g.fillStyle(0x7a7a80, 1).fillCircle(px - 10, py - 20, 7)
-    g.fillStyle(0x7a7a80, 1).fillCircle(px + 10, py - 20, 7)
-    g.fillStyle(0x4a4a50, 1).fillCircle(px - 5, py - 10, 2.5)
-    g.fillStyle(0x4a4a50, 1).fillCircle(px + 5, py - 10, 2.5)
-    if (phase === 'play' || phase === 'show') {
-      if (pupuFake === 'red' || cmd === 'raise-red') {
-        g.lineStyle(2, 0x5a5a60, 1).lineBetween(px - 8, py, px - 24, py - 30)
-        g.fillStyle(0xb04040, 0.85).fillTriangle(px - 24, py - 30, px - 24, py - 14, px - 42, py - 22)
-      } else if (pupuFake === 'blue' || cmd === 'raise-blue') {
-        g.lineStyle(2, 0x5a5a60, 1).lineBetween(px + 8, py, px + 24, py - 30)
-        g.fillStyle(0x4060b0, 0.85).fillTriangle(px + 24, py - 30, px + 24, py - 14, px + 42, py - 22)
-      }
+  const tagTexts: Phaser.GameObjects.Text[] = []
+  const refreshTags = () => {
+    for (const t of tagTexts) t.destroy()
+    tagTexts.length = 0
+    // 「你／1P／2P」 under feet — clear of heads / referee / command
+    const footY = PLAYER_Y + 22
+    const places = twoP && p2
+      ? [
+          { x: cx - 110, y: footY, pl: p1 },
+          { x: cx + 110, y: footY, pl: p2 },
+        ]
+      : [{ x: cx, y: footY, pl: p1 }]
+    for (const p of places) {
+      const t = scene.add
+        .text(p.x, p.y, p.pl.tag, {
+          fontFamily: FONT_UI,
+          fontSize: '13px',
+          color: '#ffe08a',
+          stroke: '#1a0e06',
+          strokeThickness: 4,
+        })
+        .setOrigin(0.5, 0)
+      ui.root.add(t)
+      tagTexts.push(t)
     }
+  }
+
+  const setRefFromCmd = (c: FlagCmd | null) => {
+    if (!c || c.startsWith('trap')) {
+      // Fake: referee holds still (keeps current demo pose as "don't move" cue = no change)
+      return
+    }
+    if (c === 'raise-red') refRed = true
+    if (c === 'lower-red') refRed = false
+    if (c === 'raise-blue') refBlue = true
+    if (c === 'lower-blue') refBlue = false
+  }
+
+  const drawBubble = () => {
+    bubble.clear()
+    if (!cmd || phase === 'howto' || phase === 'end') {
+      cmdTxt.setText('')
+      return
+    }
+    const w = Math.min(300, 48 + cmdTxt.width)
+    const h = 30
+    const bx = cx
+    const by = CMD_Y
+    bubble.fillStyle(0xfff6e8, 1)
+    bubble.fillRoundedRect(bx - w / 2, by - h / 2, w, h, 8)
+    bubble.fillStyle(0xfff6e8, 1)
+    bubble.fillTriangle(bx - 8, by + h / 2 - 1, bx + 8, by + h / 2 - 1, bx, by + h / 2 + 8)
+    bubble.lineStyle(2, 0xc8902a, 1)
+    bubble.strokeRoundedRect(bx - w / 2, by - h / 2, w, h, 8)
+    cmdTxt.setColor(cmd.startsWith('trap') ? '#c04020' : '#2a1408')
+    cmdTxt.setStroke('#fff6e0', 0)
   }
 
   const pickCmd = (): FlagCmd => {
@@ -1092,94 +1232,297 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     }
     const seg = Math.min(3, Math.ceil(round / 4))
     const fake = FLAG_FAKE_RATE[seg - 1] ?? 0
-    if (fake > 0 && Math.random() < fake) {
-      return Math.random() < 0.5 ? 'trap-red' : 'trap-blue'
-    }
+    if (Math.random() < fake) return Math.random() < 0.5 ? 'trap-red' : 'trap-blue'
     const real = FLAG_CMDS.filter((c) => !c.startsWith('trap'))
-  return real[Phaser.Math.Between(0, real.length - 1)]!
+    return real[Phaser.Math.Between(0, real.length - 1)]!
   }
 
-  const expectedOk = (): boolean => {
+  const playerOk = (pl: FlagPlayer): boolean => {
     if (!cmd) return false
-    if (cmd === 'trap-red' || cmd === 'trap-blue') return !pressed && redUp === roundRed0 && blueUp === roundBlue0
-    if (cmd === 'raise-red') return redUp === true && blueUp === roundBlue0
-    if (cmd === 'lower-red') return redUp === false && blueUp === roundBlue0
-    if (cmd === 'raise-blue') return blueUp === true && redUp === roundRed0
-    if (cmd === 'lower-blue') return blueUp === false && redUp === roundRed0
+    if (cmd.startsWith('trap')) return !pl.pressed && pl.red === pl.red0 && pl.blue === pl.blue0
+    if (cmd === 'raise-red') return pl.red === true && pl.blue === pl.blue0
+    if (cmd === 'lower-red') return pl.red === false && pl.blue === pl.blue0
+    if (cmd === 'raise-blue') return pl.blue === true && pl.red === pl.red0
+    if (cmd === 'lower-blue') return pl.blue === false && pl.red === pl.red0
     return false
+  }
+
+  const flashOverHead = (_pl: FlagPlayer, x: number, ok: boolean) => {
+    // Between referee and player heads — not on the top HUD band
+    floatText(scene, x, REF_Y + 36, ok ? '啱！' : '錯！', ok ? '#40e070' : '#ff5050', {
+      size: 18,
+      dur: 700,
+      rise: 16,
+    })
+    if (!ok) {
+      buzz(40)
+      scene.cameras.main.shake(90, 0.004)
+    } else {
+      SFX.coin()
+      buzz(HAPTIC.power)
+    }
+  }
+
+  const refreshHud = () => {
+    const seg = Math.min(3, Math.ceil(Math.max(1, round) / 4))
+    segTxt.setText(`第 ${seg} 段`)
+    scoreTxt.setText(
+      twoP && p2
+        ? `${round}／${rounds}　1P ${p1.score}　2P ${p2.score}`
+        : `${round}／${rounds}　分數 ${p1.score}`,
+    )
   }
 
   const beginRound = () => {
     const segStart = (Math.ceil(round / 4) - 1) * 4 + 1
+    // Floating banner only for later segments — avoid stacking on 左上「第 N 段」.
     if (round === segStart && round > 1) void showSegmentBanner(scene, Math.ceil(round / 4) as 1 | 2 | 3)
     cmd = pickCmd()
     windowMs = flagWindowMs(round)
     windowStart = scene.time.now
-    pressed = false
-    roundRed0 = redUp
-    roundBlue0 = blueUp
-    pupuFake = cmd === 'trap-red' ? 'red' : cmd === 'trap-blue' ? 'blue' : null
+    for (const pl of players) {
+      pl.pressed = false
+      pl.red0 = pl.red
+      pl.blue0 = pl.blue
+    }
+    setRefFromCmd(cmd)
     phase = 'play'
     cmdTxt.setText(FLAG_LABEL[cmd])
-    cmdTxt.setColor(cmd.startsWith('trap') ? '#ff8a6a' : '#fff6e0')
-    scoreTxt.setText(`第 ${round} ／ ${rounds}　　分數 ${score}`)
-    ui.bar.width = 216 * ((round - 1) / rounds)
-    drawHost()
+    SFX.blip(cmd.startsWith('trap') ? 280 : 660)
+    refreshHud()
+    timerBar.width = 216
+    drawScene()
+    drawBubble()
+    refreshTags()
   }
 
   const land = () => {
     if (phase !== 'play') return
-    const ok = expectedOk()
-    if (ok) {
-      res.good++
-      SFX.coin()
-      buzz(HAPTIC.power)
-      floatText(scene, cx, cy - 80, '+1', '#ffd040', { size: 18, dur: 600 })
-    } else {
-      SFX.blip(220)
-      buzz(40)
-      floatText(scene, cx, cy - 80, pressed && cmd?.startsWith('trap') ? '中計！' : '唔啱', '#ff8a6a', { size: 16, dur: 600 })
-    }
-    score = res.good
+    const xs = twoP && p2 ? [cx - 110, cx + 110] : [cx]
+    players.forEach((pl, i) => {
+      const ok = playerOk(pl)
+      if (ok) pl.score++
+      flashOverHead(pl, xs[i] ?? cx, ok)
+    })
+    res.good = p1.score + (p2?.score ?? 0)
     phase = 'settle'
-    settle = 480
-    drawHost()
+    settle = 520
+    drawScene()
   }
 
-  const toggleRed = () => {
+  const setFlag = (pl: FlagPlayer, which: 'red' | 'blue', up: boolean) => {
     if (phase !== 'play' || finished) return
-    pressed = true
-    redUp = !redUp
-    SFX.blip(redUp ? 640 : 360)
-    drawHost()
+    pl.pressed = true
+    if (which === 'red') pl.red = up
+    else pl.blue = up
+    SFX.blip(up ? (which === 'red' ? 640 : 520) : which === 'red' ? 360 : 300)
+    drawScene()
   }
-  const toggleBlue = () => {
-    if (phase !== 'play' || finished) return
-    pressed = true
-    blueUp = !blueUp
-    SFX.blip(blueUp ? 520 : 300)
-    drawHost()
+
+  // ── how-to gate (must press 開始) ──
+  const howtoRoot = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 300)
+  {
+    howtoRoot.add(scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.94).setOrigin(0).setInteractive())
+    const panel = scene.add.graphics()
+    panel.fillStyle(0xc8902a, 1).fillRoundedRect(28, 24, GAME_W - 56, GAME_H - 48, 10)
+    panel.fillStyle(0x1a1210, 0.98).fillRoundedRect(32, 28, GAME_W - 64, GAME_H - 56, 8)
+    howtoRoot.add(panel)
+    howtoRoot.add(
+      scene.add
+        .text(cx, 48, '舉旗大賽・圖解', {
+          fontFamily: FONT_UI,
+          fontSize: '18px',
+          color: '#ffd76a',
+          stroke: '#2a1408',
+          strokeThickness: 4,
+        })
+        .setOrigin(0.5),
+    )
+    // flag legend
+    const lg = scene.add.graphics()
+    lg.fillStyle(0xe01828, 1).fillTriangle(90, 88, 90, 112, 58, 100)
+    lg.fillStyle(0x2868e0, 1).fillTriangle(GAME_W - 90, 88, GAME_W - 90, 112, GAME_W - 58, 100)
+    howtoRoot.add(lg)
+    howtoRoot.add(
+      scene.add.text(110, 92, '紅旗＝左手', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffc0b0' }).setOrigin(0, 0.5),
+    )
+    howtoRoot.add(
+      scene.add
+        .text(GAME_W - 110, 92, '藍旗＝右手', { fontFamily: FONT_UI, fontSize: '13px', color: '#b0c8ff' })
+        .setOrigin(1, 0.5),
+    )
+    howtoRoot.add(
+      scene.add
+        .text(cx, 128, controlsHint, {
+          fontFamily: FONT_UI,
+          fontSize: twoP && !touch ? '12px' : '13px',
+          color: '#fff6e0',
+          align: 'center',
+          lineSpacing: 6,
+        })
+        .setOrigin(0.5, 0),
+    )
+    howtoRoot.add(
+      scene.add
+        .text(cx, 210, '跟住裁判口令做，時間條縮完前要做啱。', {
+          fontFamily: FONT_UI,
+          fontSize: '14px',
+          color: '#ffe08a',
+        })
+        .setOrigin(0.5),
+    )
+    const startBg = scene.add
+      .rectangle(cx, GAME_H - 56, 140, 44, 0x2a6a3a, 0.98)
+      .setStrokeStyle(2, 0xffe08a)
+      .setInteractive({ useHandCursor: true })
+    const startTx = scene.add
+      .text(cx, GAME_H - 56, '▶ 開始', {
+        fontFamily: FONT_UI,
+        fontSize: '16px',
+        color: '#fff6e0',
+        stroke: '#2a1408',
+        strokeThickness: 3,
+      })
+      .setOrigin(0.5)
+    howtoRoot.add([startBg, startTx])
+    const kick = () => {
+      if (howtoGone) return
+      howtoGone = true
+      SFX.blip(720)
+      howtoRoot.destroy(true)
+      phase = 'gap'
+      gapWait = 200
+      refreshHud()
+      // Permanent 左上「第 N 段」 already on screen — skip floating banner on open.
+    }
+    startBg.on('pointerdown', kick)
+    startTx.setInteractive({ useHandCursor: true }).on('pointerdown', kick)
+    kickHowtoFn = kick
   }
+
+  // ── mobile pads (large, bottom corners — clear of characters) ──
+  const padRoot = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 310)
+  ui.root.add(padRoot)
+  const padBtns: { bg: Phaser.GameObjects.Rectangle; act: () => void }[] = []
+  const addPad = (
+    x: number,
+    y: number,
+    label: string,
+    color: number,
+    act: () => void,
+    w = 72,
+    h = 56,
+  ) => {
+    if (!touch && !twoP) {
+      // still show on phone only; desktop uses keys
+    }
+    if (!touch) return
+    const bg = scene.add
+      .rectangle(x, y, w, h, color, 0.92)
+      .setStrokeStyle(2, 0xfff0d0)
+      .setInteractive({ useHandCursor: false })
+    const tx = scene.add
+      .text(x, y, label, {
+        fontFamily: FONT_UI,
+        fontSize: '18px',
+        color: '#fff8f0',
+        stroke: '#1a0e06',
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5)
+    padRoot.add([bg, tx])
+    bg.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      p.event?.preventDefault?.()
+      act()
+      bg.setFillStyle(0xffe080, 0.95)
+      scene.time.delayedCall(80, () => bg.setFillStyle(color, 0.92))
+    })
+    padBtns.push({ bg, act })
+  }
+  // Character feet ~y268; pads sit at very bottom so they don't cover bodies.
+  if (touch) {
+    if (twoP && p2) {
+      // P1 left cluster, P2 right cluster
+      addPad(54, GAME_H - 86, '紅▲', 0xb02828, () => setFlag(p1, 'red', true), 64, 48)
+      addPad(54, GAME_H - 34, '紅▼', 0x801818, () => setFlag(p1, 'red', false), 64, 48)
+      addPad(118, GAME_H - 86, '藍▲', 0x2850b0, () => setFlag(p1, 'blue', true), 64, 48)
+      addPad(118, GAME_H - 34, '藍▼', 0x183878, () => setFlag(p1, 'blue', false), 64, 48)
+      addPad(GAME_W - 118, GAME_H - 86, '紅▲', 0xb02828, () => setFlag(p2, 'red', true), 64, 48)
+      addPad(GAME_W - 118, GAME_H - 34, '紅▼', 0x801818, () => setFlag(p2, 'red', false), 64, 48)
+      addPad(GAME_W - 54, GAME_H - 86, '藍▲', 0x2850b0, () => setFlag(p2, 'blue', true), 64, 48)
+      addPad(GAME_W - 54, GAME_H - 34, '藍▼', 0x183878, () => setFlag(p2, 'blue', false), 64, 48)
+    } else {
+      addPad(70, GAME_H - 90, '紅▲', 0xb02828, () => setFlag(p1, 'red', true), 78, 54)
+      addPad(70, GAME_H - 32, '紅▼', 0x801818, () => setFlag(p1, 'red', false), 78, 54)
+      addPad(GAME_W - 70, GAME_H - 90, '藍▲', 0x2850b0, () => setFlag(p1, 'blue', true), 78, 54)
+      addPad(GAME_W - 70, GAME_H - 32, '藍▼', 0x183878, () => setFlag(p1, 'blue', false), 78, 54)
+    }
+  }
+
+  // edge-triggered pad / key state
+  const prevPad = { up: false, down: false, y: false, a: false, p2up: false, p2down: false, p2y: false, p2a: false }
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.repeat) return
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') toggleRed()
-    else if (e.code === 'ArrowRight' || e.code === 'KeyD') toggleBlue()
+    if (e.repeat || phase !== 'play') return
+    // P1
+    if (e.code === 'KeyW' || e.code === 'ArrowUp') {
+      if (!twoP || e.code === 'KeyW') setFlag(p1, 'red', true)
+      else if (p2) setFlag(p2, 'red', true)
+    } else if (e.code === 'KeyS' || e.code === 'ArrowDown') {
+      if (!twoP || e.code === 'KeyS') setFlag(p1, 'red', false)
+      else if (p2) setFlag(p2, 'red', false)
+    } else if (e.code === 'KeyI') setFlag(p1, 'blue', true)
+    else if (e.code === 'KeyK') setFlag(p1, 'blue', false)
+    // P2 extras
+    else if (e.code === 'KeyO' && p2) setFlag(p2, 'blue', true)
+    else if (e.code === 'KeyL' && p2) setFlag(p2, 'blue', false)
   }
-  const onTap = (p: Phaser.Input.Pointer) => {
-    if (p.x < GAME_W / 2) toggleRed()
-    else toggleBlue()
+
+  const pollPads = () => {
+    if (phase !== 'play') return
+    const p = connectedPads()[0] ?? null
+    const up = padDir(p, false) < -0.5 || TouchInput.isDown('up')
+    const down = padDir(p, false) > 0.5 || TouchInput.isDown('down')
+    const y = btn(p, 3) // Y
+    const a = btn(p, 0) // A
+    if (up && !prevPad.up) setFlag(p1, 'red', true)
+    if (down && !prevPad.down) setFlag(p1, 'red', false)
+    if (y && !prevPad.y) setFlag(p1, 'blue', true)
+    if (a && !prevPad.a) setFlag(p1, 'blue', false)
+    prevPad.up = up
+    prevPad.down = down
+    prevPad.y = y
+    prevPad.a = a
+    if (p2) {
+      const pB = p2Pad()
+      const u2 = padDir(pB, false) < -0.5
+      const d2 = padDir(pB, false) > 0.5
+      const y2 = btn(pB, 3)
+      const a2 = btn(pB, 0)
+      if (u2 && !prevPad.p2up) setFlag(p2, 'red', true)
+      if (d2 && !prevPad.p2down) setFlag(p2, 'red', false)
+      if (y2 && !prevPad.p2y) setFlag(p2, 'blue', true)
+      if (a2 && !prevPad.p2a) setFlag(p2, 'blue', false)
+      prevPad.p2up = u2
+      prevPad.p2down = d2
+      prevPad.p2y = y2
+      prevPad.p2a = a2
+    }
   }
+
   const tick = () => {
     if (finished) return
+    if (phase === 'howto') return
     if (phase === 'settle') {
       settle -= scene.game.loop.delta
       if (settle <= 0) {
         round++
         if (round > rounds) return finish()
         const seg = Math.min(3, Math.ceil(round / 4))
-        gapWait = FLAG_GAP_MS[seg - 1] ?? 700
+        gapWait = FLAG_GAP_MS[seg - 1] ?? 360
         phase = 'gap'
+        cmd = null
+        drawBubble()
       }
       return
     }
@@ -1189,10 +1532,9 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
       return
     }
     if (phase === 'play') {
-      if (TouchInput.justPressed('left')) toggleRed()
-      if (TouchInput.justPressed('right')) toggleBlue()
+      pollPads()
       const left = Math.max(0, windowMs - (scene.time.now - windowStart))
-      ui.bar.width = 216 * (left / windowMs)
+      timerBar.width = 216 * (left / windowMs)
       if (left <= 0) land()
     }
   }
@@ -1205,51 +1547,76 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     phase = 'end'
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
-    scene.input.off('pointerdown', onTap)
+    setPhoneCombatPadsVisible(scene, true)
+    try {
+      howtoRoot.destroy(true)
+    } catch {
+      /* already closed */
+    }
+    for (const t of tagTexts) t.destroy()
     ui.root.destroy(true)
     resolve(res)
   }
   const finish = () => {
     finished = true
     phase = 'end'
-    ui.bar.width = 216
-    ui.title.setText(res.good >= 9 ? '全程啱晒！' : res.good > 0 ? `得分 ${res.good}` : '下次再試過')
+    timerBar.width = 216
+    cmd = null
+    drawBubble()
+    res.good = p1.score + (p2?.score ?? 0)
+    ui.title.setVisible(true)
+    if (twoP && p2) {
+      const who =
+        p1.score > p2.score ? '1P 倫寶贏！' : p2.score > p1.score ? '2P 琪寶寶贏！' : '打成平手！'
+      ui.title.setText(`${who}　${p1.score}：${p2.score}`)
+    } else {
+      ui.title.setText(p1.score >= 9 ? '全程啱晒！' : p1.score > 0 ? `得分 ${p1.score}` : '下次再試過')
+    }
     SFX.sparkle()
     Object.assign(res, finishRound(res, 'reaction', 'flag'))
-    scene.time.delayedCall(800, destroy)
+    scene.time.delayedCall(1100, destroy)
   }
 
   scene.input.keyboard?.on('keydown', onKey)
-  scene.input.on('pointerdown', onTap)
   scene.events.on('update', tick)
-  void showSegmentBanner(scene, 1).then(() => beginRound())
+  drawScene()
+  refreshTags()
+
+  refreshHud()
 
   return {
     done,
     destroy,
     debug: () => ({
       round,
-      score: res.good,
+      score: p1.score,
       cmd,
-      red: redUp,
-      blue: blueUp,
+      red: p1.red,
+      blue: p1.blue,
       trap: !!cmd?.startsWith('trap'),
       windowMs,
       phase,
-      pressed,
+      pressed: p1.pressed,
     }),
+    kickHowto: () => {
+      kickHowtoFn?.()
+    },
     forceCmd: (c: FlagCmd) => {
       forced = c
-      if (phase === 'play') beginRound()
+      if (phase === 'howto') return
+      if (phase === 'gap' || phase === 'settle' || phase === 'play') {
+        gapWait = 0
+        beginRound()
+      }
     },
     setFlags: (r: boolean, b: boolean) => {
-      redUp = r
-      blueUp = b
-      drawHost()
+      p1.red = r
+      p1.blue = b
+      drawScene()
     },
     qaPress: (which: 'red' | 'blue') => {
-      if (which === 'red') toggleRed()
-      else toggleBlue()
+      if (which === 'red') setFlag(p1, 'red', !p1.red)
+      else setFlag(p1, 'blue', !p1.blue)
     },
     endWindow: () => land(),
   }
