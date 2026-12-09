@@ -2339,46 +2339,162 @@ export class GameScene extends Phaser.Scene {
     })
   }
 
+  /**
+   * hint-fix-1 / fix-play-3: method-enemy block feedback.
+   * Ding + spark every block; tip ≥2s on head; 3s debounce; 8 blocks → expose 3s.
+   */
+  private methodBlockTip(
+    pe: PatrolEnemy,
+    kind: 'blocks' | 'airOnly' | 'hiding' | 'armour' | 'rhythm' | 'reflect',
+  ): string {
+    if (kind === 'armour') return '打背脊！'
+    if (kind === 'airOnly') return '跳起先打！'
+    if (kind === 'hiding') return '打爛個檔！'
+    if (kind === 'rhythm') return '等破綻先打！'
+    if (kind === 'reflect') return '打有倒影！'
+    if ((pe.species as string) === 's8cabinet') return '等佢開門先打！'
+    return '繞去後面打！'
+  }
+
+  private methodExposed(pe: PatrolEnemy, now = this.time.now): boolean {
+    return now < ((pe.getData('methodExposedUntil') as number | undefined) ?? 0)
+  }
+
+  private clearBlockHint(pe: PatrolEnemy) {
+    const t = pe.getData('blockHintText') as Phaser.GameObjects.Text | null | undefined
+    const fn = pe.getData('blockHintFollow') as ((...a: unknown[]) => void) | undefined
+    if (fn) this.events.off(Phaser.Scenes.Events.UPDATE, fn)
+    t?.destroy()
+    pe.setData('blockHintText', null)
+    pe.setData('blockHintFollow', null)
+  }
+
+  private notifyMethodBlock(
+    pe: PatrolEnemy,
+    kind: 'blocks' | 'airOnly' | 'hiding' | 'armour' | 'rhythm' | 'reflect',
+    sparkX: number,
+    sparkY: number,
+    flipX = false,
+  ): boolean {
+    const now = this.time.now
+    SFX.ding()
+    burst(this, sparkX, sparkY, 0xffe8c0, 8)
+    if (hasFx(this, 'armour-clank')) playFx(this, 'armour-clank', sparkX, sparkY, { flipX })
+    else if (hasFx(this, 'hit-spark')) playFx(this, 'hit-spark', sparkX, sparkY, { scale: 1.15 })
+    impactRing(this, sparkX, sparkY, 0xffe0a0, 6)
+
+    let exposedNow = false
+    if (!this.methodExposed(pe, now)) {
+      const n = ((pe.getData('blockCount') as number | undefined) ?? 0) + 1
+      pe.setData('blockCount', n)
+      if (n >= 8) {
+        pe.setData('blockCount', 0)
+        pe.setData('methodExposedUntil', now + 3000)
+        exposedNow = true
+        pe.setTint?.(0xffe080)
+        this.time.delayedCall(180, () => {
+          if (pe.active && typeof (pe as { clearTint?: () => void }).clearTint === 'function') {
+            try {
+              ;(pe as { clearTint: () => void }).clearTint()
+            } catch {
+              /* sheet enemies may re-tint next tick */
+            }
+          }
+        })
+      }
+    }
+
+    const tip = exposedNow ? '弱點露出！' : this.methodBlockTip(pe, kind)
+    const lastAt = (pe.getData('blockHintAt') as number | undefined) ?? -99999
+    if (!exposedNow && now - lastAt < 3000) return exposedNow
+    pe.setData('blockHintAt', now)
+    this.clearBlockHint(pe)
+
+    const label = this.add
+      .text(pe.x, pe.y - 56, tip, {
+        fontFamily: FONT_UI,
+        fontSize: '13px',
+        color: exposedNow ? '#ffe070' : '#ffe8d0',
+        stroke: '#201008',
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.FX + 4)
+    pe.setData('blockHintText', label)
+    const born = now
+    const follow = () => {
+      if (!label.active) {
+        this.events.off(Phaser.Scenes.Events.UPDATE, follow)
+        return
+      }
+      if (!pe.active || pe.fsm === 'DEAD') {
+        label.destroy()
+        this.events.off(Phaser.Scenes.Events.UPDATE, follow)
+        return
+      }
+      label.setPosition(pe.x, pe.y - Math.max(48, pe.displayHeight * 0.55 + 8))
+      if (this.time.now - born >= 2000 && label.alpha >= 1) {
+        this.tweens.add({
+          targets: label,
+          alpha: 0,
+          y: label.y - 10,
+          duration: 250,
+          onComplete: () => {
+            label.destroy()
+            this.events.off(Phaser.Scenes.Events.UPDATE, follow)
+            if (pe.getData('blockHintText') === label) {
+              pe.setData('blockHintText', null)
+              pe.setData('blockHintFollow', null)
+            }
+          },
+        })
+      }
+    }
+    pe.setData('blockHintFollow', follow)
+    this.events.on(Phaser.Scenes.Events.UPDATE, follow)
+    return exposedNow
+  }
+
   private damageEnemy(e: Creep | PatrolEnemy, dmg: number, dir: number, _from?: { lane?: number; y: number }): boolean {
     const pe = e as PatrolEnemy
     if (pe.isDead || pe.fsm === 'DEAD') return false
     void _from
+    const now = this.time.now
+    const exposed = this.methodExposed(pe, now)
     // 霸鼻象打中人後短暫霸體：其他人打唔入，佢仲可以打人
-    if (typeof pe.isDominating === 'function' && pe.isDominating(this.time.now)) {
+    if (typeof pe.isDominating === 'function' && pe.isDominating(now)) {
       floatText(this, pe.x, pe.y - 48, '霸體！', '#ffe08a', { size: 16, dur: 500 })
       return false
     }
     // 機械豬 front armour: hits on its face clang off unless the slam left it open.
-    if (pe.species === 'elephant' && this.time.now >= (pe.vulnerableUntil ?? 0)) {
+    if (!exposed && pe.species === 'elephant' && now >= (pe.vulnerableUntil ?? 0)) {
       const face = pe.flipX ? -1 : 1
       if (dir === -face) {
-        floatText(this, pe.x, pe.y - 52, '鐵甲！打背脊', '#cfd8e0', { size: 12, dur: 600 })
-        burst(this, pe.x + face * 14, pe.y - 30, 0xe8f0ff, 5)
-        playFx(this, 'armour-clank', pe.x + face * 22, pe.y - 30, { flipX: face < 0 })
-        SFX.hit()
+        this.notifyMethodBlock(pe, 'armour', pe.x + face * 14, pe.y - 30, face < 0)
         return false
       }
     }
-    // 龍蝦兵 claws / 盾牌飼養員 front / 油甘魚攤主 behind the counter / 跳跳籠 grounded.
+    // 龍蝦兵 / 盾兵 / 文件櫃 / 大廈保安 front · 跳跳籠 grounded · 攤主 hiding · 鏡影假身.
     const guarded = pe as unknown as {
       blocks?: (d: number) => boolean
       hiding?: () => boolean
       airOnly?: () => boolean
+      fake?: boolean
     }
-    if (typeof guarded.blocks === 'function' && guarded.blocks(dir)) {
-      floatText(this, pe.x, pe.y - 52, '叮！跳過頭打背脊', '#ffd0c0', { size: 12, dur: 600 })
-      burst(this, pe.x - dir * 14, pe.y - 30, 0xffe0d0, 5)
-      playFx(this, 'armour-clank', pe.x - dir * 14, pe.y - 30, { flipX: dir > 0 })
-      SFX.ding()
+    const hitFakeMirror = (pe.species as string) === 'mirrorshade' && !!guarded.fake
+    if (hitFakeMirror) {
+      this.notifyMethodBlock(pe, 'reflect', pe.x, pe.y - 28)
+    }
+    if (!exposed && typeof guarded.blocks === 'function' && guarded.blocks(dir)) {
+      this.notifyMethodBlock(pe, 'blocks', pe.x - dir * 14, pe.y - 30, dir > 0)
       return false
     }
-    if (typeof guarded.airOnly === 'function' && guarded.airOnly()) {
-      floatText(this, pe.x, pe.y - 48, '落地唔食彈！跳起先打', '#c8e0ff', { size: 12, dur: 600 })
-      SFX.blip(720)
+    if (!exposed && typeof guarded.airOnly === 'function' && guarded.airOnly()) {
+      this.notifyMethodBlock(pe, 'airOnly', pe.x, pe.y - 28)
       return false
     }
-    if (typeof guarded.hiding === 'function' && guarded.hiding()) {
-      floatText(this, pe.x, pe.y - 48, '躲埋咗！打爛個檔', '#ffe08a', { size: 12, dur: 600 })
+    if (!exposed && typeof guarded.hiding === 'function' && guarded.hiding()) {
+      this.notifyMethodBlock(pe, 'hiding', pe.x, pe.y - 28)
       return false
     }
     if (this.time.now < this.powerUntil) dmg = Math.ceil(dmg * 1.5)
@@ -2386,9 +2502,12 @@ export class GameScene extends Phaser.Scene {
     const result = pe.receiveHit(dmg, dir)
     // PR-F: GUARD/BREATHER/WARN/ATTACK ding — 0 dmg already applied inside receiveHit
     if (e instanceof WarriorKing && e.rhythm && this.time.now - e.rhythm.lastBlockAt < 40) {
-      floatText(this, pe.x, pe.y - 48, '叮！', '#a8e8ff', { size: 14, dur: 500 })
-      burst(this, pe.x, pe.y - 28, 0xa8e8ff, 5)
+      this.notifyMethodBlock(pe, 'rhythm', pe.x, pe.y - 28)
       return false
+    }
+    if (!hitFakeMirror) {
+      this.clearBlockHint(pe)
+      pe.setData('blockCount', 0)
     }
     const midY = pe.y - Math.max(16, pe.displayHeight * 0.45)
     // weak-hit-1: weak-branch boss hits get distinct spark / freeze / SFX / 「弱點！」.
@@ -10146,7 +10265,15 @@ export class GameScene extends Phaser.Scene {
         const heroes = [this.boy, this.girl].filter((h): h is Hero => !!h && h.alive)
         const h = heroes.sort((a, c) => Math.abs(a.x - x) - Math.abs(c.x - x))[0]
         this.cameras.main.flash(120, 220, 230, 255)
-        floatText(this, x, LANE_FLOOR_Y - 90, '假身！反光！', '#c8d0ff', { size: 13, dur: 900 })
+        SFX.ding()
+        burst(this, x, LANE_FLOOR_Y - 48, 0xe8f0ff, 8)
+        // Sticky how-to tip (≤10 字); debounce via registry.
+        const key = 'owlReflectHintAt'
+        const last = (this.registry.get(key) as number | undefined) ?? -99999
+        if (this.time.now - last >= 3000) {
+          this.registry.set(key, this.time.now)
+          floatText(this, x, LANE_FLOOR_Y - 90, '打有倒影！', '#c8d0ff', { size: 13, dur: 2000, rise: 12 })
+        }
         if (!h) return
         const beam = this.add.line(0, 0, x, LANE_FLOOR_Y - 40, h.x, h.y - 24, 0xe8f0ff, 0.8).setOrigin(0).setDepth(DEPTH.FX).setLineWidth(3)
         this.tweens.add({ targets: beam, alpha: 0, duration: 260, onComplete: () => beam.destroy() })

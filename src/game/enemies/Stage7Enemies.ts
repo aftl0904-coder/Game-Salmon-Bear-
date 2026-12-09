@@ -46,11 +46,13 @@ export const HOP_REST_MS = 900
 const HOP_AIM_JITTER = 16
 const HOP_MELEE_DIST = 60
 const HOP_ARC = 78
-/** E1 shield turn */
-export const SHIELD_TURN_DELAY_MS = 1000
+/** E1 shield turn — Alan fix-play-3: 2s window to hit the back. */
+export const SHIELD_TURN_DELAY_MS = 2000
 const SHIELD_TURN_ANIM_MS = 250
 const SHIELD_TURN_COOLDOWN_MS = 800
-const SHIELD_HINT_MS = 300
+const SHIELD_HINT_MS = 2000
+/** Behind-hit stagger: stop moving and reset turn timer. */
+const SHIELD_BEHIND_STAGGER_MS = 600
 export const CAN_INTERVAL_MS = 3000
 /** CanThrower visible wind-up before release (≥800ms). */
 export const CAN_WIND_MS = 800
@@ -411,6 +413,21 @@ export class ShieldKeeper extends AnimEnemy {
     return this.active && this.fsm !== 'DEAD' && this.fsm !== 'HURT' && this.contactCd <= 0
   }
 
+  /** Behind hit: 600ms stagger (stop) + reset turn timer so the player can finish the kill. */
+  receiveHit(dmg: number, dir: number): EnemyHitResult {
+    const face = this.flipX ? -1 : 1
+    const fromBehind = dir === face
+    const r = super.receiveHit(dmg, dir)
+    if (!r.killed && fromBehind) {
+      this.think = Math.max(this.think, SHIELD_BEHIND_STAGGER_MS)
+      this.wantFlipX = null
+      this.turnDelayLeft = 0
+      this.turnAnimLeft = 0
+      this.clearHint()
+    }
+    return r
+  }
+
   private clearHint() {
     this.hint?.destroy()
     this.hint = null
@@ -419,9 +436,9 @@ export class ShieldKeeper extends AnimEnemy {
   private showHint() {
     this.clearHint()
     this.hint = this.scene.add
-      .text(this.x, this.y - 56, '？', {
+      .text(this.x, this.y - 56, '繞去後面打！', {
         fontFamily: 'sans-serif',
-        fontSize: '18px',
+        fontSize: '13px',
         color: '#ffe080',
         stroke: '#201808',
         strokeThickness: 4,
