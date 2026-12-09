@@ -1,0 +1,255 @@
+[
+  {
+    "kind": "1p-howto-phase",
+    "started": {
+      "round": 1,
+      "score": 0,
+      "cmd": null,
+      "red": false,
+      "blue": false,
+      "trap": false,
+      "windowMs": 1200,
+      "phase": "howto",
+      "pressed": false
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "howto-1p",
+    "path": "docs/qa-flag-redo/howto-1p.png",
+    "size": 59803
+  },
+  {
+    "kind": "1p-layout",
+    "interesting": [
+      {
+        "text": "前面有魚，試下你嘅攻擊。",
+        "x": 36,
+        "y": 231,
+        "w": 128,
+        "h": 18
+      },
+      {
+        "text": "紅旗 W／↑ 舉起、S／↓ 放低；藍旗 I 舉起、K 放低\n手掣：十字上下＝紅旗；Y／A＝藍旗舉",
+        "x": 174,
+        "y": 328,
+        "w": 292,
+        "h": 28
+      },
+      {
+        "text": "紅旗舉起",
+        "x": 280,
+        "y": 16,
+        "w": 80,
+        "h": 24
+      },
+      {
+        "text": "第 1 段",
+        "x": 36,
+        "y": 4,
+        "w": 51,
+        "h": 20
+      },
+      {
+        "text": "1／12　分數 0",
+        "x": 513,
+        "y": 4,
+        "w": 91,
+        "h": 20
+      },
+      {
+        "text": "你",
+        "x": 312,
+        "y": 284,
+        "w": 17,
+        "h": 20
+      }
+    ],
+    "overlaps": [],
+    "combatVisible": null,
+    "padsVisible": [],
+    "phase": "play",
+    "cmd": "raise-red"
+  },
+  {
+    "kind": "shot",
+    "name": "play-1p",
+    "path": "docs/qa-flag-redo/play-1p.png",
+    "size": 101338
+  },
+  {
+    "kind": "2p-howto-phase",
+    "started": {
+      "round": 1,
+      "score": 0,
+      "cmd": null,
+      "red": false,
+      "blue": false,
+      "trap": false,
+      "windowMs": 1200,
+      "phase": "howto",
+      "pressed": false
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "howto-2p",
+    "path": "docs/qa-flag-redo/howto-2p.png",
+    "size": 51297
+  },
+  {
+    "kind": "2p-layout",
+    "interesting": [
+      {
+        "text": "前面有魚，試下你嘅攻擊。",
+        "x": 36,
+        "y": 231,
+        "w": 128,
+        "h": 18
+      },
+      {
+        "text": "1P：紅 W／S、藍 I／K　｜　2P：紅 ↑／↓、藍 O／L\n手掣：十字上下＝紅旗；Y／A＝藍",
+        "x": 184,
+        "y": 329,
+        "w": 273,
+        "h": 26
+      },
+      {
+        "text": "紅旗舉起",
+        "x": 280,
+        "y": 16,
+        "w": 80,
+        "h": 24
+      },
+      {
+        "text": "第 1 段",
+        "x": 36,
+        "y": 4,
+        "w": 51,
+        "h": 20
+      },
+      {
+        "text": "1／12　1P 0　2P 0",
+        "x": 482,
+        "y": 4,
+        "w": 122,
+        "h": 20
+      },
+      {
+        "text": "1P",
+        "x": 201,
+        "y": 284,
+        "w": 19,
+        "h": 20
+      },
+      {
+        "text": "2P",
+        "x": 421,
+        "y": 284,
+        "w": 19,
+        "h": 20
+      }
+    ],
+    "overlaps": [],
+    "combatVisible": null,
+    "padsVisible": [],
+    "phase": "play",
+    "cmd": "raise-red"
+  },
+  {
+    "kind": "shot",
+    "name": "play-2p",
+    "path": "docs/qa-flag-redo/play-2p.png",
+    "size": 35552
+  },
+  {
+    "kind": "mobile-howto-phase",
+    "started": {
+      "round": 1,
+      "score": 0,
+      "cmd": null,
+      "red": false,
+      "blue": false,
+      "trap": false,
+      "windowMs": 1200,
+      "phase": "howto",
+      "pressed": false
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "howto-mobile",
+    "path": "docs/qa-flag-redo/howto-mobile.png",
+    "size": 55304
+  },
+  {
+    "kind": "mobile-layout",
+    "interesting": [
+      {
+        "text": "前面有魚，試下你嘅攻擊。",
+        "x": 36,
+        "y": 231,
+        "w": 128,
+        "h": 18
+      },
+      {
+        "text": "藍旗舉起",
+        "x": 280,
+        "y": 16,
+        "w": 80,
+        "h": 24
+      },
+      {
+        "text": "第 1 段",
+        "x": 36,
+        "y": 4,
+        "w": 51,
+        "h": 20
+      },
+      {
+        "text": "1／12　分數 0",
+        "x": 513,
+        "y": 4,
+        "w": 91,
+        "h": 20
+      },
+      {
+        "text": "紅▲",
+        "x": 50,
+        "y": 258,
+        "w": 40,
+        "h": 25
+      },
+      {
+        "text": "藍▲",
+        "x": 550,
+        "y": 258,
+        "w": 40,
+        "h": 25
+      },
+      {
+        "text": "你",
+        "x": 312,
+        "y": 284,
+        "w": 17,
+        "h": 20
+      }
+    ],
+    "overlaps": [],
+    "combatVisible": false,
+    "padsVisible": [
+      "紅▲",
+      "紅▼",
+      "藍▲",
+      "藍▼"
+    ],
+    "phase": "play",
+    "cmd": "raise-blue"
+  },
+  {
+    "kind": "shot",
+    "name": "play-mobile",
+    "path": "docs/qa-flag-redo/play-mobile.png",
+    "size": 106160
+  }
+]

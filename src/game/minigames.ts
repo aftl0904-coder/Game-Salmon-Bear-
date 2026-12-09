@@ -4,10 +4,11 @@ import { DEPTH } from './engine/depth'
 import { FONT_UI } from './ui/fonts'
 import { markHd } from './heroAnims'
 import { SFX } from './audio'
-import { TouchInput } from './touchInput'
+import { TouchInput, isPhonePlay } from './touchInput'
 import { floatText } from './fx'
 import { buzz, HAPTIC, isTouchDevice, startMotion, takeShake, tilt, tiltY } from './phone'
 import { btn, connectedPads, p2Pad, padDir } from './gamepadBridge'
+import { setPhoneCombatPadsVisible } from './TouchControls'
 import {
   gradeResult,
   showSegmentBanner,
@@ -989,37 +990,63 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   endWindow: () => void
 } {
   const twoP = scene.registry.get('playMode') === '2p'
-  const touch = isTouchDevice()
+  const touch = isPhonePlay() || isTouchDevice() || !!scene.registry.get('qaForceTouch')
   const cx = GAME_W / 2
+  /** Shared 1P／2P copy — howto gate + in-play hint must match. */
+  const controlsHint = touch
+    ? twoP
+      ? '手機：1P 左下紅▲▼／藍▲▼　｜　2P 右下紅▲▼／藍▲▼'
+      : '手機：左下紅色 ▲▼　右下藍色 ▲▼'
+    : twoP
+      ? '1P：紅 W／S、藍 I／K　｜　2P：紅 ↑／↓、藍 O／L\n手掣：十字上下＝紅旗；Y／A＝藍旗舉／放'
+      : '紅旗 W／↑ 舉起、S／↓ 放低；藍旗 I 舉起、K 放低\n手掣：十字上下＝紅旗；Y／A＝藍旗舉／放'
   const ui = frame(scene, '咖啡媽媽：舉旗大賽！', 0.78)
-  ui.hint.setText(
-    touch
-      ? '左下紅 ▲▼　右下藍 ▲▼'
-      : twoP
-        ? '1P：W/S 紅　I/K 藍　｜　2P：↑/↓ 紅　O/L 藍'
-        : '紅：W／↑ 舉　S／↓ 放　｜　藍：I 舉　K 放',
-  )
+  // Title/hint move out of the playfield — we own the top band.
+  ui.title.setVisible(false)
+  ui.hint.setText(controlsHint)
+  ui.hint.setPosition(cx, GAME_H - 18)
+  ui.hint.setFontSize(touch || twoP ? '11px' : '12px')
 
   const g = scene.add.graphics()
   const bubble = scene.add.graphics()
-  const cmdTxt = scene.add
-    .text(cx, 96, '', {
+  // Layout (no overlap): 口令頂 → 時間條 → 段數左上／分數右上 → 裁判中上 → 玩家下 → 標籤腳下
+  const CMD_Y = 28
+  const TIMER_Y = 52
+  const segTxt = scene.add
+    .text(36, 14, '第 1 段', {
       fontFamily: FONT_UI,
-      fontSize: '22px',
+      fontSize: '13px',
+      color: '#ffe08a',
+      stroke: '#1a0e06',
+      strokeThickness: 4,
+    })
+    .setOrigin(0, 0.5)
+  const scoreTxt = scene.add
+    .text(GAME_W - 36, 14, '', {
+      fontFamily: FONT_UI,
+      fontSize: '13px',
+      color: '#ffe08a',
+      stroke: '#1a0e06',
+      strokeThickness: 4,
+    })
+    .setOrigin(1, 0.5)
+  const cmdTxt = scene.add
+    .text(cx, CMD_Y, '', {
+      fontFamily: FONT_UI,
+      fontSize: '20px',
       color: '#fff6e0',
       stroke: '#2a1408',
       strokeThickness: 5,
       align: 'center',
     })
     .setOrigin(0.5)
-  const scoreTxt = scene.add
-    .text(cx, GAME_H - 118, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' })
-    .setOrigin(0.5)
-  const timerBg = scene.add.rectangle(cx, 122, 220, 12, 0x2a1a10).setStrokeStyle(2, 0xc8902a)
-  const timerBar = scene.add.rectangle(cx - 108, 122, 216, 8, 0xffc040).setOrigin(0, 0.5)
-  ui.root.add([g, bubble, cmdTxt, scoreTxt, timerBg, timerBar])
+  const timerBg = scene.add.rectangle(cx, TIMER_Y, 220, 12, 0x2a1a10).setStrokeStyle(2, 0xc8902a)
+  const timerBar = scene.add.rectangle(cx - 108, TIMER_Y, 216, 8, 0xffc040).setOrigin(0, 0.5)
+  ui.root.add([g, bubble, cmdTxt, segTxt, scoreTxt, timerBg, timerBar])
   // Hide default frame bar — we use the command timer under the bubble.
   ui.bar.setVisible(false)
+  // flag-redo fix: only red/blue pads — hide ←→蹲／攻跳換絕 while flag owns the screen.
+  setPhoneCombatPadsVisible(scene, false)
 
   const mkPlayer = (tag: string, jersey: number, skin: number): FlagPlayer => ({
     red: false,
@@ -1051,6 +1078,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   const done = new Promise<RoundResult>((r) => (resolve = r))
   let finished = false
   let howtoGone = false
+  let kickHowtoFn: (() => void) | null = null
 
   /** Procedural flag-bearer: left hand = red, right hand = blue. */
   const drawBearer = (
@@ -1085,41 +1113,47 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     g.lineBetween(rx, y - 28 * s, rx + 10 * s, blueY)
     g.fillStyle(0x2868e0, 1)
     g.fillTriangle(rx + 10 * s, blueY, rx + 10 * s, blueY + 18 * s, rx + 34 * s, blueY + 8 * s)
-    // nametag
-    g.fillStyle(0x1a1210, 0.85).fillRoundedRect(x - 16 * s, y - 68 * s, 32 * s, 12 * s, 3)
-    // score pip
     void tag
   }
 
+  // Player scale 1.55 (1P) / 1.35 (2P); referee ≈ 60% of player height.
+  const PLAYER_SCALE = twoP ? 1.35 : 1.55
+  const REF_SCALE = PLAYER_SCALE * 0.62
+  // Keep referee clear of 口令／時間條 band (y≤58).
+  const PLAYER_Y = 262
+  const REF_Y = 172
+
   const drawRef = (x: number, y: number) => {
-    const s = 0.72
-    g.fillStyle(0xc87040, 1).fillRoundedRect(x - 14 * s, y - 32 * s, 28 * s, 34 * s, 4)
-    g.fillStyle(0xffe0b8, 1).fillCircle(x, y - 42 * s, 10 * s)
-    g.fillStyle(0x8a4030, 1).fillEllipse(x, y - 50 * s, 22 * s, 8 * s)
-    g.fillStyle(0x2a1810, 1).fillCircle(x - 3 * s, y - 43 * s, 1.4 * s).fillCircle(x + 3 * s, y - 43 * s, 1.4 * s)
-    const redY = refRed ? y - 70 * s : y - 18 * s
-    const blueY = refBlue ? y - 70 * s : y - 18 * s
-    g.lineStyle(2, 0xc8a060, 1)
-    g.lineBetween(x - 12 * s, y - 22 * s, x - 22 * s, redY)
-    g.lineBetween(x + 12 * s, y - 22 * s, x + 22 * s, blueY)
-    g.fillStyle(0xe01828, 1).fillTriangle(x - 22 * s, redY, x - 22 * s, redY + 14 * s, x - 40 * s, redY + 6 * s)
-    g.fillStyle(0x2868e0, 1).fillTriangle(x + 22 * s, blueY, x + 22 * s, blueY + 14 * s, x + 40 * s, blueY + 6 * s)
+    const s = REF_SCALE
+    // 咖啡媽媽 apron / hair — larger so demo flags read clearly
+    g.fillStyle(0xc87040, 1).fillRoundedRect(x - 16 * s, y - 36 * s, 32 * s, 38 * s, 5)
+    g.fillStyle(0xfff0d8, 1).fillRoundedRect(x - 14 * s, y - 18 * s, 28 * s, 16 * s, 3)
+    g.fillStyle(0xffe0b8, 1).fillCircle(x, y - 48 * s, 12 * s)
+    g.fillStyle(0x8a4030, 1).fillEllipse(x, y - 58 * s, 26 * s, 10 * s)
+    g.fillStyle(0x2a1810, 1).fillCircle(x - 4 * s, y - 49 * s, 1.8 * s).fillCircle(x + 4 * s, y - 49 * s, 1.8 * s)
+    const redY = refRed ? y - 82 * s : y - 16 * s
+    const blueY = refBlue ? y - 82 * s : y - 16 * s
+    g.lineStyle(Math.max(2, 2.5 * s), 0xc8a060, 1)
+    g.lineBetween(x - 14 * s, y - 24 * s, x - 26 * s, redY)
+    g.lineBetween(x + 14 * s, y - 24 * s, x + 26 * s, blueY)
+    g.fillStyle(0xe01828, 1).fillTriangle(x - 26 * s, redY, x - 26 * s, redY + 18 * s, x - 48 * s, redY + 8 * s)
+    g.fillStyle(0x2868e0, 1).fillTriangle(x + 26 * s, blueY, x + 26 * s, blueY + 18 * s, x + 48 * s, blueY + 8 * s)
   }
 
   const drawScene = () => {
     g.clear()
-    // sky strip / stage floor
-    g.fillStyle(0x1a2838, 1).fillRect(24, 56, GAME_W - 48, 168)
-    g.fillStyle(0x3a2a1c, 1).fillRect(24, 210, GAME_W - 48, 86)
-    g.fillStyle(0x2a1c12, 1).fillRect(24, 288, GAME_W - 48, 18)
-    // far referee (small, top-center)
-    drawRef(cx, 168)
+    // sky strip / stage floor — leave top band clear for 口令／時間／分數
+    g.fillStyle(0x1a2838, 1).fillRect(24, 64, GAME_W - 48, 150)
+    g.fillStyle(0x3a2a1c, 1).fillRect(24, 200, GAME_W - 48, 90)
+    g.fillStyle(0x2a1c12, 1).fillRect(24, 280, GAME_W - 48, 16)
+    // far referee (~60% player height), upper-middle
+    drawRef(cx, REF_Y)
     // near players (large, bottom)
     if (twoP && p2) {
-      drawBearer(cx - 110, 268, p1, 1.35, p1.tag)
-      drawBearer(cx + 110, 268, p2, 1.35, p2.tag)
+      drawBearer(cx - 110, PLAYER_Y, p1, PLAYER_SCALE, p1.tag)
+      drawBearer(cx + 110, PLAYER_Y, p2, PLAYER_SCALE, p2.tag)
     } else {
-      drawBearer(cx, 268, p1, 1.55, p1.tag)
+      drawBearer(cx, PLAYER_Y, p1, PLAYER_SCALE, p1.tag)
     }
   }
 
@@ -1127,22 +1161,24 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   const refreshTags = () => {
     for (const t of tagTexts) t.destroy()
     tagTexts.length = 0
+    // 「你／1P／2P」 under feet — clear of heads / referee / command
+    const footY = PLAYER_Y + 22
     const places = twoP && p2
       ? [
-          { x: cx - 110, y: 188, pl: p1 },
-          { x: cx + 110, y: 188, pl: p2 },
+          { x: cx - 110, y: footY, pl: p1 },
+          { x: cx + 110, y: footY, pl: p2 },
         ]
-      : [{ x: cx, y: 178, pl: p1 }]
+      : [{ x: cx, y: footY, pl: p1 }]
     for (const p of places) {
       const t = scene.add
         .text(p.x, p.y, p.pl.tag, {
           fontFamily: FONT_UI,
-          fontSize: '14px',
+          fontSize: '13px',
           color: '#ffe08a',
           stroke: '#1a0e06',
           strokeThickness: 4,
         })
-        .setOrigin(0.5)
+        .setOrigin(0.5, 0)
       ui.root.add(t)
       tagTexts.push(t)
     }
@@ -1165,14 +1201,14 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
       cmdTxt.setText('')
       return
     }
-    const w = Math.min(300, 40 + cmdTxt.width)
-    const h = 36
+    const w = Math.min(300, 48 + cmdTxt.width)
+    const h = 30
     const bx = cx
-    const by = 78
+    const by = CMD_Y
     bubble.fillStyle(0xfff6e8, 1)
     bubble.fillRoundedRect(bx - w / 2, by - h / 2, w, h, 8)
     bubble.fillStyle(0xfff6e8, 1)
-    bubble.fillTriangle(bx - 8, by + h / 2 - 1, bx + 8, by + h / 2 - 1, bx, by + h / 2 + 10)
+    bubble.fillTriangle(bx - 8, by + h / 2 - 1, bx + 8, by + h / 2 - 1, bx, by + h / 2 + 8)
     bubble.lineStyle(2, 0xc8902a, 1)
     bubble.strokeRoundedRect(bx - w / 2, by - h / 2, w, h, 8)
     cmdTxt.setColor(cmd.startsWith('trap') ? '#c04020' : '#2a1408')
@@ -1203,10 +1239,11 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   }
 
   const flashOverHead = (_pl: FlagPlayer, x: number, ok: boolean) => {
-    floatText(scene, x, 150, ok ? '啱！' : '錯！', ok ? '#40e070' : '#ff5050', {
-      size: 20,
+    // Between referee and player heads — not on the top HUD band
+    floatText(scene, x, REF_Y + 36, ok ? '啱！' : '錯！', ok ? '#40e070' : '#ff5050', {
+      size: 18,
       dur: 700,
-      rise: 18,
+      rise: 16,
     })
     if (!ok) {
       buzz(40)
@@ -1217,8 +1254,19 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     }
   }
 
+  const refreshHud = () => {
+    const seg = Math.min(3, Math.ceil(Math.max(1, round) / 4))
+    segTxt.setText(`第 ${seg} 段`)
+    scoreTxt.setText(
+      twoP && p2
+        ? `${round}／${rounds}　1P ${p1.score}　2P ${p2.score}`
+        : `${round}／${rounds}　分數 ${p1.score}`,
+    )
+  }
+
   const beginRound = () => {
     const segStart = (Math.ceil(round / 4) - 1) * 4 + 1
+    // Floating banner only for later segments — avoid stacking on 左上「第 N 段」.
     if (round === segStart && round > 1) void showSegmentBanner(scene, Math.ceil(round / 4) as 1 | 2 | 3)
     cmd = pickCmd()
     windowMs = flagWindowMs(round)
@@ -1232,11 +1280,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     phase = 'play'
     cmdTxt.setText(FLAG_LABEL[cmd])
     SFX.blip(cmd.startsWith('trap') ? 280 : 660)
-    scoreTxt.setText(
-      twoP && p2
-        ? `第 ${round}／${rounds}　1P ${p1.score}　2P ${p2.score}`
-        : `第 ${round}／${rounds}　分數 ${p1.score}`,
-    )
+    refreshHud()
     timerBar.width = 216
     drawScene()
     drawBubble()
@@ -1298,16 +1342,11 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
         .text(GAME_W - 110, 92, '藍旗＝右手', { fontFamily: FONT_UI, fontSize: '13px', color: '#b0c8ff' })
         .setOrigin(1, 0.5),
     )
-    const faceHint = touch
-      ? '手機：左下紅色 ▲▼　右下藍色 ▲▼'
-      : twoP
-        ? '電腦：1P 紅 W／S、藍 I／K　｜　2P 紅 ↑／↓、藍 O／L\n手掣：十字上下＝紅旗；Y／A＝藍旗舉／放'
-        : '電腦：紅旗 W／↑ 舉起、S／↓ 放低；藍旗 I 舉起、K 放低\n手掣：十字上下＝紅旗；Y／A＝藍旗舉／放'
     howtoRoot.add(
       scene.add
-        .text(cx, 140, faceHint, {
+        .text(cx, 128, controlsHint, {
           fontFamily: FONT_UI,
-          fontSize: '13px',
+          fontSize: twoP && !touch ? '12px' : '13px',
           color: '#fff6e0',
           align: 'center',
           lineSpacing: 6,
@@ -1344,10 +1383,12 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
       howtoRoot.destroy(true)
       phase = 'gap'
       gapWait = 200
-      void showSegmentBanner(scene, 1)
+      refreshHud()
+      // Permanent 左上「第 N 段」 already on screen — skip floating banner on open.
     }
     startBg.on('pointerdown', kick)
     startTx.setInteractive({ useHandCursor: true }).on('pointerdown', kick)
+    kickHowtoFn = kick
   }
 
   // ── mobile pads (large, bottom corners — clear of characters) ──
@@ -1497,6 +1538,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     phase = 'end'
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
+    setPhoneCombatPadsVisible(scene, true)
     try {
       howtoRoot.destroy(true)
     } catch {
@@ -1510,7 +1552,10 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     finished = true
     phase = 'end'
     timerBar.width = 216
+    cmd = null
+    drawBubble()
     res.good = p1.score + (p2?.score ?? 0)
+    ui.title.setVisible(true)
     if (twoP && p2) {
       const who =
         p1.score > p2.score ? '1P 倫寶贏！' : p2.score > p1.score ? '2P 琪寶寶贏！' : '打成平手！'
@@ -1528,6 +1573,8 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   drawScene()
   refreshTags()
 
+  refreshHud()
+
   return {
     done,
     destroy,
@@ -1542,9 +1589,16 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
       phase,
       pressed: p1.pressed,
     }),
+    kickHowto: () => {
+      kickHowtoFn?.()
+    },
     forceCmd: (c: FlagCmd) => {
       forced = c
-      if (phase === 'play') beginRound()
+      if (phase === 'howto') return
+      if (phase === 'gap' || phase === 'settle' || phase === 'play') {
+        gapWait = 0
+        beginRound()
+      }
     },
     setFlags: (r: boolean, b: boolean) => {
       p1.red = r
