@@ -1,0 +1,232 @@
+[
+  {
+    "kind": "auto-check",
+    "id": "umbrella",
+    "info": {
+      "active": true,
+      "hasLine": true,
+      "hasSkip": true,
+      "texts": [
+        "去第三關・月影夜市",
+        "撐傘送熊下山",
+        "落雨落山，傘遮住籃入面嘅熊。",
+        "略過 ▶"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "auto-umbrella",
+    "size": 38241
+  },
+  {
+    "kind": "medal",
+    "id": "umbrella",
+    "medals": {
+      "has": true,
+      "list": [
+        "umbrella"
+      ]
+    }
+  },
+  {
+    "kind": "auto-check",
+    "id": "kite",
+    "info": {
+      "active": true,
+      "hasLine": true,
+      "hasSkip": true,
+      "texts": [
+        "去第四關・鹽霧工地",
+        "放風箏過海",
+        "的士經海旁，噗噗放風箏。",
+        "略過 ▶"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "auto-kite",
+    "size": 33135
+  },
+  {
+    "kind": "medal",
+    "id": "kite",
+    "medals": {
+      "has": true,
+      "list": [
+        "kite"
+      ]
+    }
+  },
+  {
+    "kind": "auto-check",
+    "id": "ferry",
+    "info": {
+      "active": true,
+      "hasLine": true,
+      "hasSkip": true,
+      "texts": [
+        "去第五關・△畝大廈",
+        "渡海小輪",
+        "渡輪開啦，對岸就到。",
+        "略過 ▶"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "auto-ferry",
+    "size": 32724
+  },
+  {
+    "kind": "medal",
+    "id": "ferry",
+    "medals": {
+      "has": true,
+      "list": [
+        "ferry"
+      ]
+    }
+  },
+  {
+    "kind": "auto-check",
+    "id": "stealth",
+    "info": {
+      "active": true,
+      "hasLine": true,
+      "hasSkip": true,
+      "texts": [
+        "去大陸2・第三關・配方控制中心",
+        "避燈潛入",
+        "燈一移開，我哋就行。",
+        "略過 ▶"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "auto-stealth",
+    "size": 35848
+  },
+  {
+    "kind": "medal",
+    "id": "stealth",
+    "medals": {
+      "has": true,
+      "list": [
+        "stealth"
+      ]
+    }
+  },
+  {
+    "kind": "auto-check",
+    "id": "coffee-tray",
+    "info": {
+      "active": true,
+      "hasLine": true,
+      "hasSkip": true,
+      "texts": [
+        "去大陸2・第四關・地底監禁層",
+        "端咖啡落樓",
+        "飲啖先，端穩唔好瀉。",
+        "略過 ▶"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "auto-coffee-tray",
+    "size": 35266
+  },
+  {
+    "kind": "medal",
+    "id": "coffee-tray",
+    "medals": {
+      "has": true,
+      "list": [
+        "coffee-tray"
+      ]
+    }
+  },
+  {
+    "kind": "playable-check",
+    "id": "bike-climb",
+    "info": {
+      "hasSkipTutorial": true,
+      "hasAutoSkipOnly": false,
+      "sample": [
+        "去第二關・蜜樹丘",
+        "單車上斜",
+        "連撳踩單車上斜",
+        "操作（鍵盤）",
+        "Z/J",
+        "踩踏",
+        "Z",
+        "▼ 撳呢度",
+        "▶ 開始",
+        "略過"
+      ]
+    }
+  },
+  {
+    "kind": "playable-check",
+    "id": "memory-pics",
+    "info": {
+      "hasSkipTutorial": true,
+      "hasAutoSkipOnly": false,
+      "sample": [
+        "去大陸2・第一關・購物中心",
+        "砌回憶",
+        "翻牌配對相同圖",
+        "操作（鍵盤）",
+        "←→↑↓",
+        "揀",
+        "Z",
+        "翻",
+        "←→↑↓",
+        "▼ 撳呢度"
+      ]
+    }
+  },
+  {
+    "kind": "playable-check",
+    "id": "photo",
+    "info": {
+      "hasSkipTutorial": true,
+      "hasAutoSkipOnly": false,
+      "sample": [
+        "去大陸2・第五關・頂層控制室",
+        "合照",
+        "對準影相",
+        "操作（鍵盤）",
+        "WASD",
+        "移鏡",
+        "Z",
+        "影",
+        "WASD",
+        "▼ 撳呢度"
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "smoke-2p-umbrella",
+    "size": 38424
+  },
+  {
+    "kind": "smoke",
+    "mode": "2p",
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "name": "smoke-mobile-umbrella",
+    "size": 38330
+  },
+  {
+    "kind": "smoke",
+    "mode": "mobile",
+    "ok": true
+  }
+]

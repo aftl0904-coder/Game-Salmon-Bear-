@@ -13,6 +13,7 @@ import {
   TRANSIT_META,
   type TransitId,
 } from './transitMinigames'
+import { isAutoTransit, transitAutoCutscene } from './transitAuto'
 import { stageTitle } from './stageNames'
 import { MAX_HP } from './engine/constants'
 
@@ -113,6 +114,22 @@ export class TransitScene extends Phaser.Scene {
 
   private async run() {
     const meta = TRANSIT_META[this.transitId]
+
+    // transit-trim: 5 legs are auto cutscenes (no play / no tutorial pages).
+    if (isAutoTransit(this.transitId)) {
+      try {
+        this.mini = transitAutoCutscene(this, this.transitId)
+      } catch (err) {
+        console.warn('[transit] auto cutscene failed', err)
+        return this.failSafePlay()
+      }
+      const r = await this.mini.done
+      if (this.leaving || !this.scene.isActive()) return
+      // Medal unlocks via gold grade in leave() — 「睇完過場自動獲得」.
+      this.leave(r, false)
+      return
+    }
+
     // fix-play-2：每格至少兩頁教學（玩法＋分段提示）。
     const choice = await showTutorial(this, `transit-${this.transitId}`, [
       { title: meta.name, lines: [meta.hint], tip: meta.tip },

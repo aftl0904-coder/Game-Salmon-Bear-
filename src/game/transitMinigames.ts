@@ -1,7 +1,9 @@
 /**
  * mini-3 transit minigames (Claude 定案 / docs/gdd/minigames-v1.md):
- * 1→2 bike-climb · 2→3 umbrella · 3→4 kite · 4→5 ferry ·
- * 5→6 memory-pics · 7→8 stealth · 8→9 coffee-tray · 9→10 photo
+ * Playable (transit-trim): 1→2 bike-climb · 5→6 memory-pics · 9→10 photo
+ * (+ 6→7 cage-chase in BikeScene)
+ * Auto cutscenes (still exported, not started from TransitScene): 
+ *   2→3 umbrella · 3→4 kite · 4→5 ferry · 7→8 stealth · 8→9 coffee-tray
  * Keep 6→7 chase in BikeScene. Do not delete ClawScene/BikeScene.
  */
 import Phaser from 'phaser'
@@ -1589,24 +1591,29 @@ export function photoGame(scene: Phaser.Scene): Mini<RoundResult> {
   return { done, destroy }
 }
 
-/** Dispatch by transit id. */
+/**
+ * Dispatch playable transit minigames only.
+ * Auto legs (umbrella/kite/ferry/stealth/coffee-tray) are routed in TransitScene
+ * via transitAutoCutscene — these game fns remain for QA / future revive.
+ */
 export function startTransitGame(scene: Phaser.Scene, id: TransitId): Mini<RoundResult> {
   switch (id) {
     case 'bike-climb':
       return bikeClimbGame(scene)
+    case 'memory-pics':
+      return memoryPicsGame(scene)
+    case 'photo':
+      return photoGame(scene)
+    // Kept callable for scripts/tests; TransitScene no longer uses these paths.
     case 'umbrella':
       return umbrellaGame(scene)
     case 'kite':
       return kiteGame(scene)
     case 'ferry':
       return ferryGame(scene)
-    case 'memory-pics':
-      return memoryPicsGame(scene)
     case 'stealth':
       return stealthGame(scene)
     case 'coffee-tray':
       return coffeeTrayGame(scene)
-    case 'photo':
-      return photoGame(scene)
   }
 }
