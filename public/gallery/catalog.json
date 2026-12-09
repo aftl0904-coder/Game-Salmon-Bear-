@@ -4652,8 +4652,8 @@
         },
         {
           "id": "medal-coffee-tray",
-          "name": "端咖啡落樓",
-          "blurb": "兩杯都滿，一滴都冇瀉。",
+          "name": "電視搶答",
+          "blurb": "第二場搶答，題目唔重複。",
           "unlock": {
             "type": "medal",
             "medalId": "coffee-tray"

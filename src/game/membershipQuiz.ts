@@ -221,11 +221,26 @@ function makeBuzz(scene: Phaser.Scene, x: number, y: number, label: string) {
   return { halo, btn, tx, x, y }
 }
 
+export type GoldfishQuizOpts = {
+  /** UI title override (e.g. 電視搶答節目). */
+  title?: string
+  /** Medal id for grading (default goldfish). */
+  medalId?: string
+  /** Extra ids to never draw (e.g. this-run stage 6 questions). */
+  excludeIds?: string[]
+  /** Also exclude registry runQuizIdsStage6 (8→9 TV / stage 8 stall). */
+  excludeStage6?: boolean
+  /** Force pin-home behaviour (default: stage 6 stall only). */
+  pinHomeFirst?: boolean
+  /** Simple TV bezel chrome (transit-trim 8→9). */
+  tvSkin?: boolean
+}
+
 /**
- * 會員中心・金魚眼搶答（C2 頭兩關攤檔）。
- * 1P：右邊紅掣 + 假對手；2P：左右各一粒紅掣，答錯後另一位可搶。
+ * 會員中心・金魚眼搶答（C2 攤檔）／電視搶答節目（8→9 transit）。
+ * 1P：右邊紅掣 + 假對手；2P：左右各一粒紅掣，先撳先答（答錯後另一位可搶）。
  */
-export function goldfishQuiz(scene: Phaser.Scene): Mini<GoldfishResult> {
+export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini<GoldfishResult> {
   let killed = false
   let resolve!: (r: GoldfishResult) => void
   const done = new Promise<GoldfishResult>((r) => {
@@ -234,16 +249,24 @@ export function goldfishQuiz(scene: Phaser.Scene): Mini<GoldfishResult> {
 
   const twoP = scene.registry.get('playMode') === '2p'
   const rng = () => Math.random()
+  const medalId = opts?.medalId ?? 'goldfish'
   // quiz-home-1: stage 6 only — first open this play pins Q1 from simple developer pool.
   const stageNo = Number(scene.registry.get('stageNo') ?? 0)
-  const pinHomeFirst = stageNo === 6 && !scene.registry.get('quizHomeFirstDone')
-  if (pinHomeFirst) scene.registry.set('quizHomeFirstDone', true)
-  // s8-4: stage 8 avoids questions already asked in this run's stage 6 quiz.
-  const excludeIds =
-    stageNo === 8
-      ? ((scene.registry.get('runQuizIdsStage6') as string[] | undefined) ?? []).filter((id) => typeof id === 'string')
-      : undefined
-  const picked = pickRoundSegments(rng, { pinHomeFirst, excludeIds })
+  const pinHomeFirst =
+    opts?.pinHomeFirst ?? (stageNo === 6 && !scene.registry.get('quizHomeFirstDone'))
+  if (pinHomeFirst && stageNo === 6) scene.registry.set('quizHomeFirstDone', true)
+  // Avoid questions already asked in this run's stage 6 quiz (stall 8 / transit 8→9).
+  const stage6Ids = ((scene.registry.get('runQuizIdsStage6') as string[] | undefined) ?? []).filter(
+    (id): id is string => typeof id === 'string',
+  )
+  const excludeIds = [
+    ...((opts?.excludeIds ?? []).filter((id): id is string => typeof id === 'string')),
+    ...(stageNo === 8 || opts?.excludeStage6 ? stage6Ids : []),
+  ]
+  const picked = pickRoundSegments(rng, {
+    pinHomeFirst,
+    excludeIds: excludeIds.length ? [...new Set(excludeIds)] : undefined,
+  })
   if (stageNo === 6) scene.registry.set('runQuizIdsStage6', picked.map((q) => q.id))
   const round = shuffleRoundChoices(picked, rng)
   const scoring = BANK.scoring
@@ -260,12 +283,21 @@ export function goldfishQuiz(scene: Phaser.Scene): Mini<GoldfishResult> {
   root.add(scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0a1218, 0.88).setOrigin(0).setInteractive())
 
   const panel = scene.add.graphics()
-  panel.fillStyle(0xc8902a, 1).fillRoundedRect(28, 28, GAME_W - 56, GAME_H - 56, 10)
-  panel.fillStyle(0x142028, 1).fillRoundedRect(32, 32, GAME_W - 64, GAME_H - 64, 8)
+  if (opts?.tvSkin) {
+    // Simple TV bezel (Manus art later).
+    panel.fillStyle(0x2a2a30, 1).fillRoundedRect(18, 18, GAME_W - 36, GAME_H - 36, 12)
+    panel.fillStyle(0x1a1a20, 1).fillRoundedRect(26, 26, GAME_W - 52, GAME_H - 64, 8)
+    panel.fillStyle(0xc8902a, 1).fillRoundedRect(34, 34, GAME_W - 68, GAME_H - 88, 6)
+    panel.fillStyle(0x142028, 1).fillRoundedRect(38, 38, GAME_W - 76, GAME_H - 96, 5)
+    panel.fillStyle(0x505058, 1).fillRoundedRect(GAME_W / 2 - 28, GAME_H - 28, 56, 8, 3)
+  } else {
+    panel.fillStyle(0xc8902a, 1).fillRoundedRect(28, 28, GAME_W - 56, GAME_H - 56, 10)
+    panel.fillStyle(0x142028, 1).fillRoundedRect(32, 32, GAME_W - 64, GAME_H - 64, 8)
+  }
   root.add(panel)
 
   const title = scene.add
-    .text(GAME_W / 2, 48, '會員中心・金魚眼搶答', {
+    .text(GAME_W / 2, 48, opts?.title ?? '會員中心・金魚眼搶答', {
       fontFamily: FONT_TITLE,
       fontSize: '18px',
       color: '#ffd76a',
@@ -390,7 +422,7 @@ export function goldfishQuiz(scene: Phaser.Scene): Mini<GoldfishResult> {
 
   const resultNow = (): GoldfishResult => {
     const total = round.length
-    const graded = gradeResult(correct, total, 'puzzle', false, 'goldfish')
+    const graded = gradeResult(correct, total, 'puzzle', false, medalId)
     return {
       coins,
       correct,

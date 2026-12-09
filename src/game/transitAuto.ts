@@ -1,6 +1,7 @@
 /**
- * transit-trim: 5 transit legs become short auto cutscenes (4–6s, skippable).
+ * transit-trim: 4 transit legs become short auto cutscenes (4–6s, skippable).
  * Old playable games stay in transitMinigames.ts but are not called for these ids.
+ * APPEND #1: 8→9 is playable TV quiz (not auto).
  */
 import Phaser from 'phaser'
 import { GAME_W, GAME_H } from './display'
@@ -12,14 +13,10 @@ import type { Mini, RoundResult } from './minigames'
 import type { TransitId } from './transitMinigames'
 import { TRANSIT_META } from './transitMinigames'
 
-/** Legs that no longer require play — watch (or skip) to continue. */
-export const AUTO_TRANSIT_IDS = [
-  'umbrella',
-  'kite',
-  'ferry',
-  'stealth',
-  'coffee-tray',
-] as const satisfies readonly TransitId[]
+/** Legs that no longer require play — watch (or skip) to continue.
+ * 8→9 coffee-tray → 電視搶答（playable）；不在此列。
+ */
+export const AUTO_TRANSIT_IDS = ['umbrella', 'kite', 'ferry', 'stealth'] as const satisfies readonly TransitId[]
 
 export type AutoTransitId = (typeof AUTO_TRANSIT_IDS)[number]
 
@@ -33,7 +30,6 @@ export const AUTO_OPENING: Record<AutoTransitId, string> = {
   kite: '的士經海旁，噗噗喺車窗放風箏。',
   ferry: '小輪過海，遠處燈塔閃。',
   stealth: '燈一移開，我哋就行。',
-  'coffee-tray': '飲啖先，端穩唔好瀉。',
 }
 
 const AUTO_MS = 5200
@@ -227,33 +223,6 @@ function autoStealth(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>):
   return { root, g, tick }
 }
 
-function autoCoffee(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): AutoHooks {
-  const { root, g } = shell
-  let step = 0
-  const tick = (_t: number, dt: number) => {
-    step = Math.min(1, step + dt / AUTO_MS)
-    const y = 120 + step * 140
-    const bob = Math.sin(scene.time.now / 180) * 2
-    g.clear()
-    g.fillStyle(0x1a1420, 1).fillRect(0, 70, GAME_W, GAME_H - 70)
-    // stairs
-    for (let i = 0; i < 8; i++) {
-      const sy = 100 + i * 28
-      g.fillStyle(i % 2 ? 0x3a3028 : 0x2a241c, 1).fillRect(80, sy, GAME_W - 160, 28)
-      g.fillStyle(0x504838, 1).fillRect(80, sy + 24, GAME_W - 160, 4)
-    }
-    const x = GAME_W / 2 + Math.sin(step * Math.PI) * 10
-    drawHero(g, x - 18, y + bob, 1.05)
-    drawHero(g, x + 22, y + bob, 1.05, 0xe07098)
-    // two cups
-    g.fillStyle(0xf0e8d8, 1).fillRoundedRect(x - 28, y - 48 + bob, 14, 12, 2)
-    g.fillStyle(0xf0e8d8, 1).fillRoundedRect(x + 12, y - 48 + bob, 14, 12, 2)
-    g.fillStyle(0x6a4030, 1).fillRect(x - 26, y - 46 + bob, 10, 6)
-    g.fillStyle(0x6a4030, 1).fillRect(x + 14, y - 46 + bob, 10, 6)
-  }
-  return { root, g, tick }
-}
-
 /**
  * Auto cutscene mini — resolves with a gold-tier RoundResult so medal unlocks via leave().
  */
@@ -266,9 +235,7 @@ export function transitAutoCutscene(scene: Phaser.Scene, id: AutoTransitId): Min
         ? autoKite
         : id === 'ferry'
           ? autoFerry
-          : id === 'stealth'
-            ? autoStealth
-            : autoCoffee
+          : autoStealth
   const hooks = builder(scene, shell)
   SFX.blip(520)
 

@@ -1,9 +1,10 @@
 /**
  * mini-3 transit minigames (Claude 定案 / docs/gdd/minigames-v1.md):
- * Playable (transit-trim): 1→2 bike-climb · 5→6 memory-pics · 9→10 photo
+ * Playable (transit-trim): 1→2 bike-climb · 5→6 memory-pics · 8→9 電視搶答 · 9→10 photo
  * (+ 6→7 cage-chase in BikeScene)
- * Auto cutscenes (still exported, not started from TransitScene): 
- *   2→3 umbrella · 3→4 kite · 4→5 ferry · 7→8 stealth · 8→9 coffee-tray
+ * Auto cutscenes (still exported, not started from TransitScene):
+ *   2→3 umbrella · 3→4 kite · 4→5 ferry · 7→8 stealth
+ * coffeeTrayGame kept for revive; 8→9 routes to goldfishQuiz TV mode.
  * Keep 6→7 chase in BikeScene. Do not delete ClawScene/BikeScene.
  */
 import Phaser from 'phaser'
@@ -18,6 +19,7 @@ import { p2Pad, btn as padBtn } from './gamepadBridge'
 import { gradeResult, showSegmentBanner, type MiniKind } from './minigameFramework'
 import { galleryMarkStory } from './galleryUnlock'
 import type { Mini, RoundResult } from './minigames'
+import { goldfishQuiz } from './membershipQuiz'
 
 export type TransitId =
   | 'bike-climb'
@@ -81,10 +83,10 @@ export const TRANSIT_META: Record<
     tip: '轉燈前有預警；2P 只有被照到嗰個重來。',
   },
   'coffee-tray': {
-    name: '端咖啡落樓',
-    kind: 'balance',
-    hint: '左右扶穩托盤落樓梯',
-    tip: '搖晃時要反向扶，唔好瀉。',
+    name: '電視搶答節目',
+    kind: 'puzzle',
+    hint: '普通→難→地產題；2P 先撳先答',
+    tip: '唔重複第6關已出題；禁按揭／買樓／睇樓／供款。',
   },
   photo: {
     name: '合照',
@@ -1593,8 +1595,8 @@ export function photoGame(scene: Phaser.Scene): Mini<RoundResult> {
 
 /**
  * Dispatch playable transit minigames only.
- * Auto legs (umbrella/kite/ferry/stealth/coffee-tray) are routed in TransitScene
- * via transitAutoCutscene — these game fns remain for QA / future revive.
+ * Auto legs (umbrella/kite/ferry/stealth) are routed in TransitScene
+ * via transitAutoCutscene — those game fns remain for QA / future revive.
  */
 export function startTransitGame(scene: Phaser.Scene, id: TransitId): Mini<RoundResult> {
   switch (id) {
@@ -1604,6 +1606,25 @@ export function startTransitGame(scene: Phaser.Scene, id: TransitId): Mini<Round
       return memoryPicsGame(scene)
     case 'photo':
       return photoGame(scene)
+    case 'coffee-tray': {
+      // transit-trim #1: 8→9 電視搶答（reuse quiz bank; exclude stage-6 draws）.
+      const quiz = goldfishQuiz(scene, {
+        title: '電視搶答節目',
+        medalId: 'coffee-tray',
+        excludeStage6: true,
+        tvSkin: true,
+        pinHomeFirst: false,
+      })
+      return {
+        done: quiz.done.then((r) => ({
+          good: r.good,
+          total: r.total,
+          grade: r.grade,
+          medalId: 'coffee-tray',
+        })),
+        destroy: quiz.destroy,
+      }
+    }
     // Kept callable for scripts/tests; TransitScene no longer uses these paths.
     case 'umbrella':
       return umbrellaGame(scene)
@@ -1613,7 +1634,5 @@ export function startTransitGame(scene: Phaser.Scene, id: TransitId): Mini<Round
       return ferryGame(scene)
     case 'stealth':
       return stealthGame(scene)
-    case 'coffee-tray':
-      return coffeeTrayGame(scene)
   }
 }
