@@ -6,7 +6,15 @@ import { SFX } from './audio'
 import { TouchInput, isPhonePlay } from './touchInput'
 import { isTouchDevice } from './phone'
 import { p2Pad } from './gamepadBridge'
-import { FLAG_ART, addMgSheetSprite, flagPlayerFrame, setSheetFrame } from './minigameArt'
+import {
+  BIKE_ART,
+  FLAG_ART,
+  PHOTO_ART,
+  addMgSheetSprite,
+  flagPlayerFrame,
+  setSheetFrame,
+  type SheetSpec,
+} from './minigameArt'
 
 export type Page = { title: string; lines: string[]; tip?: string }
 
@@ -21,6 +29,9 @@ export type ControlGlyph = {
   touch: string
 }
 
+/** tutorial-art: Manus #204 demo pose family (no more ellipse dolls). */
+export type TutorialDemoArt = 'flag' | 'bike' | 'photo' | 'idle'
+
 export type TutorialBrief = {
   id: string
   title: string
@@ -32,8 +43,46 @@ export type TutorialBrief = {
   pages?: Page[]
   /** Which side the demo highlights: left pad / right confirm / mash */
   demoHint?: 'left' | 'right' | 'up' | 'down' | 'confirm' | 'mash'
-  /** mini-polish-1: Manus sheet for demo doll instead of ellipse/circle. */
-  demoArt?: 'flag-lunbo'
+  /**
+   * Manus character sheet for the auto demo:
+   * flag=舉旗、bike=單車、photo=合照姿勢、idle=待機（預設）。
+   * Legacy alias `flag-lunbo` still accepted.
+   */
+  demoArt?: TutorialDemoArt | 'flag-lunbo'
+}
+
+function normalizeDemoArt(raw: TutorialBrief['demoArt']): TutorialDemoArt {
+  if (raw === 'flag' || raw === 'flag-lunbo') return 'flag'
+  if (raw === 'bike' || raw === 'photo') return raw
+  return 'idle'
+}
+
+function demoWho(scene: Phaser.Scene): 'lunbo' | 'kibobo' {
+  const mode = ((scene.registry.get('playMode') as '1p' | '2p') || '1p') as '1p' | '2p'
+  const solo = (scene.registry.get('soloCast') as string) || 'boy'
+  if (mode === '1p' && solo === 'girl') return 'kibobo'
+  return 'lunbo'
+}
+
+function demoSheet(art: TutorialDemoArt, who: 'lunbo' | 'kibobo'): SheetSpec {
+  if (art === 'bike') return who === 'kibobo' ? BIKE_ART.kibobo : BIKE_ART.lunbo
+  if (art === 'flag') return who === 'kibobo' ? FLAG_ART.kibobo : FLAG_ART.lunbo
+  // idle + photo: photo sheet (no flags); idle locks frame 0.
+  return who === 'kibobo' ? PHOTO_ART.kibobo : PHOTO_ART.lunbo
+}
+
+function demoFrame(art: TutorialDemoArt, t: number): number {
+  if (art === 'flag') {
+    const phase = Math.floor(t / 450) % 4
+    if (phase === 1) return flagPlayerFrame(true, false)
+    if (phase === 2) return flagPlayerFrame(false, true)
+    if (phase === 3) return flagPlayerFrame(true, true)
+    return flagPlayerFrame(false, false)
+  }
+  if (art === 'bike') return Math.floor(t / 160) % 4
+  if (art === 'photo') return Math.floor(t / 500) % 5
+  // idle: standing photo pose
+  return 0
 }
 
 const SEEN_KEY = 'sake-kuma-mg-seen-v2'
@@ -170,36 +219,29 @@ export function showPartyTutorial(
     drawCtrlRow(brief.controls2p, ctrlY + 62, '2P')
   }
 
-  // Demo stage (auto 3.5–4.5s)
+  // Demo stage (auto 3.5–4.5s) — tutorial-art: always Manus 倫寶／琪寶寶 (no ellipse dolls).
   const demoTop = mode === '2p' && brief.controls2p?.length ? 188 : 160
   const demoArea = scene.add.graphics()
   demoArea.fillStyle(0x0e1820, 1).fillRoundedRect(56, demoTop, GAME_W - 112, 96, 6)
   demoArea.lineStyle(2, 0x3a5040, 1).strokeRoundedRect(56, demoTop, GAME_W - 112, 96, 6)
   root.add(demoArea)
 
-  // mini-polish-1: flag tutorial uses Manus 倫寶 sheet; others keep simple doll.
-  const useFlagLunbo = brief.demoArt === 'flag-lunbo'
-  const dollSpr = useFlagLunbo
-    ? addMgSheetSprite(
-        scene,
-        FLAG_ART.lunbo.key,
-        FLAG_ART.lunbo.url,
-        FLAG_ART.lunbo.fw,
-        FLAG_ART.lunbo.fh,
-        GAME_W / 2 - 40,
-        demoTop + 88,
-        72,
-        0,
-      )
-    : null
-  const doll = useFlagLunbo
-    ? null
-    : scene.add.ellipse(GAME_W / 2 - 40, demoTop + 58, 22, 28, 0x4a90d0, 1)
-  const dollFace = useFlagLunbo
-    ? null
-    : scene.add.circle(GAME_W / 2 - 40, demoTop + 48, 8, 0xffe0b0)
-  if (dollSpr) root.add(dollSpr)
-  if (doll && dollFace) root.add([doll, dollFace])
+  const demoArt = normalizeDemoArt(brief.demoArt)
+  const who = demoWho(scene)
+  const sheet = demoSheet(demoArt, who)
+  const dollH = demoArt === 'bike' ? 64 : 72
+  const dollSpr = addMgSheetSprite(
+    scene,
+    sheet.key,
+    sheet.url,
+    sheet.fw,
+    sheet.fh,
+    GAME_W / 2 - 40,
+    demoTop + 88,
+    dollH,
+    0,
+  )
+  root.add(dollSpr)
 
   const hintTarget = brief.demoHint ?? 'confirm'
   const hintX =
@@ -235,7 +277,7 @@ export function showPartyTutorial(
     .setOrigin(0.5)
   root.add([hintBtn, hintLbl, finger])
 
-  // Demo animation: doll walks toward hint and "presses" (Manus lunbo raises flags).
+  // Demo animation: Manus walks toward hint and "presses" (pose cycles by demoArt).
   let demoT = 0
   const demoMs = 3800 + Math.floor(Math.random() * 800)
   const demoTick = (_t: number, dt: number) => {
@@ -246,23 +288,8 @@ export function showPartyTutorial(
     const x0 = GAME_W / 2 - 80
     const x1 = hintX - 36
     const x = x0 + (x1 - x0) * Math.min(1, p * 1.4)
-    if (dollSpr) {
-      dollSpr.setPosition(x, demoTop + 88 + bob)
-      // Cycle idle → raise red → raise blue → both (flag sheet frames).
-      const phase = Math.floor(demoT / 450) % 4
-      const fr =
-        phase === 0
-          ? flagPlayerFrame(false, false)
-          : phase === 1
-            ? flagPlayerFrame(true, false)
-            : phase === 2
-              ? flagPlayerFrame(false, true)
-              : flagPlayerFrame(true, true)
-      setSheetFrame(dollSpr, fr)
-    } else if (doll && dollFace) {
-      doll.setPosition(x, demoTop + 58 + bob)
-      dollFace.setPosition(x, demoTop + 48 + bob)
-    }
+    dollSpr.setPosition(x, demoTop + 88 + bob)
+    setSheetFrame(dollSpr, demoFrame(demoArt, demoT))
     const pulse = 0.75 + 0.25 * Math.sin(demoT / 90)
     finger.setAlpha(pulse)
     hintBtn.setScale(1 + 0.06 * Math.sin(demoT / 90))
@@ -359,7 +386,7 @@ export function briefFromPages(
     controls2p: extras?.controls2p,
     pages,
     demoHint: extras?.demoHint ?? 'confirm',
-    demoArt: extras?.demoArt,
+    demoArt: extras?.demoArt ?? 'idle',
   }
 }
 
@@ -369,6 +396,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
     howTo: '轉扭蛋機攞獎',
     controls: [{ action: '轉掣', keys: ['Z', '空白'], pad: ['A'], touch: '連撳' }],
     demoHint: 'mash',
+    demoArt: 'idle',
   },
   'stall-flag': {
     howTo: '跟指令舉紅或藍旗',
@@ -381,18 +409,20 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '2P紅／藍', keys: ['↑↓', 'O/L'], pad: ['十字', 'Y/A'], touch: '右紅藍▲▼' },
     ],
     demoHint: 'left',
-    demoArt: 'flag-lunbo',
+    demoArt: 'flag',
   },
   'transit-bike-climb': {
     howTo: '連撳踩單車上斜',
     controls: [{ action: '踩踏', keys: ['Z', 'J'], pad: ['A'], touch: '連撳' }],
     controls2p: [{ action: '踩踏', keys: ['→', '.'], pad: ['B'], touch: '連撳' }],
     demoHint: 'mash',
+    demoArt: 'bike',
   },
   'stall-pour': {
     howTo: '倒漿到線就停',
     controls: [{ action: '倒漿', keys: ['空白', 'Z'], pad: ['A'], touch: '連撳' }],
     demoHint: 'confirm',
+    demoArt: 'idle',
   },
   'transit-umbrella': {
     howTo: '左右走收雨點',
@@ -401,6 +431,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '右', keys: ['D', '→'], pad: ['→'], touch: '→' },
     ],
     demoHint: 'left',
+    demoArt: 'idle',
   },
   'stall-lantern': {
     howTo: '記住熄燈再打著',
@@ -409,6 +440,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '打著', keys: ['Z'], pad: ['A'], touch: '確定' },
     ],
     demoHint: 'confirm',
+    demoArt: 'idle',
   },
   'transit-kite': {
     howTo: '控風箏躲雀仔',
@@ -417,11 +449,13 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '下', keys: ['S', '↓'], pad: ['↓'], touch: '↓' },
     ],
     demoHint: 'up',
+    demoArt: 'idle',
   },
   'stall-tilt': {
     howTo: '傾斜入綠色窿',
     controls: [{ action: '傾斜', keys: ['WASD'], pad: ['左棍'], touch: '←↑↓→' }],
     demoHint: 'left',
+    demoArt: 'idle',
   },
   'transit-ferry': {
     howTo: '撳掣過海避浪',
@@ -431,11 +465,13 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '跳', keys: ['Z'], pad: ['A'], touch: '確定' },
     ],
     demoHint: 'confirm',
+    demoArt: 'idle',
   },
   'stall-sashimi': {
     howTo: '標記到中線落刀',
     controls: [{ action: '落刀', keys: ['Z', '空白'], pad: ['A'], touch: '確定' }],
     demoHint: 'confirm',
+    demoArt: 'idle',
   },
   'transit-memory-pics': {
     howTo: '翻牌配對相同圖',
@@ -444,6 +480,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '翻', keys: ['Z'], pad: ['A'], touch: '確定' },
     ],
     demoHint: 'confirm',
+    demoArt: 'idle',
   },
   'stall-goldfish': {
     howTo: '會員搶答：先撳先答',
@@ -456,6 +493,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: 'P2搶', keys: ['.'], pad: ['B'], touch: '左紅掣' },
     ],
     demoHint: 'confirm',
+    demoArt: 'idle',
   },
   'bike-cage-chase': {
     howTo: '踩單車換線追籠',
@@ -464,6 +502,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '踩踏', keys: ['Z'], pad: ['A'], touch: '連撳' },
     ],
     demoHint: 'mash',
+    demoArt: 'bike',
   },
   'bike-ride': {
     howTo: '踩單車跳過障礙',
@@ -472,6 +511,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '踩', keys: ['Z', 'J'], pad: ['B'], touch: '連撳' },
     ],
     demoHint: 'mash',
+    demoArt: 'bike',
   },
   'stall-memory': {
     howTo: '記籠入邊隻再配',
@@ -480,6 +520,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '確定', keys: ['Z'], pad: ['A'], touch: '確定' },
     ],
     demoHint: 'confirm',
+    demoArt: 'idle',
   },
   'transit-stealth': {
     howTo: '躲探照燈偷過',
@@ -488,6 +529,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '匿', keys: ['Z'], pad: ['A'], touch: '確定' },
     ],
     demoHint: 'left',
+    demoArt: 'idle',
   },
   'stall-recipe': {
     howTo: '符號放入空位',
@@ -496,6 +538,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '放入', keys: ['Z'], pad: ['A'], touch: '確定' },
     ],
     demoHint: 'confirm',
+    demoArt: 'idle',
   },
   'transit-coffee-tray': {
     howTo: '電視搶答：先撳先答',
@@ -508,6 +551,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: 'P2搶', keys: ['.'], pad: ['B'], touch: '左紅掣' },
     ],
     demoHint: 'confirm',
+    demoArt: 'idle',
   },
   claw: {
     howTo: '移爪落落夾公仔',
@@ -520,6 +564,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '落爪', keys: ['.'], pad: ['B'], touch: '確定' },
     ],
     demoHint: 'confirm',
+    demoArt: 'idle',
   },
   'transit-photo': {
     howTo: '對準影相',
@@ -528,16 +573,19 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '影', keys: ['Z'], pad: ['A'], touch: '確定' },
     ],
     demoHint: 'confirm',
+    demoArt: 'photo',
   },
   'stall-shake': {
     howTo: '左右搖勻蜜糖',
     controls: [{ action: '搖', keys: ['空白', 'Z'], pad: ['A'], touch: '連撳' }],
     demoHint: 'mash',
+    demoArt: 'idle',
   },
   'stall-timing': {
     howTo: '睇節奏撳落',
     controls: [{ action: '撳', keys: ['Z', '空白'], pad: ['A'], touch: '確定' }],
     demoHint: 'confirm',
+    demoArt: 'idle',
   },
   'stall-claw': {
     howTo: '移爪落落夾公仔',
@@ -546,5 +594,6 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '落爪', keys: ['Z'], pad: ['A'], touch: '確定' },
     ],
     demoHint: 'confirm',
+    demoArt: 'idle',
   },
 }
