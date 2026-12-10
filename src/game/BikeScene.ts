@@ -2,7 +2,6 @@ import { GAME_W, GAME_H } from './display'
 import Phaser from 'phaser'
 import { playSong, SFX, unlockAudio } from './audio'
 import { TouchInput } from './touchInput'
-import { mountTouchControls } from './TouchControls'
 import { mountMinigamePads, padLayoutFor } from './minigamePads'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import { animTex, hasAnimSet, markHd, type AnimSetId } from './heroAnims'
@@ -361,7 +360,7 @@ export class BikeScene extends Phaser.Scene {
       kb.off('keydown-ENTER', this.skipAll, this)
       kb.off('keydown-ESC', this.skipAll, this)
     })
-    mountTouchControls(this)
+    // pads-hide: combat pads stay off; minigame pads mount after tutorial.
     // fix-play-2：單車追逐／追籠車教學頁（20 格之一）。
     void this.runTutorial()
   }

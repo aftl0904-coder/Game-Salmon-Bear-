@@ -1,0 +1,406 @@
+{
+  "results": [
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 0,
+      "id": "gacha",
+      "name": "扭蛋",
+      "status": "PASS",
+      "reason": "",
+      "shot": "00-gacha-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 1,
+      "id": "flag",
+      "name": "舉旗大賽",
+      "status": "PASS",
+      "reason": "",
+      "shot": "01-flag-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 2,
+      "id": "bike-climb",
+      "name": "單車上斜",
+      "status": "PASS",
+      "reason": "",
+      "shot": "02-bike-climb-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 3,
+      "id": "pour",
+      "name": "倒雞蛋仔漿",
+      "status": "PASS",
+      "reason": "",
+      "shot": "03-pour-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 4,
+      "id": "umbrella",
+      "name": "撐傘送熊下山",
+      "status": "PASS",
+      "reason": "",
+      "shot": "04-umbrella-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 5,
+      "id": "lantern",
+      "name": "夜市揀燈籠",
+      "status": "PASS",
+      "reason": "",
+      "shot": "05-lantern-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 6,
+      "id": "kite",
+      "name": "放風箏過海",
+      "status": "PASS",
+      "reason": "",
+      "shot": "06-kite-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 7,
+      "id": "tilt",
+      "name": "斜板滾波",
+      "status": "PASS",
+      "reason": "",
+      "shot": "07-tilt-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 8,
+      "id": "ferry",
+      "name": "渡海小輪",
+      "status": "PASS",
+      "reason": "",
+      "shot": "08-ferry-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 9,
+      "id": "sashimi",
+      "name": "切刺身",
+      "status": "PASS",
+      "reason": "",
+      "shot": "09-sashimi-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 10,
+      "id": "memory-pics",
+      "name": "砌回憶",
+      "status": "PASS",
+      "reason": "",
+      "shot": "10-memory-pics-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 11,
+      "id": "goldfish",
+      "name": "會員搶答",
+      "status": "PASS",
+      "reason": "",
+      "shot": "11-goldfish-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 12,
+      "id": "cage-chase",
+      "name": "追籠車",
+      "status": "PASS",
+      "reason": "",
+      "shot": "12-cage-chase-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 13,
+      "id": "memory",
+      "name": "記住每個籠",
+      "status": "PASS",
+      "reason": "",
+      "shot": "13-memory-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 14,
+      "id": "stealth",
+      "name": "避燈潛入",
+      "status": "PASS",
+      "reason": "",
+      "shot": "14-stealth-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 15,
+      "id": "recipe",
+      "name": "配方配對",
+      "status": "PASS",
+      "reason": "",
+      "shot": "15-recipe-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 16,
+      "id": "coffee-tray",
+      "name": "電視搶答",
+      "status": "PASS",
+      "reason": "",
+      "shot": "16-coffee-tray-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 17,
+      "id": "claw",
+      "name": "舊機夾公仔",
+      "status": "PASS",
+      "reason": "",
+      "shot": "17-claw-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 18,
+      "id": "photo",
+      "name": "合照",
+      "status": "PASS",
+      "reason": "",
+      "shot": "18-photo-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "1p",
+      "slot": 19,
+      "id": "shake",
+      "name": "搖蜜糖",
+      "status": "PASS",
+      "reason": "",
+      "shot": "19-shake-1p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 0,
+      "id": "gacha",
+      "name": "扭蛋",
+      "status": "PASS",
+      "reason": "",
+      "shot": "00-gacha-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 1,
+      "id": "flag",
+      "name": "舉旗大賽",
+      "status": "PASS",
+      "reason": "",
+      "shot": "01-flag-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 2,
+      "id": "bike-climb",
+      "name": "單車上斜",
+      "status": "PASS",
+      "reason": "",
+      "shot": "02-bike-climb-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 3,
+      "id": "pour",
+      "name": "倒雞蛋仔漿",
+      "status": "PASS",
+      "reason": "",
+      "shot": "03-pour-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 4,
+      "id": "umbrella",
+      "name": "撐傘送熊下山",
+      "status": "PASS",
+      "reason": "",
+      "shot": "04-umbrella-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 5,
+      "id": "lantern",
+      "name": "夜市揀燈籠",
+      "status": "PASS",
+      "reason": "",
+      "shot": "05-lantern-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 6,
+      "id": "kite",
+      "name": "放風箏過海",
+      "status": "PASS",
+      "reason": "",
+      "shot": "06-kite-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 7,
+      "id": "tilt",
+      "name": "斜板滾波",
+      "status": "PASS",
+      "reason": "",
+      "shot": "07-tilt-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 8,
+      "id": "ferry",
+      "name": "渡海小輪",
+      "status": "PASS",
+      "reason": "",
+      "shot": "08-ferry-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 9,
+      "id": "sashimi",
+      "name": "切刺身",
+      "status": "PASS",
+      "reason": "",
+      "shot": "09-sashimi-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 10,
+      "id": "memory-pics",
+      "name": "砌回憶",
+      "status": "PASS",
+      "reason": "",
+      "shot": "10-memory-pics-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 11,
+      "id": "goldfish",
+      "name": "會員搶答",
+      "status": "PASS",
+      "reason": "",
+      "shot": "11-goldfish-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 12,
+      "id": "cage-chase",
+      "name": "追籠車",
+      "status": "PASS",
+      "reason": "",
+      "shot": "12-cage-chase-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 13,
+      "id": "memory",
+      "name": "記住每個籠",
+      "status": "PASS",
+      "reason": "",
+      "shot": "13-memory-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 14,
+      "id": "stealth",
+      "name": "避燈潛入",
+      "status": "PASS",
+      "reason": "",
+      "shot": "14-stealth-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 15,
+      "id": "recipe",
+      "name": "配方配對",
+      "status": "PASS",
+      "reason": "",
+      "shot": "15-recipe-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 16,
+      "id": "coffee-tray",
+      "name": "電視搶答",
+      "status": "PASS",
+      "reason": "",
+      "shot": "16-coffee-tray-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 17,
+      "id": "claw",
+      "name": "舊機夾公仔",
+      "status": "PASS",
+      "reason": "",
+      "shot": "17-claw-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 18,
+      "id": "photo",
+      "name": "合照",
+      "status": "PASS",
+      "reason": "",
+      "shot": "18-photo-2p"
+    },
+    {
+      "kind": "slot",
+      "mode": "2p",
+      "slot": 19,
+      "id": "shake",
+      "name": "搖蜜糖",
+      "status": "PASS",
+      "reason": "",
+      "shot": "19-shake-2p"
+    }
+  ],
+  "pass1": 20,
+  "pass2": 20
+}

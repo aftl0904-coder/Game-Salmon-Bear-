@@ -7,6 +7,12 @@ import { TouchInput } from './touchInput'
 import type { Mini } from './minigames'
 import { gradeResult, showSegmentBanner, type MiniGrade } from './minigameFramework'
 import quizRaw from '../../data/quiz-mall.json'
+import {
+  QUIZ_ART,
+  addMgBg,
+  addMgSheetSprite,
+  setSheetFrame,
+} from './minigameArt'
 
 type Q = {
   id: string
@@ -280,24 +286,50 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   const purse = { boy: 0, girl: 0 }
 
   const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 280)
-  root.add(scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0a1218, 0.88).setOrigin(0).setInteractive())
+  root.add(scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0a1218, 0.32).setOrigin(0).setInteractive())
+
+  // art-wire-4: stage + host + judges + desks (A–D／搶 stay clear).
+  const quizBg = addMgBg(scene, QUIZ_ART.bg.key, QUIZ_ART.bg.url, 0)
+  root.add(quizBg)
+  const hostSpr = addMgSheetSprite(
+    scene,
+    QUIZ_ART.host.key,
+    QUIZ_ART.host.url,
+    QUIZ_ART.host.fw,
+    QUIZ_ART.host.fh,
+    GAME_W / 2,
+    118,
+    72,
+    0,
+  )
+  const judgeSprs = [
+    addMgSheetSprite(scene, QUIZ_ART.judgeH.key, QUIZ_ART.judgeH.url, 256, 320, 120, 112, 56, 0),
+    addMgSheetSprite(scene, QUIZ_ART.judgeG.key, QUIZ_ART.judgeG.url, 256, 320, GAME_W / 2, 100, 56, 0),
+    addMgSheetSprite(scene, QUIZ_ART.judgeD.key, QUIZ_ART.judgeD.url, 256, 320, GAME_W - 120, 112, 56, 0),
+  ]
+  const deskL = addMgSheetSprite(
+    scene,
+    QUIZ_ART.deskL.key,
+    QUIZ_ART.deskL.url,
+    256,
+    256,
+    twoP ? GAME_W - 100 : GAME_W - 110,
+    GAME_H - 4,
+    88,
+    0,
+  )
+  const deskK = twoP
+    ? addMgSheetSprite(scene, QUIZ_ART.deskK.key, QUIZ_ART.deskK.url, 256, 256, 100, GAME_H - 4, 88, 0)
+    : null
+  root.add([hostSpr, ...judgeSprs, deskL])
+  if (deskK) root.add(deskK)
 
   const panel = scene.add.graphics()
-  if (opts?.tvSkin) {
-    // Simple TV bezel (Manus art later).
-    panel.fillStyle(0x2a2a30, 1).fillRoundedRect(18, 18, GAME_W - 36, GAME_H - 36, 12)
-    panel.fillStyle(0x1a1a20, 1).fillRoundedRect(26, 26, GAME_W - 52, GAME_H - 64, 8)
-    panel.fillStyle(0xc8902a, 1).fillRoundedRect(34, 34, GAME_W - 68, GAME_H - 88, 6)
-    panel.fillStyle(0x142028, 1).fillRoundedRect(38, 38, GAME_W - 76, GAME_H - 96, 5)
-    panel.fillStyle(0x505058, 1).fillRoundedRect(GAME_W / 2 - 28, GAME_H - 28, 56, 8, 3)
-  } else {
-    panel.fillStyle(0xc8902a, 1).fillRoundedRect(28, 28, GAME_W - 56, GAME_H - 56, 10)
-    panel.fillStyle(0x142028, 1).fillRoundedRect(32, 32, GAME_W - 64, GAME_H - 64, 8)
-  }
+  panel.fillStyle(0x0a1218, 0.45).fillRoundedRect(48, 72, GAME_W - 96, 92, 8)
   root.add(panel)
 
   const title = scene.add
-    .text(GAME_W / 2, 48, opts?.title ?? '會員中心・金魚眼搶答', {
+    .text(GAME_W / 2, 36, opts?.title ?? '會員中心・金魚眼搶答', {
       fontFamily: FONT_TITLE,
       fontSize: '18px',
       color: '#ffd76a',
@@ -306,38 +338,38 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     })
     .setOrigin(0.5)
   const progress = scene.add
-    .text(GAME_W / 2, 68, '', { fontFamily: FONT_UI, fontSize: '16px', color: '#9ec8e0' })
+    .text(GAME_W / 2, 56, '', { fontFamily: FONT_UI, fontSize: '15px', color: '#9ec8e0' })
     .setOrigin(0.5)
   const prompt = scene.add
-    .text(GAME_W / 2, 86, '', {
+    .text(GAME_W / 2, 78, '', {
       fontFamily: FONT_UI,
-      fontSize: '20px',
+      fontSize: '18px',
       color: '#fff6e0',
       align: 'center',
-      wordWrap: { width: 560 },
+      wordWrap: { width: 520 },
     })
     .setOrigin(0.5, 0)
   const status = scene.add
-    .text(GAME_W / 2, 168, '', { fontFamily: FONT_UI, fontSize: '16px', color: '#8ad0ff' })
+    .text(GAME_W / 2, 148, '', { fontFamily: FONT_UI, fontSize: '15px', color: '#8ad0ff' })
     .setOrigin(0.5)
   const coinHud = scene.add
-    .text(72, 48, twoP ? '倫0 琪0' : '幣 0', { fontFamily: FONT_UI, fontSize: '16px', color: '#ffe08a' })
+    .text(56, 36, twoP ? '倫0 琪0' : '幣 0', { fontFamily: FONT_UI, fontSize: '15px', color: '#ffe08a' })
     .setOrigin(0, 0.5)
 
   root.add([title, progress, prompt, status, coinHud])
 
-  // Leave side gutters for red buzz buttons (unchanged positions).
-  const choiceY0 = 196
-  const choiceGap = 38
-  const choiceH = 32
-  const choiceW = GAME_W - 200
+  // controls-audit: A–D rows ≥44 tall; gap so rows do not overlap.
+  const choiceY0 = 148
+  const choiceGap = 48
+  const choiceH = 44
+  const choiceW = GAME_W - 220
   const choiceBtns: Phaser.GameObjects.Container[] = []
   const choiceLabels: Phaser.GameObjects.Text[] = []
   for (let i = 0; i < 4; i++) {
     const y = choiceY0 + i * choiceGap
-    const bg = scene.add.rectangle(GAME_W / 2, y, choiceW, choiceH, 0x243848, 1).setStrokeStyle(2, 0x6a90a8)
+    const bg = scene.add.rectangle(GAME_W / 2, y, choiceW, choiceH, 0x243848, 0.92).setStrokeStyle(2, 0x6a90a8)
     const tx = scene.add
-      .text(GAME_W / 2, y, '', { fontFamily: FONT_UI, fontSize: '18px', color: '#f0f6ff' })
+      .text(GAME_W / 2, y, '', { fontFamily: FONT_UI, fontSize: '16px', color: '#f0f6ff' })
       .setOrigin(0.5)
     const c = scene.add.container(0, 0, [bg, tx])
     bg.setInteractive({ useHandCursor: true })
@@ -347,13 +379,21 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     c.setVisible(false)
   }
 
-  const p1Buzz = makeBuzz(scene, GAME_W - 70, GAME_H / 2 + 10, twoP ? 'P1' : '搶')
+  const p1Buzz = makeBuzz(scene, GAME_W - 64, 210, twoP ? 'P1' : '搶')
   root.add([p1Buzz.halo, p1Buzz.btn, p1Buzz.tx])
   let p2Buzz: ReturnType<typeof makeBuzz> | null = null
   if (twoP) {
-    p2Buzz = makeBuzz(scene, 70, GAME_H / 2 + 10, 'P2')
+    p2Buzz = makeBuzz(scene, 64, 210, 'P2')
     root.add([p2Buzz.halo, p2Buzz.btn, p2Buzz.tx])
   }
+
+  const paintQuizArt = (hostFrame: number, judgeUp: boolean, litWho: 'boy' | 'girl' | 'none') => {
+    setSheetFrame(hostSpr, hostFrame)
+    for (const j of judgeSprs) setSheetFrame(j, judgeUp ? 1 : 0)
+    setSheetFrame(deskL, litWho === 'boy' || (!twoP && litWho !== 'none') ? 1 : 0)
+    if (deskK) setSheetFrame(deskK, litWho === 'girl' ? 1 : 0)
+  }
+  paintQuizArt(0, false, 'none')
 
   const skipTxt = scene.add
     .text(GAME_W / 2, GAME_H - 22, '搶答：紅掣／攻擊｜揀答案：↑↓＋攻擊，或直接撳', {
@@ -568,6 +608,7 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     progress.setText(`第 ${qi + 1}／${round.length}　${segLabel}`)
     prompt.setText(q.prompt)
     status.setText(twoP ? '左右紅掣搶答！' : '撳右邊紅掣搶答！')
+    paintQuizArt(1, false, 'none')
     paintChoices(q)
     buzzOpen = qi === 0 ? QUIZ_TIMING.buzzQ1 : QUIZ_TIMING.buzzOther
     const base = qi === 0 ? QUIZ_TIMING.rivalQ1 : q.difficulty === 'hard' ? QUIZ_TIMING.rivalHard : QUIZ_TIMING.rivalNormal
@@ -595,6 +636,7 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     }
     setChoicesVisible(who !== 'rival')
     status.setText(who === 'rival' ? '對手搶到…' : who === 'girl' ? '琪寶寶快答！↑↓＋攻擊' : '倫寶快答！↑↓＋攻擊')
+    paintQuizArt(1, false, who === 'girl' ? 'girl' : who === 'boy' ? 'boy' : 'none')
     if (who === 'rival') {
       const chance = hard ? 0.35 : 0.55
       pendingRivalOk = rng() < chance
@@ -634,6 +676,7 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     if (ok) {
       correct++
       status.setText(`啱！+${d} 幣`)
+      paintQuizArt(2, true, who === 'girl' ? 'girl' : 'boy')
       SFX.coin()
       qi++
       scheduleNext(750)
@@ -642,6 +685,7 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
 
     wrong++
     status.setText(`錯…${d} 幣`)
+    paintQuizArt(3, false, who === 'girl' ? 'girl' : 'boy')
     SFX.hurt()
 
     if (twoP && !onlyWho) {

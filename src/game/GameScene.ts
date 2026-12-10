@@ -68,7 +68,7 @@ import {
   type RoundResult,
 } from './minigames'
 import { lanternPickGame, recipeMatchGame, sashimiCutGame } from './stallMinigamesV2'
-import { mountMinigamePads, padLayoutFor } from './minigamePads'
+import { mountMinigamePads, padLayoutFor, releaseMinigamePads } from './minigamePads'
 import { goldfishQuiz, type GoldfishResult } from './membershipQuiz'
 import { applyGoldHeal, gradeResult, showGradeResult, type GradedResult, type MiniKind } from './minigameFramework'
 import { floorButtonRoom } from './floorButtonRoom'
@@ -6509,7 +6509,7 @@ export class GameScene extends Phaser.Scene {
               ? [
                   {
                     title: `${st.keeper}：舉旗大賽`,
-                    lines: ['聽指令舉紅旗／藍旗，', '←／A＝紅　→／D＝藍（觸控左右半）。'],
+                    lines: ['聽指令舉紅旗／藍旗，', '紅 W／S・藍 I／K（手機紅▲▼／藍▲▼）。'],
                     tip: '「唔好舉」＝陷阱，乜都唔好撳；已經啱就唔好郁。',
                   },
                   {
@@ -6610,9 +6610,10 @@ export class GameScene extends Phaser.Scene {
       after(0, 0)
       return
     }
-    // fix-play-2：攤檔小遊戲畫面掣（左右／上下／確定）
-    mountMinigamePads(this, padLayoutFor(`stall-${st.game}`))
+    // fix-play-2 / pads-hide：小遊戲專用掣；隱藏關卡 ←→蹲／攻跳換絕，完結再顯示。
+    const pads = mountMinigamePads(this, padLayoutFor(`stall-${st.game}`))
     const wrap = async (r: RoundResult | GoldfishResult, coins: number, pts: number, split?: { boy: number; girl: number }) => {
+      releaseMinigamePads(pads)
       if (medal) await this.stallGradeBanner(this.toGraded(r as RoundResult, medal.kind, medal.id))
       after(coins, pts, split)
     }
@@ -6888,10 +6889,11 @@ export class GameScene extends Phaser.Scene {
       after(0, 0)
       return
     }
-    mountMinigamePads(this, padLayoutFor('stall-memory'))
+    const pads = mountMinigamePads(this, padLayoutFor('stall-memory'))
     const mini = memoryGame(this)
     this.storyIntro = activeGate = mini
     void mini.done.then(async (r) => {
+      releaseMinigamePads(pads)
       if (medal) await this.stallGradeBanner(this.toGraded(r, medal.kind, medal.id))
       after(r.good * 2, r.good * 120)
     })

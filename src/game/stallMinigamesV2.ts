@@ -15,6 +15,12 @@ import { floatText } from './fx'
 import { buzz, HAPTIC, isTouchDevice } from './phone'
 import { gradeResult, showSegmentBanner, TIMING_WINDOWS_MS, type MiniKind } from './minigameFramework'
 import type { Mini, RoundResult } from './minigames'
+import {
+  SASHIMI_ART,
+  addMgImageFit,
+  addMgSheetSprite,
+  setSheetFrame,
+} from './minigameArt'
 
 function frame(scene: Phaser.Scene, title: string, dim = 0.72) {
   const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 260)
@@ -270,9 +276,6 @@ const SASHIMI_GAP = [600, 480, 380] as const
 
 /** Beat-cut sashimi: press in the timing window on each mark. */
 export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
-  ensureMgTex(scene, 'mg-knife', '/art/minigames/knife.png')
-  ensureMgTex(scene, 'mg-salmon-l', '/art/minigames/salmon-half-left.png')
-  ensureMgTex(scene, 'mg-salmon-r', '/art/minigames/salmon-half-right.png')
   const ui = frame(scene, '切刺身')
   const touch = isTouchDevice()
   ui.hint.setText(touch ? '標記到中線就撳畫面落刀' : '標記到中線就撳攻擊鍵落刀')
@@ -280,7 +283,33 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
   const cy = GAME_H / 2 + 16
   const g = scene.add.graphics()
   const label = scene.add.text(cx, 104, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  ui.root.add([g, label])
+  const board = addMgImageFit(scene, SASHIMI_ART.board.key, SASHIMI_ART.board.url, cx, cy + 28, 70, 0.5)
+  const swim = addMgSheetSprite(
+    scene,
+    SASHIMI_ART.swim.key,
+    SASHIMI_ART.swim.url,
+    SASHIMI_ART.swim.fw,
+    SASHIMI_ART.swim.fh,
+    cx,
+    cy + 10,
+    48,
+    0,
+  ).setOrigin(0.5, 0.5)
+  const halves = addMgImageFit(scene, SASHIMI_ART.halves.key, SASHIMI_ART.halves.url, cx, cy + 8, 64, 0.5).setVisible(false)
+  const sliceSpr = addMgImageFit(scene, SASHIMI_ART.slice.key, SASHIMI_ART.slice.url, cx - 90, cy - 40, 36, 0.5).setVisible(false)
+  const knife = addMgImageFit(scene, SASHIMI_ART.knife.key, SASHIMI_ART.knife.url, cx + 110, cy - 20, 40, 0.5)
+  const chef = addMgSheetSprite(
+    scene,
+    SASHIMI_ART.chef.key,
+    SASHIMI_ART.chef.url,
+    SASHIMI_ART.chef.fw,
+    SASHIMI_ART.chef.fh,
+    70,
+    GAME_H - 6,
+    110,
+    0,
+  )
+  ui.root.add([g, board, swim, halves, sliceSpr, knife, chef, label])
 
   let seg = 1
   let slice = 0
@@ -292,34 +321,39 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
   const res: RoundResult = { good: 0, total }
   let resolve!: (r: RoundResult) => void
   const done = new Promise<RoundResult>((r) => (resolve = r))
+  let swimFrame = 0
 
   const draw = (markerX?: number, flash?: 'ok' | 'miss') => {
     g.clear()
-    // Board
-    g.fillStyle(0x2a1a10, 1).fillRoundedRect(cx - 160, cy - 36, 320, 72, 8)
-    g.fillStyle(0x5a4030, 1).fillRoundedRect(cx - 150, cy - 28, 300, 56, 6)
-    // Fish body
-    g.fillStyle(0xf07888, 1).fillEllipse(cx, cy, 220, 36)
-    g.fillStyle(0xffa0a8, 0.8).fillEllipse(cx - 20, cy - 4, 160, 20)
-    // Cut marks already done
+    const hasArt = scene.textures.exists(SASHIMI_ART.board.key)
+    board.setVisible(hasArt)
+    swim.setVisible(hasArt && slice === 0)
+    halves.setVisible(hasArt && slice > 0)
+    sliceSpr.setVisible(hasArt && !!flash && flash === 'ok')
+    knife.setVisible(hasArt)
+    chef.setVisible(scene.textures.exists(SASHIMI_ART.chef.key))
+    setSheetFrame(swim, swimFrame)
+    setSheetFrame(chef, flash === 'ok' ? 1 : 0)
+    if (!hasArt) {
+      g.fillStyle(0x2a1a10, 1).fillRoundedRect(cx - 160, cy - 36, 320, 72, 8)
+      g.fillStyle(0x5a4030, 1).fillRoundedRect(cx - 150, cy - 28, 300, 56, 6)
+      g.fillStyle(0xf07888, 1).fillEllipse(cx, cy, 220, 36)
+      g.fillStyle(0xffa0a8, 0.8).fillEllipse(cx - 20, cy - 4, 160, 20)
+      g.fillStyle(0xc8c8d0, 1).fillRect(cx + 120, cy - 50, 8, 40)
+      g.fillStyle(0xe8e8f0, 1).fillTriangle(cx + 124, cy - 10, cx + 110, cy + 18, cx + 138, cy + 18)
+    }
     const n = SASHIMI_SLICES[seg - 1]!
     for (let i = 0; i < slice; i++) {
       const x = cx - 100 + (i / Math.max(1, n - 1)) * 200
       g.lineStyle(2, 0xfff0d0, 0.9).lineBetween(x, cy - 22, x, cy + 22)
     }
-    // Center line
     g.lineStyle(2, 0x8ad0ff, 0.7).lineBetween(cx, cy - 40, cx, cy + 40)
     if (markerX != null) {
       g.fillStyle(flash === 'ok' ? 0x50e070 : flash === 'miss' ? 0xe05050 : 0xffe08a, 1)
       g.fillTriangle(markerX, cy - 48, markerX - 8, cy - 34, markerX + 8, cy - 34)
       g.lineStyle(3, 0xfff0c0, 1).lineBetween(markerX, cy - 30, markerX, cy + 30)
+      if (hasArt) knife.setPosition(markerX + 24, cy - 10)
     }
-    // Knife hint
-    if (scene.textures.exists('mg-knife')) {
-      /* optional sprite skipped — graphics knife */
-    }
-    g.fillStyle(0xc8c8d0, 1).fillRect(cx + 120, cy - 50, 8, 40)
-    g.fillStyle(0xe8e8f0, 1).fillTriangle(cx + 124, cy - 10, cx + 110, cy + 18, cx + 138, cy + 18)
     label.setText(`第 ${seg} 段　${slice}／${n} 片`)
     ui.bar.width = 216 * ((seg - 1) / 3 + slice / n / 3)
   }
@@ -387,6 +421,7 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
     const left = nextAt - scene.time.now
     const t = 1 - Phaser.Math.Clamp(left / gap, 0, 1)
     const markerX = cx - 110 + t * 110
+    swimFrame = Math.floor(scene.time.now / 280) % 2
     draw(markerX)
     if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump')) cut()
     // Miss if too late

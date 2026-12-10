@@ -13,11 +13,39 @@ type PadSpec = { btn: TouchBtn; x: number; y: number; label: string; w?: number;
  * Left: ← → + 蹲；Right: 跳 / 攻 / 絕.
  * Pads sit in bottom corners so they don't cover mid-screen hero.
  */
+
+/**
+ * Hide / show UIScene combat pads (←→蹲／攻跳換絕) while a minigame owns the screen.
+ * pads-hide: minigames mount their own pads; restore when they finish.
+ */
+export function setPhoneCombatPadsVisible(fromScene: Phaser.Scene, visible: boolean) {
+  const ui = fromScene.scene.get('UIScene') as Phaser.Scene | undefined
+  if (!ui?.sys?.settings || ui.sys.settings.status === Phaser.Scenes.SHUTDOWN) return
+  let root =
+    (ui.children.getByName('touch-controls') as Phaser.GameObjects.Container | null) ?? null
+  if (!root) {
+    root =
+      (ui.children.list.find((c) => c.name === 'touch-controls') as
+        | Phaser.GameObjects.Container
+        | undefined) ?? null
+  }
+  if (!root) return
+  root.setVisible(visible)
+  root.setActive(visible)
+  if (!visible) {
+    root.setAlpha(0)
+    TouchInput.clearAll()
+  } else {
+    root.setAlpha(ALPHA)
+  }
+}
+
 export function mountTouchControls(scene: Phaser.Scene): Phaser.GameObjects.Container | null {
   if (!isPhonePlay()) return null
 
   // Above transit/minigame frames (UI+260) so phone pads stay tappable (fix-play-1).
   const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 400)
+  root.setName('touch-controls')
   root.setAlpha(ALPHA)
 
   const mkBtn = (spec: PadSpec) => {
@@ -54,26 +82,26 @@ export function mountTouchControls(scene: Phaser.Scene): Phaser.GameObjects.Cont
     bg.on('pointerupoutside', () => setDown(false))
   }
 
-  // Bottom-left cluster — clear of centre playfield
+  // Bottom-left cluster — clear of centre playfield (≥44×44, no overlap)
   const lx = 56
-  const ly = GAME_H - 40
-  mkBtn({ btn: 'left', x: lx - 46, y: ly, label: '←', w: 52, h: 48 })
-  mkBtn({ btn: 'right', x: lx + 46, y: ly, label: '→', w: 52, h: 48 })
-  mkBtn({ btn: 'crouch', x: lx, y: ly - 50, label: '蹲', w: 54, h: 44 })
+  const ly = GAME_H - 42
+  mkBtn({ btn: 'left', x: lx - 50, y: ly, label: '←', w: 52, h: 48 })
+  mkBtn({ btn: 'right', x: lx + 50, y: ly, label: '→', w: 52, h: 48 })
+  mkBtn({ btn: 'crouch', x: lx, y: ly - 54, label: '蹲', w: 54, h: 48 })
 
   // Bottom-right actions
   const rx = GAME_W - 58
-  const ry = GAME_H - 44
+  const ry = GAME_H - 46
   mkBtn({ btn: 'jump', x: rx, y: ry, label: '跳', w: 56, h: 56 })
-  mkBtn({ btn: 'attack', x: rx - 58, y: ry - 6, label: '攻', w: 52, h: 52 })
-  mkBtn({ btn: 'special', x: rx, y: ry - 62, label: '絕', w: 50, h: 46 })
+  mkBtn({ btn: 'attack', x: rx - 60, y: ry - 6, label: '攻', w: 52, h: 52 })
+  mkBtn({ btn: 'special', x: rx, y: ry - 64, label: '絕', w: 50, h: 48 })
   // Weapon-switch (倫寶 連射/重擊, 琪寶寶 快劍/重劍) — 4th corner of the face-button
   // fan, between 攻 and 絕 so the cluster keeps the same "4 action keys" shape as the
   // keyboard/gamepad bindings (H / pad index 6, L2 on a standard layout — NOT R1, see
   // gamepadBridge.ts).
-  mkBtn({ btn: 'weaponSwitch', x: rx - 58, y: ry - 62, label: '換', w: 50, h: 46 })
-  // Start: pause in play, insert coin on the continue screen, skip in menus.
-  mkBtn({ btn: 'start', x: GAME_W - 34, y: 54, label: 'Ⅱ', w: 48, h: 36 })
+  mkBtn({ btn: 'weaponSwitch', x: rx - 60, y: ry - 64, label: '換', w: 50, h: 48 })
+  // Start: pause in play, insert coin on the continue screen, skip in menus (≥44×44).
+  mkBtn({ btn: 'start', x: GAME_W - 36, y: 56, label: 'Ⅱ', w: 48, h: 48 })
 
   scene.events.once('shutdown', () => {
     TouchInput.clearAll()
