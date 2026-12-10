@@ -288,24 +288,39 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 280)
   root.add(scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0a1218, 0.32).setOrigin(0).setInteractive())
 
-  // art-wire-4: stage + host + judges + desks (A–D／搶 stay clear).
+  // art-wire-4 + mini-polish-1: host large beside question; judges bottom + score cards.
   const quizBg = addMgBg(scene, QUIZ_ART.bg.key, QUIZ_ART.bg.url, 0)
   root.add(quizBg)
+
+  // Question panel left; host stands to its right (not under the box).
+  const panelX = 40
+  const panelY = 64
+  const panelW = 380
+  const panelH = 100
+  const panel = scene.add.graphics()
+  panel.fillStyle(0x0a1218, 0.55).fillRoundedRect(panelX, panelY, panelW, panelH, 8)
+  panel.lineStyle(2, 0x6a90a8, 0.55).strokeRoundedRect(panelX, panelY, panelW, panelH, 8)
+  root.add(panel)
+
   const hostSpr = addMgSheetSprite(
     scene,
     QUIZ_ART.host.key,
     QUIZ_ART.host.url,
     QUIZ_ART.host.fw,
     QUIZ_ART.host.fh,
-    GAME_W / 2,
+    panelX + panelW + 78,
+    panelY + panelH + 8,
     118,
-    72,
     0,
   )
+  // Judges along the bottom strip (visible under choices).
+  const judgeY = GAME_H - 6
+  const judgeH = 56
+  const judgeXs = [120, GAME_W / 2, GAME_W - 120] as const
   const judgeSprs = [
-    addMgSheetSprite(scene, QUIZ_ART.judgeH.key, QUIZ_ART.judgeH.url, 256, 320, 120, 112, 56, 0),
-    addMgSheetSprite(scene, QUIZ_ART.judgeG.key, QUIZ_ART.judgeG.url, 256, 320, GAME_W / 2, 100, 56, 0),
-    addMgSheetSprite(scene, QUIZ_ART.judgeD.key, QUIZ_ART.judgeD.url, 256, 320, GAME_W - 120, 112, 56, 0),
+    addMgSheetSprite(scene, QUIZ_ART.judgeH.key, QUIZ_ART.judgeH.url, 256, 320, judgeXs[0], judgeY, judgeH, 0),
+    addMgSheetSprite(scene, QUIZ_ART.judgeG.key, QUIZ_ART.judgeG.url, 256, 320, judgeXs[1], judgeY, judgeH, 0),
+    addMgSheetSprite(scene, QUIZ_ART.judgeD.key, QUIZ_ART.judgeD.url, 256, 320, judgeXs[2], judgeY, judgeH, 0),
   ]
   const deskL = addMgSheetSprite(
     scene,
@@ -313,23 +328,32 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     QUIZ_ART.deskL.url,
     256,
     256,
-    twoP ? GAME_W - 100 : GAME_W - 110,
-    GAME_H - 4,
-    88,
+    twoP ? GAME_W - 56 : GAME_W - 64,
+    GAME_H - 2,
+    52,
     0,
   )
   const deskK = twoP
-    ? addMgSheetSprite(scene, QUIZ_ART.deskK.key, QUIZ_ART.deskK.url, 256, 256, 100, GAME_H - 4, 88, 0)
+    ? addMgSheetSprite(scene, QUIZ_ART.deskK.key, QUIZ_ART.deskK.url, 256, 256, 56, GAME_H - 2, 52, 0)
     : null
   root.add([hostSpr, ...judgeSprs, deskL])
   if (deskK) root.add(deskK)
 
-  const panel = scene.add.graphics()
-  panel.fillStyle(0x0a1218, 0.45).fillRoundedRect(48, 72, GAME_W - 96, 92, 8)
-  root.add(panel)
+  // Score placards (hidden until resolve) — raised with judges on 啱／錯.
+  const scoreCards = judgeXs.map((x) => {
+    const card = scene.add.container(x, judgeY - judgeH - 4)
+    const bg = scene.add.rectangle(0, 0, 44, 28, 0xfff4d0, 1).setStrokeStyle(2, 0xc8902a)
+    const tx = scene.add
+      .text(0, 0, '', { fontFamily: FONT_UI, fontSize: '14px', color: '#1a1208' })
+      .setOrigin(0.5)
+    card.add([bg, tx])
+    card.setVisible(false)
+    root.add(card)
+    return { card, bg, tx }
+  })
 
   const title = scene.add
-    .text(GAME_W / 2, 36, opts?.title ?? '會員中心・金魚眼搶答', {
+    .text(GAME_W / 2, 28, opts?.title ?? '會員中心・金魚眼搶答', {
       fontFamily: FONT_TITLE,
       fontSize: '18px',
       color: '#ffd76a',
@@ -338,53 +362,82 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     })
     .setOrigin(0.5)
   const progress = scene.add
-    .text(GAME_W / 2, 56, '', { fontFamily: FONT_UI, fontSize: '15px', color: '#9ec8e0' })
+    .text(GAME_W / 2, 48, '', { fontFamily: FONT_UI, fontSize: '14px', color: '#9ec8e0' })
     .setOrigin(0.5)
   const prompt = scene.add
-    .text(GAME_W / 2, 78, '', {
+    .text(panelX + panelW / 2, panelY + 12, '', {
       fontFamily: FONT_UI,
-      fontSize: '18px',
+      fontSize: '16px',
       color: '#fff6e0',
       align: 'center',
-      wordWrap: { width: 520 },
+      wordWrap: { width: panelW - 28 },
     })
     .setOrigin(0.5, 0)
   const status = scene.add
-    .text(GAME_W / 2, 148, '', { fontFamily: FONT_UI, fontSize: '15px', color: '#8ad0ff' })
+    .text(panelX + panelW / 2, panelY + panelH - 14, '', {
+      fontFamily: FONT_UI,
+      fontSize: '14px',
+      color: '#8ad0ff',
+    })
     .setOrigin(0.5)
   const coinHud = scene.add
-    .text(56, 36, twoP ? '倫0 琪0' : '幣 0', { fontFamily: FONT_UI, fontSize: '15px', color: '#ffe08a' })
+    .text(56, 28, twoP ? '倫0 琪0' : '幣 0', { fontFamily: FONT_UI, fontSize: '15px', color: '#ffe08a' })
     .setOrigin(0, 0.5)
 
   root.add([title, progress, prompt, status, coinHud])
 
-  // controls-audit: A–D rows ≥44 tall; gap so rows do not overlap.
-  const choiceY0 = 148
-  const choiceGap = 48
-  const choiceH = 44
-  const choiceW = GAME_W - 220
+  // A–D above the judge strip (hit box ≥44 tall for touch; visual row compact).
+  const choiceY0 = 168
+  const choiceGap = 32
+  const choiceH = 36
+  const choiceHit = 44
+  const choiceW = GAME_W - 140
   const choiceBtns: Phaser.GameObjects.Container[] = []
   const choiceLabels: Phaser.GameObjects.Text[] = []
   for (let i = 0; i < 4; i++) {
     const y = choiceY0 + i * choiceGap
     const bg = scene.add.rectangle(GAME_W / 2, y, choiceW, choiceH, 0x243848, 0.92).setStrokeStyle(2, 0x6a90a8)
+    const hit = scene.add.rectangle(GAME_W / 2, y, choiceW, choiceHit, 0x000000, 0.001)
     const tx = scene.add
-      .text(GAME_W / 2, y, '', { fontFamily: FONT_UI, fontSize: '16px', color: '#f0f6ff' })
+      .text(GAME_W / 2, y, '', { fontFamily: FONT_UI, fontSize: '15px', color: '#f0f6ff' })
       .setOrigin(0.5)
-    const c = scene.add.container(0, 0, [bg, tx])
-    bg.setInteractive({ useHandCursor: true })
+    const c = scene.add.container(0, 0, [bg, hit, tx])
+    hit.setInteractive({ useHandCursor: true })
     choiceBtns.push(c)
     choiceLabels.push(tx)
     root.add(c)
     c.setVisible(false)
   }
 
-  const p1Buzz = makeBuzz(scene, GAME_W - 64, 210, twoP ? 'P1' : '搶')
+  const p1Buzz = makeBuzz(scene, GAME_W - 52, 168, twoP ? 'P1' : '搶')
   root.add([p1Buzz.halo, p1Buzz.btn, p1Buzz.tx])
   let p2Buzz: ReturnType<typeof makeBuzz> | null = null
   if (twoP) {
-    p2Buzz = makeBuzz(scene, 64, 210, 'P2')
+    p2Buzz = makeBuzz(scene, 52, 168, 'P2')
     root.add([p2Buzz.halo, p2Buzz.btn, p2Buzz.tx])
+  }
+
+  const hideScoreCards = () => {
+    for (const sc of scoreCards) sc.card.setVisible(false)
+  }
+
+  const showScoreCards = (ok: boolean, delta: number) => {
+    const label = ok ? `+${delta}` : `${delta}`
+    const fill = ok ? 0xe8ffe0 : 0xffe0d8
+    const ink = ok ? '#1a5020' : '#801820'
+    for (const sc of scoreCards) {
+      sc.bg.setFillStyle(fill, 1)
+      sc.tx.setColor(ink).setText(label)
+      sc.card.setVisible(true)
+      sc.card.setY(judgeY - judgeH - 2)
+      sc.card.setAlpha(1)
+      scene.tweens.add({
+        targets: sc.card,
+        y: judgeY - judgeH - 18,
+        duration: 280,
+        ease: 'Back.easeOut',
+      })
+    }
   }
 
   const paintQuizArt = (hostFrame: number, judgeUp: boolean, litWho: 'boy' | 'girl' | 'none') => {
@@ -394,11 +447,12 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     if (deskK) setSheetFrame(deskK, litWho === 'girl' ? 1 : 0)
   }
   paintQuizArt(0, false, 'none')
+  hideScoreCards()
 
   const skipTxt = scene.add
-    .text(GAME_W / 2, GAME_H - 22, '搶答：紅掣／攻擊｜揀答案：↑↓＋攻擊，或直接撳', {
+    .text(GAME_W / 2, GAME_H - 10, '搶答：紅掣／攻擊｜揀答案：↑↓＋攻擊，或直接撳', {
       fontFamily: FONT_UI,
-      fontSize: '14px',
+      fontSize: '12px',
       color: '#8a9aaa',
     })
     .setOrigin(0.5)
@@ -602,6 +656,7 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     lockedChoices = false
     cursor = 0
     clearHardFlash()
+    hideScoreCards()
     setChoicesVisible(false)
     resetBuzzLooks()
     const segLabel = qi < 3 ? '普通題' : qi < 6 ? '難題' : '地產題'
@@ -677,6 +732,7 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
       correct++
       status.setText(`啱！+${d} 幣`)
       paintQuizArt(2, true, who === 'girl' ? 'girl' : 'boy')
+      showScoreCards(true, d)
       SFX.coin()
       qi++
       scheduleNext(750)
@@ -685,7 +741,9 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
 
     wrong++
     status.setText(`錯…${d} 幣`)
-    paintQuizArt(3, false, who === 'girl' ? 'girl' : 'boy')
+    // mini-polish-1: judges still raise cards on wrong (show negative).
+    paintQuizArt(3, true, who === 'girl' ? 'girl' : 'boy')
+    showScoreCards(false, d)
     SFX.hurt()
 
     if (twoP && !onlyWho) {
@@ -739,8 +797,8 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
 
   for (let i = 0; i < 4; i++) {
     const idx = i
-    const bg = choiceBtns[i]!.list[0] as Phaser.GameObjects.Rectangle
-    bg.on('pointerdown', () => {
+    const hit = choiceBtns[i]!.list[1] as Phaser.GameObjects.Rectangle
+    hit.on('pointerdown', () => {
       pickChoice(idx, { force: true })
     })
   }
