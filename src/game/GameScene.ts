@@ -4324,8 +4324,9 @@ export class GameScene extends Phaser.Scene {
       // C5 escalator visual is built when Stage6World constructs (see buildEscalatorVisual).
       // art-wire-6 APPEND #1/#4: only Stage6World escalator art — no second prop, no plant on ramp.
       // APPEND #4 (e): stagger labels — 扶手電梯 near feet; 上層 tip only after crest (see tickStage6).
+      // Tip above ramp feet so enemies / coins won't cover the label.
       this.add
-        .text((ESCALATOR.x0 + ESCALATOR.x1) / 2, f - 28, '扶手電梯', {
+        .text((ESCALATOR.x0 + ESCALATOR.x1) / 2, f - 56, '扶手電梯', {
           fontFamily: FONT_UI,
           fontSize: '12px',
           color: '#1a2430',
@@ -4357,12 +4358,27 @@ export class GameScene extends Phaser.Scene {
       placeArtOrProp('wayfind', 'c2-prop-sign', 1200, f, 48, DEPTH.PROP + 1)
       placeArtOrProp('rail', 'c2-prop-barrier', 1550, f, 28, DEPTH.PROP + 1, 1, { w: 64, h: 36 })
       placeArtOrProp('plant', 'c2-prop-plant', 880, f, 36, DEPTH.PROP + 1, 1, { w: 32, h: 48 })
-      // Floor-button room door (optional side content) — near B corridor mid.
-      aw.fillStyle(0x4a5568, 1).fillRect(1410, f - 78, 44, 78)
-      aw.fillStyle(0x2a3340, 1).fillRect(1416, f - 72, 32, 66)
-      aw.fillStyle(0xd4af37, 1).fillCircle(1440, f - 40, 2)
-      aw.fillStyle(0x1a5a9a, 1).fillRoundedRect(1418, f - 96, 28, 16, 2)
-      this.add.text(1432, f - 88, 'P', { fontFamily: FONT_UI, fontSize: '11px', color: '#ffe080' }).setOrigin(0.5).setDepth(DEPTH.SIGN)
+      // Floor-button room door — Manus/c2 lift-door art (no program grey rectangle).
+      {
+        const doorKey = this.textures.exists('aw5-lift-door')
+          ? 'aw5-lift-door'
+          : this.textures.exists('c2-prop-lift-door')
+            ? 'c2-prop-lift-door'
+            : null
+        if (doorKey) {
+          this.add
+            .image(this.floorDoorX, f + 1, doorKey, doorKey === 'aw5-lift-door' ? 1 : undefined)
+            .setOrigin(0.5, 1)
+            .setDisplaySize(48, 82)
+            .setDepth(DEPTH.PROP)
+        } else {
+          aw.fillStyle(0x4a5568, 1).fillRect(1410, f - 78, 44, 78)
+          aw.fillStyle(0x2a3340, 1).fillRect(1416, f - 72, 32, 66)
+          aw.fillStyle(0xd4af37, 1).fillCircle(1440, f - 40, 2)
+        }
+        aw.fillStyle(0x1a5a9a, 1).fillRoundedRect(1418, f - 96, 28, 16, 2)
+        this.add.text(1432, f - 88, 'P', { fontFamily: FONT_UI, fontSize: '11px', color: '#ffe080' }).setOrigin(0.5).setDepth(DEPTH.SIGN)
+      }
       // Door tip only via tickFloorDoor prompt when near — no permanent stacked labels.
     }
     // C2 / art-wire-6 mall clutter — Manus décor replaces low-res bench/plant/bin/rail.
@@ -5254,7 +5270,7 @@ export class GameScene extends Phaser.Scene {
     const near = heroes.some((h) => Math.abs(h.x - this.floorDoorX) < 36)
     if (!this.floorPrompt) {
       this.floorPrompt = this.add
-        .text(this.floorDoorX, LANE_FLOOR_Y - 120, '↑ 入維修房', {
+        .text(this.floorDoorX, LANE_FLOOR_Y - 148, '↑ 入維修房', {
           fontFamily: FONT_UI,
           fontSize: '11px',
           color: '#ffe08a',

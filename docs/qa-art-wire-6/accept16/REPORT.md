@@ -21,15 +21,12 @@
 | 15i | 招牌完整清楚 | PASS | before/15i-sign.png | after/15i-sign.png |
 | 16j | 倉庫金屬坑 | PASS | before/16j-warehouse-pit.png | after/16j-warehouse-pit.png |
 
-## Probe 摘要（after 實跑）
+## Probe（after 實跑）
 - S6：`雜物`=false；metal pit keys 存在；missing=0
-- S6 電梯：`aw5-escalator`；plantOnEsc=false；扶手(1920,257)／會員(1510,181) 錯開
+- S6 電梯：`aw5-escalator`；plantOnEsc=false；扶手(1920,229)／會員(1510,181) 錯開
 - S7：wall=true；skyVis=false；cage=true；sign=森友展銷中心・夜；shelves missing=0
 
-## 本輪額外修正
-- 不透明 bake 倉庫牆（清透明漏紫天）
-- 金屬坑冷色 bake
-- `__MISSING__` sweep 加強；display-stand 來源尺寸檢查
-- 吊籠無人機／落地籠改 Manus 籠圖（唔再用灰長方）
-- 維修門只保留近距單一 tip（唔疊永久字）
-- showIntro body null-guard（防 QA restart crash）
+## 本輪硬化
+- 倉庫牆不透明 bake；金屬坑冷色 bake；`__MISSING__` sweep
+- 吊籠／落地籠改 Manus；維修門改 lift-door 圖（唔再用灰長方）
+- 扶手／維修 tip 升高錯開；QA 鏡頭 stopFollow + 關暫停層

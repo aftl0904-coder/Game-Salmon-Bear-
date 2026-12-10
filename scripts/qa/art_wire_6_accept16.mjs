@@ -134,37 +134,74 @@ async function bootPlay(page, stageNo) {
 }
 
 async function clearOverlays(page) {
+  // Esc closes pause if Enter accidentally opened it; never spam Enter mid-stage.
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(80)
   await page.evaluate(() => {
     const g = window.__SAKE_GAME__
     const s = g.scene.getScene('play')
     for (const sc of g.scene.getScenes(true)) {
-      if (!['play', 'boot', 'hud'].includes(sc.scene.key)) {
+      const k = sc.scene.key
+      if (!['play', 'boot', 'hud'].includes(k)) {
         try {
-          g.scene.stop(sc.scene.key)
+          g.scene.stop(k)
         } catch {}
       }
     }
+    // Kill story / dialog / float overlays
     for (const c of [...(s?.children?.list ?? [])]) {
       try {
-        if ((c.depth ?? 0) >= 8000) c.destroy(true)
+        const d = c.depth ?? 0
+        const t = String(c.text ?? '')
+        if (d >= 2000) c.destroy(true)
+        // Transient float tips (not permanent mall labels)
+        else if (c.type === 'Text' && /見天花|碎石|新機制|弱點/.test(t)) c.destroy(true)
       } catch {}
     }
+    try {
+      s.storyIntro?.destroy?.()
+    } catch {}
+    s.storyIntro = null
     s.physics?.resume?.()
     s.time.paused = false
+    s.started = true
   })
   await page.waitForTimeout(200)
 }
 
-async function scrollTo(page, x) {
-  await page.evaluate((x) => {
+/** Place boy on safe footing; center camera on viewX (may differ from boy). */
+async function scrollTo(page, viewX, boyX = viewX) {
+  await page.evaluate(
+    ({ viewX, boyX }) => {
+      const s = window.__SAKE_GAME__.scene.getScene('play')
+      const floor = s.laneFloorY ?? s.FLOOR_Y ?? 288
+      const y = floor - 2
+      const place = (actor) => {
+        if (!actor) return
+        actor.setPosition?.(boyX, y)
+        actor.x = boyX
+        actor.y = y
+        actor.body?.reset?.(boyX, y)
+        actor.body?.setVelocity?.(0, 0)
+        actor.setVelocity?.(0, 0)
+      }
+      place(s.boy)
+      place(s.girl)
+      place(s.bear)
+      // Freeze follow so centerOn sticks for the screenshot
+      try {
+        s.cameras.main.stopFollow()
+      } catch {}
+      s.cameras.main.centerOn(viewX, 170)
+    },
+    { viewX, boyX },
+  )
+  await page.waitForTimeout(500)
+  await page.evaluate((viewX) => {
     const s = window.__SAKE_GAME__.scene.getScene('play')
-    if (s?.boy) {
-      s.boy.x = x
-      s.boy.body?.reset?.(x, s.boy.y)
-    }
-    s.cameras.main.centerOn(x, 170)
-  }, x)
-  await page.waitForTimeout(450)
+    s.cameras.main.centerOn(viewX, 170)
+  }, viewX)
+  await page.waitForTimeout(200)
 }
 
 const browser = await chromium.launch({
@@ -193,7 +230,7 @@ await page.close()
 page = await freshPage(browser)
 await bootPlay(page, 6)
 
-await scrollTo(page, 1400)
+await scrollTo(page, 1400, 1350)
 await clearOverlays(page)
 const s6probe = await page.evaluate(() => {
   const s = window.__SAKE_GAME__.scene.getScene('play')
@@ -218,10 +255,29 @@ const s6probe = await page.evaluate(() => {
 push({ kind: 'probe-s6-corridor', ...s6probe })
 await shot(page, '07a-junk')
 await shot(page, '08b-floor-tiles')
+
+// Pit at 1560–1624 — stand left of gap, look at pit center
+await scrollTo(page, 1560, 1500)
+await clearOverlays(page)
 await shot(page, '09c-mall-pit')
 
-await scrollTo(page, 1920)
+// Escalator bay 1860–1980 — stand before ramp so camera sticks
+await scrollTo(page, 1920, 1780)
 await clearOverlays(page)
+// Clear nearby enemies so tip / escalator aren't covered for Claude review
+await page.evaluate(() => {
+  const s = window.__SAKE_GAME__.scene.getScene('play')
+  for (const e of [...(s.enemies?.getChildren?.() ?? []), ...(s.enemyGroup?.getChildren?.() ?? [])]) {
+    try {
+      if (Math.abs((e.x ?? 0) - 1920) < 220) e.destroy?.(true)
+    } catch {}
+  }
+  for (const c of [...(s.children?.list ?? [])]) {
+    try {
+      if (c?.type === 'Text' && /見天花|碎石|新機制/.test(String(c.text ?? ''))) c.destroy(true)
+    } catch {}
+  }
+})
 const esc = await page.evaluate(() => {
   const s = window.__SAKE_GAME__.scene.getScene('play')
   const texts = s.children.list
@@ -253,7 +309,7 @@ await shot(page, '11e-tips')
 await page.close()
 page = await freshPage(browser)
 await bootPlay(page, 7)
-await scrollTo(page, 450)
+await scrollTo(page, 450, 420)
 await clearOverlays(page)
 const s7e = await page.evaluate(() => {
   const s = window.__SAKE_GAME__.scene.getScene('play')
@@ -282,7 +338,7 @@ await shot(page, '12f-warehouse-wall')
 await shot(page, '14h-cages')
 await shot(page, '15i-sign')
 
-await scrollTo(page, 2400)
+await scrollTo(page, 2350, 2260)
 await clearOverlays(page)
 await page.waitForTimeout(900) // allow delayed missing sweep
 const s7s = await page.evaluate(() => {
