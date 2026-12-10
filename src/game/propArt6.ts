@@ -43,6 +43,8 @@ export const AW6_MALL_PROP: Record<string, string> = {
   'c2-prop-plant': AW6.plant.key,
   'c2-prop-trash': AW6.bin.key,
   'c2-prop-barrier': AW6.railing.key,
+  // Tiny c2 cart placeholder → bin (no Manus cart in art-props-3).
+  'c2-prop-cart': AW6.bin.key,
 }
 
 export function preloadPropArt6(scene: Phaser.Scene) {

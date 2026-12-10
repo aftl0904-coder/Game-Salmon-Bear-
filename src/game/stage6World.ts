@@ -7,6 +7,7 @@ import { FONT_UI } from './ui/fonts'
 import { GAME_W, GAME_H } from './display'
 import { drawMallProp } from './mallDecor'
 import { type Solid } from './engine/terrain'
+import { AW6, aw6MallPropKey } from './propArt6'
 
 /**
  * 第二大陸・購物中心 mechanics that are new to stage 6 (the dark veil is Stage3World's own):
@@ -341,22 +342,29 @@ export class Stage6World {
     const s = this.ctx.scene
     const f = this.ctx.floorY
     const root = s.add.container(x, f).setDepth(DEPTH.PROP + 2)
-    // Prefer C2 PNG props (PR-K); fall back to T5b Graphics bin (same hurt footprint via w).
-    const propKeys = ['c2-prop-barrier', 'c2-prop-cart', 'c2-prop-trash'] as const
-    const pick = propKeys[Math.abs(Math.floor(x / 17)) % propKeys.length]!
-    if (s.textures.exists(pick)) {
-      root.add(s.add.image(0, 0, pick).setOrigin(0.5, 1))
-    } else if (s.textures.exists('c2-prop-barrier')) {
-      root.add(s.add.image(0, 0, 'c2-prop-barrier').setOrigin(0.5, 1))
+    // art-wire-6 APPEND #4: Manus bench/bin/railing — no yellow「雜物」tag block.
+    const propKeys = ['c2-prop-barrier', 'c2-prop-bench', 'c2-prop-trash'] as const
+    const sizes = [
+      { w: 64, h: 36 },
+      { w: 56, h: 28 },
+      { w: 40, h: 48 },
+    ] as const
+    const idx = Math.abs(Math.floor(x / 17)) % propKeys.length
+    const pick = propKeys[idx]!
+    const size = sizes[idx]!
+    const key = aw6MallPropKey(s, pick)
+    if (s.textures.exists(key)) {
+      const img = s.add.image(0, 0, key).setOrigin(0.5, 1)
+      img.setDisplaySize(size.w, size.h)
+      root.add(img)
+    } else if (s.textures.exists(AW6.bin.key)) {
+      root.add(s.add.image(0, 0, AW6.bin.key).setOrigin(0.5, 1).setDisplaySize(40, 48))
     } else {
       const g = s.add.graphics()
       g.fillStyle(0x0a0a0c, 0.45).fillEllipse(0, -2, w + 10, 10)
       drawMallProp(g, 'bin', Math.max(28, Math.min(48, w + 8)), false)
       root.add(g)
     }
-    const tag = s.add.text(0, -40, '雜物', { fontFamily: FONT_UI, fontSize: '10px', color: '#ffe0a0', backgroundColor: '#802018', padding: { x: 2, y: 1 } }).setOrigin(0.5)
-    root.add(tag)
-    s.tweens.add({ targets: tag, alpha: { from: 0.65, to: 1 }, duration: 480, yoyo: true, repeat: -1 })
     this.junk.push({ x, w, root, cd: new Map() })
   }
 
@@ -721,7 +729,7 @@ export class Stage6World {
       if (lead) {
         const s = this.ctx.scene
         const tip = s.add
-          .text(lead.x, this.ctx.floorY - 110, '新機制：地下雜物！要跳過，踩中會扣血', {
+          .text(lead.x, this.ctx.floorY - 110, '新機制：地下障礙！要跳過，踩中會扣血', {
             fontFamily: FONT_UI,
             fontSize: '14px',
             color: '#fff8e0',
