@@ -209,22 +209,29 @@ export class Stage6World {
     this.liftRoot = root
   }
 
-  /** C5: glass-sided escalator with animated step stripes. */
+  /**
+   * C5 / art-wire-6 APPEND #1: wall-side escalator.
+   * Sprite already draws a BL→TR ramp — do NOT also setAngle (that jammed it into the floor
+   * and covered shops). Bottom landing on ground, top at upper deck; depth behind shops.
+   * Collision belt (ESCALATOR x0–x1) unchanged.
+   */
   buildEscalatorVisual(floorY: number) {
     const s = this.ctx.scene
     if (this.escRoot) {
       this.escRoot.destroy(true)
       this.escRoot = null
     }
-    const root = s.add.container(0, 0).setDepth(DEPTH.PROP + 1)
-    // art-wire-5: Manus side escalator art stretched across ramp run.
+    // Wall-side ramp in the clear bay (shops stop before x0). Depth under corridor clutter.
+    const root = s.add.container(0, 0).setDepth(DEPTH.PROP)
+    const run = ESCALATOR.x1 - ESCALATOR.x0
+    const rise = ESCALATOR.h1 - ESCALATOR.h0
     if (s.textures.exists('aw5-escalator')) {
-      const midX = (ESCALATOR.x0 + ESCALATOR.x1) / 2
-      const midY = floorY - (ESCALATOR.h0 + ESCALATOR.h1) / 2
-      const img = s.add.image(midX, midY, 'aw5-escalator').setOrigin(0.5)
-      const run = ESCALATOR.x1 - ESCALATOR.x0
-      img.setDisplaySize(run + 24, ESCALATOR.h1 + 28)
-      img.setAngle((-Math.atan2(ESCALATOR.h1 - ESCALATOR.h0, run) * 180) / Math.PI)
+      // Origin bottom-left on ground at x0; size matches ramp so top landing hits upper deck.
+      const img = s.add
+        .image(ESCALATOR.x0, floorY - ESCALATOR.h0, 'aw5-escalator')
+        .setOrigin(0, 1)
+        .setDisplaySize(run, rise + 14)
+      // No setAngle — art already includes the slope.
       root.add(img)
       this.escStepsGfx = null
       this.escRoot = root
@@ -232,21 +239,31 @@ export class Stage6World {
       return
     }
     const g = s.add.graphics()
-    // Glass side panels (left & right of ramp)
-    g.fillStyle(0xa8c8e0, 0.28)
-    g.fillTriangle(ESCALATOR.x0 - 4, floorY - 2, ESCALATOR.x1 - 4, floorY - 2, ESCALATOR.x1 - 4, floorY - ESCALATOR.h1 - 8)
-    g.fillStyle(0xd0e8f8, 0.18)
-    g.fillTriangle(ESCALATOR.x0 + 8, floorY - 2, ESCALATOR.x1 + 8, floorY - 2, ESCALATOR.x1 + 8, floorY - ESCALATOR.h1 - 8)
-    // Silver handrails
-    g.lineStyle(3, 0xc8d4e0, 1)
-    g.lineBetween(ESCALATOR.x0, floorY - 10, ESCALATOR.x1, floorY - ESCALATOR.h1 - 10)
-    g.lineStyle(3, 0xa0b0c0, 1)
-    g.lineBetween(ESCALATOR.x0 + 10, floorY - 4, ESCALATOR.x1 + 10, floorY - ESCALATOR.h1 - 4)
-    // Dark grey step bed
+    // Procedural wall-side ramp (fallback): thin glass + rail along collision, not a floor wedge.
+    g.fillStyle(0xa8c8e0, 0.22)
+    g.fillTriangle(
+      ESCALATOR.x0,
+      floorY - 2,
+      ESCALATOR.x1,
+      floorY - 2,
+      ESCALATOR.x1,
+      floorY - ESCALATOR.h1 - 6,
+    )
     g.fillStyle(0x3a424c, 1)
-    g.fillTriangle(ESCALATOR.x0, floorY - ESCALATOR.h0, ESCALATOR.x1, floorY - ESCALATOR.h0, ESCALATOR.x1, floorY - ESCALATOR.h1)
+    g.fillTriangle(
+      ESCALATOR.x0 + 6,
+      floorY - ESCALATOR.h0,
+      ESCALATOR.x1 - 4,
+      floorY - ESCALATOR.h0,
+      ESCALATOR.x1 - 4,
+      floorY - ESCALATOR.h1,
+    )
+    g.lineStyle(3, 0xc8d4e0, 0.9)
+    g.lineBetween(ESCALATOR.x0, floorY - 10, ESCALATOR.x1, floorY - ESCALATOR.h1 - 10)
+    g.lineStyle(2, 0xa0b0c0, 0.75)
+    g.lineBetween(ESCALATOR.x0 + 8, floorY - 4, ESCALATOR.x1 + 4, floorY - ESCALATOR.h1 - 4)
     root.add(g)
-    const steps = s.add.graphics().setDepth(DEPTH.PROP + 1.5)
+    const steps = s.add.graphics()
     root.add(steps)
     this.escStepsGfx = steps
     this.escRoot = root

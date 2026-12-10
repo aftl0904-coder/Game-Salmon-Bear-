@@ -4198,8 +4198,9 @@ export class GameScene extends Phaser.Scene {
     placeShop('s6-shop-c', 610)
     placeShop('s6-shop-a', 760)
     // B · shop corridor.
+    // art-wire-6 APPEND #1: last bay is the escalator (1860–1980) — no shop at 1930.
     const shops = ['s6-shop-b', 's6-shop-c', 's6-shop-a', 's6-shop-b', 's6-shop-c', 's6-shop-a']
-    ;[930, 1100, 1290, 1480, 1700, 1930].forEach((x, i) => placeShop(shops[i]!, x))
+    ;[930, 1100, 1290, 1480, 1620, 1760].forEach((x, i) => placeShop(shops[i]!, x))
     // art-wire-5: 6 Manus shop décor props along corridor (collision unchanged).
     {
       const aw5Shops = [
@@ -4210,7 +4211,7 @@ export class GameScene extends Phaser.Scene {
         'aw5-shop-coffee',
         'aw5-shop-plant',
       ]
-      ;[930, 1100, 1290, 1480, 1700, 1930].forEach((x, i) => {
+      ;[930, 1100, 1290, 1480, 1620, 1760].forEach((x, i) => {
         const key = aw5Shops[i]!
         if (!this.textures.exists(key)) return
         const img = this.add.image(x, f, key).setOrigin(0.5, 1).setDepth(DEPTH.PROP + 2)
@@ -4223,7 +4224,8 @@ export class GameScene extends Phaser.Scene {
       const aw = this.add.graphics().setDepth(DEPTH.PROP - 1)
       // #210 Manus sign-icons (8): restaurant/shoes/electronics/handbag/books/fashion/toys/coffee.
       const signs = ['茶餐廳', '鞋店', '電器', '手袋', '書店', '服飾', '玩具', '咖啡']
-      const xs = [610, 760, 930, 1100, 1290, 1480, 1700, 1930]
+      // art-wire-6 APPEND #1: keep icons off the escalator bay (1860–1980).
+      const xs = [610, 760, 930, 1100, 1290, 1480, 1620, 1760]
       const awnKey = AW6.awning.key
       const hasAwn = this.textures.exists(awnKey)
       xs.forEach((x, i) => {
@@ -4275,7 +4277,7 @@ export class GameScene extends Phaser.Scene {
       placeArtOrProp('plant', 'c2-prop-plant', 340, f, 44, DEPTH.PROP + 1, 1, { w: 36, h: 52 })
       placeArtOrProp('bench', 'c2-prop-bench', 480, f, 32, DEPTH.PROP + 1, 1, { w: 56, h: 28 })
       // C5 escalator visual is built when Stage6World constructs (see buildEscalatorVisual).
-      placeArtOrProp('escalator-sign', 'c2-prop-escalator', 1848, f, 40, DEPTH.PROP + 2)
+      // art-wire-6 APPEND #1: do not place a second escalator prop here — it jammed into the floor.
       // C4: pre-escalator wayfinding
       this.add
         .text(1840, f - 96, '↑ 上層繼續前進 →', {
@@ -4325,7 +4327,7 @@ export class GameScene extends Phaser.Scene {
         { key: 'c2-prop-bench', x: 520, dw: 56, dh: 28 },
         { key: 'c2-prop-trash', x: 680, dw: 40, dh: 48 },
         { key: 'c2-prop-barrier', x: 1520, dw: 64, dh: 36 },
-        { key: 'c2-prop-escalator', x: 1920, label: '扶手電梯' },
+        // art-wire-6 APPEND #1: escalator art comes from Stage6World.buildEscalatorVisual only.
         { key: 'c2-prop-plant', x: 2150, dw: 36, dh: 52 },
         { key: 'c2-prop-bench', x: 2680, dw: 56, dh: 28 },
         { key: 'c2-prop-sign', x: 3400 },

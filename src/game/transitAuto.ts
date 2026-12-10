@@ -186,6 +186,21 @@ function autoKite(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): Au
   let taxiX = -40
   const pupu = placeAutoChar(scene, root, 'aw5-char-pupu', 48, GAME_H - 100, 42, 0)
   const taxi = placeAutoProp(scene, root, AW6.taxi.key, taxiX, GAME_H - 76, 110, 55, 0, 1)
+  // APPEND art-wire-6 #1: mg-kite 2-frame swing (not procedural red triangle).
+  let kite: Phaser.GameObjects.Sprite | null = null
+  if (scene.textures.exists('mg-kite')) {
+    kite = scene.add.sprite(0, 0, 'mg-kite', 0).setOrigin(0.5, 1).setDisplaySize(28, 32)
+    root.add(kite)
+    if (!scene.anims.exists('aw6-auto-kite')) {
+      scene.anims.create({
+        key: 'aw6-auto-kite',
+        frames: scene.anims.generateFrameNumbers('mg-kite', { start: 0, end: 1 }),
+        frameRate: 5,
+        repeat: -1,
+      })
+    }
+    kite.play('aw6-auto-kite')
+  }
   const tick = (_t: number, dt: number) => {
     taxiX = Math.min(GAME_W * 0.55, taxiX + 48 * (dt / 1000))
     const t = scene.time.now / 1000
@@ -205,12 +220,18 @@ function autoKite(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): Au
       g.fillStyle(0x203040, 1).fillRoundedRect(taxiX + 12, GAME_H - 138, 70, 24, 4)
       g.fillStyle(0x1a1a1a, 1).fillCircle(taxiX + 24, GAME_H - 76, 10).fillCircle(taxiX + 86, GAME_H - 76, 10)
     }
-    if (pupu) pupu.setPosition(taxiX + 48, GAME_H - 100)
-    else drawPupu(g, taxiX + 48, GAME_H - 128, 0.7)
+    const pupuX = taxiX + 48
+    const pupuY = GAME_H - 100
+    if (pupu) pupu.setPosition(pupuX, pupuY)
+    else drawPupu(g, pupuX, GAME_H - 128, 0.7)
+    // String from Pupu's hand (upper torso) to kite.
+    const handX = pupuX + 10
+    const handY = pupuY - 28
     const kx = taxiX + 90 + Math.sin(t * 1.6) * 16
     const ky = GAME_H - 200 - Math.cos(t * 1.4) * 12
-    g.lineStyle(1, 0xfff0d0, 0.9).lineBetween(taxiX + 70, GAME_H - 130, kx, ky + 16)
-    g.fillStyle(0xe04050, 1).fillTriangle(kx, ky, kx - 14, ky + 22, kx + 14, ky + 22)
+    g.lineStyle(1, 0xfff0d0, 0.9).lineBetween(handX, handY, kx, ky)
+    if (kite) kite.setPosition(kx, ky)
+    else g.fillStyle(0xe04050, 1).fillTriangle(kx, ky, kx - 14, ky + 22, kx + 14, ky + 22)
   }
   return { root, g, tick }
 }
@@ -219,12 +240,20 @@ function autoFerry(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): A
   const { root, g } = shell
   const bg = placeAutoBg(scene, root, AW6.bgNightSea.key)
   let boatX = 40
-  const lunbo = placeAutoChar(scene, root, 'aw5-char-lunbo', 70, GAME_H - 150, 56, 0)
-  const kibobo = placeAutoChar(scene, root, 'aw5-char-kibobo', 95, GAME_H - 150, 56, 0)
-  const pupu = placeAutoChar(scene, root, 'aw5-char-pupu', 118, GAME_H - 145, 36, 0)
-  const boat = placeAutoProp(scene, root, AW6.ferry.key, boatX, GAME_H - 114, 100, 40, 0, 1)
+  // APPEND art-wire-6 #1: boat hull ~48px tall; chars ≈ 1.35× hull, standing on deck.
+  const boatH = 48
+  const boatW = 120
+  const boatBottom = GAME_H - 100
+  const deckY = boatBottom - Math.round(boatH * 0.72)
+  const charH = Math.round(boatH * 1.35) // ~65
+  const pupuH = Math.round(boatH * 1.05) // ~50
+  // Boat before chars so hull sits under deck crew.
+  const boat = placeAutoProp(scene, root, AW6.ferry.key, boatX, boatBottom, boatW, boatH, 0, 1)
+  const lunbo = placeAutoChar(scene, root, 'aw5-char-lunbo', 70, deckY, charH, 0)
+  const kibobo = placeAutoChar(scene, root, 'aw5-char-kibobo', 95, deckY, charH, 0)
+  const pupu = placeAutoChar(scene, root, 'aw5-char-pupu', 118, deckY, pupuH, 0)
   const tick = (_t: number, dt: number) => {
-    boatX = Math.min(GAME_W - 120, boatX + 42 * (dt / 1000))
+    boatX = Math.min(GAME_W - 140, boatX + 42 * (dt / 1000))
     const blink = Math.floor(scene.time.now / 400) % 2 === 0
     g.clear()
     if (!bg) {
@@ -236,18 +265,18 @@ function autoFerry(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): A
         g.fillStyle(0xffe080, 0.55).fillTriangle(GAME_W - 63, 92, GAME_W - 180, 140, GAME_W - 160, 160)
       }
     }
-    if (boat) boat.setPosition(boatX, GAME_H - 114)
+    if (boat) boat.setPosition(boatX, boatBottom)
     else {
-      g.fillStyle(0xe8e0d8, 1).fillRoundedRect(boatX, GAME_H - 150, 100, 36, 4)
-      g.fillStyle(0xc04040, 1).fillRect(boatX + 10, GAME_H - 168, 50, 20)
-      g.fillStyle(0x88c8f0, 0.4).fillEllipse(boatX + 50, GAME_H - 112, 90, 16)
+      g.fillStyle(0xe8e0d8, 1).fillRoundedRect(boatX, boatBottom - boatH, boatW, boatH - 12, 4)
+      g.fillStyle(0xc04040, 1).fillRect(boatX + 12, boatBottom - boatH - 16, 56, 20)
+      g.fillStyle(0x88c8f0, 0.4).fillEllipse(boatX + boatW / 2, boatBottom + 2, boatW - 10, 16)
     }
-    if (lunbo) lunbo.setPosition(boatX + 30, GAME_H - 150)
-    else drawHero(g, boatX + 30, GAME_H - 156, 0.75)
-    if (kibobo) kibobo.setPosition(boatX + 55, GAME_H - 150)
-    else drawHero(g, boatX + 55, GAME_H - 156, 0.75, 0xe07098)
-    if (pupu) pupu.setPosition(boatX + 78, GAME_H - 145)
-    else drawPupu(g, boatX + 78, GAME_H - 150, 0.55)
+    if (lunbo) lunbo.setPosition(boatX + 28, deckY)
+    else drawHero(g, boatX + 28, deckY - 6, 1.05)
+    if (kibobo) kibobo.setPosition(boatX + 58, deckY)
+    else drawHero(g, boatX + 58, deckY - 6, 1.05, 0xe07098)
+    if (pupu) pupu.setPosition(boatX + 88, deckY)
+    else drawPupu(g, boatX + 88, deckY - 4, 0.85)
   }
   return { root, g, tick }
 }
