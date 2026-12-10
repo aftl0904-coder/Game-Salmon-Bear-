@@ -6,6 +6,7 @@ import { SFX } from './audio'
 import { TouchInput, isPhonePlay } from './touchInput'
 import { isTouchDevice } from './phone'
 import { p2Pad } from './gamepadBridge'
+import { FLAG_ART, addMgSheetSprite, flagPlayerFrame, setSheetFrame } from './minigameArt'
 
 export type Page = { title: string; lines: string[]; tip?: string }
 
@@ -31,6 +32,8 @@ export type TutorialBrief = {
   pages?: Page[]
   /** Which side the demo highlights: left pad / right confirm / mash */
   demoHint?: 'left' | 'right' | 'up' | 'down' | 'confirm' | 'mash'
+  /** mini-polish-1: Manus sheet for demo doll instead of ellipse/circle. */
+  demoArt?: 'flag-lunbo'
 }
 
 const SEEN_KEY = 'sake-kuma-mg-seen-v2'
@@ -174,9 +177,29 @@ export function showPartyTutorial(
   demoArea.lineStyle(2, 0x3a5040, 1).strokeRoundedRect(56, demoTop, GAME_W - 112, 96, 6)
   root.add(demoArea)
 
-  const doll = scene.add.ellipse(GAME_W / 2 - 40, demoTop + 58, 22, 28, 0x4a90d0, 1)
-  const dollFace = scene.add.circle(GAME_W / 2 - 40, demoTop + 48, 8, 0xffe0b0)
-  root.add([doll, dollFace])
+  // mini-polish-1: flag tutorial uses Manus 倫寶 sheet; others keep simple doll.
+  const useFlagLunbo = brief.demoArt === 'flag-lunbo'
+  const dollSpr = useFlagLunbo
+    ? addMgSheetSprite(
+        scene,
+        FLAG_ART.lunbo.key,
+        FLAG_ART.lunbo.url,
+        FLAG_ART.lunbo.fw,
+        FLAG_ART.lunbo.fh,
+        GAME_W / 2 - 40,
+        demoTop + 88,
+        72,
+        0,
+      )
+    : null
+  const doll = useFlagLunbo
+    ? null
+    : scene.add.ellipse(GAME_W / 2 - 40, demoTop + 58, 22, 28, 0x4a90d0, 1)
+  const dollFace = useFlagLunbo
+    ? null
+    : scene.add.circle(GAME_W / 2 - 40, demoTop + 48, 8, 0xffe0b0)
+  if (dollSpr) root.add(dollSpr)
+  if (doll && dollFace) root.add([doll, dollFace])
 
   const hintTarget = brief.demoHint ?? 'confirm'
   const hintX =
@@ -212,7 +235,7 @@ export function showPartyTutorial(
     .setOrigin(0.5)
   root.add([hintBtn, hintLbl, finger])
 
-  // Demo animation: doll walks toward hint and "presses"
+  // Demo animation: doll walks toward hint and "presses" (Manus lunbo raises flags).
   let demoT = 0
   const demoMs = 3800 + Math.floor(Math.random() * 800)
   const demoTick = (_t: number, dt: number) => {
@@ -223,8 +246,23 @@ export function showPartyTutorial(
     const x0 = GAME_W / 2 - 80
     const x1 = hintX - 36
     const x = x0 + (x1 - x0) * Math.min(1, p * 1.4)
-    doll.setPosition(x, demoTop + 58 + bob)
-    dollFace.setPosition(x, demoTop + 48 + bob)
+    if (dollSpr) {
+      dollSpr.setPosition(x, demoTop + 88 + bob)
+      // Cycle idle → raise red → raise blue → both (flag sheet frames).
+      const phase = Math.floor(demoT / 450) % 4
+      const fr =
+        phase === 0
+          ? flagPlayerFrame(false, false)
+          : phase === 1
+            ? flagPlayerFrame(true, false)
+            : phase === 2
+              ? flagPlayerFrame(false, true)
+              : flagPlayerFrame(true, true)
+      setSheetFrame(dollSpr, fr)
+    } else if (doll && dollFace) {
+      doll.setPosition(x, demoTop + 58 + bob)
+      dollFace.setPosition(x, demoTop + 48 + bob)
+    }
     const pulse = 0.75 + 0.25 * Math.sin(demoT / 90)
     finger.setAlpha(pulse)
     hintBtn.setScale(1 + 0.06 * Math.sin(demoT / 90))
@@ -321,6 +359,7 @@ export function briefFromPages(
     controls2p: extras?.controls2p,
     pages,
     demoHint: extras?.demoHint ?? 'confirm',
+    demoArt: extras?.demoArt,
   }
 }
 
@@ -342,6 +381,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
       { action: '2P紅／藍', keys: ['↑↓', 'O/L'], pad: ['十字', 'Y/A'], touch: '右紅藍▲▼' },
     ],
     demoHint: 'left',
+    demoArt: 'flag-lunbo',
   },
   'transit-bike-climb': {
     howTo: '連撳踩單車上斜',

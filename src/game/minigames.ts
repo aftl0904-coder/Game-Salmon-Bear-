@@ -108,6 +108,7 @@ export function showTutorial(scene: Phaser.Scene, id: string, pages: Page[]): Pr
   if (extras.controls) brief.controls = extras.controls
   if (extras.controls2p) brief.controls2p = extras.controls2p
   if (extras.demoHint) brief.demoHint = extras.demoHint
+  if (extras.demoArt) brief.demoArt = extras.demoArt
   // pads-hide: combat cluster sits above tutorial (depth); hide for the whole card.
   // Skip restores; play leaves hidden so mountMinigamePads can own the screen.
   setPhoneCombatPadsVisible(scene, false)
