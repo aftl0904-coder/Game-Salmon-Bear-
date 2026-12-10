@@ -90,10 +90,10 @@ export const TRANSIT_META: Record<
     tip: '轉燈前有預警；2P 只有被照到嗰個重來。',
   },
   'coffee-tray': {
-    name: '電視搶答節目',
-    kind: 'puzzle',
-    hint: '普通→難→地產題；2P 先撳先答',
-    tip: '唔重複第6關已出題；禁按揭／買樓／睇樓／供款。',
+    name: '端咖啡落樓',
+    kind: 'balance',
+    hint: '端穩托盤，一步步落樓',
+    tip: '自動過場；略過亦可。',
   },
   photo: {
     name: '合照',
