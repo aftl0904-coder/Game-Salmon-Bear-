@@ -4178,11 +4178,30 @@ export class GameScene extends Phaser.Scene {
 
   /** art-wire-6 APPEND #4 (g): remove Phaser __MISSING__ placeholder boxes (diagonal slash). */
   private sweepMissingTextures() {
+    const isMissing = (o: Phaser.GameObjects.GameObject) => {
+      const img = o as Phaser.GameObjects.Image
+      const key = img?.texture?.key
+      if (!key) return false
+      if (key === '__MISSING' || key === '__MISSING__') return true
+      // Failed loads sometimes keep the intended key but render the 32×32 slash frame.
+      try {
+        const frame = img.frame
+        const src = frame?.source as { width?: number; height?: number } | undefined
+        if (frame && (frame.name === '__BASE' || frame.name === '__MISSING') && img.width === 32 && img.height === 32) {
+          // Real 32×32 art is rare for props at depth≥100; slash placeholder always is 32×32.
+          if (!src || src.width === 32 || !this.textures.exists(key) || this.textures.get(key).key === '__MISSING') {
+            return true
+          }
+        }
+      } catch {
+        return true
+      }
+      return false
+    }
     const walk = (list: Phaser.GameObjects.GameObject[] | undefined) => {
       for (const o of [...(list ?? [])]) {
-        const img = o as Phaser.GameObjects.Image
         try {
-          if (img?.texture?.key === '__MISSING') img.destroy()
+          if (isMissing(o)) o.destroy()
         } catch {
           /* ignore */
         }
@@ -4344,7 +4363,7 @@ export class GameScene extends Phaser.Scene {
       aw.fillStyle(0xd4af37, 1).fillCircle(1440, f - 40, 2)
       aw.fillStyle(0x1a5a9a, 1).fillRoundedRect(1418, f - 96, 28, 16, 2)
       this.add.text(1432, f - 88, 'P', { fontFamily: FONT_UI, fontSize: '11px', color: '#ffe080' }).setOrigin(0.5).setDepth(DEPTH.SIGN)
-      this.add.text(1432, f - 110, '維修門↑', { fontFamily: FONT_UI, fontSize: '10px', color: '#d0e0f0', backgroundColor: '#203040', padding: { x: 3, y: 1 } }).setOrigin(0.5).setDepth(DEPTH.SIGN)
+      // Door tip only via tickFloorDoor prompt when near — no permanent stacked labels.
     }
     // C2 / art-wire-6 mall clutter — Manus décor replaces low-res bench/plant/bin/rail.
     {
@@ -4508,15 +4527,21 @@ export class GameScene extends Phaser.Scene {
         bg.fillStyle(0xa87848, 1).fillRect(ax + 128, f - 82, 34, 16)
       }
     }
-    // art-wire-5: display stands along shelf corridor (skip if texture unresolved → no __MISSING__ boxes).
-    if (this.textures.exists('aw5-display-stand') && this.textures.get('aw5-display-stand').key !== '__MISSING') {
-      for (const x of [2100, 2450, 2750]) {
-        const img = this.add
-          .image(x, f, 'aw5-display-stand')
-          .setOrigin(0.5, 1)
-          .setDisplaySize(64, 64)
-          .setDepth(DEPTH.PROP + 1)
-        if (img.texture?.key === '__MISSING') img.destroy()
+    // art-wire-5: display stands — only when texture has a real source (not 32×32 slash).
+    {
+      const okStand =
+        this.textures.exists('aw5-display-stand') &&
+        this.textures.get('aw5-display-stand').key !== '__MISSING' &&
+        (this.textures.get('aw5-display-stand').get().width ?? 0) > 40
+      if (okStand) {
+        for (const x of [2100, 2450, 2750]) {
+          const img = this.add
+            .image(x, f, 'aw5-display-stand')
+            .setOrigin(0.5, 1)
+            .setDisplaySize(64, 64)
+            .setDepth(DEPTH.PROP + 1)
+          if (img.texture?.key === '__MISSING' || img.width <= 32) img.destroy()
+        }
       }
     }
     // E · 圓形表演場邊位籠（APPEND #4: Manus cage when present）
@@ -6382,7 +6407,9 @@ export class GameScene extends Phaser.Scene {
         enablePixelSprite(body as unknown as Phaser.GameObjects.Image)
       }
       if (woodTex) {
-        const plank = this.add.tileSprite(pl.x, top, pl.w, plankH, woodTex).setOrigin(0, 0).setDepth(DEPTH.SHADOW + 4)
+        // APPEND accept (b): thicker wood lip so platforms never read as solid cream slabs.
+        const lipH = this.mall || this.exhibit ? Math.max(plankH, 12) : plankH
+        const plank = this.add.tileSprite(pl.x, top, pl.w, lipH, woodTex).setOrigin(0, 0).setDepth(DEPTH.SHADOW + 4)
         enablePixelSprite(plank as unknown as Phaser.GameObjects.Image)
       } else if (!(floorTex && this.textures.exists(floorTex))) {
         g.fillStyle(0x8a5a30, 1).fillRect(pl.x, top, pl.w, 8)
@@ -7791,9 +7818,10 @@ export class GameScene extends Phaser.Scene {
 
   /** Play the selected stage's story before enabling gameplay. */
   private showIntro() {
-    this.boy.setVelocity(0, 0)
-    this.girl?.setVelocity(0, 0)
-    this.pet?.setVelocity(0, 0)
+    // Guard: QA scene restarts can race before Arcade bodies exist.
+    if (this.boy?.body) this.boy.setVelocity(0, 0)
+    if (this.girl?.body) this.girl.setVelocity(0, 0)
+    if (this.pet?.body) this.pet.setVelocity(0, 0)
 
     // s9-4: S9_OPEN (coffee pour + stage card), then play.
     if (this.vault) {

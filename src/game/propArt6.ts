@@ -94,6 +94,51 @@ export function bindArtProps6Pickups(scene: Phaser.Scene) {
   aliasStillScaled(AW6.realHoney.key, 'cs-jar-real', AW6_JAR_DISPLAY.w, AW6_JAR_DISPLAY.h)
   aliasStillScaled(AW6.fakeHoney.key, 'cs-jar-fake', AW6_JAR_DISPLAY.w, AW6_JAR_DISPLAY.h)
 
+  // Bake opaque warehouse wall (source has ~25% clear pixels that leaked purple sky).
+  if (scene.textures.exists(AW6.wall.key)) {
+    const src = scene.textures.get(AW6.wall.key).getSourceImage() as CanvasImageSource
+    const w = (src as { width: number }).width | 0
+    const h = (src as { height: number }).height | 0
+    if (w >= 2 && h >= 2) {
+      const canvas = document.createElement('canvas')
+      canvas.width = w
+      canvas.height = h
+      const ctx = canvas.getContext('2d')!
+      ctx.fillStyle = '#1a2430'
+      ctx.fillRect(0, 0, w, h)
+      ctx.imageSmoothingEnabled = false
+      ctx.drawImage(src, 0, 0)
+      if (scene.textures.exists(AW6.wall.key)) scene.textures.remove(AW6.wall.key)
+      scene.textures.addCanvas(AW6.wall.key, canvas)
+      scene.textures.get(AW6.wall.key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+    }
+  }
+
+  // Cool steel tint bake for metal pit tiles (source art reads too red/dirt).
+  for (const key of [AW6.pitFloorMetal.key, AW6.pitWallMetal.key]) {
+    if (!scene.textures.exists(key)) continue
+    const src = scene.textures.get(key).getSourceImage() as CanvasImageSource
+    const w = (src as { width: number }).width | 0
+    const h = (src as { height: number }).height | 0
+    if (w < 2 || h < 2) continue
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    const ctx = canvas.getContext('2d')!
+    ctx.fillStyle = '#2a3540'
+    ctx.fillRect(0, 0, w, h)
+    ctx.globalCompositeOperation = 'source-over'
+    ctx.imageSmoothingEnabled = false
+    ctx.drawImage(src, 0, 0)
+    ctx.globalCompositeOperation = 'source-atop'
+    ctx.fillStyle = 'rgba(160,180,200,0.45)'
+    ctx.fillRect(0, 0, w, h)
+    ctx.globalCompositeOperation = 'source-over'
+    scene.textures.remove(key)
+    scene.textures.addCanvas(key, canvas)
+    scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+  }
+
   const coinKey = AW6.coinSpin.key
   if (!scene.textures.exists(coinKey)) return
   const frames = 4
