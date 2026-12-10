@@ -38,6 +38,9 @@ const H = 360
  * an unexplained brown block. Drawn once and cached under `s4-dirt-heap`. */
 function dirtHeapTexture(scene: Phaser.Scene): string {
   const key = 's4-dirt-heap'
+  // art-wire-5: prefer Manus mud piles (scale small up via displaySize at use site).
+  if (scene.textures.exists('aw5-mud-large')) return 'aw5-mud-large'
+  if (scene.textures.exists('aw5-mud-small')) return 'aw5-mud-small'
   if (scene.textures.exists(key)) return key
   const w = 96
   const h = 50
@@ -132,6 +135,8 @@ export class Stage4World {
           // Bottom-anchored on the floor — matches the old rectangle's footprint (its
           // centre at floorY-24, height 48, put its bottom edge at floorY).
           dz.img = s.add.image(dz.x + 260, this.ctx.floorY, key).setOrigin(0.5, 1).setDepth(DEPTH.PROP - 2)
+          // art-wire-5: Manus mud can be small — scale up to ~bulldozer heap footprint.
+          if (key.startsWith('aw5-mud')) dz.img.setDisplaySize(96, 50)
         }
       } else if (dz.state === 'sweep') {
         dz.light.setAlpha(0)

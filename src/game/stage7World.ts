@@ -58,6 +58,8 @@ type ConveyorRuntime = {
   g: Phaser.GameObjects.Graphics
   arrows: Phaser.GameObjects.Graphics
   phase: number
+  /** art-wire-5 seamless belt (optional). */
+  belt?: Phaser.GameObjects.TileSprite
 }
 
 type SpotRuntime = {
@@ -134,6 +136,23 @@ export class Stage7World {
     const g = s.add.graphics().setDepth(DEPTH.PROP - 4)
     const arrows = s.add.graphics().setDepth(DEPTH.PROP - 3)
     const w = c.x1 - c.x0
+    // art-wire-5: seamless conveyor tile strip (scroll + 2-frame swap).
+    if (s.textures.exists('aw5-conveyor-0')) {
+      const tile = s.add
+        .tileSprite(c.x0 + w / 2, f - 6, w, 24, 'aw5-conveyor-0')
+        .setDepth(DEPTH.PROP - 4)
+      this.conveyors.push({
+        x0: c.x0,
+        x1: c.x1,
+        dir: c.dir,
+        pitTail: !!c.pitTail,
+        g,
+        arrows,
+        phase: 0,
+        belt: tile,
+      })
+      return
+    }
     g.fillStyle(0x2a3038, 1).fillRect(c.x0, f - 10, w, 12)
     g.fillStyle(0x4a5560, 1).fillRect(c.x0, f - 8, w, 8)
     if (c.pitTail) {
@@ -162,12 +181,19 @@ export class Stage7World {
     const s = this.ctx.scene
     const f = this.ctx.floorY
     const root = s.add.container(c.x, f).setDepth(DEPTH.PROP + 3)
-    const frame = s.add.graphics()
-    frame.fillStyle(0x1a2228, 1).fillRect(-36, -88, 72, 86)
-    frame.lineStyle(3, 0xb0a878, 1).strokeRect(-36, -88, 72, 86)
-    for (let x = -24; x <= 24; x += 12) frame.lineBetween(x, -86, x, -4)
-    frame.lineBetween(-36, -48, 36, -48)
-    root.add(frame)
+    // art-wire-5: Manus cage sheet (occupied frame) — lock hitbox unchanged.
+    if (s.textures.exists('aw5-animal-cage')) {
+      const cage = s.add.image(0, 0, 'aw5-animal-cage', 1).setOrigin(0.5, 1)
+      cage.setDisplaySize(78, 92)
+      root.add(cage)
+    } else {
+      const frame = s.add.graphics()
+      frame.fillStyle(0x1a2228, 1).fillRect(-36, -88, 72, 86)
+      frame.lineStyle(3, 0xb0a878, 1).strokeRect(-36, -88, 72, 86)
+      for (let x = -24; x <= 24; x += 12) frame.lineBetween(x, -86, x, -4)
+      frame.lineBetween(-36, -48, 36, -48)
+      root.add(frame)
+    }
     let critter: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle
     const key = ANIMAL_KEY[c.animal]
     if (s.textures.exists(key)) {
@@ -176,6 +202,8 @@ export class Stage7World {
       const col = c.animal === 'rabbit' ? 0xe8d8c8 : c.animal === 'fawn' ? 0xc89050 : 0x687060
       critter = s.add.rectangle(0, -36, 22, 28, col)
     }
+    // Hide procedural critter when Manus cage already shows an animal.
+    if (s.textures.exists('aw5-animal-cage')) critter.setVisible(false)
     root.add(critter)
     const lock = s.add.rectangle(0, -50, 14, 18, 0xd0a030).setStrokeStyle(2, 0x403010)
     root.add(lock)
@@ -202,6 +230,12 @@ export class Stage7World {
   private tickConveyors(dt: number) {
     for (const c of this.conveyors) {
       c.phase = (c.phase + (dt / 1000) * 3 * c.dir + 8) % 8
+      if (c.belt) {
+        c.belt.tilePositionX -= (c.dir * dt) / 16
+        const fr = Math.floor(c.phase) % 2 === 0 ? 'aw5-conveyor-0' : 'aw5-conveyor-1'
+        if (c.belt.texture.key !== fr && this.ctx.scene.textures.exists(fr)) c.belt.setTexture(fr)
+        c.arrows.clear()
+      } else {
       c.arrows.clear()
       const f = this.ctx.floorY
       for (let i = 0; i < 8; i++) {
@@ -213,6 +247,7 @@ export class Stage7World {
         } else {
           c.arrows.fillTriangle(x + 4, f - 6, x + 4, f - 2, x - 4, f - 4)
         }
+      }
       }
       const along = (CONVEYOR_SPEED * c.dir * dt) / 1000
       // Pit-adjacent end deadzone: last 40px before a pit — no push so feet can plant.

@@ -59,14 +59,17 @@ export class Stage8Pipes {
   constructor(hooks: Stage8PipeHooks, sprays: PipeSprayDef[], valves: ValveDef[]) {
     this.hooks = hooks
     const sc = hooks.scene
-    const hasValve = sc.textures.exists('s8-prop-valve-normal')
+    const hasValve =
+      sc.textures.exists('s8-prop-valve-normal') || sc.textures.exists('aw5-valve')
     for (const v of valves) {
       let spr: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image
       if (hasValve) {
+        const key = sc.textures.exists('aw5-valve') ? 'aw5-valve' : 's8-prop-valve-normal'
         spr = sc.add
-          .image(v.x, LANE_FLOOR_Y, 's8-prop-valve-normal')
+          .image(v.x, LANE_FLOOR_Y, key, key === 'aw5-valve' ? 0 : undefined)
           .setOrigin(0.5, 1)
           .setDepth(DEPTH.BREAKABLE)
+        if (key === 'aw5-valve') spr.setDisplaySize(36, 36)
       } else {
         spr = sc.add
           .rectangle(v.x, LANE_FLOOR_Y - 28, 22, 40, 0x6a8a9a, 1)
@@ -85,7 +88,8 @@ export class Stage8Pipes {
         .setDepth(DEPTH.BREAKABLE + 1)
       this.valves.push({ def: v, hitsLeft: v.hits, broken: false, spr, label, useArt: hasValve })
     }
-    const hasPipe = sc.textures.exists('s8-prop-pipe-normal')
+    const hasPipe =
+      sc.textures.exists('s8-prop-pipe-normal') || sc.textures.exists('aw5-pipe-straight')
     for (const p of sprays) {
       const column = sc.add
         .rectangle(p.x, LANE_FLOOR_Y, p.w, 8, 0xf0c040, 0.55)
@@ -97,12 +101,13 @@ export class Stage8Pipes {
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.HAZARD + 1)
         .setVisible(false)
+      const pipeKey = sc.textures.exists('aw5-pipe-straight')
+        ? 'aw5-pipe-straight'
+        : 's8-prop-pipe-normal'
       const pipeImg = hasPipe
-        ? sc.add
-            .image(p.x, LANE_FLOOR_Y - 8, 's8-prop-pipe-normal')
-            .setOrigin(0.5, 1)
-            .setDepth(DEPTH.PROP - 1)
+        ? sc.add.image(p.x, LANE_FLOOR_Y - 8, pipeKey).setOrigin(0.5, 1).setDepth(DEPTH.PROP - 1)
         : null
+      if (pipeImg && pipeKey === 'aw5-pipe-straight') pipeImg.setDisplaySize(28, 56)
       this.pipes.push({
         def: p,
         t: ((p.phaseMs % p.periodMs) + p.periodMs) % p.periodMs,
@@ -148,7 +153,9 @@ export class Stage8Pipes {
   private breakValve(v: ValveRuntime, dir: number) {
     v.broken = true
     if (v.useArt && v.spr instanceof Phaser.GameObjects.Image) {
-      if (this.hooks.scene.textures.exists('s8-prop-valve-broken')) {
+      if (v.spr.texture.key === 'aw5-valve') {
+        v.spr.setFrame(1)
+      } else if (this.hooks.scene.textures.exists('s8-prop-valve-broken')) {
         v.spr.setTexture('s8-prop-valve-broken')
       } else {
         v.spr.setAlpha(0.45)

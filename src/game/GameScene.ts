@@ -4123,7 +4123,8 @@ export class GameScene extends Phaser.Scene {
     const w = 64
     const h = Math.ceil(GAME_H - LANE_FLOOR_Y) + 6
     const make = (key: string, a: string, b: string, seam: string) => {
-      if (this.textures.exists(key)) this.textures.remove(key)
+      // art-wire-5: keep Manus seamless warehouse tiles from Boot bindFloorAliases.
+      if (this.textures.exists(key)) return
       const tex = this.textures.createCanvas(key, w * R, h * R)
       if (!tex) return
       const c = tex.getContext()
@@ -4192,6 +4193,23 @@ export class GameScene extends Phaser.Scene {
     // B · shop corridor.
     const shops = ['s6-shop-b', 's6-shop-c', 's6-shop-a', 's6-shop-b', 's6-shop-c', 's6-shop-a']
     ;[930, 1100, 1290, 1480, 1700, 1930].forEach((x, i) => placeShop(shops[i]!, x))
+    // art-wire-5: 6 Manus shop décor props along corridor (collision unchanged).
+    {
+      const aw5Shops = [
+        'aw5-shop-fashion',
+        'aw5-shop-shoe',
+        'aw5-shop-handbag',
+        'aw5-shop-toy',
+        'aw5-shop-coffee',
+        'aw5-shop-plant',
+      ]
+      ;[930, 1100, 1290, 1480, 1700, 1930].forEach((x, i) => {
+        const key = aw5Shops[i]!
+        if (!this.textures.exists(key)) return
+        const img = this.add.image(x, f, key).setOrigin(0.5, 1).setDepth(DEPTH.PROP + 2)
+        img.setDisplaySize(72, 72)
+      })
+    }
     // Stripe awnings + shop icons (T5 — no text store names). Unlisted types remapped to work-order list.
     {
       ensureShopIcons(this)
@@ -4373,15 +4391,40 @@ export class GameScene extends Phaser.Scene {
       bg.fillStyle(0x4a5860, 0.7).fillRect(x - 36, 78, 28, 36)
       bg.fillStyle(0x4a5860, 0.7).fillRect(x + 8, 128, 28, 36)
     }
-    // D · 拍賣槌＋空白大屏幕（無字）
+    // D · 拍賣槌＋空白大屏幕（無字）— art-wire-5 prefer Manus stand/panel
     {
       const ax = 3800
-      bg.fillStyle(0x1a2228, 1).fillRect(ax - 80, 55, 200, 90)
-      bg.fillStyle(0x2e5560, 0.5).fillRect(ax - 72, 62, 184, 76)
-      bg.lineStyle(3, 0xf28c28, 0.8).strokeRect(ax - 80, 55, 200, 90)
-      // Gavel silhouette
-      bg.fillStyle(0x8a6040, 1).fillRect(ax + 140, f - 70, 10, 55)
-      bg.fillStyle(0xa87848, 1).fillRect(ax + 128, f - 82, 34, 16)
+      if (this.textures.exists('aw5-blank-panel')) {
+        this.add
+          .image(ax + 20, 100, 'aw5-blank-panel')
+          .setOrigin(0.5)
+          .setDisplaySize(200, 96)
+          .setDepth(DEPTH.PROP - 3)
+      } else {
+        bg.fillStyle(0x1a2228, 1).fillRect(ax - 80, 55, 200, 90)
+        bg.fillStyle(0x2e5560, 0.5).fillRect(ax - 72, 62, 184, 76)
+        bg.lineStyle(3, 0xf28c28, 0.8).strokeRect(ax - 80, 55, 200, 90)
+      }
+      if (this.textures.exists('aw5-display-stand')) {
+        this.add
+          .image(ax + 140, f, 'aw5-display-stand')
+          .setOrigin(0.5, 1)
+          .setDisplaySize(72, 72)
+          .setDepth(DEPTH.PROP)
+      } else {
+        bg.fillStyle(0x8a6040, 1).fillRect(ax + 140, f - 70, 10, 55)
+        bg.fillStyle(0xa87848, 1).fillRect(ax + 128, f - 82, 34, 16)
+      }
+    }
+    // art-wire-5: display stands along shelf corridor
+    if (this.textures.exists('aw5-display-stand')) {
+      for (const x of [2100, 2450, 2750]) {
+        this.add
+          .image(x, f, 'aw5-display-stand')
+          .setOrigin(0.5, 1)
+          .setDisplaySize(64, 64)
+          .setDepth(DEPTH.PROP + 1)
+      }
     }
     // E · 圓形表演場邊位籠剪影
     {

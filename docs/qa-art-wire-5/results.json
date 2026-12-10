@@ -1,0 +1,82 @@
+[
+  {
+    "kind": "textures",
+    "tex": {
+      "aw5-floor-mall": true,
+      "aw5-floor-warehouse": true,
+      "aw5-escalator": true,
+      "aw5-boss-fan": true,
+      "aw5-shop-fashion": true,
+      "aw5-conveyor-0": true,
+      "aw5-mud-large": true,
+      "aw5-gate-1": true,
+      "aw5-water-0": true,
+      "aw5-tilt-board": true,
+      "aw5-claw-machine": true,
+      "aw5-night-lantern": true,
+      "aw5-char-lunbo": true,
+      "s6-floor-marble": true,
+      "s7-floor-dock": true
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "stage4",
+    "size": 733530
+  },
+  {
+    "kind": "shot",
+    "name": "stage6",
+    "size": 1138983
+  },
+  {
+    "kind": "shot",
+    "name": "stage6-escalator",
+    "size": 116293
+  },
+  {
+    "kind": "shot",
+    "name": "stage7",
+    "size": 469275
+  },
+  {
+    "kind": "shot",
+    "name": "stage8",
+    "size": 540023
+  },
+  {
+    "kind": "shot",
+    "name": "stage9",
+    "size": 540396
+  },
+  {
+    "kind": "shot",
+    "name": "stage10",
+    "size": 819736
+  },
+  {
+    "kind": "shot",
+    "name": "stall-tilt",
+    "size": 449419
+  },
+  {
+    "kind": "shot",
+    "name": "stall-lantern",
+    "size": 445084
+  },
+  {
+    "kind": "shot",
+    "name": "stall-memory",
+    "size": 662590
+  },
+  {
+    "kind": "shot",
+    "name": "stall-claw",
+    "size": 797641
+  },
+  {
+    "kind": "shot",
+    "name": "auto-umbrella",
+    "size": 38610
+  }
+]

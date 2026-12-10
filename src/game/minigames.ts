@@ -844,15 +844,29 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   scene.input.keyboard?.on('keydown', onKeyDown)
   scene.input.keyboard?.on('keyup', onKeyUp)
 
+  // art-wire-5 tilt board art (static under dyn layer).
+  const boardArt = scene.textures.exists('aw5-tilt-board')
+    ? scene.add
+        .image(cx, cy, 'aw5-tilt-board')
+        .setDisplaySize(HALF_W * 2 + 24, HALF_H * 2 + 24)
+        .setDepth(ui.root.depth)
+    : null
+  if (boardArt) ui.root.add(boardArt)
   const draw = () => {
     g.clear()
-    g.fillStyle(0x1a1210, 1).fillRoundedRect(cx - HALF_W - 10, cy - HALF_H - 10, HALF_W * 2 + 20, HALF_H * 2 + 20, 10)
-    g.fillStyle(0x3a2a1a, 1).fillRoundedRect(cx - HALF_W, cy - HALF_H, HALF_W * 2, HALF_H * 2, 6)
-    g.fillStyle(0x4a3a24, 0.5)
-    for (let i = -HALF_W; i < HALF_W; i += 16) g.fillRect(cx + i, cy - HALF_H, 1, HALF_H * 2)
+    if (!boardArt) {
+      g.fillStyle(0x1a1210, 1).fillRoundedRect(cx - HALF_W - 10, cy - HALF_H - 10, HALF_W * 2 + 20, HALF_H * 2 + 20, 10)
+      g.fillStyle(0x3a2a1a, 1).fillRoundedRect(cx - HALF_W, cy - HALF_H, HALF_W * 2, HALF_H * 2, 6)
+      g.fillStyle(0x4a3a24, 0.5)
+      for (let i = -HALF_W; i < HALF_W; i += 16) g.fillRect(cx + i, cy - HALF_H, 1, HALF_H * 2)
+    }
     label.setText(`第 ${round} ／ ${rounds} 次`)
     ui.bar.width = (216 * (round - 1)) / rounds
   }
+  const ballArt = scene.textures.exists('aw5-tilt-ball')
+    ? scene.add.image(cx, cy, 'aw5-tilt-ball').setDisplaySize(BALL_R * 2.4, BALL_R * 2.4).setVisible(false)
+    : null
+  if (ballArt) ui.root.add(ballArt)
   const drawDyn = () => {
     dyn.clear()
     // Pits (avoid).
@@ -866,10 +880,14 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
     dyn.fillStyle(0x1a4a1a, 1).fillCircle(cx + hole.x, cy + hole.y, HOLE_R * 0.7)
     // Ball.
     if (!dropped) {
-      dyn.fillStyle(0x2a1408, 0.4).fillCircle(cx + bx + 2, cy + by + 3, BALL_R)
-      dyn.fillStyle(0xffb04a, 1).fillCircle(cx + bx, cy + by, BALL_R)
-      dyn.fillStyle(0xfff0c0, 0.8).fillCircle(cx + bx - 2, cy + by - 2, BALL_R * 0.4)
-    }
+      if (ballArt) {
+        ballArt.setVisible(true).setPosition(cx + bx, cy + by)
+      } else {
+        dyn.fillStyle(0x2a1408, 0.4).fillCircle(cx + bx + 2, cy + by + 3, BALL_R)
+        dyn.fillStyle(0xffb04a, 1).fillCircle(cx + bx, cy + by, BALL_R)
+        dyn.fillStyle(0xfff0c0, 0.8).fillCircle(cx + bx - 2, cy + by - 2, BALL_R * 0.4)
+      }
+    } else if (ballArt) ballArt.setVisible(false)
     // Countdown ring.
     const left = Math.max(0, roundMs - (scene.time.now - roundStart))
     dyn.lineStyle(3, left < 1800 ? 0xff8a6a : 0xffe08a, 0.8)
@@ -1798,7 +1816,28 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
     return out
   }
 
-  const miniAnimal = (item: MemoryItem, x: number, y: number, a: number) => {
+  const MEM_ICON: Record<MemoryItem, string> = {
+    honey: 'aw5-mem-bear',
+    apple: 'aw5-mem-fawn',
+    fish: 'aw5-mem-bird',
+    flower: 'aw5-mem-rabbit',
+  }
+  const memIcons: Phaser.GameObjects.Image[] = []
+  const ensureMemIcon = (i: number) => {
+    while (memIcons.length <= i) {
+      const img = scene.add.image(0, 0, 'aw5-mem-bear').setDisplaySize(22, 22).setVisible(false)
+      ui.root.add(img)
+      memIcons.push(img)
+    }
+    return memIcons[i]!
+  }
+  const miniAnimal = (item: MemoryItem, x: number, y: number, a: number, slot = -1) => {
+    const key = MEM_ICON[item]
+    if (slot >= 0 && scene.textures.exists(key)) {
+      const img = ensureMemIcon(slot)
+      img.setTexture(key).setPosition(x, y).setAlpha(a).setVisible(true)
+      return
+    }
     if (item === 'honey') g.fillStyle(0xe8a020, a).fillCircle(x, y, 10)
     else if (item === 'apple') g.fillStyle(0xe03828, a).fillCircle(x, y, 10)
     else if (item === 'fish') g.fillStyle(0xf07888, a).fillEllipse(x, y, 16, 8)
@@ -1807,17 +1846,28 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
 
   const draw = () => {
     g.clear()
+    for (const img of memIcons) img.setVisible(false)
     const n = cages.length
     const spots = cageLayout(n)
     const showAnimal = phase === 'watch'
+    const hasCage = scene.textures.exists('aw5-memory-cage')
     for (let i = 0; i < n; i++) {
       const p = spots[i]!
       const active = phase === 'match' && i === cageIdx
-      g.fillStyle(0x2a1a10, 1).fillRoundedRect(p.x - 30, p.y - 26, 60, 52, 6)
-      g.lineStyle(2, active ? 0xffe08a : 0xc89060, 1).strokeRoundedRect(p.x - 30, p.y - 26, 60, 52, 6)
-      for (let b = 0; b < 4; b++) g.lineStyle(1, 0x8a7060, 0.8).lineBetween(p.x - 22 + b * 12, p.y - 24, p.x - 22 + b * 12, p.y + 22)
-      if (showAnimal) miniAnimal(cages[i]!, p.x, p.y + 4, 1)
-      else if (i < cageIdx) miniAnimal(cages[i]!, p.x, p.y + 4, 0.55)
+      if (hasCage) {
+        // closed while matching unknown; open when revealing
+        const fr = showAnimal || i < cageIdx ? 0 : 1
+        // draw via tinted rect under; actual sheet via image pool would churn — keep bars + icons
+        g.fillStyle(0x2a1a10, 1).fillRoundedRect(p.x - 30, p.y - 26, 60, 52, 6)
+        g.lineStyle(2, active ? 0xffe08a : 0xc89060, 1).strokeRoundedRect(p.x - 30, p.y - 26, 60, 52, 6)
+        void fr
+      } else {
+        g.fillStyle(0x2a1a10, 1).fillRoundedRect(p.x - 30, p.y - 26, 60, 52, 6)
+        g.lineStyle(2, active ? 0xffe08a : 0xc89060, 1).strokeRoundedRect(p.x - 30, p.y - 26, 60, 52, 6)
+        for (let b = 0; b < 4; b++) g.lineStyle(1, 0x8a7060, 0.8).lineBetween(p.x - 22 + b * 12, p.y - 24, p.x - 22 + b * 12, p.y + 22)
+      }
+      if (showAnimal) miniAnimal(cages[i]!, p.x, p.y + 4, 1, i)
+      else if (i < cageIdx) miniAnimal(cages[i]!, p.x, p.y + 4, 0.55, i)
       else if (active) g.fillStyle(0xffe08a, 0.9).fillCircle(p.x, p.y - 30, 9)
     }
     if (phase === 'match') {
@@ -2070,12 +2120,26 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
   const done = new Promise<ClawResult>((r) => (resolve = r))
   const keys = new Set<string>()
 
+  // art-wire-5: Manus claw cabinet (body frame 0) behind playfield.
+  const clawCab = scene.textures.exists('aw5-claw-machine')
+    ? scene.add
+        .image(GAME_W / 2, 200, 'aw5-claw-machine', 0)
+        .setDisplaySize(280, 220)
+        .setAlpha(0.92)
+    : null
+  if (clawCab) ui.root.addAt(clawCab, 1)
+  const clawArm = scene.textures.exists('aw5-claw-machine')
+    ? scene.add.image(clawX, clawY, 'aw5-claw-machine', 1).setDisplaySize(40, 40)
+    : null
+  if (clawArm) ui.root.add(clawArm)
   const draw = () => {
     g.clear()
-    // neon cabinet: glass, rail, belt
-    g.fillStyle(0x0a0818, 0.55).fillRect(58, 98, GAME_W - 116, 210)
-    g.lineStyle(3, 0xff4fd8, 1).strokeRect(58, 98, GAME_W - 116, 210)
-    g.lineStyle(1, 0x4ff0ff, 0.9).strokeRect(63, 103, GAME_W - 126, 200)
+    if (!clawCab) {
+      // neon cabinet: glass, rail, belt
+      g.fillStyle(0x0a0818, 0.55).fillRect(58, 98, GAME_W - 116, 210)
+      g.lineStyle(3, 0xff4fd8, 1).strokeRect(58, 98, GAME_W - 116, 210)
+      g.lineStyle(1, 0x4ff0ff, 0.9).strokeRect(63, 103, GAME_W - 126, 200)
+    }
     g.fillStyle(0x4ff0ff, 0.8).fillRect(70, CLAW_RAIL_Y - 4, GAME_W - 140, 3)
     g.fillStyle(0x1a1228, 1).fillRect(66, CLAW_BELT_Y, GAME_W - 132, 12)
     g.fillStyle(0xff4fd8, 0.55)
@@ -2088,6 +2152,11 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
   }
   const drawClaw = () => {
     gClaw.clear()
+    if (clawArm) {
+      clawArm.setPosition(clawX, clawY)
+      gClaw.fillStyle(0xc8c8d8, 1).fillRect(clawX - 1, CLAW_RAIL_Y, 2, Math.max(4, clawY - CLAW_RAIL_Y - 12))
+      return
+    }
     gClaw.fillStyle(0x4ff0ff, 1).fillRect(clawX - 7, CLAW_RAIL_Y - 8, 14, 8)
     gClaw.fillStyle(0xc8c8d8, 1).fillRect(clawX - 1, CLAW_RAIL_Y, 2, clawY - CLAW_RAIL_Y)
     const closed = state === 'grab' || state === 'up'

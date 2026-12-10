@@ -103,7 +103,19 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
     return out
   }
 
-  const drawLantern = (x: number, y: number, on: boolean, focus: boolean) => {
+  const lanternImgs: Phaser.GameObjects.Image[] = []
+  const drawLantern = (x: number, y: number, on: boolean, focus: boolean, idx: number) => {
+    if (scene.textures.exists('aw5-night-lantern')) {
+      while (lanternImgs.length <= idx) {
+        const img = scene.add.image(0, 0, 'aw5-night-lantern', 0).setDisplaySize(36, 54)
+        ui.root.add(img)
+        lanternImgs.push(img)
+      }
+      const img = lanternImgs[idx]!
+      img.setPosition(x, y).setFrame(on ? 0 : 1).setVisible(true)
+      if (focus) g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(x - 22, y - 28, 44, 56, 6)
+      return
+    }
     g.fillStyle(0x2a1a10, 1).fillRoundedRect(x - 18, y - 8, 36, 40, 6)
     g.fillStyle(on ? 0xffc040 : 0x3a3028, 1).fillRoundedRect(x - 14, y - 4, 28, 28, 4)
     if (on) {
@@ -118,10 +130,11 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const draw = () => {
     g.clear()
+    for (const img of lanternImgs) img.setVisible(false)
     const spots = layout(outs.length)
     for (let i = 0; i < spots.length; i++) {
       const on = phase === 'watch' ? !outs[i] : !!lit[i]
-      drawLantern(spots[i]!.x, spots[i]!.y, on, phase === 'pick' && i === cursor)
+      drawLantern(spots[i]!.x, spots[i]!.y, on, phase === 'pick' && i === cursor, i)
     }
     const need = LANTERN_OUT[seg - 1]!
     label.setText(
