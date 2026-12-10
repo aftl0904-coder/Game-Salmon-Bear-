@@ -229,9 +229,9 @@
   {
     "group": "D",
     "file": "public/art/art-props-2/10-water-surface.png",
-    "width": 256,
-    "height": 64,
-    "frameWidth": 128,
+    "width": 154,
+    "height": 66,
+    "frameWidth": 77,
     "frames": [
       "波動1",
       "波動2"

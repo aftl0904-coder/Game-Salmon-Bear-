@@ -1,0 +1,567 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "input": "mouse",
+      "groups": {
+        "A": [
+          {
+            "src": "/art/art-props-2/01-mall-floor.png",
+            "width": 128,
+            "height": 64,
+            "expectedWidth": 128,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/02-fashion-rack.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/02-shoe-cabinet.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/02-handbag-cabinet.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/02-toy-rack.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/02-coffee-counter.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/02-potted-plant.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/03-escalator.png",
+            "width": 160,
+            "height": 96,
+            "expectedWidth": 160,
+            "expectedHeight": 96
+          },
+          {
+            "src": "/art/art-props-2/03-lift-door.png",
+            "width": 192,
+            "height": 128,
+            "expectedWidth": 192,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/04-boss-fan.png",
+            "width": 256,
+            "height": 128,
+            "expectedWidth": 256,
+            "expectedHeight": 128
+          }
+        ],
+        "B": [
+          {
+            "src": "/art/art-props-2/05-display-stand.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/05-blank-panel.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/05-warehouse-floor.png",
+            "width": 128,
+            "height": 64,
+            "expectedWidth": 128,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/06-conveyor.png",
+            "width": 256,
+            "height": 96,
+            "expectedWidth": 256,
+            "expectedHeight": 96
+          },
+          {
+            "src": "/art/art-props-2/06-animal-cage.png",
+            "width": 192,
+            "height": 112,
+            "expectedWidth": 192,
+            "expectedHeight": 112
+          }
+        ],
+        "C": [
+          {
+            "src": "/art/art-props-2/07-mud-large.png",
+            "width": 128,
+            "height": 80,
+            "expectedWidth": 128,
+            "expectedHeight": 80
+          },
+          {
+            "src": "/art/art-props-2/07-mud-small.png",
+            "width": 72,
+            "height": 48,
+            "expectedWidth": 72,
+            "expectedHeight": 48
+          }
+        ],
+        "D": [
+          {
+            "src": "/art/art-props-2/08-pipe-straight.png",
+            "width": 64,
+            "height": 128,
+            "expectedWidth": 64,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/08-pipe-elbow.png",
+            "width": 96,
+            "height": 96,
+            "expectedWidth": 96,
+            "expectedHeight": 96
+          },
+          {
+            "src": "/art/art-props-2/08-valve.png",
+            "width": 192,
+            "height": 96,
+            "expectedWidth": 192,
+            "expectedHeight": 96
+          },
+          {
+            "src": "/art/art-props-2/09-sliding-gate.png",
+            "width": 256,
+            "height": 160,
+            "expectedWidth": 256,
+            "expectedHeight": 160
+          },
+          {
+            "src": "/art/art-props-2/09-gate-switch.png",
+            "width": 128,
+            "height": 96,
+            "expectedWidth": 128,
+            "expectedHeight": 96
+          },
+          {
+            "src": "/art/art-props-2/10-water-surface.png",
+            "width": 154,
+            "height": 66,
+            "expectedWidth": 154,
+            "expectedHeight": 66
+          },
+          {
+            "src": "/art/art-props-2/10-elevator-platform.png",
+            "width": 160,
+            "height": 80,
+            "expectedWidth": 160,
+            "expectedHeight": 80
+          }
+        ],
+        "E": [
+          {
+            "src": "/art/art-props-2/11-claw-machine.png",
+            "width": 384,
+            "height": 192,
+            "expectedWidth": 384,
+            "expectedHeight": 192
+          },
+          {
+            "src": "/art/art-props-2/12-tilt-board.png",
+            "width": 256,
+            "height": 160,
+            "expectedWidth": 256,
+            "expectedHeight": 160
+          },
+          {
+            "src": "/art/art-props-2/12-ball.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/12-goal-hole.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/12-wrong-hole.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/13-memory-cage.png",
+            "width": 192,
+            "height": 96,
+            "expectedWidth": 192,
+            "expectedHeight": 96
+          },
+          {
+            "src": "/art/art-props-2/13-animal-rabbit.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/13-animal-fawn.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/13-animal-hedgehog.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/13-animal-squirrel.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/13-animal-bird.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/13-animal-bear.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/14-night-lantern.png",
+            "width": 128,
+            "height": 96,
+            "expectedWidth": 128,
+            "expectedHeight": 96
+          }
+        ]
+      },
+      "pageErrors": [],
+      "badResponses": []
+    },
+    {
+      "name": "pixel7-landscape",
+      "viewport": {
+        "width": 863,
+        "height": 360
+      },
+      "input": "touch only",
+      "groups": {
+        "A": [
+          {
+            "src": "/art/art-props-2/01-mall-floor.png",
+            "width": 128,
+            "height": 64,
+            "expectedWidth": 128,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/02-fashion-rack.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/02-shoe-cabinet.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/02-handbag-cabinet.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/02-toy-rack.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/02-coffee-counter.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/02-potted-plant.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/03-escalator.png",
+            "width": 160,
+            "height": 96,
+            "expectedWidth": 160,
+            "expectedHeight": 96
+          },
+          {
+            "src": "/art/art-props-2/03-lift-door.png",
+            "width": 192,
+            "height": 128,
+            "expectedWidth": 192,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/04-boss-fan.png",
+            "width": 256,
+            "height": 128,
+            "expectedWidth": 256,
+            "expectedHeight": 128
+          }
+        ],
+        "B": [
+          {
+            "src": "/art/art-props-2/05-display-stand.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/05-blank-panel.png",
+            "width": 128,
+            "height": 128,
+            "expectedWidth": 128,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/05-warehouse-floor.png",
+            "width": 128,
+            "height": 64,
+            "expectedWidth": 128,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/06-conveyor.png",
+            "width": 256,
+            "height": 96,
+            "expectedWidth": 256,
+            "expectedHeight": 96
+          },
+          {
+            "src": "/art/art-props-2/06-animal-cage.png",
+            "width": 192,
+            "height": 112,
+            "expectedWidth": 192,
+            "expectedHeight": 112
+          }
+        ],
+        "C": [
+          {
+            "src": "/art/art-props-2/07-mud-large.png",
+            "width": 128,
+            "height": 80,
+            "expectedWidth": 128,
+            "expectedHeight": 80
+          },
+          {
+            "src": "/art/art-props-2/07-mud-small.png",
+            "width": 72,
+            "height": 48,
+            "expectedWidth": 72,
+            "expectedHeight": 48
+          }
+        ],
+        "D": [
+          {
+            "src": "/art/art-props-2/08-pipe-straight.png",
+            "width": 64,
+            "height": 128,
+            "expectedWidth": 64,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/art-props-2/08-pipe-elbow.png",
+            "width": 96,
+            "height": 96,
+            "expectedWidth": 96,
+            "expectedHeight": 96
+          },
+          {
+            "src": "/art/art-props-2/08-valve.png",
+            "width": 192,
+            "height": 96,
+            "expectedWidth": 192,
+            "expectedHeight": 96
+          },
+          {
+            "src": "/art/art-props-2/09-sliding-gate.png",
+            "width": 256,
+            "height": 160,
+            "expectedWidth": 256,
+            "expectedHeight": 160
+          },
+          {
+            "src": "/art/art-props-2/09-gate-switch.png",
+            "width": 128,
+            "height": 96,
+            "expectedWidth": 128,
+            "expectedHeight": 96
+          },
+          {
+            "src": "/art/art-props-2/10-water-surface.png",
+            "width": 154,
+            "height": 66,
+            "expectedWidth": 154,
+            "expectedHeight": 66
+          },
+          {
+            "src": "/art/art-props-2/10-elevator-platform.png",
+            "width": 160,
+            "height": 80,
+            "expectedWidth": 160,
+            "expectedHeight": 80
+          }
+        ],
+        "E": [
+          {
+            "src": "/art/art-props-2/11-claw-machine.png",
+            "width": 384,
+            "height": 192,
+            "expectedWidth": 384,
+            "expectedHeight": 192
+          },
+          {
+            "src": "/art/art-props-2/12-tilt-board.png",
+            "width": 256,
+            "height": 160,
+            "expectedWidth": 256,
+            "expectedHeight": 160
+          },
+          {
+            "src": "/art/art-props-2/12-ball.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/12-goal-hole.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/12-wrong-hole.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/13-memory-cage.png",
+            "width": 192,
+            "height": 96,
+            "expectedWidth": 192,
+            "expectedHeight": 96
+          },
+          {
+            "src": "/art/art-props-2/13-animal-rabbit.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/13-animal-fawn.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/13-animal-hedgehog.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/13-animal-squirrel.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/13-animal-bird.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/13-animal-bear.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "/art/art-props-2/14-night-lantern.png",
+            "width": 128,
+            "height": 96,
+            "expectedWidth": 128,
+            "expectedHeight": 96
+          }
+        ]
+      },
+      "pageErrors": [],
+      "badResponses": []
+    }
+  ]
+}

@@ -733,44 +733,44 @@
     {
       "file": "public/art/art-props-2/10-water-surface.png",
       "size": [
-        256,
-        64
+        154,
+        66
       ],
       "mode": "RGBA",
       "alphaRange": [
         0,
-        253
+        254
       ],
       "frames": [
         {
           "state": "波動1",
           "alphaOver32Bbox": [
             0,
-            38,
-            128,
-            43
+            27,
+            77,
+            66
           ],
           "visiblePixelsOnLeftRightEdge": [
-            5,
-            4
+            38,
+            37
           ]
         },
         {
           "state": "波動2",
           "alphaOver32Bbox": [
             0,
-            28,
-            128,
-            34
+            27,
+            77,
+            66
           ],
           "visiblePixelsOnLeftRightEdge": [
-            5,
-            5
+            37,
+            37
           ]
         }
       ],
       "tileRequested": true,
-      "sha256": "4ab613e49197d65a54bd58108059d3551d7a8626cc20583fd86c11c16793e7c8"
+      "sha256": "6d12af87c5ebc550f78b830cc123e2b6d0491e0bb7f37c7e3fc1edf2baef8e2e"
     },
     {
       "file": "public/art/art-props-2/10-elevator-platform.png",
@@ -816,10 +816,10 @@
         {
           "state": "機身",
           "alphaOver32Bbox": [
-            62,
+            67,
             2,
-            158,
-            188
+            185,
+            190
           ],
           "visiblePixelsOnLeftRightEdge": [
             0,
@@ -829,10 +829,10 @@
         {
           "state": "獨立爪",
           "alphaOver32Bbox": [
-            56,
-            25,
-            114,
-            134
+            51,
+            12,
+            120,
+            138
           ],
           "visiblePixelsOnLeftRightEdge": [
             0,
@@ -841,7 +841,7 @@
         }
       ],
       "tileRequested": false,
-      "sha256": "507f335ebbe1d377d66fc62a041c12089128df60379d152424abe9c219a653c4"
+      "sha256": "8cb4e78b992c92794914239907976783de1cf30432cca8b5c67276cc2466aa0b"
     },
     {
       "file": "public/art/art-props-2/12-tilt-board.png",
