@@ -457,9 +457,12 @@ export class BikeScene extends Phaser.Scene {
       trash: 'c2-prop-trash',
       cart: 'c2-prop-cart',
     }
+    const aw6Coin = kind === 'coin' && this.textures.exists('aw6-coin-spin')
     const key =
       kind === 'coin'
-        ? 'fxa-coin-spin'
+        ? aw6Coin
+          ? 'aw6-coin-spin'
+          : 'fxa-coin-spin'
         : kind === 'swarm'
           ? 'bike-swarm'
           : chaseKey[kind]
@@ -483,6 +486,7 @@ export class BikeScene extends Phaser.Scene {
     if (kind === 'box') spr.setScale(0.55)
     if (kind === 'debris') spr.setScale(0.9)
     if (kind === 'coin' && this.anims.exists('fxa-coin-spin')) spr.play('fxa-coin-spin')
+    if (aw6Coin) spr.setDisplaySize(24, 24)
     if (kind === 'swarm') spr.play('bike-swarm-fly')
     let warn: Phaser.GameObjects.Ellipse | undefined
     if (this.chase && isJunk && lane !== undefined) {
