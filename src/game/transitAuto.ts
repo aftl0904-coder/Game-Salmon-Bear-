@@ -93,9 +93,29 @@ function drawPupu(g: Phaser.GameObjects.Graphics, x: number, y: number, s = 0.85
   g.fillStyle(0xffc080, 1).fillEllipse(x, y - 22 * s, 8 * s, 5 * s)
 }
 
+/** art-wire-5 / #204: Manus character sheets instead of stick figures when loaded. */
+function placeAutoChar(
+  scene: Phaser.Scene,
+  root: Phaser.GameObjects.Container,
+  key: string,
+  x: number,
+  y: number,
+  h: number,
+  frame = 0,
+): Phaser.GameObjects.Image | null {
+  if (!scene.textures.exists(key)) return null
+  const img = scene.add.image(x, y, key, frame).setOrigin(0.5, 1)
+  const sc = h / Math.max(1, img.height || 100)
+  img.setScale(sc)
+  root.add(img)
+  return img
+}
+
 function autoUmbrella(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): AutoHooks {
   const { root, g } = shell
   let x = 80
+  const hero = placeAutoChar(scene, root, 'aw5-char-lunbo', x, GAME_H - 60, 90, 0)
+  const pupu = placeAutoChar(scene, root, 'aw5-char-pupu', x + 36, GAME_H - 72, 48, 0)
   const tick = (_t: number, dt: number) => {
     x = Math.min(GAME_W - 100, x + 55 * (dt / 1000))
     g.clear()
@@ -114,10 +134,14 @@ function autoUmbrella(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>)
     const bx = x + 36
     const by = GAME_H - 88
     g.fillStyle(0x8a6030, 1).fillRoundedRect(bx - 22, by, 44, 28, 5)
-    g.fillStyle(0xe0a060, 1).fillCircle(bx, by + 6, 11)
-    g.fillStyle(0x2a1810, 1).fillCircle(bx - 4, by + 3, 1.5).fillCircle(bx + 4, by + 3, 1.5)
-    // hero + umbrella
-    drawHero(g, x, GAME_H - 78, 1.15)
+    if (hero) hero.setPosition(x, GAME_H - 60)
+    else drawHero(g, x, GAME_H - 78, 1.15)
+    if (pupu) pupu.setPosition(bx, GAME_H - 72)
+    else {
+      g.fillStyle(0xe0a060, 1).fillCircle(bx, by + 6, 11)
+      g.fillStyle(0x2a1810, 1).fillCircle(bx - 4, by + 3, 1.5).fillCircle(bx + 4, by + 3, 1.5)
+    }
+    // umbrella
     g.fillStyle(0x4a80c0, 1).fillTriangle(x - 36, GAME_H - 118, x + 36, GAME_H - 118, x, GAME_H - 150)
     g.lineStyle(3, 0xc8c0b0, 1).lineBetween(x, GAME_H - 118, x, GAME_H - 90)
   }
@@ -127,6 +151,7 @@ function autoUmbrella(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>)
 function autoKite(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): AutoHooks {
   const { root, g } = shell
   let taxiX = -40
+  const pupu = placeAutoChar(scene, root, 'aw5-char-pupu', 48, GAME_H - 100, 42, 0)
   const tick = (_t: number, dt: number) => {
     taxiX = Math.min(GAME_W * 0.55, taxiX + 48 * (dt / 1000))
     const t = scene.time.now / 1000
@@ -145,13 +170,11 @@ function autoKite(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): Au
     g.fillStyle(0x203040, 1).fillRoundedRect(taxiX + 12, GAME_H - 138, 70, 24, 4)
     g.fillStyle(0x1a1a1a, 1).fillCircle(taxiX + 24, GAME_H - 76, 10).fillCircle(taxiX + 86, GAME_H - 76, 10)
     // pupu at window + kite
-    drawPupu(g, taxiX + 48, GAME_H - 128, 0.7)
+    if (pupu) pupu.setPosition(taxiX + 48, GAME_H - 100)
+    else drawPupu(g, taxiX + 48, GAME_H - 128, 0.7)
     const kx = taxiX + 90 + Math.sin(t * 1.6) * 16
     const ky = GAME_H - 200 - Math.cos(t * 1.4) * 12
     g.lineStyle(1, 0xfff0d0, 0.9).lineBetween(taxiX + 70, GAME_H - 130, kx, ky + 16)
-    if (scene.textures.exists('mg-kite')) {
-      /* drawn as triangle fallback too */
-    }
     g.fillStyle(0xe04050, 1).fillTriangle(kx, ky, kx - 14, ky + 22, kx + 14, ky + 22)
   }
   return { root, g, tick }
@@ -160,6 +183,9 @@ function autoKite(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): Au
 function autoFerry(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): AutoHooks {
   const { root, g } = shell
   let boatX = 40
+  const lunbo = placeAutoChar(scene, root, 'aw5-char-lunbo', 70, GAME_H - 150, 56, 0)
+  const kibobo = placeAutoChar(scene, root, 'aw5-char-kibobo', 95, GAME_H - 150, 56, 0)
+  const pupu = placeAutoChar(scene, root, 'aw5-char-pupu', 118, GAME_H - 145, 36, 0)
   const tick = (_t: number, dt: number) => {
     boatX = Math.min(GAME_W - 120, boatX + 42 * (dt / 1000))
     const blink = Math.floor(scene.time.now / 400) % 2 === 0
@@ -176,9 +202,12 @@ function autoFerry(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): A
     g.fillStyle(0xe8e0d8, 1).fillRoundedRect(boatX, GAME_H - 150, 100, 36, 4)
     g.fillStyle(0xc04040, 1).fillRect(boatX + 10, GAME_H - 168, 50, 20)
     g.fillStyle(0x88c8f0, 0.4).fillEllipse(boatX + 50, GAME_H - 112, 90, 16)
-    drawHero(g, boatX + 30, GAME_H - 156, 0.75)
-    drawHero(g, boatX + 55, GAME_H - 156, 0.75, 0xe07098)
-    drawPupu(g, boatX + 78, GAME_H - 150, 0.55)
+    if (lunbo) lunbo.setPosition(boatX + 30, GAME_H - 150)
+    else drawHero(g, boatX + 30, GAME_H - 156, 0.75)
+    if (kibobo) kibobo.setPosition(boatX + 55, GAME_H - 150)
+    else drawHero(g, boatX + 55, GAME_H - 156, 0.75, 0xe07098)
+    if (pupu) pupu.setPosition(boatX + 78, GAME_H - 145)
+    else drawPupu(g, boatX + 78, GAME_H - 150, 0.55)
   }
   return { root, g, tick }
 }
@@ -188,6 +217,8 @@ function autoStealth(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>):
   let phase = 0 // 0 hide, 1 wait light, 2 walk in
   let tAcc = 0
   let walk = 120
+  const lunbo = placeAutoChar(scene, root, 'aw5-char-lunbo', 84, GAME_H - 80, 70, 0)
+  const kibobo = placeAutoChar(scene, root, 'aw5-char-kibobo', 118, GAME_H - 80, 70, 0)
   const tick = (_t: number, dt: number) => {
     tAcc += dt
     if (phase === 0 && tAcc > 1200) {
@@ -214,11 +245,10 @@ function autoStealth(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>):
     // shadow alcove + heroes
     const hx = phase < 2 ? 100 : walk
     g.fillStyle(0x0a1018, 0.85).fillRoundedRect(hx - 50, GAME_H - 150, 100, 70, 6)
-    drawHero(g, hx - 16, GAME_H - 95, 0.95)
-    drawHero(g, hx + 18, GAME_H - 95, 0.95, 0xe07098)
-    if (phase === 2 && scene.textures.exists('mg-cone')) {
-      /* optional */
-    }
+    if (lunbo) lunbo.setPosition(hx - 16, GAME_H - 80)
+    else drawHero(g, hx - 16, GAME_H - 95, 0.95)
+    if (kibobo) kibobo.setPosition(hx + 18, GAME_H - 80)
+    else drawHero(g, hx + 18, GAME_H - 95, 0.95, 0xe07098)
   }
   return { root, g, tick }
 }

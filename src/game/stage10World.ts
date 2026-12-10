@@ -33,7 +33,7 @@ export type ElevatorArenaDef = {
 type FloodRuntime = {
   def: FloodZoneDef
   t: number
-  water: Phaser.GameObjects.Rectangle
+  water: Phaser.GameObjects.Rectangle | Phaser.GameObjects.TileSprite
   warn: Phaser.GameObjects.Rectangle
 }
 
@@ -68,13 +68,22 @@ export class Stage10World {
     this.hooks = hooks
     const sc = hooks.scene
     for (const def of floods) {
-      const water = sc.add
-        .rectangle((def.x0 + def.x1) / 2, LANE_FLOOR_Y, def.x1 - def.x0, 8, 0x4a90c8, 0.55)
-        .setOrigin(0.5, 1)
-        .setDepth(DEPTH.HAZARD)
-        .setVisible(false)
+      const cx = (def.x0 + def.x1) / 2
+      const w = def.x1 - def.x0
+      // art-wire-5 / #208: seamless water body tile (~64px tall) when available.
+      const water = sc.textures.exists('aw5-water-0')
+        ? sc.add
+            .tileSprite(cx, LANE_FLOOR_Y, w, 64, 'aw5-water-0')
+            .setOrigin(0.5, 1)
+            .setDepth(DEPTH.HAZARD)
+            .setVisible(false)
+        : sc.add
+            .rectangle(cx, LANE_FLOOR_Y, w, 8, 0x4a90c8, 0.55)
+            .setOrigin(0.5, 1)
+            .setDepth(DEPTH.HAZARD)
+            .setVisible(false)
       const warn = sc.add
-        .rectangle((def.x0 + def.x1) / 2, LANE_FLOOR_Y - 4, def.x1 - def.x0, 6, 0x80c8ff, 0.35)
+        .rectangle(cx, LANE_FLOOR_Y - 4, w, 6, 0x80c8ff, 0.35)
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.HAZARD - 1)
         .setVisible(false)
@@ -156,6 +165,11 @@ export class Stage10World {
         const h = 18 + Math.min(1, k * 1.4) * 52
         f.warn.setVisible(false)
         f.water.setVisible(true).setDisplaySize(cfg.x1 - cfg.x0, h).setAlpha(0.45 + 0.2 * Math.sin(phase / 120))
+        if (f.water instanceof Phaser.GameObjects.TileSprite) {
+          f.water.tilePositionX += dt / 40
+          const fr = Math.floor(phase / 180) % 2 === 0 ? 'aw5-water-0' : 'aw5-water-1'
+          if (f.water.texture.key !== fr && this.hooks.scene.textures.exists(fr)) f.water.setTexture(fr)
+        }
         // Explicitly never hurt — even if data.dmg drifts.
       } else {
         f.warn.setVisible(false)
@@ -238,6 +252,17 @@ export class Stage10World {
     this.elevWave = 0
     this.spawnWave(0)
     this.elevPhase = 'wave'
+    // art-wire-5: elevator platform décor (no collision change).
+    if (this.hooks.scene.textures.exists('aw5-elevator-platform')) {
+      const mid = (this.elev.x0 + this.elev.x1) / 2
+      const w = Math.min(200, this.elev.x1 - this.elev.x0 - 20)
+      this.hooks.scene.add
+        .image(mid, LANE_FLOOR_Y + 2, 'aw5-elevator-platform')
+        .setOrigin(0.5, 1)
+        .setDisplaySize(w, 36)
+        .setDepth(DEPTH.PROP - 2)
+        .setAlpha(0.95)
+    }
     floatText(this.hooks.scene, (this.elev.x0 + this.elev.x1) / 2, LANE_FLOOR_Y - 100, '升降機！', '#c8e8ff', {
       size: 14,
       dur: 900,

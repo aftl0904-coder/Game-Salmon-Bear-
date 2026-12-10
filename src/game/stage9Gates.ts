@@ -33,13 +33,15 @@ type GateRuntime = {
   lockedOpen: boolean
   blade: Phaser.GameObjects.Rectangle
   lamp: Phaser.GameObjects.Arc
+  /** art-wire-5 solid closed-gate art (visual only). */
+  art?: Phaser.GameObjects.Image
 }
 
 type SwitchRuntime = {
   def: GateSwitchDef
   hitsLeft: number
   broken: boolean
-  spr: Phaser.GameObjects.Rectangle
+  spr: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image
   label: Phaser.GameObjects.Text
 }
 
@@ -63,11 +65,20 @@ export class Stage9Gates {
     this.hooks = hooks
     const sc = hooks.scene
     for (const sw of switches) {
-      const spr = sc.add
-        .rectangle(sw.x, LANE_FLOOR_Y - 26, 20, 36, 0xc04040, 1)
-        .setStrokeStyle(2, 0xffd0a0)
-        .setDepth(DEPTH.BREAKABLE)
-        .setOrigin(0.5, 1)
+      let spr: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image
+      if (sc.textures.exists('aw5-gate-switch')) {
+        spr = sc.add
+          .image(sw.x, LANE_FLOOR_Y, 'aw5-gate-switch', 0)
+          .setOrigin(0.5, 1)
+          .setDisplaySize(28, 42)
+          .setDepth(DEPTH.BREAKABLE)
+      } else {
+        spr = sc.add
+          .rectangle(sw.x, LANE_FLOOR_Y - 26, 20, 36, 0xc04040, 1)
+          .setStrokeStyle(2, 0xffd0a0)
+          .setDepth(DEPTH.BREAKABLE)
+          .setOrigin(0.5, 1)
+      }
       const label = sc.add
         .text(sw.x, LANE_FLOOR_Y - 70, '掣', {
           fontFamily: FONT_UI,
@@ -91,12 +102,21 @@ export class Stage9Gates {
         .circle(g.x, LANE_FLOOR_Y - GATE_H - 10, 5, 0xff4060, 0.9)
         .setDepth(DEPTH.HAZARD + 1)
         .setVisible(false)
+      const art = sc.textures.exists('aw5-gate-1')
+        ? sc.add
+            .image(g.x, LANE_FLOOR_Y, 'aw5-gate-1')
+            .setOrigin(0.5, 1)
+            .setDisplaySize(36, GATE_H)
+            .setDepth(DEPTH.HAZARD + 0.5)
+            .setVisible(false)
+        : undefined
       this.gates.push({
         def: g,
         t: ((g.phaseMs % g.periodMs) + g.periodMs) % g.periodMs,
         lockedOpen: false,
         blade,
         lamp,
+        art,
       })
     }
   }
@@ -105,6 +125,7 @@ export class Stage9Gates {
     for (const g of this.gates) {
       g.blade.destroy()
       g.lamp.destroy()
+      g.art?.destroy()
     }
     for (const s of this.switches) {
       s.spr.destroy()
@@ -122,7 +143,7 @@ export class Stage9Gates {
       s.hitsLeft -= 1
       burst(this.hooks.scene, s.def.x, LANE_FLOOR_Y - 36, 0xffc080, 6)
       SFX.hit()
-      s.spr.setFillStyle(0xe07050)
+      if (s.spr instanceof Phaser.GameObjects.Rectangle) s.spr.setFillStyle(0xe07050)
       if (s.hitsLeft <= 0) this.breakSwitch(s)
       return true
     }
@@ -131,8 +152,13 @@ export class Stage9Gates {
 
   private breakSwitch(s: SwitchRuntime) {
     s.broken = true
-    s.spr.setFillStyle(0x405060)
-    s.spr.setAlpha(0.5)
+    if (s.spr instanceof Phaser.GameObjects.Image && this.hooks.scene.textures.exists('aw5-gate-switch')) {
+      s.spr.setFrame(1)
+      s.spr.setAlpha(0.85)
+    } else if (s.spr instanceof Phaser.GameObjects.Rectangle) {
+      s.spr.setFillStyle(0x405060)
+      s.spr.setAlpha(0.5)
+    }
     s.label.setText('開')
     burst(this.hooks.scene, s.def.x, LANE_FLOOR_Y - 40, 0xffe08a, 12)
     SFX.slam()
@@ -142,6 +168,7 @@ export class Stage9Gates {
         g.lockedOpen = true
         g.blade.setVisible(false)
         g.lamp.setVisible(false)
+        g.art?.setVisible(false)
       }
     }
   }
@@ -152,6 +179,7 @@ export class Stage9Gates {
       if (g.lockedOpen) {
         g.blade.setVisible(false)
         g.lamp.setVisible(false)
+        g.art?.setVisible(false)
         continue
       }
       const cfg = g.def
@@ -169,17 +197,22 @@ export class Stage9Gates {
           .setSize(GATE_W, 10)
           .setDisplaySize(GATE_W, 10)
           .setFillStyle(0xff8060, 0.55)
+        g.art?.setVisible(false)
       } else if (phase < closedEnd) {
-        // Gate down — full height hazard.
+        // Gate down — full height hazard (art is solid closed panel).
         const k = (phase - warnEnd) / Math.max(1, cfg.closedMs)
         const h = 10 + Math.min(1, k * 3) * (GATE_H - 10)
         g.lamp.setVisible(false)
         g.blade
-          .setVisible(true)
+          .setVisible(!g.art)
           .setPosition(cfg.x, LANE_FLOOR_Y - h)
           .setSize(GATE_W, h)
           .setDisplaySize(GATE_W, h)
           .setFillStyle(0x6a7a8a, 1)
+          .setAlpha(g.art ? 0 : 1)
+        if (g.art) {
+          g.art.setVisible(true).setDisplaySize(40, h).setPosition(cfg.x, LANE_FLOOR_Y)
+        }
         for (const hero of this.hooks.heroes()) {
           if (!hero.active) continue
           if (Math.abs(hero.x - cfg.x) > HIT_HALF) continue
@@ -195,6 +228,7 @@ export class Stage9Gates {
       } else {
         g.blade.setVisible(false)
         g.lamp.setVisible(false)
+        g.art?.setVisible(false)
       }
     }
   }

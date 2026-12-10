@@ -32,6 +32,8 @@ import { applyEnemyPlaceholderTextures, ENEMY_SHEET_MAP } from './enemyPlacehold
 import { applyArtOverrides, preloadArtOverrides } from './artOverrides'
 import { hardenPhotoTexture, preloadPhotoSpot } from './photoSpot'
 import { loadCustomSkins, preloadCustomConfig } from './customSkins'
+import { preloadPropArt, bindFloorAliases } from './propArt'
+import { preloadShopIcons } from './mallDecor'
 import {
   BAKE_RES_FACTOR,
   OUTLINE_WIDTH,
@@ -415,6 +417,10 @@ export class BootScene extends Phaser.Scene {
     preloadFxAnims(this)
     preloadRound1Map(this)
     preloadCustomConfig(this)
+    // art-wire-5: Manus art-props-2 (floors / props / stalls) + #204 chars for auto cutscenes.
+    preloadPropArt(this)
+    // art-wire-5 append (#210): mall sign icons replace procedural s6 icons.
+    preloadShopIcons(this)
   }
 
   private onAssetsReady() {
@@ -428,6 +434,7 @@ export class BootScene extends Phaser.Scene {
     registerHoneyArt(this)
     registerIsoArt(this)
     registerUiArt(this)
+    bindFloorAliases(this)
     const swapped = applyEnemyPlaceholderTextures(this)
     this.registry.set('enemyPlaceholders', swapped)
     this.registry.set('artOverrides', applyArtOverrides(this))

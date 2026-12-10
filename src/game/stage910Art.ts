@@ -120,12 +120,52 @@ export function hasStage910Anim(scene: Phaser.Scene, id: Stage910AnimId) {
   return scene.textures.exists(stage910AnimTex(id)) && !!first && scene.anims.exists(`${id}-${first}`)
 }
 
+/** art-wire-5 append: #210 S9/S10 story stills — texture key `story-<basename>`. */
+export const STAGE9_STORY_STILLS = [
+  'S9_A_籠車向上',
+  'S9_B_籠舍有水無水',
+  'S9_C_籠中噗噗與護目鏡',
+  'S9_D_舊紀錄與獄卒影子',
+  'S9_E_打開籠門',
+] as const
+
+export const STAGE10_STORY_STILLS = [
+  'S10_A_後巷廢液',
+  'S10_B_冷清大堂',
+  'S10_C_升降機戒備',
+  'S10_D_原稿與摘要',
+  'S10_E_頂層門前',
+] as const
+
+/** Section enter still (one plate each), same pattern as S8. */
+export const STAGE9_SECTION_ENTER_STILL: Record<string, string> = {
+  A: 'S9_A_籠車向上',
+  B: 'S9_B_籠舍有水無水',
+  C: 'S9_C_籠中噗噗與護目鏡',
+  D: 'S9_D_舊紀錄與獄卒影子',
+  E: 'S9_E_打開籠門',
+}
+
+export const STAGE10_SECTION_ENTER_STILL: Record<string, string> = {
+  A: 'S10_A_後巷廢液',
+  B: 'S10_B_冷清大堂',
+  C: 'S10_C_升降機戒備',
+  D: 'S10_D_原稿與摘要',
+  E: 'S10_E_頂層門前',
+}
+
+export const STAGE9_BOSS_STILL = 'S9_E_打開籠門'
+export const STAGE10_BOSS_STILL = 'S10_E_頂層門前'
+
 export function preloadStage910Art(scene: Phaser.Scene) {
   for (const [id, m] of Object.entries(SHEETS) as [Stage910AnimId, SheetMeta][]) {
     scene.load.spritesheet(stage910AnimTex(id), m.sheet, {
       frameWidth: m.frameWidth,
       frameHeight: m.frameHeight,
     })
+  }
+  for (const id of [...STAGE9_STORY_STILLS, ...STAGE10_STORY_STILLS]) {
+    scene.load.image(`story-${id}`, `/art/story/${id}.png`)
   }
 }
 
@@ -169,5 +209,9 @@ export function createStage910Anims(scene: Phaser.Scene) {
         repeat: srcDef.loop ? -1 : 0,
       })
     }
+  }
+  for (const id of [...STAGE9_STORY_STILLS, ...STAGE10_STORY_STILLS]) {
+    const key = `story-${id}`
+    if (scene.textures.exists(key)) markHd(scene.textures.get(key), 2)
   }
 }

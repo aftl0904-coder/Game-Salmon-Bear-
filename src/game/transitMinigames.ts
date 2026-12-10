@@ -1309,6 +1309,21 @@ export function coffeeTrayGame(scene: Phaser.Scene): Mini<RoundResult> {
   const g = scene.add.graphics()
   const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   ui.root.add([g, label])
+  // art-wire-5: #204 Manus chars instead of stick-figure circles (visual only).
+  const charA = scene.textures.exists('aw5-char-lunbo')
+    ? scene.add.image(0, 0, 'aw5-char-lunbo', 0).setOrigin(0.5, 1).setVisible(false)
+    : null
+  const charB = scene.textures.exists('aw5-char-kibobo')
+    ? scene.add.image(0, 0, 'aw5-char-kibobo', 0).setOrigin(0.5, 1).setVisible(false)
+    : null
+  if (charA) {
+    charA.setScale(56 / Math.max(1, charA.height))
+    ui.root.add(charA)
+  }
+  if (charB) {
+    charB.setScale(56 / Math.max(1, charB.height))
+    ui.root.add(charB)
+  }
 
   const total = COFFEE_STAIRS[0]! + COFFEE_STAIRS[1]! + COFFEE_STAIRS[2]!
   const res: RoundResult = { good: 0, total }
@@ -1341,8 +1356,15 @@ export function coffeeTrayGame(scene: Phaser.Scene): Mini<RoundResult> {
       g.fillStyle(0xf4e8d0, 1).fillRect(x - 22, y - 6 + tilt * 10, 44, 8)
       g.fillStyle(0x6a3a18, 1).fillCircle(x - 10, y - 14 + tilt * 10, 7)
       g.fillStyle(0x6a3a18, 1).fillCircle(x + 10, y - 14 + tilt * 10, 7)
-      g.fillStyle(i === 0 ? 0x4a90d0 : 0xe080a0, 1).fillCircle(x, y + 18, 12)
+      const avatar = i === 0 ? charA : charB
+      if (avatar) {
+        avatar.setVisible(true).setPosition(x, y + 34)
+      } else {
+        g.fillStyle(i === 0 ? 0x4a90d0 : 0xe080a0, 1).fillCircle(x, y + 18, 12)
+      }
     }
+    if (charA && n < 1) charA.setVisible(false)
+    if (charB && n < 2) charB.setVisible(false)
     if (shakeWarn) {
       label.setText('搖晃！反向扶')
       g.fillStyle(0xffe08a, 0.4).fillTriangle(shakeDir < 0 ? 100 : GAME_W - 100, 160, shakeDir < 0 ? 60 : GAME_W - 60, 180, shakeDir < 0 ? 100 : GAME_W - 100, 200)

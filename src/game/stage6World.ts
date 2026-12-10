@@ -175,6 +175,12 @@ export class Stage6World {
     root.add(lamp)
     this.liftFloorLamp = lamp
     const mkDoor = (ox: number) => {
+      // art-wire-5: Manus lift door (closed frame) → prefer over c2 prop.
+      if (s.textures.exists('aw5-lift-door')) {
+        const img = s.add.image(ox, -8, 'aw5-lift-door', 1).setOrigin(0.5, 1)
+        img.setDisplaySize(40, 100)
+        return img
+      }
       if (s.textures.exists('c2-prop-lift-door')) {
         return s.add.image(ox, -8, 'c2-prop-lift-door').setOrigin(0.5, 1)
       }
@@ -211,6 +217,20 @@ export class Stage6World {
       this.escRoot = null
     }
     const root = s.add.container(0, 0).setDepth(DEPTH.PROP + 1)
+    // art-wire-5: Manus side escalator art stretched across ramp run.
+    if (s.textures.exists('aw5-escalator')) {
+      const midX = (ESCALATOR.x0 + ESCALATOR.x1) / 2
+      const midY = floorY - (ESCALATOR.h0 + ESCALATOR.h1) / 2
+      const img = s.add.image(midX, midY, 'aw5-escalator').setOrigin(0.5)
+      const run = ESCALATOR.x1 - ESCALATOR.x0
+      img.setDisplaySize(run + 24, ESCALATOR.h1 + 28)
+      img.setAngle((-Math.atan2(ESCALATOR.h1 - ESCALATOR.h0, run) * 180) / Math.PI)
+      root.add(img)
+      this.escStepsGfx = null
+      this.escRoot = root
+      this.escStepPhase = 0
+      return
+    }
     const g = s.add.graphics()
     // Glass side panels (left & right of ramp)
     g.fillStyle(0xa8c8e0, 0.28)
@@ -382,6 +402,26 @@ export class Stage6World {
   private buildBossFan() {
     const s = this.ctx.scene
     const c = s.add.container(4960, this.ctx.floorY - 150).setDepth(DEPTH.PROP - 6)
+    // art-wire-5: Manus 2-frame fan (fallback procedural).
+    if (s.textures.exists('aw5-boss-fan')) {
+      const img = s.add.image(0, 0, 'aw5-boss-fan', 0).setOrigin(0.5)
+      img.setDisplaySize(110, 110)
+      c.add(img)
+      c.add(s.add.text(0, 62, '風機', { fontFamily: FONT_UI, fontSize: '11px', color: '#c0d0e0' }).setOrigin(0.5))
+      this.fanGfx = c
+      this.fanBlades = null
+      let fanFr = 0
+      s.time.addEvent({
+        delay: 120,
+        loop: true,
+        callback: () => {
+          if (!img.active) return
+          fanFr = fanFr === 0 ? 1 : 0
+          img.setFrame(fanFr)
+        },
+      })
+      return
+    }
     const g = s.add.graphics()
     g.fillStyle(0x3a4450, 1).fillCircle(0, 0, 48)
     g.lineStyle(3, 0x90a0b0, 1).strokeCircle(0, 0, 48)
