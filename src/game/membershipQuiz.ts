@@ -358,9 +358,10 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
 
   root.add([title, progress, prompt, status, coinHud])
 
-  const choiceY0 = 172
-  const choiceGap = 34
-  const choiceH = 30
+  // controls-audit: A–D rows ≥44 tall; gap so rows do not overlap.
+  const choiceY0 = 148
+  const choiceGap = 48
+  const choiceH = 44
   const choiceW = GAME_W - 220
   const choiceBtns: Phaser.GameObjects.Container[] = []
   const choiceLabels: Phaser.GameObjects.Text[] = []

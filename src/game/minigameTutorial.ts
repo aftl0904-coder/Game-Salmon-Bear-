@@ -235,10 +235,10 @@ export function showPartyTutorial(
     }
   }
 
-  // Start / Skip — large phone-friendly hit targets
+  // Start / Skip — large phone-friendly hit targets (≥44×44)
   const mkAction = (x: number, label: string, fill: number, onClick: () => void) => {
     const bg = scene.add
-      .rectangle(x, GAME_H - 48, 120, 40, fill, 0.98)
+      .rectangle(x, GAME_H - 48, 128, 48, fill, 0.98)
       .setStrokeStyle(2, 0xffe08a)
       .setInteractive({ useHandCursor: true })
     const tx = scene.add
@@ -334,12 +334,12 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
   'stall-flag': {
     howTo: '跟指令舉紅或藍旗',
     controls: [
-      { action: '紅旗', keys: ['A', '←'], pad: ['←'], touch: '←' },
-      { action: '藍旗', keys: ['D', '→'], pad: ['→'], touch: '→' },
+      { action: '紅旗舉／放', keys: ['W', 'S'], pad: ['↑', '↓'], touch: '紅▲▼' },
+      { action: '藍旗舉／放', keys: ['I', 'K'], pad: ['Y', 'A'], touch: '藍▲▼' },
     ],
     controls2p: [
-      { action: '紅旗', keys: ['←'], pad: ['←'], touch: '←' },
-      { action: '藍旗', keys: ['→'], pad: ['→'], touch: '→' },
+      { action: '1P紅／藍', keys: ['W/S', 'I/K'], pad: ['↑↓', 'Y/A'], touch: '左紅藍▲▼' },
+      { action: '2P紅／藍', keys: ['↑↓', 'O/L'], pad: ['十字', 'Y/A'], touch: '右紅藍▲▼' },
     ],
     demoHint: 'left',
   },
@@ -406,10 +406,14 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
     demoHint: 'confirm',
   },
   'stall-goldfish': {
-    howTo: '撈金魚入網',
+    howTo: '會員搶答：先撳先答',
     controls: [
-      { action: '移網', keys: ['←→'], pad: ['←→'], touch: '← →' },
-      { action: '撈', keys: ['Z'], pad: ['A'], touch: '確定' },
+      { action: '搶答', keys: ['Z'], pad: ['A'], touch: '紅掣' },
+      { action: '揀答案', keys: ['↑↓', 'Z'], pad: ['↑↓', 'A'], touch: '選項' },
+    ],
+    controls2p: [
+      { action: 'P1搶', keys: ['Z'], pad: ['A'], touch: '右紅掣' },
+      { action: 'P2搶', keys: ['.'], pad: ['B'], touch: '左紅掣' },
     ],
     demoHint: 'confirm',
   },

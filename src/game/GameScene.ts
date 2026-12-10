@@ -6509,7 +6509,7 @@ export class GameScene extends Phaser.Scene {
               ? [
                   {
                     title: `${st.keeper}：舉旗大賽`,
-                    lines: ['聽指令舉紅旗／藍旗，', '←／A＝紅　→／D＝藍（觸控左右半）。'],
+                    lines: ['聽指令舉紅旗／藍旗，', '紅 W／S・藍 I／K（手機紅▲▼／藍▲▼）。'],
                     tip: '「唔好舉」＝陷阱，乜都唔好撳；已經啱就唔好郁。',
                   },
                   {

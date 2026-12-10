@@ -1531,13 +1531,14 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   if (touch) {
     if (twoP && p2) {
       // P1 left cluster, P2 right cluster
-      addPad(54, GAME_H - 86, '紅▲', 0xb02828, () => setFlag(p1, 'red', true), 64, 48)
+      // 2P clusters: 64×48 (≥44) with centres ≥52px apart so pads never overlap.
+      addPad(54, GAME_H - 90, '紅▲', 0xb02828, () => setFlag(p1, 'red', true), 64, 48)
       addPad(54, GAME_H - 34, '紅▼', 0x801818, () => setFlag(p1, 'red', false), 64, 48)
-      addPad(118, GAME_H - 86, '藍▲', 0x2850b0, () => setFlag(p1, 'blue', true), 64, 48)
-      addPad(118, GAME_H - 34, '藍▼', 0x183878, () => setFlag(p1, 'blue', false), 64, 48)
-      addPad(GAME_W - 118, GAME_H - 86, '紅▲', 0xb02828, () => setFlag(p2, 'red', true), 64, 48)
-      addPad(GAME_W - 118, GAME_H - 34, '紅▼', 0x801818, () => setFlag(p2, 'red', false), 64, 48)
-      addPad(GAME_W - 54, GAME_H - 86, '藍▲', 0x2850b0, () => setFlag(p2, 'blue', true), 64, 48)
+      addPad(122, GAME_H - 90, '藍▲', 0x2850b0, () => setFlag(p1, 'blue', true), 64, 48)
+      addPad(122, GAME_H - 34, '藍▼', 0x183878, () => setFlag(p1, 'blue', false), 64, 48)
+      addPad(GAME_W - 122, GAME_H - 90, '紅▲', 0xb02828, () => setFlag(p2, 'red', true), 64, 48)
+      addPad(GAME_W - 122, GAME_H - 34, '紅▼', 0x801818, () => setFlag(p2, 'red', false), 64, 48)
+      addPad(GAME_W - 54, GAME_H - 90, '藍▲', 0x2850b0, () => setFlag(p2, 'blue', true), 64, 48)
       addPad(GAME_W - 54, GAME_H - 34, '藍▼', 0x183878, () => setFlag(p2, 'blue', false), 64, 48)
     } else {
       addPad(70, GAME_H - 90, '紅▲', 0xb02828, () => setFlag(p1, 'red', true), 78, 54)
