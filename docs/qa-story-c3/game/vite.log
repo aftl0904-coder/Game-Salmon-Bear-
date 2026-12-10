@@ -1,0 +1,20 @@
+failed to load config from /tmp/salmon-story-c3-2612/docs/qa-story-c3/game/vite-qa.config.mjs
+error when starting dev server:
+ReferenceError: __dirname is not defined
+    at eval (/tmp/salmon-story-c3-2612/vite.config.ts:28:47)
+    at async ESModulesEvaluator.runInlinedModule (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:821:3)
+    at async ModuleRunner.directRequest (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1281:59)
+    at async ModuleRunner.cachedRequest (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1188:73)
+    at async eval (/tmp/salmon-story-c3-2612/docs/qa-story-c3/game/vite-qa.config.mjs:5:31)
+    at async ESModulesEvaluator.runInlinedModule (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:821:3)
+    at async ModuleRunner.directRequest (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1281:59)
+    at async ModuleRunner.cachedRequest (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1188:73)
+    at async ModuleRunner.import (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1143:10)
+    at async runnerImport (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/chunks/node.js:37333:18)
+
+--- second launch 2026-12-10T00:56:25+00:00 ---
+
+  VITE v8.3.5  ready in 323 ms
+
+  ➜  Local:   http://127.0.0.1:5176/
+  ➜  press h + enter to show help
