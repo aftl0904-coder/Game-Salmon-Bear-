@@ -1,0 +1,5 @@
+{
+  "errors": [],
+  "passed": false,
+  "error": "page.waitForFunction: Timeout 30000ms exceeded.\n    at /tmp/salmon-art-props-3-2612/docs/qa-art-props-3/game/desktop-transit-aware.mjs:14:90"
+}
