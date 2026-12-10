@@ -120,6 +120,18 @@ function drawPupu(g: Phaser.GameObjects.Graphics, x: number, y: number, s = 0.85
   g.fillStyle(0xffc080, 1).fillEllipse(x, y - 22 * s, 8 * s, 5 * s)
 }
 
+/** Measured transparent padding / frameH for aw5 Manus sheets (frame 0). */
+const AW5_FOOT_PAD_RATIO: Record<string, number> = {
+  'aw5-char-lunbo': 24 / 352,
+  'aw5-char-kibobo': 27 / 352,
+  'aw5-char-pupu': 32 / 352,
+}
+const AW5_HEAD_PAD_RATIO: Record<string, number> = {
+  'aw5-char-lunbo': 77 / 352,
+  'aw5-char-kibobo': 103 / 352,
+  'aw5-char-pupu': 80 / 352,
+}
+
 /** art-wire-5 / #204: Manus character sheets instead of stick figures when loaded. */
 function placeAutoChar(
   scene: Phaser.Scene,
@@ -134,6 +146,9 @@ function placeAutoChar(
   const img = scene.add.image(x, y, key, frame).setOrigin(0.5, 1)
   const sc = h / Math.max(1, img.height || 100)
   img.setScale(sc)
+  // Frame padding sits below the shoes — nudge so visible feet land on y.
+  const pad = Math.round(h * (AW5_FOOT_PAD_RATIO[key] ?? 0))
+  img.setPosition(x, y + pad)
   root.add(img)
   return img
 }
@@ -142,9 +157,19 @@ function autoUmbrella(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>)
   const { root, g } = shell
   const bg = placeAutoBg(scene, root, AW6.bgRainRoad.key)
   let x = 80
-  const hero = placeAutoChar(scene, root, 'aw5-char-lunbo', x, GAME_H - 60, 90, 0)
-  const pupu = placeAutoChar(scene, root, 'aw5-char-pupu', x + 36, GAME_H - 72, 48, 0)
-  const umb = placeAutoProp(scene, root, AW6.umbrella.key, x, GAME_H - 90, 72, 72, 0.5, 1)
+  const feetY = GAME_H - 60
+  const heroH = 90
+  const pupuH = 48
+  const hero = placeAutoChar(scene, root, 'aw5-char-lunbo', x, feetY, heroH, 0)
+  // APPEND art-wire-6 #2: no #204/props basket art → drop brown placeholder; Pupu walks beside.
+  const pupu = placeAutoChar(scene, root, 'aw5-char-pupu', x + 40, feetY, pupuH, 0)
+  // Held just above visible crown (sheet has head padding) so Lunbo stays fully readable.
+  const umbH = 56
+  const heroFoot = Math.round(heroH * (AW5_FOOT_PAD_RATIO['aw5-char-lunbo'] ?? 0))
+  const heroHead = Math.round(heroH * (AW5_HEAD_PAD_RATIO['aw5-char-lunbo'] ?? 0))
+  // Visible crown ≈ feetY + footPad - (h - headPad); sit handle ~12px above it (clears hair).
+  const umbY0 = feetY + heroFoot - (heroH - heroHead) - 12
+  const umb = placeAutoProp(scene, root, AW6.umbrella.key, x, umbY0, 56, umbH, 0.5, 1)
   const tick = (_t: number, dt: number) => {
     x = Math.min(GAME_W - 100, x + 55 * (dt / 1000))
     g.clear()
@@ -161,20 +186,22 @@ function autoUmbrella(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>)
       const ry = 80 + ((i * 53 + scene.time.now * 0.12) % (GAME_H - 100))
       g.lineBetween(rx, ry, rx - 2, ry + 10)
     }
-    const bx = x + 36
-    const by = GAME_H - 88
-    g.fillStyle(0x8a6030, 1).fillRoundedRect(bx - 22, by, 44, 28, 5)
-    if (hero) hero.setPosition(x, GAME_H - 60)
-    else drawHero(g, x, GAME_H - 78, 1.15)
-    if (pupu) pupu.setPosition(bx, GAME_H - 72)
+    const bx = x + 40
+    const heroPad = Math.round(heroH * (AW5_FOOT_PAD_RATIO['aw5-char-lunbo'] ?? 0))
+    const pupuPad = Math.round(pupuH * (AW5_FOOT_PAD_RATIO['aw5-char-pupu'] ?? 0))
+    if (hero) hero.setPosition(x, feetY + heroPad)
+    else drawHero(g, x, feetY - 18, 1.15)
+    if (pupu) pupu.setPosition(bx, feetY + pupuPad)
     else {
-      g.fillStyle(0xe0a060, 1).fillCircle(bx, by + 6, 11)
-      g.fillStyle(0x2a1810, 1).fillCircle(bx - 4, by + 3, 1.5).fillCircle(bx + 4, by + 3, 1.5)
+      g.fillStyle(0xe0a060, 1).fillCircle(bx, feetY - 14, 11)
+      g.fillStyle(0x2a1810, 1).fillCircle(bx - 4, feetY - 17, 1.5).fillCircle(bx + 4, feetY - 17, 1.5)
     }
-    if (umb) umb.setPosition(x, GAME_H - 90)
+    const headPad = Math.round(heroH * (AW5_HEAD_PAD_RATIO['aw5-char-lunbo'] ?? 0))
+    const umbY = feetY + heroPad - (heroH - headPad) - 12
+    if (umb) umb.setPosition(x, umbY)
     else {
-      g.fillStyle(0x4a80c0, 1).fillTriangle(x - 36, GAME_H - 118, x + 36, GAME_H - 118, x, GAME_H - 150)
-      g.lineStyle(3, 0xc8c0b0, 1).lineBetween(x, GAME_H - 118, x, GAME_H - 90)
+      g.fillStyle(0x4a80c0, 1).fillTriangle(x - 28, umbY - 6, x + 28, umbY - 6, x, umbY - umbH)
+      g.lineStyle(3, 0xc8c0b0, 1).lineBetween(x, umbY - 6, x, umbY)
     }
   }
   return { root, g, tick }
@@ -222,7 +249,8 @@ function autoKite(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): Au
     }
     const pupuX = taxiX + 48
     const pupuY = GAME_H - 100
-    if (pupu) pupu.setPosition(pupuX, pupuY)
+    const pupuPad = Math.round(42 * (AW5_FOOT_PAD_RATIO['aw5-char-pupu'] ?? 0))
+    if (pupu) pupu.setPosition(pupuX, pupuY + pupuPad)
     else drawPupu(g, pupuX, GAME_H - 128, 0.7)
     // String from Pupu's hand (upper torso) to kite.
     const handX = pupuX + 10
@@ -240,15 +268,17 @@ function autoFerry(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): A
   const { root, g } = shell
   const bg = placeAutoBg(scene, root, AW6.bgNightSea.key)
   let boatX = 40
-  // APPEND art-wire-6 #1: boat hull ~48px tall; chars ≈ 1.35× hull, standing on deck.
+  // APPEND art-wire-6 #1/#2: hull ~48px; chars ≈ 1.35×; feet on upper open-deck line (not cabin roof).
   const boatH = 48
   const boatW = 120
   const boatBottom = GAME_H - 100
-  const deckY = boatBottom - Math.round(boatH * 0.72)
+  // A-ferry.png cabin/upper-deck roof ≈ source y 28–32 → plant feet on that line.
+  const deckY = boatBottom - Math.round(boatH * 0.38)
   const charH = Math.round(boatH * 1.35) // ~65
   const pupuH = Math.round(boatH * 1.05) // ~50
   // Boat before chars so hull sits under deck crew.
   const boat = placeAutoProp(scene, root, AW6.ferry.key, boatX, boatBottom, boatW, boatH, 0, 1)
+  // Stand on open deck (right of bridge cabin). placeAutoChar foot-pads to deckY.
   const lunbo = placeAutoChar(scene, root, 'aw5-char-lunbo', 70, deckY, charH, 0)
   const kibobo = placeAutoChar(scene, root, 'aw5-char-kibobo', 95, deckY, charH, 0)
   const pupu = placeAutoChar(scene, root, 'aw5-char-pupu', 118, deckY, pupuH, 0)
@@ -271,12 +301,15 @@ function autoFerry(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): A
       g.fillStyle(0xc04040, 1).fillRect(boatX + 12, boatBottom - boatH - 16, 56, 20)
       g.fillStyle(0x88c8f0, 0.4).fillEllipse(boatX + boatW / 2, boatBottom + 2, boatW - 10, 16)
     }
-    if (lunbo) lunbo.setPosition(boatX + 28, deckY)
-    else drawHero(g, boatX + 28, deckY - 6, 1.05)
-    if (kibobo) kibobo.setPosition(boatX + 58, deckY)
-    else drawHero(g, boatX + 58, deckY - 6, 1.05, 0xe07098)
-    if (pupu) pupu.setPosition(boatX + 88, deckY)
-    else drawPupu(g, boatX + 88, deckY - 4, 0.85)
+    const lunboPad = Math.round(charH * (AW5_FOOT_PAD_RATIO['aw5-char-lunbo'] ?? 0))
+    const kiboboPad = Math.round(charH * (AW5_FOOT_PAD_RATIO['aw5-char-kibobo'] ?? 0))
+    const pupuPad = Math.round(pupuH * (AW5_FOOT_PAD_RATIO['aw5-char-pupu'] ?? 0))
+    if (lunbo) lunbo.setPosition(boatX + 52, deckY + lunboPad)
+    else drawHero(g, boatX + 52, deckY - 6, 1.05)
+    if (kibobo) kibobo.setPosition(boatX + 72, deckY + kiboboPad)
+    else drawHero(g, boatX + 72, deckY - 6, 1.05, 0xe07098)
+    if (pupu) pupu.setPosition(boatX + 92, deckY + pupuPad)
+    else drawPupu(g, boatX + 92, deckY - 4, 0.85)
   }
   return { root, g, tick }
 }
@@ -322,10 +355,13 @@ function autoStealth(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>):
     }
     const hx = phase < 2 ? 100 : walk
     g.fillStyle(0x0a1018, 0.85).fillRoundedRect(hx - 50, GAME_H - 150, 100, 70, 6)
-    if (lunbo) lunbo.setPosition(hx - 16, GAME_H - 80)
-    else drawHero(g, hx - 16, GAME_H - 95, 0.95)
-    if (kibobo) kibobo.setPosition(hx + 18, GAME_H - 80)
-    else drawHero(g, hx + 18, GAME_H - 95, 0.95, 0xe07098)
+    const feet = GAME_H - 80
+    const lp = Math.round(70 * (AW5_FOOT_PAD_RATIO['aw5-char-lunbo'] ?? 0))
+    const kp = Math.round(70 * (AW5_FOOT_PAD_RATIO['aw5-char-kibobo'] ?? 0))
+    if (lunbo) lunbo.setPosition(hx - 16, feet + lp)
+    else drawHero(g, hx - 16, feet - 15, 0.95)
+    if (kibobo) kibobo.setPosition(hx + 18, feet + kp)
+    else drawHero(g, hx + 18, feet - 15, 0.95, 0xe07098)
   }
   return { root, g, tick }
 }
