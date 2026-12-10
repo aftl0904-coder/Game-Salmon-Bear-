@@ -1,6 +1,6 @@
 /**
- * C2 mall polish (T5 / T5b): procedural shop icons + décor props.
- * Original Graphics only — no brand marks, no store-name text on signs.
+ * C2 mall polish (T5 / T5b) + art-wire-5 append (#210 sign-icons).
+ * Shop icons prefer Manus PNG under /art/c2/sign-icons/; Graphics bake is fallback only.
  */
 import Phaser from 'phaser'
 import { DEPTH } from './engine/depth'
@@ -15,8 +15,9 @@ export type ShopIconKind =
   | 'shoes'
   | 'electronics'
   | 'souvenir'
+  | 'handbag'
 
-/** T5 + Claude 2026-11-22 supplement. Unlisted → stop & ask. */
+/** Labels → icon kinds. #210 Manus set covers 8 kinds (no pharmacy/souvenir art). */
 export const SHOP_ICON_BY_LABEL: Record<string, ShopIconKind> = {
   藥房: 'pharmacy',
   藥妝: 'pharmacy',
@@ -30,6 +31,19 @@ export const SHOP_ICON_BY_LABEL: Record<string, ShopIconKind> = {
   鞋店: 'shoes',
   電器: 'electronics',
   手信: 'souvenir',
+  手袋: 'handbag',
+}
+
+/** Manus #210 files (64×64). Missing kinds keep procedural bake. */
+const MANUS_ICON_FILE: Partial<Record<ShopIconKind, string>> = {
+  fashion: 'mall-icon-fashion.png',
+  shoes: 'mall-icon-shoes.png',
+  handbag: 'mall-icon-handbag.png',
+  toy: 'mall-icon-toys.png',
+  coffee: 'mall-icon-coffee.png',
+  restaurant: 'mall-icon-restaurant.png',
+  electronics: 'mall-icon-electronics.png',
+  bookstore: 'mall-icon-books.png',
 }
 
 const ICON = 32
@@ -44,79 +58,27 @@ function bakeIcon(scene: Phaser.Scene, key: string, draw: (g: Phaser.GameObjects
   return key
 }
 
+/** Preload Manus sign icons (call from BootScene). */
+export function preloadShopIcons(scene: Phaser.Scene) {
+  for (const [kind, file] of Object.entries(MANUS_ICON_FILE) as [ShopIconKind, string][]) {
+    const key = shopIconTex(kind)
+    if (scene.textures.exists(key)) continue
+    scene.load.image(key, `/art/c2/sign-icons/${file}`)
+  }
+}
+
 export function ensureShopIcons(scene: Phaser.Scene) {
+  // Prefer Manus textures already loaded; only bake leftovers (pharmacy / souvenir).
+  for (const kind of Object.keys(MANUS_ICON_FILE) as ShopIconKind[]) {
+    const key = shopIconTex(kind)
+    if (scene.textures.exists(key)) {
+      scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+    }
+  }
   bakeIcon(scene, 's6-icon-pharmacy', (g) => {
     g.fillStyle(0xe8e8f0, 1).fillRoundedRect(6, 12, 20, 10, 5)
     g.fillStyle(0xe02838, 1).fillRoundedRect(16, 12, 10, 10, { tl: 0, tr: 5, br: 5, bl: 0 })
     g.lineStyle(1, 0x302028, 1).strokeRoundedRect(6, 12, 20, 10, 5)
-  })
-  bakeIcon(scene, 's6-icon-restaurant', (g) => {
-    g.fillStyle(0xf0e0c8, 1).fillEllipse(16, 20, 22, 12)
-    g.fillStyle(0xc87840, 1).fillEllipse(16, 18, 20, 8)
-    g.lineStyle(2, 0x3a2818, 1)
-    g.lineBetween(10, 6, 14, 18)
-    g.lineBetween(14, 5, 18, 18)
-  })
-  bakeIcon(scene, 's6-icon-fashion', (g) => {
-    g.fillStyle(0x5a9ad8, 1)
-    g.fillTriangle(8, 10, 4, 14, 7, 16)
-    g.fillTriangle(24, 10, 28, 14, 25, 16)
-    g.fillRect(7, 12, 18, 14)
-    g.fillStyle(0x4a88c0, 1).fillTriangle(12, 12, 20, 12, 16, 8)
-    g.lineStyle(1, 0x1a3048, 1).strokeRect(7, 12, 18, 14)
-  })
-  bakeIcon(scene, 's6-icon-bookstore', (g) => {
-    g.fillStyle(0xf4ecd8, 1)
-    g.fillTriangle(16, 8, 6, 10, 6, 26)
-    g.fillTriangle(16, 8, 6, 26, 16, 24)
-    g.fillTriangle(16, 8, 26, 10, 26, 26)
-    g.fillTriangle(16, 8, 26, 26, 16, 24)
-    g.lineStyle(1, 0x4a3828, 1)
-    g.lineBetween(16, 8, 16, 24)
-    g.strokeTriangle(16, 8, 6, 10, 6, 26)
-    g.strokeTriangle(16, 8, 26, 10, 26, 26)
-  })
-  bakeIcon(scene, 's6-icon-toy', (g) => {
-    g.fillStyle(0xe05030, 1).fillCircle(16, 16, 11)
-    g.fillStyle(0xffe080, 1).fillCircle(12, 12, 4)
-    g.lineStyle(2, 0xfff0c0, 1).strokeCircle(16, 16, 11)
-    g.lineBetween(5, 16, 27, 16)
-    g.lineBetween(16, 5, 16, 27)
-  })
-  bakeIcon(scene, 's6-icon-coffee', (g) => {
-    g.fillStyle(0xf0f0f4, 1).fillRoundedRect(9, 14, 14, 12, 2)
-    g.fillStyle(0x6a4020, 1).fillRect(11, 16, 10, 6)
-    g.lineStyle(2, 0xc0c0c8, 1)
-    g.beginPath()
-    g.arc(24, 20, 4, -Math.PI / 2, Math.PI / 2, false)
-    g.strokePath()
-    g.lineStyle(1, 0xa8b8c8, 1)
-    g.lineBetween(12, 11, 12, 4)
-    g.lineBetween(16, 10, 16, 3)
-    g.lineBetween(20, 11, 20, 4)
-  })
-  // Claude 2026-11-22: 鞋店 / 電器 / 手信
-  bakeIcon(scene, 's6-icon-shoes', (g) => {
-    g.fillStyle(0xe8eef4, 1)
-    g.fillTriangle(5, 20, 10, 13, 22, 12)
-    g.fillTriangle(5, 20, 22, 12, 27, 20)
-    g.fillRect(5, 18, 22, 4)
-    g.fillStyle(0x3a90d0, 1).fillRect(8, 14, 12, 4)
-    g.fillStyle(0xd05040, 1).fillRect(6, 20, 20, 3)
-    g.lineStyle(1, 0x283040, 1).strokeRect(5, 13, 22, 10)
-  })
-  bakeIcon(scene, 's6-icon-electronics', (g) => {
-    g.fillStyle(0xffe060, 1)
-    g.fillTriangle(18, 4, 10, 16, 15, 16)
-    g.fillTriangle(15, 16, 12, 28, 24, 12)
-    g.fillTriangle(15, 16, 24, 12, 17, 12)
-    g.lineStyle(1, 0xa07010, 1)
-    g.lineBetween(18, 4, 10, 16)
-    g.lineBetween(10, 16, 15, 16)
-    g.lineBetween(15, 16, 12, 28)
-    g.lineBetween(12, 28, 24, 12)
-    g.lineBetween(24, 12, 17, 12)
-    g.lineBetween(17, 12, 18, 4)
   })
   bakeIcon(scene, 's6-icon-souvenir', (g) => {
     g.fillStyle(0xd85868, 1).fillRoundedRect(7, 12, 18, 14, 2)
@@ -126,6 +88,97 @@ export function ensureShopIcons(scene: Phaser.Scene) {
     g.fillTriangle(16, 12, 22, 6, 24, 12)
     g.lineStyle(1, 0x602028, 1).strokeRoundedRect(7, 12, 18, 14, 2)
   })
+  // Legacy procedural kinds if Manus texture failed to load.
+  if (!scene.textures.exists('s6-icon-restaurant')) {
+    bakeIcon(scene, 's6-icon-restaurant', (g) => {
+      g.fillStyle(0xf0e0c8, 1).fillEllipse(16, 20, 22, 12)
+      g.fillStyle(0xc87840, 1).fillEllipse(16, 18, 20, 8)
+      g.lineStyle(2, 0x3a2818, 1)
+      g.lineBetween(10, 6, 14, 18)
+      g.lineBetween(14, 5, 18, 18)
+    })
+  }
+  if (!scene.textures.exists('s6-icon-fashion')) {
+    bakeIcon(scene, 's6-icon-fashion', (g) => {
+      g.fillStyle(0x5a9ad8, 1)
+      g.fillTriangle(8, 10, 4, 14, 7, 16)
+      g.fillTriangle(24, 10, 28, 14, 25, 16)
+      g.fillRect(7, 12, 18, 14)
+      g.fillStyle(0x4a88c0, 1).fillTriangle(12, 12, 20, 12, 16, 8)
+      g.lineStyle(1, 0x1a3048, 1).strokeRect(7, 12, 18, 14)
+    })
+  }
+  if (!scene.textures.exists('s6-icon-bookstore')) {
+    bakeIcon(scene, 's6-icon-bookstore', (g) => {
+      g.fillStyle(0xf4ecd8, 1)
+      g.fillTriangle(16, 8, 6, 10, 6, 26)
+      g.fillTriangle(16, 8, 6, 26, 16, 24)
+      g.fillTriangle(16, 8, 26, 10, 26, 26)
+      g.fillTriangle(16, 8, 26, 26, 16, 24)
+      g.lineStyle(1, 0x4a3828, 1)
+      g.lineBetween(16, 8, 16, 24)
+      g.strokeTriangle(16, 8, 6, 10, 6, 26)
+      g.strokeTriangle(16, 8, 26, 10, 26, 26)
+    })
+  }
+  if (!scene.textures.exists('s6-icon-toy')) {
+    bakeIcon(scene, 's6-icon-toy', (g) => {
+      g.fillStyle(0xe05030, 1).fillCircle(16, 16, 11)
+      g.fillStyle(0xffe080, 1).fillCircle(12, 12, 4)
+      g.lineStyle(2, 0xfff0c0, 1).strokeCircle(16, 16, 11)
+      g.lineBetween(5, 16, 27, 16)
+      g.lineBetween(16, 5, 16, 27)
+    })
+  }
+  if (!scene.textures.exists('s6-icon-coffee')) {
+    bakeIcon(scene, 's6-icon-coffee', (g) => {
+      g.fillStyle(0xf0f0f4, 1).fillRoundedRect(9, 14, 14, 12, 2)
+      g.fillStyle(0x6a4020, 1).fillRect(11, 16, 10, 6)
+      g.lineStyle(2, 0xc0c0c8, 1)
+      g.beginPath()
+      g.arc(24, 20, 4, -Math.PI / 2, Math.PI / 2, false)
+      g.strokePath()
+      g.lineStyle(1, 0xa8b8c8, 1)
+      g.lineBetween(12, 11, 12, 4)
+      g.lineBetween(16, 10, 16, 3)
+      g.lineBetween(20, 11, 20, 4)
+    })
+  }
+  if (!scene.textures.exists('s6-icon-shoes')) {
+    bakeIcon(scene, 's6-icon-shoes', (g) => {
+      g.fillStyle(0xe8eef4, 1)
+      g.fillTriangle(5, 20, 10, 13, 22, 12)
+      g.fillTriangle(5, 20, 22, 12, 27, 20)
+      g.fillRect(5, 18, 22, 4)
+      g.fillStyle(0x3a90d0, 1).fillRect(8, 14, 12, 4)
+      g.fillStyle(0xd05040, 1).fillRect(6, 20, 20, 3)
+      g.lineStyle(1, 0x283040, 1).strokeRect(5, 13, 22, 10)
+    })
+  }
+  if (!scene.textures.exists('s6-icon-electronics')) {
+    bakeIcon(scene, 's6-icon-electronics', (g) => {
+      g.fillStyle(0xffe060, 1)
+      g.fillTriangle(18, 4, 10, 16, 15, 16)
+      g.fillTriangle(15, 16, 12, 28, 24, 12)
+      g.fillTriangle(15, 16, 24, 12, 17, 12)
+      g.lineStyle(1, 0xa07010, 1)
+      g.lineBetween(18, 4, 10, 16)
+      g.lineBetween(10, 16, 15, 16)
+      g.lineBetween(15, 16, 12, 28)
+      g.lineBetween(12, 28, 24, 12)
+      g.lineBetween(24, 12, 17, 12)
+      g.lineBetween(17, 12, 18, 4)
+    })
+  }
+  if (!scene.textures.exists('s6-icon-handbag')) {
+    bakeIcon(scene, 's6-icon-handbag', (g) => {
+      g.fillStyle(0xc87850, 1).fillRoundedRect(8, 12, 16, 14, 2)
+      g.lineStyle(2, 0x8a5030, 1)
+      g.beginPath()
+      g.arc(16, 12, 6, Math.PI, 0, false)
+      g.strokePath()
+    })
+  }
 }
 
 export function shopIconTex(kind: ShopIconKind): string {

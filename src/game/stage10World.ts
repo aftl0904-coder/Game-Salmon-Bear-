@@ -70,10 +70,10 @@ export class Stage10World {
     for (const def of floods) {
       const cx = (def.x0 + def.x1) / 2
       const w = def.x1 - def.x0
-      // art-wire-5: seamless water tile strip when available.
+      // art-wire-5 / #208: seamless water body tile (~64px tall) when available.
       const water = sc.textures.exists('aw5-water-0')
         ? sc.add
-            .tileSprite(cx, LANE_FLOOR_Y, w, 8, 'aw5-water-0')
+            .tileSprite(cx, LANE_FLOOR_Y, w, 64, 'aw5-water-0')
             .setOrigin(0.5, 1)
             .setDepth(DEPTH.HAZARD)
             .setVisible(false)

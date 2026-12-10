@@ -38,6 +38,12 @@ import {
   updateVaultBackdrops,
   type SegFarPlates,
 } from './stageBgWire'
+import {
+  STAGE9_BOSS_STILL,
+  STAGE9_SECTION_ENTER_STILL,
+  STAGE10_BOSS_STILL,
+  STAGE10_SECTION_ENTER_STILL,
+} from './stage910Art'
 import { Stage9Gates } from './stage9Gates'
 import {
   ensureFriendArt,
@@ -4214,8 +4220,8 @@ export class GameScene extends Phaser.Scene {
     {
       ensureShopIcons(this)
       const aw = this.add.graphics().setDepth(DEPTH.PROP - 1)
-      // Original labels + Claude 2026-11-22 icon map (no text on signs).
-      const signs = ['茶餐廳', '鞋店', '電器', '藥妝', '書店', '服飾', '手信', '咖啡']
+      // #210 Manus sign-icons (8): restaurant/shoes/electronics/handbag/books/fashion/toys/coffee.
+      const signs = ['茶餐廳', '鞋店', '電器', '手袋', '書店', '服飾', '玩具', '咖啡']
       const xs = [610, 760, 930, 1100, 1290, 1480, 1700, 1930]
       xs.forEach((x, i) => {
         const awn = [0xc45a4a, 0xf0f0f0]
@@ -4652,7 +4658,7 @@ export class GameScene extends Phaser.Scene {
     void this.runCoffeeStall()
   }
 
-  /** s10-4: section enter/mid dialogue. */
+  /** s10-4: section enter/mid dialogue (+ art-wire-5 append S10_* stills). */
   private tickStage10Story() {
     if (!this.rainTower || !this.started || this.ended || this.storyIntro || this.bossFight) return
     const lead = this.leadX()
@@ -4664,13 +4670,21 @@ export class GameScene extends Phaser.Scene {
         if (!lines.length) continue
         this.physics.pause()
         for (const h of [this.boy, this.girl]) h?.setVelocity(0, 0)
-        this.storyIntro = showStoryLines(this, lines, () => {
-          this.storyIntro = null
-          if (!this.ended) {
-            this.physics.resume()
-            this.resetPauseKeys()
-          }
-        })
+        const stillId = STAGE10_SECTION_ENTER_STILL[sec.seg]
+        const afterStill = () => {
+          this.storyIntro = showStoryLines(this, lines, () => {
+            this.storyIntro = null
+            if (!this.ended) {
+              this.physics.resume()
+              this.resetPauseKeys()
+            }
+          })
+        }
+        if (stillId && this.textures.exists(`story-${stillId}`)) {
+          this.storyIntro = showStoryStillThen(this, stillId, afterStill, 700)
+        } else {
+          afterStill()
+        }
         return
       }
       if (!this.s10MidDone.has(sec.seg) && lead >= sec.midX) {
@@ -4717,7 +4731,14 @@ export class GameScene extends Phaser.Scene {
     if (x == null) return
     const top = groundTopBelow(x, LANE_FLOOR_Y - 60, 8) ?? LANE_FLOOR_Y
     const st = this.stall()
-    if (this.textures.exists('cs-cart')) {
+    // art-wire-5 / #208: Manus claw cabinet (frame 0) when wired.
+    if (this.textures.exists('aw5-claw-machine')) {
+      this.add
+        .image(x + 30, top + 1, 'aw5-claw-machine', 0)
+        .setOrigin(0.5, 1)
+        .setDisplaySize(72, 72)
+        .setDepth(DEPTH.PROP)
+    } else if (this.textures.exists('cs-cart')) {
       const cart = this.add.image(x + 30, top + 1, 'cs-cart').setOrigin(0.5, 1).setDepth(DEPTH.PROP).setTint(0xc8d0e8)
       enablePixelSprite(cart)
     } else {
@@ -4747,7 +4768,7 @@ export class GameScene extends Phaser.Scene {
     void this.runCoffeeStall()
   }
 
-  /** s9-4: section enter/mid + C reunion→goggles→safe_wait (park 噗噗). */
+  /** s9-4: section enter/mid + C reunion→goggles→safe_wait (park 噗噗); S9_* stills. */
   private tickStage9Story() {
     if (!this.vault || !this.started || this.ended || this.storyIntro || this.bossFight) return
     const lead = this.leadX()
@@ -4789,7 +4810,15 @@ export class GameScene extends Phaser.Scene {
         }
         this.physics.pause()
         for (const h of [this.boy, this.girl]) h?.setVelocity(0, 0)
-        this.storyIntro = showStoryLines(this, lines, afterEnter)
+        const stillId = STAGE9_SECTION_ENTER_STILL[sec.seg]
+        const afterStill = () => {
+          this.storyIntro = showStoryLines(this, lines, afterEnter)
+        }
+        if (stillId && this.textures.exists(`story-${stillId}`)) {
+          this.storyIntro = showStoryStillThen(this, stillId, afterStill, 700)
+        } else {
+          afterStill()
+        }
         return
       }
       if (!this.s9MidDone.has(sec.seg) && lead >= sec.midX) {
@@ -10498,6 +10527,10 @@ export class GameScene extends Phaser.Scene {
         }
         if (kind === 'researcher' && this.textures.exists(`story-${STAGE8_BOSS_STILL}`)) {
           this.storyIntro = showStoryStillThen(this, STAGE8_BOSS_STILL, startLines, 800)
+        } else if (kind === 'warden' && this.textures.exists(`story-${STAGE9_BOSS_STILL}`)) {
+          this.storyIntro = showStoryStillThen(this, STAGE9_BOSS_STILL, startLines, 800)
+        } else if (kind === 'leon' && this.textures.exists(`story-${STAGE10_BOSS_STILL}`)) {
+          this.storyIntro = showStoryStillThen(this, STAGE10_BOSS_STILL, startLines, 800)
         } else {
           startLines()
         }

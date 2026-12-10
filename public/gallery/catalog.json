@@ -4041,6 +4041,236 @@
           "still": true
         },
         {
+          "id": "s9-cage-car",
+          "name": "籠車向上",
+          "blurb": "籠車沿路軌往上，大熊縮喺籠角。",
+          "unlock": {
+            "type": "stageEnter",
+            "stage": 9
+          },
+          "sheet": "/art/story/S9_A_籠車向上.png",
+          "frameWidth": 960,
+          "frameHeight": 540,
+          "columns": 1,
+          "anims": {
+            "idle": {
+              "label": "插圖",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            }
+          },
+          "still": true
+        },
+        {
+          "id": "s9-cages",
+          "name": "籠舍有水無水",
+          "blurb": "一排籠，有啲有水有啲冇。",
+          "unlock": {
+            "type": "stageEnter",
+            "stage": 9
+          },
+          "sheet": "/art/story/S9_B_籠舍有水無水.png",
+          "frameWidth": 960,
+          "frameHeight": 540,
+          "columns": 1,
+          "anims": {
+            "idle": {
+              "label": "插圖",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            }
+          },
+          "still": true
+        },
+        {
+          "id": "s9-pupu",
+          "name": "籠中噗噗",
+          "blurb": "噗噗喺籠內，旁邊有護目鏡。",
+          "unlock": {
+            "type": "stageEnter",
+            "stage": 9
+          },
+          "sheet": "/art/story/S9_C_籠中噗噗與護目鏡.png",
+          "frameWidth": 960,
+          "frameHeight": 540,
+          "columns": 1,
+          "anims": {
+            "idle": {
+              "label": "插圖",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            }
+          },
+          "still": true
+        },
+        {
+          "id": "s9-records",
+          "name": "舊紀錄影子",
+          "blurb": "檔案枱攤開舊紀錄，見獄卒影子。",
+          "unlock": {
+            "type": "stageEnter",
+            "stage": 9
+          },
+          "sheet": "/art/story/S9_D_舊紀錄與獄卒影子.png",
+          "frameWidth": 960,
+          "frameHeight": 540,
+          "columns": 1,
+          "anims": {
+            "idle": {
+              "label": "插圖",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            }
+          },
+          "still": true
+        },
+        {
+          "id": "s9-open",
+          "name": "打開籠門",
+          "blurb": "籠門打開，細動物慢慢走出來。",
+          "unlock": {
+            "type": "stageEnter",
+            "stage": 9
+          },
+          "sheet": "/art/story/S9_E_打開籠門.png",
+          "frameWidth": 960,
+          "frameHeight": 540,
+          "columns": 1,
+          "anims": {
+            "idle": {
+              "label": "插圖",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            }
+          },
+          "still": true
+        },
+        {
+          "id": "s10-alley",
+          "name": "後巷廢液",
+          "blurb": "後巷渠口流出廢液，兩人避開。",
+          "unlock": {
+            "type": "stageEnter",
+            "stage": 10
+          },
+          "sheet": "/art/story/S10_A_後巷廢液.png",
+          "frameWidth": 960,
+          "frameHeight": 540,
+          "columns": 1,
+          "anims": {
+            "idle": {
+              "label": "插圖",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            }
+          },
+          "still": true
+        },
+        {
+          "id": "s10-lobby",
+          "name": "冷清大堂",
+          "blurb": "冷清大堂，歡迎畫面照播。",
+          "unlock": {
+            "type": "stageEnter",
+            "stage": 10
+          },
+          "sheet": "/art/story/S10_B_冷清大堂.png",
+          "frameWidth": 960,
+          "frameHeight": 540,
+          "columns": 1,
+          "anims": {
+            "idle": {
+              "label": "插圖",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            }
+          },
+          "still": true
+        },
+        {
+          "id": "s10-lift",
+          "name": "升降機戒備",
+          "blurb": "升降機門打開，兩人戒備。",
+          "unlock": {
+            "type": "stageEnter",
+            "stage": 10
+          },
+          "sheet": "/art/story/S10_C_升降機戒備.png",
+          "frameWidth": 960,
+          "frameHeight": 540,
+          "columns": 1,
+          "anims": {
+            "idle": {
+              "label": "插圖",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            }
+          },
+          "still": true
+        },
+        {
+          "id": "s10-docs",
+          "name": "原稿與摘要",
+          "blurb": "原稿同摘要版並排，原稿有傷情記錄。",
+          "unlock": {
+            "type": "stageEnter",
+            "stage": 10
+          },
+          "sheet": "/art/story/S10_D_原稿與摘要.png",
+          "frameWidth": 960,
+          "frameHeight": 540,
+          "columns": 1,
+          "anims": {
+            "idle": {
+              "label": "插圖",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            }
+          },
+          "still": true
+        },
+        {
+          "id": "s10-roof",
+          "name": "頂層門前",
+          "blurb": "頂層大門前，天開始光。",
+          "unlock": {
+            "type": "stageEnter",
+            "stage": 10
+          },
+          "sheet": "/art/story/S10_E_頂層門前.png",
+          "frameWidth": 960,
+          "frameHeight": 540,
+          "columns": 1,
+          "anims": {
+            "idle": {
+              "label": "插圖",
+              "start": 0,
+              "count": 1,
+              "fps": 1,
+              "loop": true
+            }
+          },
+          "still": true
+        },
+        {
           "id": "ending-c2-01",
           "name": "紀錄留下",
           "blurb": "門開咗，簽過嘅紀錄亦留低。",
