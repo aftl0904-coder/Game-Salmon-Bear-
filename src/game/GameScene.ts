@@ -2438,6 +2438,15 @@ export class GameScene extends Phaser.Scene {
       .setDepth(DEPTH.FX + 4)
     pe.setData('blockHintText', label)
     const born = now
+    const clampTipX = (x: number) => {
+      // Keep full tip text inside the camera (Claude reject: left edge cut「先打。」).
+      const half = Math.max(24, label.width * 0.5)
+      const cam = this.cameras.main
+      const minX = cam.scrollX + half + 10
+      const maxX = cam.scrollX + GAME_W - half - 10
+      return Phaser.Math.Clamp(x, minX, maxX)
+    }
+    label.setX(clampTipX(pe.x))
     const follow = () => {
       if (!label.active) {
         this.events.off(Phaser.Scenes.Events.UPDATE, follow)
@@ -2448,7 +2457,10 @@ export class GameScene extends Phaser.Scene {
         this.events.off(Phaser.Scenes.Events.UPDATE, follow)
         return
       }
-      label.setPosition(pe.x, pe.y - Math.max(48, pe.displayHeight * 0.55 + 8))
+      label.setPosition(
+        clampTipX(pe.x),
+        pe.y - Math.max(48, pe.displayHeight * 0.55 + 8),
+      )
       if (this.time.now - born >= 2000 && label.alpha >= 1) {
         this.tweens.add({
           targets: label,
@@ -6531,15 +6543,16 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /** Level tip labels — kept fully inside the camera (Claude:「先打。」被切走). */
+  private levelTipLabels: Phaser.GameObjects.Text[] = []
+
   /** Level JSON `signs:[{x,text}]` — display-only tip boards (no collision / blocking). */
   private placeLevelSigns() {
+    const EDGE = 16
+    this.levelTipLabels = []
     for (const s of ST.signs ?? []) {
       const top = groundTopBelow(s.x, LANE_FLOOR_Y - 60, 6) ?? LANE_FLOOR_Y
-      if (this.textures.exists('deco-sign-post')) {
-        const post = this.add.image(s.x, top + 2, 'deco-sign-post').setOrigin(0.5, 1).setDepth(DEPTH.PROP - 2)
-        enablePixelSprite(post)
-      }
-      this.add
+      const label = this.add
         .text(s.x, top - 36, s.text, {
           fontFamily: FONT_UI,
           fontSize: '10px',
@@ -6547,10 +6560,62 @@ export class GameScene extends Phaser.Scene {
           backgroundColor: '#2a1e14',
           padding: { x: 4, y: 3 },
           align: 'center',
-          wordWrap: { width: 120, useAdvancedWrap: true },
+          // Wide enough for one line so「先打。」isn't a clipped wrap fragment.
+          wordWrap: { width: 200, useAdvancedWrap: true },
         })
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.SIGN)
+      label.setData('tipAnchorX', s.x)
+      label.setData('tipTop', top - 36)
+      const w = label.width
+      let x = s.x
+      let originX = 0.5
+      const leftPad = Math.max(EDGE, 40)
+      if (x - w * 0.5 < leftPad) {
+        originX = 0
+        x = leftPad
+      } else if (x + w * 0.5 > WORLD_W - EDGE) {
+        originX = 1
+        x = WORLD_W - EDGE
+      }
+      label.setOrigin(originX, 1).setPosition(x, top - 36)
+      this.levelTipLabels.push(label)
+      if (this.textures.exists('deco-sign-post')) {
+        const post = this.add.image(x, top + 2, 'deco-sign-post').setOrigin(0.5, 1).setDepth(DEPTH.PROP - 2)
+        enablePixelSprite(post)
+      }
+    }
+    this.clampLevelTipsInView()
+    this.events.on(Phaser.Scenes.Events.UPDATE, this.clampLevelTipsInView, this)
+  }
+
+  /** Nudge tip labels so the full text stays inside the live camera view. */
+  private clampLevelTipsInView() {
+    const cam = this.cameras.main
+    if (!cam || !this.levelTipLabels.length) return
+    const pad = 12
+    const viewL = cam.scrollX + pad
+    const viewR = cam.scrollX + GAME_W - pad
+    for (const label of this.levelTipLabels) {
+      if (!label.active) continue
+      const top = (label.getData('tipTop') as number) ?? label.y
+      const w = label.width
+      let x = (label.getData('tipAnchorX') as number) ?? label.x
+      let originX = 0.5
+      // If the natural box would be cut by the camera, slide/origin-shift into view.
+      if (x - w * 0.5 < viewL) {
+        originX = 0
+        x = viewL
+      } else if (x + w * 0.5 > viewR) {
+        originX = 1
+        x = viewR
+      }
+      // Also respect world edges.
+      if (x - (originX === 0 ? 0 : originX === 1 ? w : w * 0.5) < 8) {
+        originX = 0
+        x = 8
+      }
+      label.setOrigin(originX, 1).setPosition(x, top)
     }
   }
 
@@ -7921,15 +7986,30 @@ export class GameScene extends Phaser.Scene {
       return
     }
 
+    // Exhibit (stage 7): never fall through to C1 picnic still — it covered tips / wrong identity.
+    if (this.exhibit) {
+      playSong('exhibit')
+      if (this.scene.get('UIScene')) this.scene.setVisible(true, 'UIScene')
+      this.started = true
+      this.startedAt = this.time.now
+      this.pauseReadyAt = this.time.now + 1200
+      this.resetPauseKeys()
+      this.storyIntro = null
+      this.emitScore(
+        this.mode === '1p'
+          ? '單人：ＡＤ左右　Ｓ蹲　Ｇ跳　Ｆ攻　Ｔ絕招　Ｈ切換｜Enter暫停'
+          : '雙人：←→／Ｓ蹲　Ｇ／．跳　Ｆ／，攻　Ｔ／；絕招　Ｈ／／切換',
+      )
+      return
+    }
+
     // HUD lives in its own scene above us — hide it while the cutscene plays.
     this.time.delayedCall(0, () => {
       if (this.scene.isActive('UIScene') && !this.started) this.scene.setVisible(false, 'UIScene')
     })
     const handle = playCutscene(this, this.mall ? 'C2_INTRO' : this.tower ? 'C8' : this.depot ? 'C7' : this.market ? 'C5' : this.tree ? 'C3' : 'C1', () => {
         playSong(
-          this.exhibit
-            ? 'exhibit'
-            : this.mall
+          this.mall
               ? 'mall'
               : this.tower
                 ? 'stage5'

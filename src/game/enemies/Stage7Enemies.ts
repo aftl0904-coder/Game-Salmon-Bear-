@@ -8,6 +8,7 @@ import { isActorFrozen } from '../fx'
 import { hasStage7Anim, stage7AnimTex, type Stage7AnimId } from '../stage7Art'
 import type { AnimSetId } from '../heroAnims'
 import { applyC2SheetDisplayScale, S7_SHEET_DISPLAY_SCALE } from '../c2EnemyScale'
+import { GAME_W } from '../display'
 
 /**
  * Stage 7 · 森友展銷中心 enemy variety (art-wire-2).
@@ -433,6 +434,12 @@ export class ShieldKeeper extends AnimEnemy {
     this.hint = null
   }
 
+  private tipX(x: number, label?: Phaser.GameObjects.Text | null) {
+    const half = Math.max(24, (label?.width ?? 80) * 0.5)
+    const cam = this.scene.cameras.main
+    return Phaser.Math.Clamp(x, cam.scrollX + half + 10, cam.scrollX + GAME_W - half - 10)
+  }
+
   private showHint() {
     this.clearHint()
     this.hint = this.scene.add
@@ -445,6 +452,7 @@ export class ShieldKeeper extends AnimEnemy {
       })
       .setOrigin(0.5)
       .setDepth(this.depth + 5)
+    this.hint.setX(this.tipX(this.x, this.hint))
     this.scene.time.delayedCall(SHIELD_HINT_MS, () => this.clearHint())
   }
 
@@ -484,7 +492,7 @@ export class ShieldKeeper extends AnimEnemy {
       }
       this.syncDepth()
       this.drawShield()
-      this.hint?.setPosition(this.x, this.y - 56)
+      this.hint?.setPosition(this.tipX(this.x, this.hint), this.y - 56)
       return
     }
 
@@ -515,7 +523,7 @@ export class ShieldKeeper extends AnimEnemy {
     )
     this.syncDepth()
     this.drawShield()
-    this.hint?.setPosition(this.x, this.y - 56)
+    this.hint?.setPosition(this.tipX(this.x, this.hint), this.y - 56)
   }
 
   private drawShield() {

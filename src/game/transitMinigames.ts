@@ -1310,11 +1310,11 @@ export function coffeeTrayGame(scene: Phaser.Scene): Mini<RoundResult> {
   const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   ui.root.add([g, label])
   // art-wire-5: #204 Manus chars instead of stick-figure circles (visual only).
-  const charA = scene.textures.exists('aw5-char-lunbo')
-    ? scene.add.image(0, 0, 'aw5-char-lunbo', 0).setOrigin(0.5, 1).setVisible(false)
+  const charA = scene.textures.exists('aw5-char-lunbo-idle')
+    ? scene.add.image(0, 0, 'aw5-char-lunbo-idle', 0).setOrigin(0.5, 1).setVisible(false)
     : null
-  const charB = scene.textures.exists('aw5-char-kibobo')
-    ? scene.add.image(0, 0, 'aw5-char-kibobo', 0).setOrigin(0.5, 1).setVisible(false)
+  const charB = scene.textures.exists('aw5-char-kibobo-idle')
+    ? scene.add.image(0, 0, 'aw5-char-kibobo-idle', 0).setOrigin(0.5, 1).setVisible(false)
     : null
   if (charA) {
     charA.setScale(56 / Math.max(1, charA.height))
