@@ -1,0 +1,18 @@
+before cleanup
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        49G   49G  158M 100% /
+Filesystem      Inodes  IUsed   IFree IUse% Mounted on
+/dev/root      1682864 385760 1297104   23% /
+port 5178
+not listening
+only removing this ticket caches: game/vite-cache tmp xdg-cache xdg-config and /dev/shm/props3qa-2612
+18M	docs/qa-art-props-3/game/vite-cache
+8.0K	docs/qa-art-props-3/game/tmp
+4.0K	docs/qa-art-props-3/game/xdg-cache
+12K	docs/qa-art-props-3/game/xdg-config
+119M	/dev/shm/props3qa-2612
+after cleanup
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        49G   49G  176M 100% /
+Filesystem      Inodes  IUsed   IFree IUse% Mounted on
+/dev/root      1682864 385748 1297116   23% /
