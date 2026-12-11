@@ -1,0 +1,34 @@
+Teardown started: 2026-12-10T00:59:40+00:00
+
+--- owned directories before removal ---
+drwxr-xr-x 4 ubuntu ubuntu 4096 Dec 10 00:59 /tmp/salmon-story-c3-2612/docs/qa-story-c3/game/tmp
+1.1M	/tmp/salmon-story-c3-2612/docs/qa-story-c3/game/tmp
+drwxr-xr-x 2 ubuntu ubuntu 4096 Dec 10 00:55 /tmp/salmon-story-c3-2612/docs/qa-story-c3/game/xdg-cache
+4.0K	/tmp/salmon-story-c3-2612/docs/qa-story-c3/game/xdg-cache
+drwxr-xr-x 3 ubuntu ubuntu 4096 Dec 10 00:56 /tmp/salmon-story-c3-2612/docs/qa-story-c3/game/xdg-config
+12K	/tmp/salmon-story-c3-2612/docs/qa-story-c3/game/xdg-config
+drwxr-xr-x 3 ubuntu ubuntu 4096 Dec 10 00:56 /tmp/salmon-story-c3-2612/docs/qa-story-c3/game/vite-cache
+18M	/tmp/salmon-story-c3-2612/docs/qa-story-c3/game/vite-cache
+
+--- listener before stop ---
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      511        127.0.0.1:5176      0.0.0.0:*    users:(("node",pid=451377,fd=24))
+
+--- verify and stop owned Vite process ---
+ 451377  428734 node node_modules/vite/bin/vite.js --config docs/qa-story-c3/game/vite-qa.config.mjs --configLoader runner --host 127.0.0.1 --port 5176 --strictPort
+
+--- listener after stop ---
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+
+--- remove only these newly created rebuildable caches ---
+/tmp/salmon-story-c3-2612/docs/qa-story-c3/game/tmp
+/tmp/salmon-story-c3-2612/docs/qa-story-c3/game/xdg-cache
+/tmp/salmon-story-c3-2612/docs/qa-story-c3/game/xdg-config
+/tmp/salmon-story-c3-2612/docs/qa-story-c3/game/vite-cache
+
+--- disk after cleanup ---
+Filesystem      Size  Used Avail Use% Mounted on
+/dev/root        49G   48G  389M 100% /
+Filesystem      Inodes  IUsed   IFree IUse% Mounted on
+/dev/root      1682864 384350 1298514   23% /
+Teardown completed: 2026-12-10T00:59:41+00:00
