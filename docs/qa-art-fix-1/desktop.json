@@ -1,0 +1,5 @@
+{
+  "errors": [],
+  "passed": false,
+  "error": "page.waitForFunction: Timeout 12000ms exceeded.\n    at /tmp/salmon-m910-enemies-2611/docs/qa-m910-art/desktop-current.mjs:28:70"
+}

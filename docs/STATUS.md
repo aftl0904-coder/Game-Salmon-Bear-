@@ -2,6 +2,14 @@
 
 > 第8關更新：#157 已 merge，Claude 選 B 接受現有板比例差異；下方 M8「draft／尚未完成」字句是舊狀態。後補決定及 QA 見 PR #172。
 
+## Art-fix-1 敵人美術（`manus/art-fix-1-2611`；2026-12-08，候選待審）
+- Claude 已收貨 `s7hop`、`s7shield`；其餘按最新指示最多各修一輪，未必合格，先提交候選由 Alan／Claude 判斷。
+- 已提交候選：`s7can`、`s7trainer`、`s8drone`、`s8tube`、`s8cabinet`、`s9jailguard`、`s9lockbot`、`s10buildingguard`。
+- 剩餘問題及全動作預覽見 `docs/qa-art-fix-1/review-20261208/`；第7關圖集和 JSON 是交接提案，不是既有 runtime 格式，遊戲未接入。
+- 第8–10關圖已覆蓋原檔，仍待審；既有 1.55 倍顯示縮放、腳底與碰撞須於遊戲接入核對。
+- 本輪 tsc／Vite build 及 13 項資料檢查通過；桌面及模擬手機首次等待 logo scene 逾時，獨立重測通過，原因未定位，失敗與重測紀錄均見 QA。遊戲 smoke 沒有驗收新圖，真機、真人及完整遊戲通關未驗證。
+- 不改遊戲程式、不部署、不自行 merge 或 close；PR 維持 draft。
+
 ## M9／M10 五隻新敵人美術（`manus/m9-m10-enemies-2611`；2026-11-25）
 - 已按新確認 brief 從頭畫獄卒兵：`public/art/stage9/enemies/s9jailguard.{png,json}`，24 格包括舉棍預警；build、13 項資料檢查、逐格驗證、桌面及模擬手機純 touch 預覽及現有遊戲 smoke 通過，見 `docs/qa-m910-art/jailguard/`。未接入遊戲、未真機；現行程式有另畫嘅警棍佔位，接入時避免雙棍。
 - 鎖匠機械人 `s9lockbot.{png,json}` 已完成：24 格，待機可見高度約 55–56 邏輯 px，擲鏈預警及攻擊圖完整。圖格為 88×88 邏輯 px（闊於小兵格）；build、13 項資料、獨立素材預覽及桌面遊戲 smoke 通過。手機首次細 Android 雙指跳躍未通過，獨立重試三款橫向模擬器通過；首次原因未查明，紀錄均保留 `docs/qa-m910-art/lockbot/`，不能當已修好。素材未接入、未真機。

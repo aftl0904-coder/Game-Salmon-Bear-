@@ -1,0 +1,5 @@
+{
+  "errors": [],
+  "passed": false,
+  "error": "page.waitForFunction: Timeout 30000ms exceeded.\n    at /tmp/art-fix-1-assets/desktop-transit-aware.mjs:14:90"
+}

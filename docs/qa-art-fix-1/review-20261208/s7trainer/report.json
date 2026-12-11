@@ -1,0 +1,305 @@
+{
+  "id": "s7trainer",
+  "status": "候選；未接入，待 Alan／Claude 審閱",
+  "selection": "沿用上一輪候選 sheet.png 原檔：本輪只做一次 AI 圖像編輯，目標是將行走第6格改為另一腿領前；新圖的反向跨步無法清楚確證，故未採用，沒有重試。",
+  "new_raw": "opposite-step-raw.png",
+  "generation": {
+    "calls_this_round": 1,
+    "method": "manus-tools generate_image_variation, gpt-image-2.5, high, native alpha",
+    "scope": "只嘗試修復行走第6格；新圖未採用",
+    "failure": "生成成功，但未清楚達到可辨認交換前後腿的目標"
+  },
+  "outputs": {
+    "sheet": "sheet.png",
+    "preview": "preview.png",
+    "gif": "preview.gif",
+    "metadata": "metadata.json",
+    "report": "report.json"
+  },
+  "format": {
+    "sheet_dimensions_px": [
+      4816,
+      204
+    ],
+    "mode": "RGBA",
+    "frame_size_px": [
+      172,
+      204
+    ],
+    "columns": 28,
+    "rows": 1,
+    "frame_count": 28,
+    "index_base": 0,
+    "res": 2,
+    "anchor": [
+      86,
+      189
+    ],
+    "transparent_check": {
+      "transparent_0": 681976,
+      "translucent_1_to_8": 58463,
+      "translucent_9_to_254": 242025,
+      "opaque_255": 0
+    },
+    "cell_borders_nonzero_alpha_frames": [],
+    "standing_idle_height_fractions_alpha_gt_8": [
+      0.7892,
+      0.799,
+      0.7941,
+      0.75
+    ],
+    "sheet_sha256": "fb9a056af900644032c5bf93625dcda3c0b3b44893b15d3f2912d9da6a5f0748"
+  },
+  "actions": {
+    "idle": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    "warning": {
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "attack": {
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "exhausted": {
+      "frames": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "hurt": {
+      "frames": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "defeat": {
+      "frames": [
+        24,
+        25,
+        26,
+        27
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  },
+  "preview": {
+    "png_grid": "4 columns × 7 rows，行序 idle, walk, warning, attack, exhausted, hurt, defeat；每格 2× nearest-neighbor，底色僅用於預覽",
+    "png_decoded_mean_channel_error_max": 0.0,
+    "gif_dimensions": [
+      344,
+      408
+    ],
+    "gif_frame_count": 40,
+    "segments": {
+      "idle": {
+        "indices": [
+          0,
+          1,
+          2,
+          3,
+          0,
+          1,
+          2,
+          3
+        ],
+        "durations_ms": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "fps": 5,
+        "loop": true,
+        "last_frame_hold_extra_ms": 0
+      },
+      "walk": {
+        "indices": [
+          4,
+          5,
+          6,
+          7,
+          4,
+          5,
+          6,
+          7
+        ],
+        "durations_ms": [
+          140,
+          150,
+          140,
+          140,
+          140,
+          150,
+          140,
+          140
+        ],
+        "fps": 7,
+        "loop": true,
+        "last_frame_hold_extra_ms": 0
+      },
+      "warning": {
+        "indices": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "durations_ms": [
+          170,
+          160,
+          170,
+          570
+        ],
+        "fps": 6,
+        "loop": false,
+        "last_frame_hold_extra_ms": 400
+      },
+      "attack": {
+        "indices": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "durations_ms": [
+          130,
+          120,
+          130,
+          520
+        ],
+        "fps": 8,
+        "loop": false,
+        "last_frame_hold_extra_ms": 400
+      },
+      "exhausted": {
+        "indices": [
+          16,
+          17,
+          18,
+          19,
+          16,
+          17,
+          18,
+          19
+        ],
+        "durations_ms": [
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200,
+          200
+        ],
+        "fps": 5,
+        "loop": true,
+        "last_frame_hold_extra_ms": 0
+      },
+      "hurt": {
+        "indices": [
+          20,
+          21,
+          22,
+          23
+        ],
+        "durations_ms": [
+          130,
+          120,
+          130,
+          520
+        ],
+        "fps": 8,
+        "loop": false,
+        "last_frame_hold_extra_ms": 400
+      },
+      "defeat": {
+        "indices": [
+          24,
+          25,
+          26,
+          27
+        ],
+        "durations_ms": [
+          170,
+          160,
+          170,
+          570
+        ],
+        "fps": 6,
+        "loop": false,
+        "last_frame_hold_extra_ms": 400
+      }
+    },
+    "timing": "逐動作由 metadata 的實際 frames 及 fps 產生；GIF 以 10ms 為單位累積取整；loop 動作播放兩輪，非 loop 播放一輪並在最後一格額外停留 400ms，再接下一動作；整串重複只是檢視輔助，非遊戲狀態切換。",
+    "decoded_gif_duration_and_sequence_verified": true,
+    "gif_vs_png_mean_channel_error_min_max": [
+      0.2553,
+      0.5665
+    ],
+    "playback_observation": "本輪未能目視確認原速播放的動作效果，不以 hash 差異證明動作。"
+  },
+  "known_issues": [
+    "行走第4及6格似同一腿領前，能否形成自然交替步態未確證。",
+    "疲累18及19格的牽繩不可辨；第22及27格哨子被遮擋或不可辨。",
+    "行走、受傷及倒地格與沿用的其他動作之間畫風和角色比例有差異；26至27倒地銜接上輪記錄為較突然。",
+    "圖集含半透明軟邊及低 alpha 像素；顏色混合、縮放及實際遊戲呈現需接入後測試。"
+  ],
+  "unverified": [
+    "本輪未能目視確認原速播放效果。",
+    "未經 Alan／Claude 真人審閱，未接入遊戲；定位、碰撞、縮放、動作切換及實機效果未驗證。"
+  ],
+  "prior_raws": [
+    "walk-repair-raw.png",
+    "generated-action-raw.png",
+    "generated-walk-correction-raw.png",
+    "previous-candidate-raw.png",
+    "previous-revision-raw.png"
+  ],
+  "source_previous_report": "/tmp/art-fix-1-next/s7trainer/report.json",
+  "runtime_integration": "只交美術候選及提案 metadata；無修改 repo、commit、push、deploy 或操作瀏覽器遊戲。"
+}

@@ -1,0 +1,910 @@
+{
+  "id": "s10buildingguard",
+  "status": "partial",
+  "issues": [
+    "行走 4→5→6→7 現有跨步及抬腳過渡，但 4 與6、5與7 仍近似同一腿領步；動態看似重複拖步，未達明確左右交替。",
+    "攻擊 14→15 現可辨持盾蓄力及向前推盾，但15因寬動作須適應單格而縮小，alpha≥8整體高度為65.06%，14為79.55%；頭身大小及位置跳變依然明顯。",
+    "沿用的預警 8→9→9→11 畫面有摸對講機，但9至11手突然放低，銜接不順；8、9對講機部分受手遮擋。",
+    "新格及沿用格的盾面色調和畫法略有不同；部分原生 alpha 軟邊及低透明像素仍在，較已收貨素材的硬朗像素邊緣略軟。",
+    "待機0–3變化輕微；受傷17–19與倒地22–23相近。未有 Phaser 整合、既有1.55放大、錨點或命中框的遊戲內驗證。"
+  ],
+  "files": {
+    "sheet": "/tmp/art-fix-1-next/s10buildingguard/sheet.png",
+    "preview": "/tmp/art-fix-1-next/s10buildingguard/preview.png",
+    "gif": "/tmp/art-fix-1-next/s10buildingguard/preview.gif",
+    "raw_ai_generation": "/tmp/art-fix-1-next/s10buildingguard/generated-repair.png",
+    "metadata": "",
+    "report": "/tmp/art-fix-1-next/s10buildingguard/report.json"
+  },
+  "creative_method": {
+    "model": "manus-tools generate_image, gpt-image-2.5",
+    "native_alpha": true,
+    "generated_grid": "3 columns × 2 rows, 2304×1536",
+    "focus": "一次生成走路4格及攻擊2格；裁切後只作等比 nearest-neighbor 縮放及排列，沒有程式繪畫角色。",
+    "replaced_indices": [
+      4,
+      5,
+      6,
+      7,
+      14,
+      15
+    ],
+    "preserved_prior_indices": [
+      0,
+      1,
+      2,
+      3,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "packing": {
+      "4": {
+        "generated_cell": 0,
+        "source_crop_in_generated_cell": [
+          172,
+          55,
+          646,
+          748
+        ],
+        "scale_uniform_nearest": 0.409956,
+        "paste_xy": [
+          31,
+          39
+        ]
+      },
+      "5": {
+        "generated_cell": 1,
+        "source_crop_in_generated_cell": [
+          161,
+          53,
+          628,
+          746
+        ],
+        "scale_uniform_nearest": 0.409956,
+        "paste_xy": [
+          32,
+          39
+        ]
+      },
+      "6": {
+        "generated_cell": 2,
+        "source_crop_in_generated_cell": [
+          133,
+          53,
+          599,
+          748
+        ],
+        "scale_uniform_nearest": 0.408759,
+        "paste_xy": [
+          33,
+          39
+        ]
+      },
+      "7": {
+        "generated_cell": 3,
+        "source_crop_in_generated_cell": [
+          203,
+          21,
+          665,
+          715
+        ],
+        "scale_uniform_nearest": 0.409357,
+        "paste_xy": [
+          33,
+          40
+        ]
+      },
+      "14": {
+        "generated_cell": 4,
+        "source_crop_in_generated_cell": [
+          120,
+          42,
+          662,
+          715
+        ],
+        "scale_uniform_nearest": 0.422323,
+        "paste_xy": [
+          13,
+          39
+        ]
+      },
+      "15": {
+        "generated_cell": 5,
+        "source_crop_in_generated_cell": [
+          39,
+          65,
+          726,
+          715
+        ],
+        "scale_uniform_nearest": 0.358079,
+        "paste_xy": [
+          5,
+          90
+        ]
+      }
+    }
+  },
+  "reference": {
+    "decisions": "/tmp/salmon-art-fix-1-2611/docs/bible/art-fix-1-decisions.md",
+    "previous_sheet": "/tmp/art-fix-1-new/s10buildingguard/sheet.png",
+    "previous_report": "/tmp/art-fix-1-new/s10buildingguard/report.json",
+    "accepted_hop": "/tmp/salmon-art-fix-1-2611/public/art/stage7/enemies/s7hop.png",
+    "accepted_shield": "/tmp/salmon-art-fix-1-2611/public/art/stage7/enemies/s7shield.png"
+  },
+  "animation_spec": {
+    "path": "/tmp/salmon-art-fix-1-2611/data/anim/s10buildingguard.json",
+    "sha256": "0c0520b1c8b160a2f0cad7db920929010bb1406b0f0eecdcaaf42cdf0e7c127d",
+    "sha256_verified": true,
+    "unchanged": true,
+    "columns": 12,
+    "frameWidth": 256,
+    "frameHeight": 352,
+    "res": 4,
+    "anims": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 4,
+        "loop": true
+      },
+      "walk": {
+        "frames": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "fps": 6,
+        "loop": true
+      },
+      "warning": {
+        "frames": [
+          8,
+          9,
+          9,
+          11
+        ],
+        "fps": 4,
+        "loop": false
+      },
+      "attack": {
+        "frames": [
+          14,
+          15,
+          15
+        ],
+        "fps": 8,
+        "loop": false
+      },
+      "hurt": {
+        "frames": [
+          16,
+          17,
+          18,
+          19
+        ],
+        "fps": 8,
+        "loop": false
+      },
+      "defeat": {
+        "frames": [
+          20,
+          21,
+          22,
+          23
+        ],
+        "fps": 6,
+        "loop": false
+      }
+    },
+    "unused_indices": [
+      10,
+      12,
+      13
+    ]
+  },
+  "layout_and_checks": {
+    "width": 3072,
+    "height": 704,
+    "mode": "RGBA",
+    "row_major": true,
+    "columns": 12,
+    "rows": 2,
+    "frame_width": 256,
+    "frame_height": 352,
+    "frames": 24,
+    "nonempty": true,
+    "edge_alpha_gt_0_indices": [],
+    "duplicate_exact_rgba_groups": [],
+    "duplicate_note": "無完全相同像素格並不證明動作有清楚交替；4/6及5/7動作仍過於相似。",
+    "alpha_min": 0,
+    "alpha_max": 254,
+    "alpha_zero_pixels": 1205575,
+    "alpha_partial_pixels": 957113,
+    "alpha_255_pixels": 0,
+    "alpha_1_to_7_pixels": 106303,
+    "alpha_note": "原生透明通道保留；半透明像素包括主體邊緣及少量低透明雜點；最大alpha為254，沒有255純不透明像素。",
+    "baseline_alpha_ge_8_bottom_inclusive_y": [
+      320
+    ],
+    "height_fraction_alpha_ge_8": {
+      "0": 0.804,
+      "1": 0.7983,
+      "2": 0.8011,
+      "3": 0.804,
+      "4": 0.7955,
+      "5": 0.7955,
+      "6": 0.7955,
+      "7": 0.7926,
+      "8": 0.7869,
+      "9": 0.7869,
+      "10": 0.7898,
+      "11": 0.7841,
+      "12": 0.6591,
+      "13": 0.5881,
+      "14": 0.7955,
+      "15": 0.6506,
+      "16": 0.7188,
+      "17": 0.6818,
+      "18": 0.6761,
+      "19": 0.6818,
+      "20": 0.6193,
+      "21": 0.5284,
+      "22": 0.2898,
+      "23": 0.2528
+    },
+    "normal_pose_note": "站姿0–3約79.83%–80.4%；走路4–7約79.26%–79.55%。15縮小為65.06%。受傷與倒地可因姿態合理縮矮。",
+    "no_text": "最終遊戲圖集肉眼未見文字、品牌或真人；PNG/GIF QA預覽的格號與動作名稱只用於檢查，並非圖集內容。",
+    "silhouette_and_props": "橄欖綠中等身材、大型淡藍盾及肩部對講機，非厚肩警棍獄卒；新舊格略有盾色差異。"
+  },
+  "frame_reviews": [
+    {
+      "index": 0,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        32,
+        38,
+        223,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        29,
+        31,
+        230,
+        324
+      ],
+      "height_fraction_alpha_ge_8": 0.804,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "ce9300d0e496c230c3e7e860155ab2f851535cb88502880fe499495b272c8231",
+      "visual_review": "直立持盾、肩上有對講機；與1–3格非常相近。",
+      "used_by": [
+        "idle"
+      ]
+    },
+    {
+      "index": 1,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        30,
+        40,
+        225,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        23,
+        33,
+        230,
+        324
+      ],
+      "height_fraction_alpha_ge_8": 0.7983,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "9561200304dbb4f727eeab91ab830f64b7441d27888aa440ef82cfdaf97b4faa",
+      "visual_review": "直立持盾、肩上有對講機；站姿變化不明顯。",
+      "used_by": [
+        "idle"
+      ]
+    },
+    {
+      "index": 2,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        26,
+        39,
+        230,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        19,
+        32,
+        237,
+        326
+      ],
+      "height_fraction_alpha_ge_8": 0.8011,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "bc6cecc6c559944a19cc19a05b48899a721e7eba08108890abda21693ac6db7e",
+      "visual_review": "直立持盾、肩上有對講機；站姿變化不明顯。",
+      "used_by": [
+        "idle"
+      ]
+    },
+    {
+      "index": 3,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        28,
+        38,
+        227,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        25,
+        31,
+        234,
+        325
+      ],
+      "height_fraction_alpha_ge_8": 0.804,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "06d712ea8c69815ab83bde81fd19f270272d95737fd0dcfc9a601ad0504723c4",
+      "visual_review": "直立持盾、肩上有對講機；站姿變化不明顯。",
+      "used_by": [
+        "idle"
+      ]
+    },
+    {
+      "index": 4,
+      "source": "repair",
+      "bbox_alpha_ge_8": [
+        33,
+        41,
+        223,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        31,
+        39,
+        224,
+        323
+      ],
+      "height_fraction_alpha_ge_8": 0.7955,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "41d8ca72a158f36ead4d71677c6fc57a40d4ac5bd01b721443f548a7b241944d",
+      "visual_review": "跨步持盾，肩部對講機可見；與6相比仍像同一隻腳領步。",
+      "used_by": [
+        "walk"
+      ]
+    },
+    {
+      "index": 5,
+      "source": "repair",
+      "bbox_alpha_ge_8": [
+        34,
+        41,
+        221,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        32,
+        40,
+        222,
+        322
+      ],
+      "height_fraction_alpha_ge_8": 0.7955,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "ef9a1cdede728fea4236525fb4622c229943d26f896f8649146c53422eef5e3c",
+      "visual_review": "過渡姿勢：後腳抬起、另一腳支撐，盾及對講機可見；與7十分相似。",
+      "used_by": [
+        "walk"
+      ]
+    },
+    {
+      "index": 6,
+      "source": "repair",
+      "bbox_alpha_ge_8": [
+        35,
+        41,
+        221,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        33,
+        39,
+        222,
+        323
+      ],
+      "height_fraction_alpha_ge_8": 0.7955,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "c3081b2f77d076f55468c3e24ee4c22bb58babac8ffb3b9fdf5039d66aba0e2c",
+      "visual_review": "跨步持盾及對講機，與4格領步的腿和姿勢十分相近。",
+      "used_by": [
+        "walk"
+      ]
+    },
+    {
+      "index": 7,
+      "source": "repair",
+      "bbox_alpha_ge_8": [
+        35,
+        42,
+        220,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        33,
+        40,
+        222,
+        324
+      ],
+      "height_fraction_alpha_ge_8": 0.7926,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "b3727e8e0f29d231604250f371e5ed043d43674f67df1972296b821f10221338",
+      "visual_review": "後腳抬起的過渡姿勢，與5格相近；不能證明相反腿領步。",
+      "used_by": [
+        "walk"
+      ]
+    },
+    {
+      "index": 8,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        29,
+        44,
+        226,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        22,
+        37,
+        233,
+        325
+      ],
+      "height_fraction_alpha_ge_8": 0.7869,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "7676644cff25fefc7f7345b73ea583b18f60da42510a887a66f7b1ddd6c73b24",
+      "visual_review": "手碰肩上對講機，盾可見；機身被手部分遮擋。",
+      "used_by": [
+        "warning"
+      ]
+    },
+    {
+      "index": 9,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        31,
+        44,
+        225,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        24,
+        37,
+        232,
+        328
+      ],
+      "height_fraction_alpha_ge_8": 0.7869,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "61cc58c1834598cb7a7d1b4f759a4a08c5cd1421773d85c6ea78c74484940fbb",
+      "visual_review": "張嘴、手碰對講機並持盾；重播時無法確認天線始終清晰。",
+      "used_by": [
+        "warning"
+      ]
+    },
+    {
+      "index": 10,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        20,
+        43,
+        235,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        17,
+        38,
+        242,
+        325
+      ],
+      "height_fraction_alpha_ge_8": 0.7898,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "7fce0dc3ca76b7d91763cbe706e9988578d6b9418a68554e7dbd0d36ada793b4",
+      "visual_review": "伸手指向前方，盾及對講機可見；JSON warning 略過此格。",
+      "used_by": []
+    },
+    {
+      "index": 11,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        25,
+        45,
+        230,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        18,
+        38,
+        237,
+        327
+      ],
+      "height_fraction_alpha_ge_8": 0.7841,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "e76d771fb105ce8ee996cd380223f1e5469f2000969de8681f81682c694f5020",
+      "visual_review": "張嘴持盾，對講機在肩上可見；手已放低，動作由9轉至11略跳。",
+      "used_by": [
+        "warning"
+      ]
+    },
+    {
+      "index": 12,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        15,
+        89,
+        241,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        8,
+        83,
+        248,
+        328
+      ],
+      "height_fraction_alpha_ge_8": 0.6591,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "fe7a239930f716a9ea5672b2e9ec461e1f32c6dfbcf53c4eb9afaa608c3923a7",
+      "visual_review": "持盾前傾預備；身高減少，JSON attack 略過此格。",
+      "used_by": []
+    },
+    {
+      "index": 13,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        14,
+        114,
+        242,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        9,
+        111,
+        248,
+        327
+      ],
+      "height_fraction_alpha_ge_8": 0.5881,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "6fb982454cb9d4460284408c8192dc1b10d52060f2329d972cefc0893acedfce",
+      "visual_review": "持盾弓步預備；受寬度限制而縮小，JSON attack 略過此格。",
+      "used_by": []
+    },
+    {
+      "index": 14,
+      "source": "repair",
+      "bbox_alpha_ge_8": [
+        15,
+        41,
+        240,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        13,
+        39,
+        241,
+        322
+      ],
+      "height_fraction_alpha_ge_8": 0.7955,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "4fd791886fde68437f51c9368810232cd45ef24623c3d1824c23f2c778d0d532",
+      "visual_review": "較直立的持盾蓄力姿勢，與15盾擊明顯不同；alpha≥8內容高約79.55%格高。",
+      "used_by": [
+        "attack"
+      ]
+    },
+    {
+      "index": 15,
+      "source": "repair",
+      "bbox_alpha_ge_8": [
+        7,
+        92,
+        249,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        6,
+        90,
+        250,
+        323
+      ],
+      "height_fraction_alpha_ge_8": 0.6506,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "d58884c1abc33b419039300b2f90b87df4255011f7889d64433312ea530e6df2",
+      "visual_review": "伸臂向右推盾，盾及肩上對講機可見；整體比14小，alpha≥8內容高約65.06%格高。",
+      "used_by": [
+        "attack"
+      ]
+    },
+    {
+      "index": 16,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        30,
+        68,
+        225,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        27,
+        61,
+        228,
+        328
+      ],
+      "height_fraction_alpha_ge_8": 0.7188,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "4226c338be1ebddd9d277574b8557b55bb202ce5b3ae009c11640d3cb412069f",
+      "visual_review": "縮肩閉眼受擊，盾與對講機可見；角色相較站姿偏低。",
+      "used_by": [
+        "hurt"
+      ]
+    },
+    {
+      "index": 17,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        35,
+        81,
+        220,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        29,
+        74,
+        226,
+        328
+      ],
+      "height_fraction_alpha_ge_8": 0.6818,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "acdb3f5057e982105fdc004f689b60e49b89b60f5dac8afff7778f3c8d8b91b3",
+      "visual_review": "彎身受擊，盾及對講機可見；與後續兩格動作接近。",
+      "used_by": [
+        "hurt"
+      ]
+    },
+    {
+      "index": 18,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        19,
+        83,
+        236,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        13,
+        77,
+        241,
+        328
+      ],
+      "height_fraction_alpha_ge_8": 0.6761,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "2f480376eb9b4623f0af248eb8425dc2915ea6839d6502d4fbcfde3d9797c437",
+      "visual_review": "低頭彎身，盾及對講機可見；與17、19的差異較輕微。",
+      "used_by": [
+        "hurt"
+      ]
+    },
+    {
+      "index": 19,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        27,
+        81,
+        228,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        23,
+        74,
+        235,
+        324
+      ],
+      "height_fraction_alpha_ge_8": 0.6818,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "a3fc789464e3210e9dc34bc1544847f2582f5abcbe2ad261e8e39e5bb83d55f9",
+      "visual_review": "低頭收身，盾及對講機可見；與17、18的差異較輕微。",
+      "used_by": [
+        "hurt"
+      ]
+    },
+    {
+      "index": 20,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        30,
+        103,
+        225,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        23,
+        96,
+        227,
+        328
+      ],
+      "height_fraction_alpha_ge_8": 0.6193,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "e98c213874c64aa4beac50df25414e91c7badb56df757aa5f6a2510e3f50dc13",
+      "visual_review": "跪下，盾仍立於旁邊、對講機可見。",
+      "used_by": [
+        "defeat"
+      ]
+    },
+    {
+      "index": 21,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        17,
+        135,
+        239,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        10,
+        128,
+        246,
+        328
+      ],
+      "height_fraction_alpha_ge_8": 0.5284,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "39961ac522f0d1dbe9fcbd1d88e2728f2703386741ae9c0c776b82ef0af2f092",
+      "visual_review": "跌坐，盾與對講機可見。",
+      "used_by": [
+        "defeat"
+      ]
+    },
+    {
+      "index": 22,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        14,
+        219,
+        242,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        8,
+        213,
+        244,
+        327
+      ],
+      "height_fraction_alpha_ge_8": 0.2898,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "b053536ceb2be2664a8803962eebf96295e28b8b55912290b711a9a274c4ef93",
+      "visual_review": "側倒在地，盾置於身旁，對講機仍可見。",
+      "used_by": [
+        "defeat"
+      ]
+    },
+    {
+      "index": 23,
+      "source": "prior_unchanged",
+      "bbox_alpha_ge_8": [
+        14,
+        232,
+        242,
+        321
+      ],
+      "bbox_alpha_gt_0": [
+        8,
+        227,
+        248,
+        326
+      ],
+      "height_fraction_alpha_ge_8": 0.2528,
+      "edge_nonzero_alpha": 0,
+      "edge_alpha_ge_8": 0,
+      "sha256": "f265459ce657ce5179e39b006dad8ee2a42a1a792967a901dd9183a478bfaf28",
+      "visual_review": "平躺在地，盾置身旁、對講機仍可見；與22格相似。",
+      "used_by": [
+        "defeat"
+      ]
+    }
+  ],
+  "playback": {
+    "method": "按原 JSON 的每組 frame list 及 fps 順序，每組播兩次以供 QA。GIF 共46格，步進文字包括實際索引；非循環動作的QA重播不表示遊戲將循環。GIF時間以10ms為單位，6fps以160/170ms、8fps以120/130ms交替近似。",
+    "gif_frame_count": 46,
+    "actual_sequences": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "assessment": "站立持盾，動作輕微；沒有明顯道具消失。"
+      },
+      "walk": {
+        "frames": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "assessment": "可見跨步和抬腳，但兩次跨步同方向，難判相反腿領步，仍像拖步。"
+      },
+      "warning": {
+        "frames": [
+          8,
+          9,
+          9,
+          11
+        ],
+        "assessment": "8和9手碰肩上對講機；9重複後轉11，手突然放低；少部分對講機被手暫時遮擋。"
+      },
+      "attack": {
+        "frames": [
+          14,
+          15,
+          15
+        ],
+        "assessment": "14蓄力、15伸臂推盾，動作較上輪分明；但15的頭身與整體明顯縮小。"
+      },
+      "hurt": {
+        "frames": [
+          16,
+          17,
+          18,
+          19
+        ],
+        "assessment": "收身後彎，盾仍見；17–19相似。"
+      },
+      "defeat": {
+        "frames": [
+          20,
+          21,
+          22,
+          23
+        ],
+        "assessment": "跪下、跌坐、側倒於盾旁／上；22–23相近。"
+      }
+    },
+    "video_review": "完整GIF轉成影片作獨立視覺分析；結果亦指出走路拖步、預警轉場及攻擊尺度跳變。該分析把攻擊尺寸跳變方向說反；逐格預覽與量度顯示15比14縮小，以上以目視及實測為準。",
+    "scope": "非遊戲內運行，未驗證 Phaser 接線、縮放、命中框或真機。"
+  },
+  "permissions": "只製作該角色素材及 QA，未改遊戲程式、原動畫 JSON、原稿或其他角色，未 commit/push/merge/deploy。"
+}
