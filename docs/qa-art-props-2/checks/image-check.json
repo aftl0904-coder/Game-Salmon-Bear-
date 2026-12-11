@@ -1,0 +1,1221 @@
+{
+  "passedFileChecks": true,
+  "items": [
+    {
+      "file": "public/art/art-props-2/01-mall-floor.png",
+      "size": [
+        128,
+        64
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        249
+      ],
+      "frames": [
+        {
+          "state": "地板磚",
+          "alphaOver32Bbox": [
+            7,
+            0,
+            121,
+            64
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": true,
+      "sha256": "b64901f72c6b680da1a54ec35f5c711d98fadf67d30a1d74d20973c834acf31e"
+    },
+    {
+      "file": "public/art/art-props-2/02-fashion-rack.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "時裝架",
+          "alphaOver32Bbox": [
+            9,
+            18,
+            119,
+            111
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "38179470f7cc799597458969ffc517caef896a56409f27f6ade0abc9f8c9b8a0"
+    },
+    {
+      "file": "public/art/art-props-2/02-shoe-cabinet.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "鞋櫃",
+          "alphaOver32Bbox": [
+            29,
+            8,
+            99,
+            120
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "8e263dc2ca03645726f26f5a9b812261971d966419661f77117f2fa34cf58f0e"
+    },
+    {
+      "file": "public/art/art-props-2/02-handbag-cabinet.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "手袋櫃",
+          "alphaOver32Bbox": [
+            30,
+            17,
+            98,
+            111
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "f9ab8df202f038f66c2adcd61d13204f9b3c70fea0b06ddfff2a023b17f2080d"
+    },
+    {
+      "file": "public/art/art-props-2/02-toy-rack.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "玩具架",
+          "alphaOver32Bbox": [
+            24,
+            15,
+            104,
+            115
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "3b0d9419accd0c0e7505b1689e1e4927d3fe44fcb7c17295b96c11667bb58fcc"
+    },
+    {
+      "file": "public/art/art-props-2/02-coffee-counter.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "咖啡吧枱",
+          "alphaOver32Bbox": [
+            4,
+            20,
+            124,
+            109
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "a92d94308ed4b28ab38c38d5df2c4e3141d5837da8e3c1df387becd8d51d3cb6"
+    },
+    {
+      "file": "public/art/art-props-2/02-potted-plant.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "盆栽",
+          "alphaOver32Bbox": [
+            24,
+            16,
+            108,
+            112
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "f86035700ad2724417fc62eebe036f23d632e1ff3ffbd48eb767e89d88483cf4"
+    },
+    {
+      "file": "public/art/art-props-2/03-escalator.png",
+      "size": [
+        160,
+        96
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "扶手電梯",
+          "alphaOver32Bbox": [
+            5,
+            4,
+            158,
+            92
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "5e603dd224822d12b709337381369bd3f394990daeb2b11a8f03afd1b3ea89b5"
+    },
+    {
+      "file": "public/art/art-props-2/03-lift-door.png",
+      "size": [
+        192,
+        128
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "開",
+          "alphaOver32Bbox": [
+            10,
+            22,
+            86,
+            101
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "關",
+          "alphaOver32Bbox": [
+            10,
+            22,
+            86,
+            101
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "f37d43596e8f6498cbe0bac1d1547469edbb4f03bf56b5eec1439579373192bd"
+    },
+    {
+      "file": "public/art/art-props-2/04-boss-fan.png",
+      "size": [
+        256,
+        128
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "轉動1",
+          "alphaOver32Bbox": [
+            23,
+            22,
+            118,
+            106
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "轉動2",
+          "alphaOver32Bbox": [
+            10,
+            22,
+            105,
+            106
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "7efcc2bcf3d536eba7fa7717abf79cac6745d03f617adfa61029312c9ade4341"
+    },
+    {
+      "file": "public/art/art-props-2/05-display-stand.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "展覽台",
+          "alphaOver32Bbox": [
+            3,
+            43,
+            125,
+            103
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "a503248c3b59fd99d1968e6858fcdc57815f1ec66052522641d9420c39d3818b"
+    },
+    {
+      "file": "public/art/art-props-2/05-blank-panel.png",
+      "size": [
+        128,
+        128
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "空白展板",
+          "alphaOver32Bbox": [
+            9,
+            15,
+            119,
+            113
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "0ba630c886d1867d59666f784b74f58f672fa69b09a82c2cbd23939802a99905"
+    },
+    {
+      "file": "public/art/art-props-2/05-warehouse-floor.png",
+      "size": [
+        128,
+        64
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "地板磚",
+          "alphaOver32Bbox": [
+            27,
+            0,
+            101,
+            64
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": true,
+      "sha256": "9276b50b9fa1d82c5324c5ce0f7161f304e3b5e1cec462e22ac0ffc5618f0f67"
+    },
+    {
+      "file": "public/art/art-props-2/06-conveyor.png",
+      "size": [
+        256,
+        96
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "滾動1",
+          "alphaOver32Bbox": [
+            18,
+            40,
+            126,
+            67
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "滾動2",
+          "alphaOver32Bbox": [
+            2,
+            40,
+            109,
+            67
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": true,
+      "sha256": "a3d6367a62fafc91e9b08ebb4817eb9f8fd441eb79b4257b13d9f2fcc8318006"
+    },
+    {
+      "file": "public/art/art-props-2/06-animal-cage.png",
+      "size": [
+        192,
+        112
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "空籠",
+          "alphaOver32Bbox": [
+            31,
+            31,
+            82,
+            82
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "有動物",
+          "alphaOver32Bbox": [
+            14,
+            31,
+            65,
+            82
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "cf3d19184ffdcba944c7fcf2d7cbf5859c18a8f9075d57f311a926e0c8009416"
+    },
+    {
+      "file": "public/art/art-props-2/07-mud-large.png",
+      "size": [
+        128,
+        80
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "大泥堆",
+          "alphaOver32Bbox": [
+            1,
+            17,
+            127,
+            65
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "93f803ac5ad3469f93ad6db5c368ffa7cd85eed11ebf97449fe9e8ab03c7240c"
+    },
+    {
+      "file": "public/art/art-props-2/07-mud-small.png",
+      "size": [
+        72,
+        48
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "細泥堆",
+          "alphaOver32Bbox": [
+            21,
+            19,
+            51,
+            32
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "d129d73e9b30a484822a3051433843301c42beffa3cf03a09703d5c2eb4a6fea"
+    },
+    {
+      "file": "public/art/art-props-2/08-pipe-straight.png",
+      "size": [
+        64,
+        128
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "直管",
+          "alphaOver32Bbox": [
+            23,
+            29,
+            41,
+            99
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "4d2c0fd0ba868f4a25d82bd073ee6e950fd09f34e537cff9e68438a043a773fc"
+    },
+    {
+      "file": "public/art/art-props-2/08-pipe-elbow.png",
+      "size": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "彎管",
+          "alphaOver32Bbox": [
+            24,
+            23,
+            76,
+            71
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "9de91b0e8c19df8c167821e9ac760d88aa4a93c869bd968bb74d8b7be5aba0ae"
+    },
+    {
+      "file": "public/art/art-props-2/08-valve.png",
+      "size": [
+        192,
+        96
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "開",
+          "alphaOver32Bbox": [
+            26,
+            15,
+            80,
+            81
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "關",
+          "alphaOver32Bbox": [
+            15,
+            15,
+            69,
+            81
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "704d9d7497c258726a248f75a50594231a49ecd727ef3d4a977b9844ea952859"
+    },
+    {
+      "file": "public/art/art-props-2/09-sliding-gate.png",
+      "size": [
+        256,
+        160
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "開",
+          "alphaOver32Bbox": [
+            7,
+            18,
+            125,
+            141
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "關",
+          "alphaOver32Bbox": [
+            1,
+            18,
+            121,
+            141
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "daaefc253cf98696e83bf20eefd31c71a3d6f3541d9cd658865673630534b242"
+    },
+    {
+      "file": "public/art/art-props-2/09-gate-switch.png",
+      "size": [
+        128,
+        96
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "未觸發",
+          "alphaOver32Bbox": [
+            11,
+            14,
+            54,
+            81
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "已觸發",
+          "alphaOver32Bbox": [
+            10,
+            14,
+            53,
+            81
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "eca8f5d3e86bb485f8c6e625d7f5e1e3b8dc525cd34d73bed1e5866b6e4ce179"
+    },
+    {
+      "file": "public/art/art-props-2/10-water-surface.png",
+      "size": [
+        154,
+        66
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "波動1",
+          "alphaOver32Bbox": [
+            0,
+            27,
+            77,
+            66
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            38,
+            37
+          ]
+        },
+        {
+          "state": "波動2",
+          "alphaOver32Bbox": [
+            0,
+            27,
+            77,
+            66
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            37,
+            37
+          ]
+        }
+      ],
+      "tileRequested": true,
+      "sha256": "6d12af87c5ebc550f78b830cc123e2b6d0491e0bb7f37c7e3fc1edf2baef8e2e"
+    },
+    {
+      "file": "public/art/art-props-2/10-elevator-platform.png",
+      "size": [
+        160,
+        80
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "平台",
+          "alphaOver32Bbox": [
+            12,
+            34,
+            148,
+            51
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "dc6801bb08e2bd280b4d7e6c944dd0453a7a47db08cec67192965ba7d46fe888"
+    },
+    {
+      "file": "public/art/art-props-2/11-claw-machine.png",
+      "size": [
+        384,
+        192
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "機身",
+          "alphaOver32Bbox": [
+            67,
+            2,
+            185,
+            190
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "獨立爪",
+          "alphaOver32Bbox": [
+            51,
+            12,
+            120,
+            138
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "8cb4e78b992c92794914239907976783de1cf30432cca8b5c67276cc2466aa0b"
+    },
+    {
+      "file": "public/art/art-props-2/12-tilt-board.png",
+      "size": [
+        256,
+        160
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "木板",
+          "alphaOver32Bbox": [
+            2,
+            34,
+            254,
+            125
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "2f369849f43c2d00df0520eb401b13f6cb5408cffe4499f546601af28da151c1"
+    },
+    {
+      "file": "public/art/art-props-2/12-ball.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "波",
+          "alphaOver32Bbox": [
+            24,
+            24,
+            40,
+            39
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "ae3e3e74240748927373682dcdb7b943d2d486459b2bee8e4f8b7bae97d6f6f2"
+    },
+    {
+      "file": "public/art/art-props-2/12-goal-hole.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "啱洞",
+          "alphaOver32Bbox": [
+            11,
+            10,
+            53,
+            53
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "490b1299bff871cff37d52d65fe2af5d1461d5543071e2cb92685a005f2cc68e"
+    },
+    {
+      "file": "public/art/art-props-2/12-wrong-hole.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "錯洞",
+          "alphaOver32Bbox": [
+            9,
+            9,
+            55,
+            55
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "cc7cdd42a1c664a18289c941d923b5942acc5d062211236d31f4a73659a69f0b"
+    },
+    {
+      "file": "public/art/art-props-2/13-memory-cage.png",
+      "size": [
+        192,
+        96
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "開",
+          "alphaOver32Bbox": [
+            15,
+            20,
+            91,
+            77
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "關",
+          "alphaOver32Bbox": [
+            17,
+            20,
+            73,
+            76
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "ecb77fdfb503f2a490eb7c5855cc134c39257e5fd7e3425f54401f56ef091c0c"
+    },
+    {
+      "file": "public/art/art-props-2/13-animal-rabbit.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "兔子",
+          "alphaOver32Bbox": [
+            14,
+            10,
+            50,
+            56
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "aa4254a7535c27bd0f4da39bddf471f66a5308fd36fd723adc40661b6671fc92"
+    },
+    {
+      "file": "public/art/art-props-2/13-animal-fawn.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "小鹿",
+          "alphaOver32Bbox": [
+            1,
+            8,
+            63,
+            57
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "5ddd04cd99116e65072e6eb672a7d3363bf5e5eed953ba83a6168ecf31729dea"
+    },
+    {
+      "file": "public/art/art-props-2/13-animal-hedgehog.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "刺蝟",
+          "alphaOver32Bbox": [
+            4,
+            9,
+            60,
+            56
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "0c16572d056171712e166e5dd52384baa36286628338a29c990877e777f57941"
+    },
+    {
+      "file": "public/art/art-props-2/13-animal-squirrel.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "松鼠",
+          "alphaOver32Bbox": [
+            10,
+            9,
+            54,
+            55
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "bf5f2d16c8a72fee5eb732d3f86f612b146d2039b2fcad3e9f7ec5f97b813a53"
+    },
+    {
+      "file": "public/art/art-props-2/13-animal-bird.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "小鳥",
+          "alphaOver32Bbox": [
+            19,
+            19,
+            45,
+            47
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "c9cd5f1b2a43619d7701858989ade32f8dddc287204886b1c7e83110dbeaa8a3"
+    },
+    {
+      "file": "public/art/art-props-2/13-animal-bear.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "小熊",
+          "alphaOver32Bbox": [
+            17,
+            21,
+            47,
+            44
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "c6132500fd8f9dd5c05d044d6582d141bddd8c545b14810d0c484ea3b82c76c5"
+    },
+    {
+      "file": "public/art/art-props-2/14-night-lantern.png",
+      "size": [
+        128,
+        96
+      ],
+      "mode": "RGBA",
+      "alphaRange": [
+        0,
+        254
+      ],
+      "frames": [
+        {
+          "state": "著",
+          "alphaOver32Bbox": [
+            26,
+            17,
+            52,
+            80
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        },
+        {
+          "state": "熄",
+          "alphaOver32Bbox": [
+            12,
+            17,
+            38,
+            80
+          ],
+          "visiblePixelsOnLeftRightEdge": [
+            0,
+            0
+          ]
+        }
+      ],
+      "tileRequested": false,
+      "sha256": "f8afca3727cd46e9db60706877bd6b8b8ef21704d5126b7978747229f625b720"
+    }
+  ]
+}

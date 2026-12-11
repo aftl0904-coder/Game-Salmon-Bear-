@@ -1,0 +1,2 @@
+PASS: 37 PNGs RGBA, correct canvas, contain full transparency, and non-empty intended cells
+Frame occupancy does not establish artistic correctness or seamless tiling.
