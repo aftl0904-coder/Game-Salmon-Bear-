@@ -32,6 +32,13 @@ import {
   flagPlayerFrame,
   setSheetFrame,
 } from './minigameArt'
+import {
+  bindGamePointer,
+  freezeGamePointer,
+  gamePointerFrozen,
+  hitTestGame,
+  pointerToGame,
+} from './fitCanvas'
 
 export type { Page }
 
@@ -112,8 +119,23 @@ export function showTutorial(scene: Phaser.Scene, id: string, pages: Page[]): Pr
   // pads-hide: combat cluster sits above tutorial (depth); hide for the whole card.
   // Skip restores; play leaves hidden so mountMinigamePads can own the screen.
   setPhoneCombatPadsVisible(scene, false)
+  // fix-play-4 #1: UIScene is launched above `play`. setVisible(false) alone still
+  // leaves its InputPlugin live on some builds, so phone taps never reach the party
+  // card on `play`. Disable UI input for the card, then restore.
+  const ui = scene.scene.get('UIScene') as Phaser.Scene | undefined
+  const uiWasVisible = !!ui && scene.scene.isVisible('UIScene')
+  const uiInputWas = ui?.input?.enabled !== false
+  if (ui) {
+    scene.scene.setVisible(false, 'UIScene')
+    if (ui.input) ui.input.enabled = false
+  }
   return showPartyTutorial(scene, brief).then((choice) => {
+    if (ui) {
+      if (ui.input) ui.input.enabled = uiInputWas
+      if (uiWasVisible) scene.scene.setVisible(true, 'UIScene')
+    }
     if (choice === 'skip') setPhoneCombatPadsVisible(scene, true)
+    else setPhoneCombatPadsVisible(scene, false)
     return choice
   })
 }
@@ -1194,6 +1216,10 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
         0,
       )
     : null
+  // fix-play-5: Manus sheets paint red on screen-right; flip so 紅＝畫面左（同紅掣）.
+  mamaSpr.setFlipX(true)
+  p1Spr.setFlipX(true)
+  if (p2Spr) p2Spr.setFlipX(true)
   ui.root.add([mamaSpr, p1Spr])
   if (p2Spr) ui.root.add(p2Spr)
 
@@ -1426,10 +1452,13 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     drawScene()
   }
 
-  // ── how-to gate (must press 開始) ──
-  const howtoRoot = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 300)
+  // ── how-to gate (must press 開始) — fix-play-4: above minigame pads (UI+420)
+  console.log('[mg] start', 'flagRace-howto-mount')
+  const howtoRoot = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 560)
   {
-    howtoRoot.add(scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.94).setOrigin(0).setInteractive())
+    const dim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.94).setOrigin(0).setInteractive()
+    // Dim swallows Phaser hits only — no DOM preventDefault (fix-play-5).
+    howtoRoot.add(dim)
     const panel = scene.add.graphics()
     panel.fillStyle(0xc8902a, 1).fillRoundedRect(28, 24, GAME_W - 56, GAME_H - 48, 10)
     panel.fillStyle(0x1a1210, 0.98).fillRoundedRect(32, 28, GAME_W - 64, GAME_H - 56, 8)
@@ -1451,11 +1480,11 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     lg.fillStyle(0x2868e0, 1).fillTriangle(GAME_W - 90, 88, GAME_W - 90, 112, GAME_W - 58, 100)
     howtoRoot.add(lg)
     howtoRoot.add(
-      scene.add.text(110, 92, '紅旗＝左手', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffc0b0' }).setOrigin(0, 0.5),
+      scene.add.text(110, 92, '紅旗＝左邊', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffc0b0' }).setOrigin(0, 0.5),
     )
     howtoRoot.add(
       scene.add
-        .text(GAME_W - 110, 92, '藍旗＝右手', { fontFamily: FONT_UI, fontSize: '13px', color: '#b0c8ff' })
+        .text(GAME_W - 110, 92, '藍旗＝右邊', { fontFamily: FONT_UI, fontSize: '13px', color: '#b0c8ff' })
         .setOrigin(1, 0.5),
     )
     howtoRoot.add(
@@ -1479,9 +1508,9 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
         .setOrigin(0.5),
     )
     const startBg = scene.add
-      .rectangle(cx, GAME_H - 56, 140, 44, 0x2a6a3a, 0.98)
+      .rectangle(cx, GAME_H - 56, 148, 52, 0x2a6a3a, 0.98)
       .setStrokeStyle(2, 0xffe08a)
-      .setInteractive({ useHandCursor: true })
+      .setScrollFactor(0)
     const startTx = scene.add
       .text(cx, GAME_H - 56, '▶ 開始', {
         fontFamily: FONT_UI,
@@ -1491,26 +1520,102 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
         strokeThickness: 3,
       })
       .setOrigin(0.5)
+      .setScrollFactor(0)
     howtoRoot.add([startBg, startTx])
-    const kick = () => {
+    // Also show 略過 so Enter／略過 can leave without playing.
+    const skipBg = scene.add
+      .rectangle(cx + 160, GAME_H - 56, 100, 44, 0x4a3020, 0.98)
+      .setStrokeStyle(2, 0xffe08a)
+      .setScrollFactor(0)
+    const skipTx = scene.add
+      .text(cx + 160, GAME_H - 56, '略過', {
+        fontFamily: FONT_UI,
+        fontSize: '14px',
+        color: '#fff6e0',
+        stroke: '#2a1408',
+        strokeThickness: 3,
+      })
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+    howtoRoot.add([skipBg, skipTx])
+
+    let unbindHowto: (() => void) | null = null
+    // 圖解頁出現頭 250ms 唔收任何 tap（承接 party 同一下 tap 嘅殘餘 event）。
+    const howtoAcceptAt = performance.now() + 250
+    freezeGamePointer(250)
+    const clearHowtoInput = () => {
+      scene.input.keyboard?.off('keydown', onHowtoKey)
+      scene.events.off('update', howtoTick)
+      unbindHowto?.()
+      unbindHowto = null
+    }
+    const kick = (source = 'howto-btn-start') => {
       if (howtoGone) return
       howtoGone = true
       SFX.blip(720)
+      clearHowtoInput()
+      freezeGamePointer(250)
+      console.log('[mg] start', source)
       howtoRoot.destroy(true)
       phase = 'gap'
       gapWait = 200
       refreshHud()
-      // Permanent 左上「第 N 段」 already on screen — skip floating banner on open.
     }
-    startBg.on('pointerdown', kick)
-    startTx.setInteractive({ useHandCursor: true }).on('pointerdown', kick)
-    kickHowtoFn = kick
+    const skipHowto = (source = 'howto-btn-skip') => {
+      if (howtoGone) return
+      howtoGone = true
+      SFX.blip(420)
+      clearHowtoInput()
+      freezeGamePointer(250)
+      console.log('[mg] skip', source)
+      try {
+        howtoRoot.destroy(true)
+      } catch {
+        /* */
+      }
+      destroy()
+    }
+    const onHowtoKey = (e: KeyboardEvent) => {
+      if (howtoGone || e.repeat) return
+      if (performance.now() < howtoAcceptAt || gamePointerFrozen()) return
+      if (e.code === 'Escape' || e.code === 'Enter') skipHowto(`howto-key-${e.code}`)
+      else if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ')
+        kick(`howto-key-${e.code}`)
+    }
+    const howtoTick = () => {
+      if (howtoGone) return
+      if (performance.now() < howtoAcceptAt || gamePointerFrozen()) return
+      if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump'))
+        kick('howto-touch-attack')
+    }
+    // Delay binding taps until the 250ms gate opens (party→howto handoff).
+    // Wall-clock timer — do not rely on scene.time while physics may be paused.
+    setTimeout(() => {
+      if (howtoGone) return
+      unbindHowto = bindGamePointer(scene, GAME_W, GAME_H, (gx, gy) => {
+        if (howtoGone || performance.now() < howtoAcceptAt || gamePointerFrozen()) return false
+        if (hitTestGame(gx, gy, cx, GAME_H - 56, 74, 26)) {
+          kick('howto-tap-start')
+          return true
+        }
+        if (hitTestGame(gx, gy, cx + 160, GAME_H - 56, 50, 22)) {
+          skipHowto('howto-tap-skip')
+          return true
+        }
+        return false
+      })
+    }, 250)
+    scene.input.keyboard?.on('keydown', onHowtoKey)
+    scene.events.on('update', howtoTick)
+    kickHowtoFn = () => kick('howto-kickHowto')
   }
 
   // ── mobile pads (large, bottom corners — clear of characters) ──
+  // fix-play-5: DOM CSS→game hit-test (same as combat pads) — no Phaser setInteractive.
   const padRoot = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 310)
   ui.root.add(padRoot)
-  const padBtns: { bg: Phaser.GameObjects.Rectangle; act: () => void }[] = []
+  const padBtns: { bg: Phaser.GameObjects.Rectangle; act: () => void; x: number; y: number; w: number; h: number; color: number }[] =
+    []
   const addPad = (
     x: number,
     y: number,
@@ -1527,7 +1632,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     const bg = scene.add
       .rectangle(x, y, w, h, color, 0.92)
       .setStrokeStyle(2, 0xfff0d0)
-      .setInteractive({ useHandCursor: false })
+      .setScrollFactor(0)
     const tx = scene.add
       .text(x, y, label, {
         fontFamily: FONT_UI,
@@ -1537,14 +1642,41 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
         strokeThickness: 4,
       })
       .setOrigin(0.5)
+      .setScrollFactor(0)
     padRoot.add([bg, tx])
-    bg.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      p.event?.preventDefault?.()
-      act()
-      bg.setFillStyle(0xffe080, 0.95)
-      scene.time.delayedCall(80, () => bg.setFillStyle(color, 0.92))
-    })
-    padBtns.push({ bg, act })
+    padBtns.push({ bg, act, x, y, w, h, color })
+  }
+  let flagPadDomLive = true
+  const onFlagPadDown = (ev: Event) => {
+    if (!flagPadDomLive || !touch || finished || phase === 'howto' || phase === 'end') return
+    const { x: gx, y: gy } = pointerToGame(scene, { x: 0, y: 0, event: ev }, GAME_W, GAME_H)
+    for (const p of padBtns) {
+      if (!hitTestGame(gx, gy, p.x, p.y, p.w / 2, p.h / 2)) continue
+      try {
+        ev.preventDefault?.()
+      } catch {
+        /* */
+      }
+      p.act()
+      p.bg.setFillStyle(0xffe080, 0.95)
+      setTimeout(() => {
+        try {
+          p.bg.setFillStyle(p.color, 0.92)
+        } catch {
+          /* */
+        }
+      }, 80)
+      return
+    }
+  }
+  if (touch) {
+    scene.game.canvas.addEventListener('pointerdown', onFlagPadDown)
+    scene.game.canvas.addEventListener('touchstart', onFlagPadDown, { passive: false })
+  }
+  const detachFlagPads = () => {
+    flagPadDomLive = false
+    scene.game.canvas.removeEventListener('pointerdown', onFlagPadDown)
+    scene.game.canvas.removeEventListener('touchstart', onFlagPadDown)
   }
   // Character feet ~y268; pads sit at very bottom so they don't cover bodies.
   if (touch) {
@@ -1655,6 +1787,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     phase = 'end'
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
+    detachFlagPads()
     setPhoneCombatPadsVisible(scene, true)
     try {
       howtoRoot.destroy(true)
@@ -1711,15 +1844,23 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     },
     forceCmd: (c: FlagCmd) => {
       forced = c
-      if (phase === 'howto') return
+      if (phase === 'howto') {
+        // QA may call forceCmd before kickHowto — dismiss gate first.
+        kickHowtoFn?.()
+      }
+      if (phase === 'howto' || phase === 'end') return
       if (phase === 'gap' || phase === 'settle' || phase === 'play') {
         gapWait = 0
         beginRound()
+        // Give QA / slow taps a full window after a forced command.
+        windowMs = Math.max(windowMs, 4000)
+        windowStart = scene.time.now
       }
     },
     setFlags: (r: boolean, b: boolean) => {
       p1.red = r
       p1.blue = b
+      p1.pressed = false
       drawScene()
     },
     qaPress: (which: 'red' | 'blue') => {

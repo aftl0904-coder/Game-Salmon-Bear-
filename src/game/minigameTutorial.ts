@@ -6,6 +6,7 @@ import { SFX } from './audio'
 import { TouchInput, isPhonePlay } from './touchInput'
 import { isTouchDevice } from './phone'
 import { p2Pad } from './gamepadBridge'
+import { bindGamePointer, freezeGamePointer, hitTestGame } from './fitCanvas'
 import {
   BIKE_ART,
   FLAG_ART,
@@ -87,13 +88,6 @@ function demoFrame(art: TutorialDemoArt, t: number): number {
 
 const SEEN_KEY = 'sake-kuma-mg-seen-v2'
 
-function seen(id: string): boolean {
-  try {
-    return !!JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}')[id]
-  } catch {
-    return false
-  }
-}
 function markSeen(id: string) {
   try {
     const o = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}')
@@ -140,8 +134,15 @@ export function showPartyTutorial(
 ): Promise<'play' | 'skip'> {
   const face = detectInputFace()
   const mode = ((scene.registry.get('playMode') as '1p' | '2p') || '1p') as '1p' | '2p'
-  const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 280)
-  root.add(scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.92).setOrigin(0).setInteractive())
+  // fix-play-4: above combat pads (UI+400) / minigame pads (UI+420) / photoSpot (UI+390).
+  const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 560)
+  const dim = scene.add
+    .rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.92)
+    .setOrigin(0)
+    .setInteractive()
+  // Swallow background taps so world / leftover pads never see them.
+  // Dim swallows Phaser hits only — no DOM preventDefault (fix-play-5).
+  root.add(dim)
 
   const panel = scene.add.graphics()
   panel.fillStyle(0xc8902a, 1).fillRoundedRect(36, 28, GAME_W - 72, GAME_H - 56, 10)
@@ -368,12 +369,18 @@ export function showPartyTutorial(
     }
   }
 
-  // Start / Skip — large phone-friendly hit targets (≥44×44)
+  // Start / Skip — large phone-friendly hit targets (≥64×48).
+  // fix-play-4: HD camera zoom + Container children often fail Phaser hitTest; keep
+  // visuals in `root` but resolve taps via manual AABB in game space (GAME_W×GAME_H).
+  type ActionHit = { x: number; y: number; w: number; h: number; go: () => void }
+  const actionHits: ActionHit[] = []
   const mkAction = (x: number, label: string, fill: number, onClick: () => void) => {
+    const bw = 148
+    const bh = 52
     const bg = scene.add
-      .rectangle(x, GAME_H - 48, 128, 48, fill, 0.98)
+      .rectangle(x, GAME_H - 48, bw, bh, fill, 0.98)
       .setStrokeStyle(2, 0xffe08a)
-      .setInteractive({ useHandCursor: true })
+      .setScrollFactor(0)
     const tx = scene.add
       .text(x, GAME_H - 48, label, {
         fontFamily: FONT_UI,
@@ -383,51 +390,77 @@ export function showPartyTutorial(
         strokeThickness: 3,
       })
       .setOrigin(0.5)
-    const go = (p: Phaser.Input.Pointer, _x: number, _y: number, ev?: Phaser.Types.Input.EventData) => {
-      ev?.stopPropagation?.()
-      p.event?.preventDefault?.()
-      onClick()
-    }
-    bg.on('pointerdown', go)
-    tx.setInteractive({ useHandCursor: true }).on('pointerdown', go)
+      .setScrollFactor(0)
     root.add([bg, tx])
+    root.bringToTop(bg)
+    root.bringToTop(tx)
+    actionHits.push({ x, y: GAME_H - 48, w: bw, h: bh, go: onClick })
   }
 
   let gone = false
+  let unbindPtr: (() => void) | null = null
   return new Promise<'play' | 'skip'>((resolve) => {
-    const end = (r: 'play' | 'skip') => {
+    const end = (r: 'play' | 'skip', source: string) => {
       if (gone) return
       gone = true
-      markSeen(brief.id)
+      // One-shot: drop listeners before resolve so the same tap cannot hit 圖解.
+      unbindPtr?.()
+      unbindPtr = null
       scene.events.off('update', demoTick)
       scene.events.off('update', inputTick)
       scene.input.keyboard?.off('keydown', onKey)
+      freezeGamePointer(300)
+      console.log(r === 'play' ? '[mg] start' : '[mg] skip', source)
+      markSeen(brief.id)
       root.destroy(true)
-      resolve(r)
+      // Clear pause JustDown so Enter／Space from this card cannot open PauseScene.
+      try {
+        ;(scene as { resetPauseKeys?: () => void }).resetPauseKeys?.()
+      } catch {
+        /* */
+      }
+      // Defer resolve on play so leftover touch/pointer events drain before 圖解 mounts.
+      // Use wall-clock setTimeout — scene.time may be paused with physics during stalls.
+      if (r === 'play') {
+        setTimeout(() => resolve(r), 280)
+      } else {
+        resolve(r)
+      }
     }
 
     mkAction(GAME_W / 2 - 80, '▶ 開始', 0x2a6a3a, () => {
       SFX.blip(720)
-      end('play')
+      end('play', 'party-btn-start')
     })
     mkAction(GAME_W / 2 + 80, '略過', 0x4a3020, () => {
       SFX.blip(420)
-      end('skip')
+      end('skip', 'party-btn-skip')
     })
 
-    // Returning players still see full party card (glyphs matter on phone); demo shorter via seen.
-    if (seen(brief.id)) {
-      // keep UI; demo still runs once
-    }
+    // Returns true when a button consumed the gesture (one-shot unbind inside bindGamePointer).
+    unbindPtr = bindGamePointer(scene, GAME_W, GAME_H, (x, y) => {
+      if (gone) return false
+      for (const a of actionHits) {
+        if (hitTestGame(x, y, a.x, a.y, a.w / 2, a.h / 2)) {
+          a.go()
+          return true
+        }
+      }
+      return false
+    })
 
+    // Space／Z／J＝開始（入圖解）；Enter／Escape＝略過（跳過遊戲）。
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Escape' || e.code === 'Enter') end('skip')
-      else if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ') end('play')
+      if (gone || e.repeat) return
+      if (e.code === 'Escape' || e.code === 'Enter') end('skip', `party-key-${e.code}`)
+      else if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ')
+        end('play', `party-key-${e.code}`)
     }
     const inputTick = () => {
       if (gone) return
-      if (TouchInput.justPressed('start') || TouchInput.justPressed('menu')) end('skip')
-      else if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump')) end('play')
+      // Pads hidden — never map TouchInput start/menu → skip.
+      if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump'))
+        end('play', 'party-touch-attack')
     }
     scene.input.keyboard?.on('keydown', onKey)
     scene.events.on('update', demoTick)

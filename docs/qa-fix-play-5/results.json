@@ -1,0 +1,1381 @@
+[
+  {
+    "kind": "shot",
+    "id": "cutscene-rep1",
+    "size": 1222514
+  },
+  {
+    "kind": "cutscene",
+    "rep": 1,
+    "body0": "野餐日。百畝樹",
+    "body1": "樹葉仲郁，但雀聲",
+    "body2": "",
+    "body3": "",
+    "progressed": true,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "cutscene-rep2",
+    "size": 1222541
+  },
+  {
+    "kind": "cutscene",
+    "rep": 2,
+    "body0": "野餐日。百畝樹",
+    "body1": "樹葉仲郁，但雀聲",
+    "body2": "",
+    "body3": "",
+    "progressed": true,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "cutscene-rep3",
+    "size": 1222541
+  },
+  {
+    "kind": "cutscene",
+    "rep": 3,
+    "body0": "野餐日。百畝樹",
+    "body1": "樹葉仲郁，但雀",
+    "body2": "",
+    "body3": "",
+    "progressed": true,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "cutscene-rep4",
+    "size": 1222518
+  },
+  {
+    "kind": "cutscene",
+    "rep": 4,
+    "body0": "野餐日。百畝樹",
+    "body1": "樹葉仲郁，但雀聲",
+    "body2": "",
+    "body3": "",
+    "progressed": true,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "cutscene-rep5",
+    "size": 1222514
+  },
+  {
+    "kind": "cutscene",
+    "rep": 5,
+    "body0": "野餐日。百畝樹",
+    "body1": "樹葉仲郁，但雀聲",
+    "body2": "",
+    "body3": "",
+    "progressed": true,
+    "ok": true
+  },
+  {
+    "kind": "case-summary",
+    "name": "cutscene-advance",
+    "reps": 5,
+    "passed": 5,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "move-rep1",
+    "size": 1897726
+  },
+  {
+    "kind": "move-pads",
+    "rep": 1,
+    "x0": 220,
+    "xR": 280,
+    "xL": 222,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "move-rep2",
+    "size": 1899315
+  },
+  {
+    "kind": "move-pads",
+    "rep": 2,
+    "x0": 220,
+    "xR": 282,
+    "xL": 229,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "move-rep3",
+    "size": 1897889
+  },
+  {
+    "kind": "move-pads",
+    "rep": 3,
+    "x0": 220,
+    "xR": 271,
+    "xL": 220,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "move-rep4",
+    "size": 1899164
+  },
+  {
+    "kind": "move-pads",
+    "rep": 4,
+    "x0": 220,
+    "xR": 278,
+    "xL": 225,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "move-rep5",
+    "size": 1899386
+  },
+  {
+    "kind": "move-pads",
+    "rep": 5,
+    "x0": 220,
+    "xR": 280,
+    "xL": 222,
+    "ok": true
+  },
+  {
+    "kind": "case-summary",
+    "name": "move-pads",
+    "reps": 5,
+    "passed": 5,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "jump-rep1",
+    "size": 1894033
+  },
+  {
+    "kind": "hold-jump",
+    "rep": 1,
+    "y0": 285,
+    "y1": 198,
+    "dy": 87,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "jump-rep2",
+    "size": 1893347
+  },
+  {
+    "kind": "hold-jump",
+    "rep": 2,
+    "y0": 285,
+    "y1": 194,
+    "dy": 91,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "jump-rep3",
+    "size": 1896934
+  },
+  {
+    "kind": "hold-jump",
+    "rep": 3,
+    "y0": 285,
+    "y1": 195,
+    "dy": 90,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "jump-rep4",
+    "size": 1892531
+  },
+  {
+    "kind": "hold-jump",
+    "rep": 4,
+    "y0": 285,
+    "y1": 194,
+    "dy": 91,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "jump-rep5",
+    "size": 1898640
+  },
+  {
+    "kind": "hold-jump",
+    "rep": 5,
+    "y0": 285,
+    "y1": 194,
+    "dy": 91,
+    "ok": true
+  },
+  {
+    "kind": "case-summary",
+    "name": "hold-jump",
+    "reps": 5,
+    "passed": 5,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "party-open",
+    "size": 224188
+  },
+  {
+    "kind": "shot",
+    "id": "howto-open",
+    "size": 316497
+  },
+  {
+    "kind": "shot",
+    "id": "flag-tut-rep1",
+    "size": 2572297
+  },
+  {
+    "kind": "flag-tutorials",
+    "rep": 1,
+    "opened": true,
+    "afterParty": {
+      "hasHowto": false,
+      "texts": [
+        "→",
+        "△畝發展\n即將動工",
+        "前面有魚，試下你嘅攻擊。",
+        "斬同射都耗氣，停手會回氣。",
+        "窿前企穩，按耐啲跳。",
+        "見到上面閃，先避再行。",
+        "咖啡車・存檔",
+        "存檔點",
+        "存檔點",
+        "存檔點",
+        "樹頂・蜂巢"
+      ],
+      "partyGone": true
+    },
+    "afterHowto": {
+      "howtoGone": true,
+      "hasFlagPads": true,
+      "texts": [
+        "手機：左下紅色 ▲▼　右下藍色 ▲▼",
+        "紅旗舉起",
+        "紅▲",
+        "紅▼",
+        "藍▲",
+        "藍▼"
+      ]
+    },
+    "mgLogs": [
+      [
+        "[mg] start",
+        "party-btn-start"
+      ],
+      [
+        "[mg] start",
+        "flagRace-howto-mount"
+      ],
+      [
+        "[mg] start",
+        "howto-tap-start"
+      ]
+    ],
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "party-open",
+    "size": 224159
+  },
+  {
+    "kind": "shot",
+    "id": "howto-open",
+    "size": 316497
+  },
+  {
+    "kind": "shot",
+    "id": "flag-tut-rep2",
+    "size": 2572297
+  },
+  {
+    "kind": "flag-tutorials",
+    "rep": 2,
+    "opened": true,
+    "afterParty": {
+      "hasHowto": false,
+      "texts": [
+        "→",
+        "△畝發展\n即將動工",
+        "前面有魚，試下你嘅攻擊。",
+        "斬同射都耗氣，停手會回氣。",
+        "窿前企穩，按耐啲跳。",
+        "見到上面閃，先避再行。",
+        "咖啡車・存檔",
+        "存檔點",
+        "存檔點",
+        "存檔點",
+        "樹頂・蜂巢"
+      ],
+      "partyGone": true
+    },
+    "afterHowto": {
+      "howtoGone": true,
+      "hasFlagPads": true,
+      "texts": [
+        "手機：左下紅色 ▲▼　右下藍色 ▲▼",
+        "紅旗舉起",
+        "紅▲",
+        "紅▼",
+        "藍▲",
+        "藍▼"
+      ]
+    },
+    "mgLogs": [
+      [
+        "[mg] start",
+        "party-btn-start"
+      ],
+      [
+        "[mg] start",
+        "flagRace-howto-mount"
+      ],
+      [
+        "[mg] start",
+        "howto-tap-start"
+      ]
+    ],
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "party-open",
+    "size": 223562
+  },
+  {
+    "kind": "shot",
+    "id": "howto-open",
+    "size": 316497
+  },
+  {
+    "kind": "shot",
+    "id": "flag-tut-rep3",
+    "size": 2569442
+  },
+  {
+    "kind": "flag-tutorials",
+    "rep": 3,
+    "opened": true,
+    "afterParty": {
+      "hasHowto": false,
+      "texts": [
+        "→",
+        "△畝發展\n即將動工",
+        "前面有魚，試下你嘅攻擊。",
+        "斬同射都耗氣，停手會回氣。",
+        "窿前企穩，按耐啲跳。",
+        "見到上面閃，先避再行。",
+        "咖啡車・存檔",
+        "存檔點",
+        "存檔點",
+        "存檔點",
+        "樹頂・蜂巢"
+      ],
+      "partyGone": true
+    },
+    "afterHowto": {
+      "howtoGone": true,
+      "hasFlagPads": true,
+      "texts": [
+        "手機：左下紅色 ▲▼　右下藍色 ▲▼",
+        "紅旗放低",
+        "紅▲",
+        "紅▼",
+        "藍▲",
+        "藍▼"
+      ]
+    },
+    "mgLogs": [
+      [
+        "[mg] start",
+        "party-btn-start"
+      ],
+      [
+        "[mg] start",
+        "flagRace-howto-mount"
+      ],
+      [
+        "[mg] start",
+        "howto-tap-start"
+      ]
+    ],
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "party-open",
+    "size": 223886
+  },
+  {
+    "kind": "shot",
+    "id": "howto-open",
+    "size": 316497
+  },
+  {
+    "kind": "shot",
+    "id": "flag-tut-rep4",
+    "size": 2572297
+  },
+  {
+    "kind": "flag-tutorials",
+    "rep": 4,
+    "opened": true,
+    "afterParty": {
+      "hasHowto": false,
+      "texts": [
+        "→",
+        "△畝發展\n即將動工",
+        "前面有魚，試下你嘅攻擊。",
+        "斬同射都耗氣，停手會回氣。",
+        "窿前企穩，按耐啲跳。",
+        "見到上面閃，先避再行。",
+        "咖啡車・存檔",
+        "存檔點",
+        "存檔點",
+        "存檔點",
+        "樹頂・蜂巢"
+      ],
+      "partyGone": true
+    },
+    "afterHowto": {
+      "howtoGone": true,
+      "hasFlagPads": true,
+      "texts": [
+        "手機：左下紅色 ▲▼　右下藍色 ▲▼",
+        "紅旗舉起",
+        "紅▲",
+        "紅▼",
+        "藍▲",
+        "藍▼"
+      ]
+    },
+    "mgLogs": [
+      [
+        "[mg] start",
+        "party-btn-start"
+      ],
+      [
+        "[mg] start",
+        "flagRace-howto-mount"
+      ],
+      [
+        "[mg] start",
+        "howto-tap-start"
+      ]
+    ],
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "party-open",
+    "size": 223562
+  },
+  {
+    "kind": "shot",
+    "id": "howto-open",
+    "size": 316497
+  },
+  {
+    "kind": "shot",
+    "id": "flag-tut-rep5",
+    "size": 2550772
+  },
+  {
+    "kind": "flag-tutorials",
+    "rep": 5,
+    "opened": true,
+    "afterParty": {
+      "hasHowto": false,
+      "texts": [
+        "→",
+        "△畝發展\n即將動工",
+        "前面有魚，試下你嘅攻擊。",
+        "斬同射都耗氣，停手會回氣。",
+        "窿前企穩，按耐啲跳。",
+        "見到上面閃，先避再行。",
+        "咖啡車・存檔",
+        "存檔點",
+        "存檔點",
+        "存檔點",
+        "樹頂・蜂巢"
+      ],
+      "partyGone": true
+    },
+    "afterHowto": {
+      "howtoGone": true,
+      "hasFlagPads": true,
+      "texts": [
+        "手機：左下紅色 ▲▼　右下藍色 ▲▼",
+        "藍旗舉起",
+        "紅▲",
+        "紅▼",
+        "藍▲",
+        "藍▼"
+      ]
+    },
+    "mgLogs": [
+      [
+        "[mg] start",
+        "party-btn-start"
+      ],
+      [
+        "[mg] start",
+        "flagRace-howto-mount"
+      ],
+      [
+        "[mg] start",
+        "howto-tap-start"
+      ]
+    ],
+    "ok": true
+  },
+  {
+    "kind": "case-summary",
+    "name": "flag-tutorials",
+    "reps": 5,
+    "passed": 5,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "flag-pads-rep1",
+    "size": 2557341
+  },
+  {
+    "kind": "flag-pads",
+    "rep": 1,
+    "mapped": [
+      {
+        "name": "red-up",
+        "gx": 70,
+        "gy": 270,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-red",
+          "red": true,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "red-down",
+        "gx": 70,
+        "gy": 328,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-red",
+          "red": false,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "blue-up",
+        "gx": 570,
+        "gy": 270,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-blue",
+          "red": false,
+          "blue": true,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "blue-down",
+        "gx": 570,
+        "gy": 328,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-blue",
+          "red": false,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      }
+    ],
+    "labels": {
+      "redUp": true,
+      "redDn": true,
+      "blueUp": true,
+      "blueDn": true
+    },
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "flag-pads-rep2",
+    "size": 2557359
+  },
+  {
+    "kind": "flag-pads",
+    "rep": 2,
+    "mapped": [
+      {
+        "name": "red-up",
+        "gx": 70,
+        "gy": 270,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-red",
+          "red": true,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "red-down",
+        "gx": 70,
+        "gy": 328,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-red",
+          "red": false,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "blue-up",
+        "gx": 570,
+        "gy": 270,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-blue",
+          "red": false,
+          "blue": true,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "blue-down",
+        "gx": 570,
+        "gy": 328,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-blue",
+          "red": false,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      }
+    ],
+    "labels": {
+      "redUp": true,
+      "redDn": true,
+      "blueUp": true,
+      "blueDn": true
+    },
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "flag-pads-rep3",
+    "size": 2557336
+  },
+  {
+    "kind": "flag-pads",
+    "rep": 3,
+    "mapped": [
+      {
+        "name": "red-up",
+        "gx": 70,
+        "gy": 270,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-red",
+          "red": true,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "red-down",
+        "gx": 70,
+        "gy": 328,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-red",
+          "red": false,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "blue-up",
+        "gx": 570,
+        "gy": 270,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-blue",
+          "red": false,
+          "blue": true,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "blue-down",
+        "gx": 570,
+        "gy": 328,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-blue",
+          "red": false,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      }
+    ],
+    "labels": {
+      "redUp": true,
+      "redDn": true,
+      "blueUp": true,
+      "blueDn": true
+    },
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "flag-pads-rep4",
+    "size": 2557359
+  },
+  {
+    "kind": "flag-pads",
+    "rep": 4,
+    "mapped": [
+      {
+        "name": "red-up",
+        "gx": 70,
+        "gy": 270,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-red",
+          "red": true,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "red-down",
+        "gx": 70,
+        "gy": 328,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-red",
+          "red": false,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "blue-up",
+        "gx": 570,
+        "gy": 270,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-blue",
+          "red": false,
+          "blue": true,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "blue-down",
+        "gx": 570,
+        "gy": 328,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-blue",
+          "red": false,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      }
+    ],
+    "labels": {
+      "redUp": true,
+      "redDn": true,
+      "blueUp": true,
+      "blueDn": true
+    },
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "flag-pads-rep5",
+    "size": 2557341
+  },
+  {
+    "kind": "flag-pads",
+    "rep": 5,
+    "mapped": [
+      {
+        "name": "red-up",
+        "gx": 70,
+        "gy": 270,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-red",
+          "red": true,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "red-down",
+        "gx": 70,
+        "gy": 328,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-red",
+          "red": false,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "blue-up",
+        "gx": 570,
+        "gy": 270,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-blue",
+          "red": false,
+          "blue": true,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      },
+      {
+        "name": "blue-down",
+        "gx": 570,
+        "gy": 328,
+        "d": {
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-blue",
+          "red": false,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        "ok": true
+      }
+    ],
+    "labels": {
+      "redUp": true,
+      "redDn": true,
+      "blueUp": true,
+      "blueDn": true
+    },
+    "ok": true
+  },
+  {
+    "kind": "case-summary",
+    "name": "flag-pads",
+    "reps": 5,
+    "passed": 5,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "flag-sides-red-rep1",
+    "size": 2574174
+  },
+  {
+    "kind": "flag-sides",
+    "rep": 1,
+    "info": {
+      "found": true,
+      "flipX": true,
+      "x": 320
+    },
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "flag-sides-red-rep2",
+    "size": 2574174
+  },
+  {
+    "kind": "flag-sides",
+    "rep": 2,
+    "info": {
+      "found": true,
+      "flipX": true,
+      "x": 320
+    },
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "flag-sides-red-rep3",
+    "size": 2569442
+  },
+  {
+    "kind": "flag-sides",
+    "rep": 3,
+    "info": {
+      "found": true,
+      "flipX": true,
+      "x": 320
+    },
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "flag-sides-red-rep4",
+    "size": 2574174
+  },
+  {
+    "kind": "flag-sides",
+    "rep": 4,
+    "info": {
+      "found": true,
+      "flipX": true,
+      "x": 320
+    },
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "flag-sides-red-rep5",
+    "size": 2571403
+  },
+  {
+    "kind": "flag-sides",
+    "rep": 5,
+    "info": {
+      "found": true,
+      "flipX": true,
+      "x": 320
+    },
+    "ok": true
+  },
+  {
+    "kind": "case-summary",
+    "name": "flag-sides",
+    "reps": 5,
+    "passed": 5,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "pupu-rep1",
+    "size": 1910373
+  },
+  {
+    "kind": "pupu-follow",
+    "rep": 1,
+    "samples": 10,
+    "grounded": 9,
+    "maxDy": 0,
+    "lastBoyX": 1317.6,
+    "stallX": 1340,
+    "bad": [],
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "pupu-rep2",
+    "size": 1906181
+  },
+  {
+    "kind": "pupu-follow",
+    "rep": 2,
+    "samples": 10,
+    "grounded": 9,
+    "maxDy": 0,
+    "lastBoyX": 1317.6,
+    "stallX": 1340,
+    "bad": [],
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "pupu-rep3",
+    "size": 1910767
+  },
+  {
+    "kind": "pupu-follow",
+    "rep": 3,
+    "samples": 10,
+    "grounded": 9,
+    "maxDy": 0,
+    "lastBoyX": 1317.6,
+    "stallX": 1340,
+    "bad": [],
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "pupu-rep4",
+    "size": 1905614
+  },
+  {
+    "kind": "pupu-follow",
+    "rep": 4,
+    "samples": 10,
+    "grounded": 9,
+    "maxDy": 0,
+    "lastBoyX": 1317.6,
+    "stallX": 1340,
+    "bad": [],
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "pupu-rep5",
+    "size": 1908586
+  },
+  {
+    "kind": "pupu-follow",
+    "rep": 5,
+    "samples": 10,
+    "grounded": 9,
+    "maxDy": 0,
+    "lastBoyX": 1317.6,
+    "stallX": 1340,
+    "bad": [],
+    "ok": true
+  },
+  {
+    "kind": "case-summary",
+    "name": "pupu-follow",
+    "reps": 5,
+    "passed": 5,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "friends-rep1",
+    "size": 1903054
+  },
+  {
+    "kind": "friend-follow",
+    "rep": 1,
+    "info": {
+      "leftFlip": true,
+      "rightFlip": true,
+      "pose": 2,
+      "n": 1
+    },
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "friends-rep2",
+    "size": 1898006
+  },
+  {
+    "kind": "friend-follow",
+    "rep": 2,
+    "info": {
+      "leftFlip": true,
+      "rightFlip": true,
+      "pose": 2,
+      "n": 1
+    },
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "friends-rep3",
+    "size": 1903118
+  },
+  {
+    "kind": "friend-follow",
+    "rep": 3,
+    "info": {
+      "leftFlip": true,
+      "rightFlip": true,
+      "pose": 2,
+      "n": 1
+    },
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "friends-rep4",
+    "size": 1902416
+  },
+  {
+    "kind": "friend-follow",
+    "rep": 4,
+    "info": {
+      "leftFlip": true,
+      "rightFlip": true,
+      "pose": 2,
+      "n": 1
+    },
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "friends-rep5",
+    "size": 1905053
+  },
+  {
+    "kind": "friend-follow",
+    "rep": 5,
+    "info": {
+      "leftFlip": true,
+      "rightFlip": true,
+      "pose": 2,
+      "n": 1
+    },
+    "ok": true
+  },
+  {
+    "kind": "case-summary",
+    "name": "friend-follow",
+    "reps": 5,
+    "passed": 5,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "pause-rep1",
+    "size": 1125335
+  },
+  {
+    "kind": "pause",
+    "rep": 1,
+    "paused": true,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "pause-rep2",
+    "size": 1124518
+  },
+  {
+    "kind": "pause",
+    "rep": 2,
+    "paused": true,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "pause-rep3",
+    "size": 1121320
+  },
+  {
+    "kind": "pause",
+    "rep": 3,
+    "paused": true,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "pause-rep4",
+    "size": 1120166
+  },
+  {
+    "kind": "pause",
+    "rep": 4,
+    "paused": true,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "pause-rep5",
+    "size": 1121349
+  },
+  {
+    "kind": "pause",
+    "rep": 5,
+    "paused": true,
+    "ok": true
+  },
+  {
+    "kind": "case-summary",
+    "name": "pause-button",
+    "reps": 5,
+    "passed": 5,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "gacha-rep1",
+    "size": 118249
+  },
+  {
+    "kind": "gacha",
+    "rep": 1,
+    "active": true,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "gacha-rep2",
+    "size": 118878
+  },
+  {
+    "kind": "gacha",
+    "rep": 2,
+    "active": true,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "gacha-rep3",
+    "size": 118074
+  },
+  {
+    "kind": "gacha",
+    "rep": 3,
+    "active": true,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "gacha-rep4",
+    "size": 118317
+  },
+  {
+    "kind": "gacha",
+    "rep": 4,
+    "active": true,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "gacha-rep5",
+    "size": 118086
+  },
+  {
+    "kind": "gacha",
+    "rep": 5,
+    "active": true,
+    "ok": true
+  },
+  {
+    "kind": "case-summary",
+    "name": "gacha-gold",
+    "reps": 5,
+    "passed": 5,
+    "ok": true
+  },
+  {
+    "kind": "fix-play-5-summary",
+    "totalCases": 10,
+    "reps": 5,
+    "expected": 50,
+    "passed": 50,
+    "caseOk": true,
+    "ok": true
+  }
+]

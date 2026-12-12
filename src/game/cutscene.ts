@@ -3,6 +3,7 @@ import storyRaw from '../../data/story.json'
 import { DEPTH } from './engine/depth'
 import { GAME_W, GAME_H } from './engine/constants'
 import { TouchInput } from './touchInput'
+import { hitTestGame, pointerToGame } from './fitCanvas'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import { SFX, playSong, stopBgm, type SongId } from './audio'
 import { animTex, hasAnimSet, portraitTex, stillTex, type AnimSetId } from './heroAnims'
@@ -166,6 +167,9 @@ export function playCutscene(scene: Phaser.Scene, id: CutsceneId, onDone: () => 
   }
   kb?.on('keydown', onKey)
   // Phones: tap anywhere = next line; tap 「跳過」 = skip the scene.
+  // Phaser setInteractive / scene.input pointer coords break under CSS letterbox
+  // (Scale.NONE) on real Android Chrome — use live DOM→game mapping instead.
+  // Scoped to this cutscene only; never stopImmediatePropagation / never touch ScaleManager.
   skipHint.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
     ev?.stopPropagation?.()
     if (!dead) finish()
@@ -174,6 +178,19 @@ export function playCutscene(scene: Phaser.Scene, id: CutsceneId, onDone: () => 
     if (!dead) advanceFlag = true
   }
   scene.input.on('pointerdown', onTap)
+  const canvas = scene.game.canvas
+  const onDomCutscene = (ev: Event) => {
+    if (dead || mini) return
+    const { x, y } = pointerToGame(scene, { x: 0, y: 0, event: ev }, GAME_W, GAME_H)
+    // 「跳過 ▶▶」 top-right chip
+    if (hitTestGame(x, y, GAME_W - 40, 16, 56, 18)) {
+      finish()
+      return
+    }
+    advanceFlag = true
+  }
+  canvas.addEventListener('pointerdown', onDomCutscene)
+  canvas.addEventListener('touchstart', onDomCutscene, { passive: true })
   const poll = scene.time.addEvent({
     delay: 16,
     loop: true,
@@ -476,6 +493,12 @@ export function playCutscene(scene: Phaser.Scene, id: CutsceneId, onDone: () => 
     poll.remove(false)
     kb?.off('keydown', onKey)
     scene.input?.off('pointerdown', onTap)
+    try {
+      canvas.removeEventListener('pointerdown', onDomCutscene)
+      canvas.removeEventListener('touchstart', onDomCutscene)
+    } catch {
+      /* */
+    }
     if (holdUpdate) scene.events.off('update', holdUpdate)
     holdUpdate = null
     // During scene shutdown the containers may already be torn down — guard every list.
