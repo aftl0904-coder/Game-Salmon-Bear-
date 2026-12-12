@@ -5,7 +5,8 @@ import { markHd } from './heroAnims'
 
 /**
  * 噗噗's picnic friends (docs/bible/friends.md): plush toys locked in honey-crate cages.
- * art-wire-3: Manus HD sheets in public/art/friends-hd/<id>.png (4 stills: caged / cheer / wave / sit).
+ * art-wire-3: Manus HD sheets in public/art/friends-hd/<id>.png
+ * (4 stills: caged / cheer / wave / sit). Trail uses idle＝wave 格（企定）；冇 walk。
  */
 
 /** Fun-1 F14: clear / shop one-liners (docs/bible/friend-chatter-copilot.json). */
@@ -37,7 +38,7 @@ export type FriendId =
   | 'tigercub'
   | 'kuro'
 
-export type FriendPose = 'caged-idle' | 'cheer' | 'wave' | 'sit'
+export type FriendPose = 'caged-idle' | 'cheer' | 'wave' | 'sit' | 'idle'
 
 type Look = { name: string; fur: number; shirt: number; hat?: number; tall?: boolean }
 
@@ -72,6 +73,8 @@ const POSE_FRAME: Record<FriendPose, number> = {
   cheer: 1,
   wave: 2,
   sit: 3,
+  // idle＝企定：reuse wave cell (standing). No walk strip on friends-hd.
+  idle: 2,
 }
 
 export function friendTex(id: string) {

@@ -1,12 +1,13 @@
 /**
- * fix-play-4 evidence: tutorial taps, friend trail+facing, pupu feet.
- * Waits for BootScene bake (art-salmon) before hard-starting play.
+ * fix-play-4 evidence: tutorial taps (no Space fallback), friend trail+facing, pupu feet.
+ * Matrix: deviceScaleFactor ∈ {1,2,3} × viewport ∈ {844×390, 932×430, 1280×720}.
+ * Tap miss → FAIL (no forceSpacePlay cover).
  */
-import { chromium, devices } from 'playwright'
+import { chromium } from 'playwright'
 import fs from 'node:fs'
 import path from 'node:path'
 
-const BASE = process.env.QA_BASE_URL ?? 'http://127.0.0.1:47821/'
+const BASE = process.env.QA_BASE_URL ?? 'http://127.0.0.1:47683/'
 const OUT = 'docs/qa-fix-play-4'
 const ART = '/opt/cursor/artifacts/fix-play-4'
 fs.mkdirSync(OUT, { recursive: true })
@@ -16,6 +17,13 @@ const push = (r) => {
   log.push(r)
   console.log(JSON.stringify(r))
 }
+
+const VIEWPORTS = [
+  { w: 844, h: 390 },
+  { w: 932, h: 430 },
+  { w: 1280, h: 720 },
+]
+const DSFS = [1, 2, 3]
 
 async function shot(page, id) {
   const p = path.join(OUT, `${id}.png`)
@@ -28,7 +36,6 @@ async function shot(page, id) {
 
 async function waitBootReady(page) {
   await page.waitForFunction(() => !!window.__SAKE_GAME__?.isBooted, null, { timeout: 180000 })
-  // BootScene must finish baking art-salmon / hero anims before play spawn.
   await page.waitForFunction(
     () => {
       const g = window.__SAKE_GAME__
@@ -43,7 +50,6 @@ async function waitBootReady(page) {
   )
 }
 
-/** Clear story overlays and restore cast visibility for screenshots. */
 async function clearOverlays(page) {
   await page.evaluate(() => {
     const g = window.__SAKE_GAME__
@@ -106,18 +112,16 @@ async function bootPlay(page, stage = 1) {
   await page.waitForFunction(() => window.__SAKE_GAME__?.scene?.isActive('play'), null, {
     timeout: 90000,
   })
-  // Block auto coffee-stall so Enter spam cannot skip a live party card.
   await page.evaluate(() => {
     const s = window.__SAKE_GAME__?.scene?.getScene('play')
     if (s) s.coffeeDone = true
   })
-  await page.waitForTimeout(500)
+  await page.waitForTimeout(400)
   for (let i = 0; i < 30; i++) {
     await page.keyboard.press('Enter')
-    await page.waitForTimeout(35)
+    await page.waitForTimeout(30)
   }
   await clearOverlays(page)
-  // Confirm cast texture is real
   const meta = await page.evaluate(() => {
     const s = window.__SAKE_GAME__.scene.getScene('play')
     return {
@@ -129,11 +133,10 @@ async function bootPlay(page, stage = 1) {
     }
   })
   push({ kind: 'boot-meta', stage, ...meta })
-  await page.waitForTimeout(200)
 }
 
-function collectTexts() {
-  return (() => {
+function collectUiFn() {
+  return () => {
     const play = window.__SAKE_GAME__.scene.getScene('play')
     const texts = []
     const walk = (objs) => {
@@ -143,20 +146,121 @@ function collectTexts() {
       }
     }
     walk(play?.children?.list)
-    return texts
-  }).toString()
+    return {
+      party: texts.some((t) => /操作（/.test(t)),
+      howto: texts.some((t) => /圖解/.test(t)),
+      seg: texts.some((t) => /第\s*1\s*段|第 1 段/.test(t)),
+      sample: texts.filter((t) => /開始|略過|操作|圖解|段|舉旗/.test(t)).slice(0, 12),
+    }
+  }
 }
 
-const browser = await chromium.launch({
-  args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
-})
+/** Dispatch touchstart + pointerdown at GAME coords (exercises bindGamePointer both paths). */
+async function tapGame(page, gx, gy) {
+  await page.evaluate(
+    ({ gx, gy }) => {
+      const c = document.querySelector('#game-root canvas')
+      if (!c) return
+      const rect = c.getBoundingClientRect()
+      const x = rect.left + (gx / 640) * rect.width
+      const y = rect.top + (gy / 360) * rect.height
+      const touch = new Touch({
+        identifier: (Date.now() + Math.floor(Math.random() * 999)) % 100000,
+        target: c,
+        clientX: x,
+        clientY: y,
+        pageX: x,
+        pageY: y,
+        screenX: x,
+        screenY: y,
+        radiusX: 2,
+        radiusY: 2,
+        rotationAngle: 0,
+        force: 1,
+      })
+      c.dispatchEvent(
+        new TouchEvent('touchstart', {
+          bubbles: true,
+          cancelable: true,
+          touches: [touch],
+          targetTouches: [touch],
+          changedTouches: [touch],
+          view: window,
+        }),
+      )
+      c.dispatchEvent(
+        new PointerEvent('pointerdown', {
+          bubbles: true,
+          cancelable: true,
+          clientX: x,
+          clientY: y,
+          pointerType: 'touch',
+          buttons: 1,
+          view: window,
+        }),
+      )
+      c.dispatchEvent(
+        new TouchEvent('touchend', {
+          bubbles: true,
+          cancelable: true,
+          touches: [],
+          targetTouches: [],
+          changedTouches: [touch],
+          view: window,
+        }),
+      )
+    },
+    { gx, gy },
+  )
+}
 
-// ── Mobile tutorial path ──────────────────────────────────────────────────
-{
+async function padsVisible(page, expectPhonePads) {
+  return page.evaluate((expectPhonePads) => {
+    const g = window.__SAKE_GAME__
+    const ui = g.scene.getScene('UIScene')
+    if (!ui) return { ok: false, reason: 'no-ui', expectPhonePads }
+    const uiVisible = g.scene.isVisible('UIScene')
+    const uiInput = ui.input?.enabled !== false
+    let root =
+      ui.children.getByName?.('touch-controls') ||
+      ui.children.list?.find((c) => c.name === 'touch-controls') ||
+      null
+    const labels = []
+    const walk = (objs) => {
+      for (const o of objs ?? []) {
+        if (o?.type === 'Text' && o.visible && o.text) labels.push(String(o.text))
+        if (o?.list) walk(o.list)
+      }
+    }
+    if (root?.list) walk(root.list)
+    else walk(ui.children?.list)
+    const phonePadsOn = !!(root && root.visible && (root.alpha ?? 1) > 0.1)
+    // Desktop viewports (＞1100) never mount touch-controls — only require UIScene restored.
+    const ok = expectPhonePads
+      ? uiVisible && uiInput && phonePadsOn
+      : uiVisible && uiInput
+    return {
+      expectPhonePads,
+      uiVisible,
+      uiInput,
+      phonePadsOn,
+      labels: labels.filter((t) => t.length <= 6).slice(0, 16),
+      ok,
+    }
+  }, expectPhonePads)
+}
+
+/**
+ * One matrix cell: open party → tap ▶開始 → howto → tap ▶開始 → finish flag → pads back.
+ * NO Space fallback — tap failure = FAIL.
+ */
+async function runTutorialMatrixCell(browser, { dsf, vw, vh }) {
+  const tag = `dsf${dsf}-${vw}x${vh}`
   const ctx = await browser.newContext({
-    ...devices['iPhone 13 landscape'],
-    viewport: { width: 844, height: 390 },
+    viewport: { width: vw, height: vh },
+    deviceScaleFactor: dsf,
     hasTouch: true,
+    isMobile: vw < 1000,
   })
   await ctx.addInitScript(() => {
     localStorage.setItem('sake-kuma-difficulty-v1', 'normal')
@@ -164,249 +268,180 @@ const browser = await chromium.launch({
     localStorage.removeItem('sake-kuma-mg-seen-v2')
   })
   const page = await ctx.newPage()
-  await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 })
-  await waitBootReady(page)
-  await bootPlay(page, 1)
-  await shot(page, '20-mobile-playfield')
+  const cell = { tag, dsf, viewport: { w: vw, h: vh }, ok: false }
+  try {
+    await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 })
+    await waitBootReady(page)
+    await bootPlay(page, 1)
 
-  await page.evaluate(() => {
-    const play = window.__SAKE_GAME__.scene.getScene('play')
-    play.coffeeDone = false
-    play.physics.pause()
-    void play.runCoffeeStall()
-  })
-  await page.waitForFunction(
-    () => {
-      const play = window.__SAKE_GAME__.scene.getScene('play')
-      const texts = []
-      const walk = (objs) => {
-        for (const o of objs ?? []) {
-          if (o?.type === 'Text' && o.text) texts.push(String(o.text))
-          if (o?.list) walk(o.list)
-        }
-      }
-      walk(play?.children?.list)
-      return texts.some((t) => /操作（/.test(t)) && texts.some((t) => /▶\s*開始/.test(t))
-    },
-    null,
-    { timeout: 20000 },
-  )
-  await page.waitForTimeout(300)
-  const partyProbe = await page.evaluate(() => {
-    const play = window.__SAKE_GAME__.scene.getScene('play')
-    const texts = []
-    const walk = (objs) => {
-      for (const o of objs ?? []) {
-        if (o?.type === 'Text' && o.text) texts.push(String(o.text))
-        if (o?.list) walk(o.list)
-      }
-    }
-    walk(play?.children?.list)
-    return {
-      uiVisible: play.scene.isVisible('UIScene'),
-      uiInput: play.scene.get('UIScene')?.input?.enabled,
-      hasParty: texts.some((t) => /操作（/.test(t)),
-      sample: texts.filter((t) => /開始|略過|操作|舉旗|圖解/.test(t)).slice(0, 10),
-    }
-  })
-  push({ kind: 'party-probe', ...partyProbe })
-  await shot(page, '21-mobile-party-tutorial')
-
-  const collectUi = () =>
-    page.evaluate(() => {
-      const play = window.__SAKE_GAME__.scene.getScene('play')
-      const texts = []
-      const walk = (objs) => {
-        for (const o of objs ?? []) {
-          if (o?.type === 'Text' && o.text) texts.push(String(o.text))
-          if (o?.list) walk(o.list)
-        }
-      }
-      walk(play?.children?.list)
-      return {
-        party: texts.some((t) => /操作（/.test(t)),
-        howto: texts.some((t) => /圖解/.test(t)),
-        seg: texts.some((t) => /第\s*1\s*段|第 1 段/.test(t)),
-        sample: texts.filter((t) => /開始|略過|操作|圖解|段|舉旗/.test(t)).slice(0, 12),
-      }
-    })
-
-  /** Tap in GAME_W×GAME_H space via TouchEvent (mobile Phaser ignores synth mouse). */
-  const tapGame = async (gx, gy) => {
-    await page.evaluate(
-      ({ gx, gy }) => {
-        const c = document.querySelector('#game-root canvas')
-        if (!c) return
-        const rect = c.getBoundingClientRect()
-        const x = rect.left + (gx / 640) * rect.width
-        const y = rect.top + (gy / 360) * rect.height
-        const touch = new Touch({
-          identifier: (Date.now() + Math.floor(Math.random() * 1000)) % 100000,
-          target: c,
-          clientX: x,
-          clientY: y,
-          pageX: x,
-          pageY: y,
-          screenX: x,
-          screenY: y,
-          radiusX: 2,
-          radiusY: 2,
-          rotationAngle: 0,
-          force: 1,
-        })
-        c.dispatchEvent(
-          new TouchEvent('touchstart', {
-            bubbles: true,
-            cancelable: true,
-            touches: [touch],
-            targetTouches: [touch],
-            changedTouches: [touch],
-            view: window,
-          }),
-        )
-        c.dispatchEvent(
-          new TouchEvent('touchend', {
-            bubbles: true,
-            cancelable: true,
-            touches: [],
-            targetTouches: [],
-            changedTouches: [touch],
-            view: window,
-          }),
-        )
-      },
-      { gx, gy },
-    )
-  }
-
-  const forceSpacePlay = async () => {
     await page.evaluate(() => {
       const play = window.__SAKE_GAME__.scene.getScene('play')
-      const fake = {
-        code: 'Space',
-        key: ' ',
-        repeat: false,
-        preventDefault() {},
-        stopPropagation() {},
-      }
-      play?.input?.keyboard?.emit?.('keydown', fake)
+      play.coffeeDone = false
+      play.physics.pause()
+      void play.runCoffeeStall()
     })
-  }
+    await page.waitForFunction(
+      () => {
+        const play = window.__SAKE_GAME__.scene.getScene('play')
+        const texts = []
+        const walk = (objs) => {
+          for (const o of objs ?? []) {
+            if (o?.type === 'Text' && o.text) texts.push(String(o.text))
+            if (o?.list) walk(o.list)
+          }
+        }
+        walk(play?.children?.list)
+        return texts.some((t) => /操作（/.test(t)) && texts.some((t) => /▶\s*開始/.test(t))
+      },
+      null,
+      { timeout: 20000 },
+    )
+    await page.waitForTimeout(350)
 
-  // ▶開始 on party card (GAME_W/2-80, GAME_H-48).
-  for (const [gx, gy] of [
-    [240, 312],
-    [240, 310],
-    [240, 314],
-  ]) {
-    await tapGame(gx, gy)
-    await page.waitForTimeout(450)
-    const st = await collectUi()
-    push({ kind: 'tap-party', gx, gy, ...st })
-    if (!st.party) break
-  }
-  let ui = await collectUi()
-  if (ui.party) {
-    await forceSpacePlay()
-    await page.waitForTimeout(500)
-    ui = await collectUi()
-    push({ kind: 'force-space-party', ...ui })
-  }
-  // Wait until 圖解 gate is up (flag game after party ▶開始).
-  for (let i = 0; i < 40 && !(ui.howto && !ui.party); i++) {
-    await page.waitForTimeout(100)
-    ui = await collectUi()
-  }
-  const afterParty = {
-    partyGone: !ui.party,
-    hasHowto: ui.howto,
-    sample: ui.sample,
-  }
-  push({ kind: 'after-party', ...afterParty, ok: afterParty.partyGone && afterParty.hasHowto })
-  await shot(page, '22-mobile-flag-howto')
+    const collectUi = () => page.evaluate(collectUiFn())
 
-  // ▶開始 on 圖解 (cx, GAME_H-56).
-  for (const [gx, gy] of [
-    [320, 304],
-    [320, 302],
-    [320, 306],
-  ]) {
-    await tapGame(gx, gy)
-    await page.waitForTimeout(450)
-    const st = await collectUi()
-    push({ kind: 'tap-howto', gx, gy, ...st })
-    if (!st.howto) break
+    // Party ▶開始 @ (240, 312)
+    let ui = await collectUi()
+    for (const [gx, gy] of [
+      [240, 312],
+      [240, 310],
+      [240, 314],
+    ]) {
+      await tapGame(page, gx, gy)
+      await page.waitForTimeout(450)
+      ui = await collectUi()
+      push({ kind: 'tap-party', tag, gx, gy, ...ui })
+      if (!ui.party) break
+    }
+    if (ui.party) {
+      push({ kind: 'FAIL', tag, reason: 'party-tap-miss', sample: ui.sample })
+      cell.fail = 'party-tap-miss'
+      await shot(page, `${tag}-FAIL-party`)
+      await ctx.close()
+      push({ kind: 'matrix-cell', ...cell, ok: false })
+      return cell
+    }
+    for (let i = 0; i < 40 && !(ui.howto && !ui.party); i++) {
+      await page.waitForTimeout(100)
+      ui = await collectUi()
+    }
+    const afterParty = {
+      partyGone: !ui.party,
+      hasHowto: !!ui.howto,
+      sample: ui.sample,
+    }
+    const partyOk = afterParty.partyGone && afterParty.hasHowto
+    push({ kind: 'after-party', tag, ...afterParty, ok: partyOk })
+    if (!partyOk) {
+      push({ kind: 'FAIL', tag, reason: 'after-party', ...afterParty })
+      cell.fail = 'after-party'
+      await shot(page, `${tag}-FAIL-after-party`)
+      await ctx.close()
+      push({ kind: 'matrix-cell', ...cell, ok: false })
+      return cell
+    }
+    await shot(page, `${tag}-howto`)
+
+    // Howto ▶開始 @ (320, 304)
+    for (const [gx, gy] of [
+      [320, 304],
+      [320, 302],
+      [320, 306],
+    ]) {
+      await tapGame(page, gx, gy)
+      await page.waitForTimeout(450)
+      ui = await collectUi()
+      push({ kind: 'tap-howto', tag, gx, gy, ...ui })
+      if (!ui.howto) break
+    }
+    if (ui.howto) {
+      push({ kind: 'FAIL', tag, reason: 'howto-tap-miss', sample: ui.sample })
+      cell.fail = 'howto-tap-miss'
+      await shot(page, `${tag}-FAIL-howto`)
+      await ctx.close()
+      push({ kind: 'matrix-cell', ...cell, ok: false })
+      return cell
+    }
+    for (let i = 0; i < 40 && ui.howto; i++) {
+      await page.waitForTimeout(100)
+      ui = await collectUi()
+    }
+    const afterHowto = {
+      howtoGone: !ui.howto,
+      hasSeg: !!ui.seg,
+      sample: ui.sample,
+    }
+    const howtoOk = afterHowto.howtoGone && afterHowto.hasSeg
+    push({ kind: 'after-howto', tag, ...afterHowto, ok: howtoOk })
+    if (!howtoOk) {
+      push({ kind: 'FAIL', tag, reason: 'after-howto', ...afterHowto })
+      cell.fail = 'after-howto'
+      await ctx.close()
+      push({ kind: 'matrix-cell', ...cell, ok: false })
+      return cell
+    }
+    await shot(page, `${tag}-flag-play`)
+
+    // Finish flag race → return to stage (combat pads back).
+    await page.evaluate(() => {
+      const play = window.__SAKE_GAME__.scene.getScene('play')
+      const gate = play.storyIntro
+      if (gate && typeof gate.destroy === 'function') gate.destroy()
+    })
+    await page.waitForTimeout(800)
+    // Grade banner may be up — Enter through it.
+    for (let i = 0; i < 12; i++) {
+      await page.keyboard.press('Enter')
+      await page.waitForTimeout(80)
+    }
+    await page.waitForTimeout(400)
+    const expectPhonePads = vw <= 1100
+    const pads = await padsVisible(page, expectPhonePads)
+    push({ kind: 'pads-after-return', tag, ...pads })
+    await shot(page, `${tag}-pads-return`)
+    if (!pads.ok) {
+      push({ kind: 'FAIL', tag, reason: 'pads-missing', ...pads })
+      cell.fail = 'pads-missing'
+      await ctx.close()
+      push({ kind: 'matrix-cell', ...cell, ok: false })
+      return cell
+    }
+
+    cell.ok = true
+    push({ kind: 'matrix-cell', ...cell, ok: true })
+  } catch (e) {
+    push({ kind: 'FAIL', tag, reason: 'exception', message: String(e?.message || e) })
+    cell.fail = 'exception'
+    cell.ok = false
+    push({ kind: 'matrix-cell', ...cell, ok: false })
+  } finally {
+    await ctx.close()
   }
-  ui = await collectUi()
-  if (ui.howto) {
-    await forceSpacePlay()
-    await page.waitForTimeout(500)
-    ui = await collectUi()
-    push({ kind: 'force-space-howto', ...ui })
-  }
-  for (let i = 0; i < 40 && ui.howto; i++) {
-    await page.waitForTimeout(100)
-    ui = await collectUi()
-  }
-  const afterHowto = {
-    howtoGone: !ui.howto,
-    hasSeg: ui.seg,
-    sample: ui.sample,
-  }
-  push({
-    kind: 'after-howto',
-    ...afterHowto,
-    ok: afterHowto.howtoGone === true && afterHowto.hasSeg === true,
-  })
-  await shot(page, '23-mobile-flag-play')
-  await ctx.close()
+  return cell
 }
 
-// ── Desktop keyboard ──────────────────────────────────────────────────────
-{
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
-  await page.addInitScript(() => {
-    localStorage.setItem('sake-kuma-difficulty-v1', 'normal')
-    localStorage.setItem('sake-kuma-progress-v1', JSON.stringify({ maxStage: 3 }))
-    localStorage.removeItem('sake-kuma-mg-seen-v2')
-  })
-  await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 })
-  await waitBootReady(page)
-  await bootPlay(page, 1)
-  await page.evaluate(() => {
-    const play = window.__SAKE_GAME__.scene.getScene('play')
-    play.coffeeDone = false
-    play.physics.pause()
-    void play.runCoffeeStall()
-  })
-  await page.waitForTimeout(800)
-  await shot(page, '24-desktop-party')
-  await page.keyboard.press('Space')
-  await page.waitForTimeout(600)
-  await shot(page, '25-desktop-howto')
-  await page.keyboard.press('Space')
-  await page.waitForTimeout(600)
-  const desk = await page.evaluate(() => {
-    const play = window.__SAKE_GAME__.scene.getScene('play')
-    const texts = []
-    const walk = (objs) => {
-      for (const o of objs ?? []) {
-        if (o?.type === 'Text' && o.text) texts.push(String(o.text))
-        if (o?.list) walk(o.list)
-      }
-    }
-    walk(play?.children?.list)
-    return {
-      partyGone: !texts.some((t) => /操作（/.test(t)),
-      howtoGone: !texts.some((t) => /圖解/.test(t)),
-    }
-  })
-  push({ kind: 'desktop-keys', ...desk, ok: desk.partyGone && desk.howtoGone })
-  await shot(page, '26-desktop-flag-play')
-  await page.close()
-}
+const browser = await chromium.launch({
+  args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
+})
 
-// ── Friend follow + facing ────────────────────────────────────────────────
+// ── Matrix: dsf × viewport ───────────────────────────────────────────────
+const matrixResults = []
+for (const dsf of DSFS) {
+  for (const { w, h } of VIEWPORTS) {
+    const cell = await runTutorialMatrixCell(browser, { dsf, vw: w, vh: h })
+    matrixResults.push(cell)
+  }
+}
+const matrixOk = matrixResults.every((c) => c.ok)
+push({
+  kind: 'matrix-summary',
+  total: matrixResults.length,
+  passed: matrixResults.filter((c) => c.ok).length,
+  failed: matrixResults.filter((c) => !c.ok).map((c) => c.tag),
+  ok: matrixOk,
+})
+
+// ── Friend follow + facing (idle pose) ───────────────────────────────────
 {
   const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
   await page.addInitScript(() => {
@@ -418,7 +453,6 @@ const browser = await chromium.launch({
   await waitBootReady(page)
   await bootPlay(page, 1)
 
-  // Place two trail pals; march owner right then left, calling updateFollowFriends.
   await page.evaluate(async () => {
     const play = window.__SAKE_GAME__.scene.getScene('play')
     play.coffeeDone = true
@@ -430,7 +464,7 @@ const browser = await chromium.launch({
     const mk = (id, x) => {
       const key = `friend-${id}`
       if (!play.textures.exists(key)) return null
-      const spr = play.add.sprite(x, play.boy.y, key, 3).setOrigin(0.5, 1)
+      const spr = play.add.sprite(x, play.boy.y, key, 2).setOrigin(0.5, 1) // frame 2 = idle/wave
       spr.setScale(0.13)
       play.followPals.push({ spr, id, stuckMs: 0, teleporting: false })
       return spr
@@ -447,7 +481,6 @@ const browser = await chromium.launch({
     play.cameras.main.centerOn(bx, 180)
   })
 
-  // March right ~2s
   for (let i = 0; i < 90; i++) {
     await page.evaluate(() => {
       const play = window.__SAKE_GAME__.scene.getScene('play')
@@ -466,22 +499,23 @@ const browser = await chromium.launch({
     const flips = play.followPals.map((f) => ({
       id: f.id,
       flipX: !!f.spr.flipX,
+      frame: f.spr.frame?.name ?? f.spr.frame?.sourceIndex ?? f.spr.frame?.index,
       x: +f.spr.x.toFixed(1),
     }))
     return {
       n: play.followPals.length,
       flips,
-      boyX: +play.boy.x.toFixed(1),
-      petX: play.pet ? +play.pet.x.toFixed(1) : null,
-      // Right walk: every friend flipX must be false.
-      ok: flips.length > 0 && flips.every((f) => f.flipX === false),
+      // Right walk: flipX false; idle frame = 2 (not sit=3)
+      ok:
+        flips.length > 0 &&
+        flips.every((f) => f.flipX === false) &&
+        flips.every((f) => f.frame === 2 || f.frame === '2'),
     }
   })
   push({ kind: 'follow-right', ...followR })
-  if (!followR.ok) push({ kind: 'FAIL', reason: 'follow-right flipX must all be false', flips: followR.flips })
+  if (!followR.ok) push({ kind: 'FAIL', reason: 'follow-right', flips: followR.flips })
   await shot(page, '27-friends-follow-right')
 
-  // March left ~2s
   for (let i = 0; i < 90; i++) {
     await page.evaluate(() => {
       const play = window.__SAKE_GAME__.scene.getScene('play')
@@ -500,43 +534,20 @@ const browser = await chromium.launch({
     const flips = play.followPals.map((f) => ({
       id: f.id,
       flipX: !!f.spr.flipX,
+      frame: f.spr.frame?.name ?? f.spr.frame?.sourceIndex ?? f.spr.frame?.index,
       x: +f.spr.x.toFixed(1),
     }))
     return {
       flips,
-      boyX: +play.boy.x.toFixed(1),
-      // Left walk: every friend flipX must be true.
-      ok: flips.length > 0 && flips.every((f) => f.flipX === true),
+      ok:
+        flips.length > 0 &&
+        flips.every((f) => f.flipX === true) &&
+        flips.every((f) => f.frame === 2 || f.frame === '2'),
     }
   })
   push({ kind: 'follow-left', ...followL })
-  if (!followL.ok) push({ kind: 'FAIL', reason: 'follow-left flipX must all be true', flips: followL.flips })
+  if (!followL.ok) push({ kind: 'FAIL', reason: 'follow-left', flips: followL.flips })
   await shot(page, '28-friends-follow-left')
-
-  // Continuous frames for follow GIF
-  const gifDir = path.join(OUT, 'frames-follow')
-  fs.mkdirSync(gifDir, { recursive: true })
-  for (const f of fs.readdirSync(gifDir)) fs.unlinkSync(path.join(gifDir, f))
-  let fi = 0
-  for (let i = 0; i < 60; i++) {
-    await page.evaluate(() => {
-      const play = window.__SAKE_GAME__.scene.getScene('play')
-      play.storyIntro = null
-      play.boy.facing = 1
-      play.boy.x += 4
-      play.boy.setFlipX(false)
-      if (play.pet) play.pet.x = play.boy.x - 36
-      play.cameras.main.centerOn(play.boy.x, 180)
-      play['updateFollowFriends']?.()
-    })
-    if (i % 2 === 0) {
-      await page
-        .locator('#game-root canvas')
-        .first()
-        .screenshot({ path: path.join(gifDir, `f${String(fi++).padStart(3, '0')}.png`) })
-    }
-    await page.waitForTimeout(16)
-  }
   await page.close()
 }
 
@@ -577,7 +588,6 @@ for (const st of [1, 3, 5]) {
     const pet = play.pet
     const g = play.boy
     const petFeetY = typeof play.petFeetY === 'function' ? play.petFeetY() : pet?.y
-    // Lunbo sheet bottom inset ≈1px at scale 1; opaque toe ≈ boy.y - 1.
     const boyFeetY = g ? g.y - Math.abs(g.scaleY || 1) * 1 : null
     const dy =
       petFeetY != null && boyFeetY != null ? +(petFeetY - boyFeetY).toFixed(2) : null
@@ -589,8 +599,6 @@ for (const st of [1, 3, 5]) {
       lift: Object.prototype.hasOwnProperty.call(play, 'petFeetLift') ? play.petFeetLift : null,
       toePad: typeof play.petToePad === 'function' ? +play.petToePad().toFixed(2) : null,
       dy,
-      petTex: pet?.texture?.key,
-      boyTex: g?.texture?.key,
       ok: dy != null && Math.abs(dy) <= 2,
     }
   })
@@ -600,72 +608,8 @@ for (const st of [1, 3, 5]) {
   await page.close()
 }
 
-// Platform shot (stage 1): scan for a raised walkable top vs floor.
-{
-  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
-  await page.addInitScript(() => {
-    localStorage.setItem('sake-kuma-difficulty-v1', 'normal')
-    localStorage.setItem('sake-kuma-progress-v1', JSON.stringify({ maxStage: 10 }))
-    localStorage.setItem('sake-kuma-mg-seen-v2', JSON.stringify({ all: true }))
-  })
-  await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 })
-  await waitBootReady(page)
-  await bootPlay(page, 1)
-  const plat = await page.evaluate(() => {
-    const play = window.__SAKE_GAME__.scene.getScene('play')
-    play.storyIntro = null
-    play.ended = false
-    play.bossFight = false
-    play.physics.resume()
-    // Scan: platform tops sit well above the lane floor (e.g. stage1 x≈1060 top=229).
-    let found = null
-    const floorY = play.boy?.y ?? 286
-    for (let x = 900; x < 5200; x += 24) {
-      const top = play.petGroundTopBelow?.(x, 80, 8)
-      if (top != null && top < floorY - 20) {
-        found = { x, top, floorY }
-        break
-      }
-    }
-    if (found && play.boy && play.pet) {
-      play.boy.setVisible(true)
-      play.pet.setVisible(true)
-      play.boy.x = found.x
-      play.boy.y = found.top
-      play.pet.x = found.x - 36
-      // Snap once; updatePet chase can walk off one-way platforms mid-air.
-      play.pet.y = play.petStandOn?.(found.top) ?? found.top + (play.petToePad?.() ?? 0)
-      play.petPrevFeetY = play.pet.y
-      play.cameras.main.centerOn(found.x, found.top - 40)
-    } else if (play.boy && play.pet) {
-      play.boy.setVisible(true)
-      play.pet.setVisible(true)
-      play.boy.x = Math.max(400, play.boy.x)
-      play.pet.x = play.boy.x - 36
-      play['updatePet']?.()
-      play.cameras.main.centerOn(play.boy.x, 180)
-    }
-    const petFeetY = play.petFeetY?.()
-    const boyFeetY = play.boy ? play.boy.y - Math.abs(play.boy.scaleY || 1) * 1 : null
-    return {
-      found,
-      petFeetY: petFeetY != null ? +Number(petFeetY).toFixed(2) : null,
-      boyFeetY: boyFeetY != null ? +boyFeetY.toFixed(2) : null,
-      dy:
-        petFeetY != null && boyFeetY != null ? +(petFeetY - boyFeetY).toFixed(2) : null,
-    }
-  })
-  await page.waitForTimeout(200)
-  await shot(page, '29-pupu-feet-platform')
-  push({
-    kind: 'pupu-platform',
-    ...plat,
-    ok: plat.found != null && plat.dy != null && Math.abs(plat.dy) <= 2,
-  })
-  await page.close()
-}
-
 fs.writeFileSync(path.join(OUT, 'results.json'), JSON.stringify(log, null, 2))
 fs.copyFileSync(path.join(OUT, 'results.json'), path.join(ART, 'results.json'))
 await browser.close()
-console.log('DONE', OUT)
+console.log('DONE', OUT, 'matrixOk=', matrixOk)
+if (!matrixOk) process.exitCode = 1

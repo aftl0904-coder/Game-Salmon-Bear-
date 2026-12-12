@@ -2,7 +2,7 @@
   {
     "kind": "shot",
     "id": "10-tutorial",
-    "size": 120107
+    "size": 120112
   },
   {
     "kind": "spin-pads",
@@ -20,11 +20,11 @@
   {
     "kind": "shot",
     "id": "11-spin-tap1-stop",
-    "size": 111426
+    "size": 112311
   },
   {
     "kind": "console",
-    "text": "[gacha-pick] showGoldCharmPick {phase: charm, a: speed, b: stamina}"
+    "text": "[gacha-pick] showGoldCharmPick {phase: charm, a: power, b: luck}"
   },
   {
     "kind": "pick-left-probe",
@@ -43,22 +43,22 @@
   },
   {
     "kind": "pick-ui-assert",
-    "a": "speed",
-    "b": "stamina",
+    "a": "power",
+    "b": "luck",
     "names": [
-      "風符",
-      "氣符"
+      "力符",
+      "運符"
     ],
     "iconCount": 2,
     "icons": [
       {
-        "key": "charm-speed",
+        "key": "charm-power",
         "displayHeight": 67,
         "visible": true,
         "alpha": 1
       },
       {
-        "key": "charm-stamina",
+        "key": "charm-luck",
         "displayHeight": 67,
         "visible": true,
         "alpha": 1
@@ -76,7 +76,7 @@
   {
     "kind": "shot",
     "id": "12-pick-highlight-left",
-    "size": 157376
+    "size": 148094
   },
   {
     "kind": "console",
@@ -100,7 +100,7 @@
   {
     "kind": "shot",
     "id": "13-pick-highlight-right",
-    "size": 156141
+    "size": 147113
   },
   {
     "kind": "console",
@@ -109,11 +109,11 @@
   {
     "kind": "shot",
     "id": "14-after-confirm-reveal",
-    "size": 87755
+    "size": 77818
   },
   {
     "kind": "console",
-    "text": "[gacha-pick] showGoldCharmPick {phase: charm, a: luck, b: stamina}"
+    "text": "[gacha-pick] showGoldCharmPick {phase: charm, a: stamina, b: omamori}"
   },
   {
     "kind": "console",
@@ -122,7 +122,7 @@
   {
     "kind": "shot",
     "id": "15-auto-pick-left",
-    "size": 77818
+    "size": 87755
   },
   {
     "kind": "silver",
@@ -134,7 +134,7 @@
   {
     "kind": "shot",
     "id": "16-silver-reveal",
-    "size": 14255
+    "size": 23134
   },
   {
     "kind": "bronze",
@@ -146,6 +146,6 @@
   {
     "kind": "shot",
     "id": "17-bronze-reveal",
-    "size": 17569
+    "size": 21416
   }
 ]

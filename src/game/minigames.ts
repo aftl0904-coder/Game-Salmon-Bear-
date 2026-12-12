@@ -32,7 +32,7 @@ import {
   flagPlayerFrame,
   setSheetFrame,
 } from './minigameArt'
-import { hitTestGame, pointerToGame } from './fitCanvas'
+import { bindGamePointer, hitTestGame } from './fitCanvas'
 
 export type { Page }
 
@@ -1513,38 +1513,77 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
       .setOrigin(0.5)
       .setScrollFactor(0)
     howtoRoot.add([startBg, startTx])
+    // Also show 略過 so Enter／略過 can leave without playing.
+    const skipBg = scene.add
+      .rectangle(cx + 160, GAME_H - 56, 100, 44, 0x4a3020, 0.98)
+      .setStrokeStyle(2, 0xffe08a)
+      .setScrollFactor(0)
+    const skipTx = scene.add
+      .text(cx + 160, GAME_H - 56, '略過', {
+        fontFamily: FONT_UI,
+        fontSize: '14px',
+        color: '#fff6e0',
+        stroke: '#2a1408',
+        strokeThickness: 3,
+      })
+      .setOrigin(0.5)
+      .setScrollFactor(0)
+    howtoRoot.add([skipBg, skipTx])
+
+    let unbindHowto: (() => void) | null = null
+    const clearHowtoInput = () => {
+      scene.input.keyboard?.off('keydown', onHowtoKey)
+      scene.events.off('update', howtoTick)
+      unbindHowto?.()
+      unbindHowto = null
+    }
     const kick = () => {
       if (howtoGone) return
       howtoGone = true
       SFX.blip(720)
-      scene.input.keyboard?.off('keydown', onHowtoKey)
-      scene.events.off('update', howtoTick)
-      scene.input.off('pointerdown', onHowtoPtr)
+      clearHowtoInput()
       howtoRoot.destroy(true)
       phase = 'gap'
       gapWait = 200
       refreshHud()
       // Permanent 左上「第 N 段」 already on screen — skip floating banner on open.
     }
+    const skipHowto = () => {
+      if (howtoGone) return
+      howtoGone = true
+      SFX.blip(420)
+      clearHowtoInput()
+      try {
+        howtoRoot.destroy(true)
+      } catch {
+        /* */
+      }
+      // Skip the whole flag race → restore combat pads via destroy().
+      destroy()
+    }
     const onHowtoKey = (e: KeyboardEvent) => {
       if (e.repeat) return
-      // Enter＝略過 on party card; here only one gate — Space／Z／Enter all start.
-      if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'Enter' || e.code === 'KeyJ') kick()
+      // Space／Z／J＝開始入遊戲；Enter／Escape＝略過（跳過遊戲）。
+      if (e.code === 'Escape' || e.code === 'Enter') skipHowto()
+      else if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ') kick()
     }
     const howtoTick = () => {
       if (howtoGone) return
       if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump')) kick()
     }
-    // Shared hitTest with party tutorial (fitCanvas.pointerToGame) — not a second path.
-    const onHowtoPtr = (ptr: Phaser.Input.Pointer) => {
+    // Shared fitCanvas bindGamePointer (pointerdown + touchstart) — same as party card.
+    unbindHowto = bindGamePointer(scene, GAME_W, GAME_H, (gx, gy, ev) => {
       if (howtoGone) return
-      const { x: gx, y: gy } = pointerToGame(scene, ptr, GAME_W, GAME_H)
       if (hitTestGame(gx, gy, cx, GAME_H - 56, 74, 26)) {
-        ptr.event?.preventDefault?.()
+        ev?.preventDefault?.()
         kick()
+        return
       }
-    }
-    scene.input.on('pointerdown', onHowtoPtr)
+      if (hitTestGame(gx, gy, cx + 160, GAME_H - 56, 50, 22)) {
+        ev?.preventDefault?.()
+        skipHowto()
+      }
+    })
     scene.input.keyboard?.on('keydown', onHowtoKey)
     scene.events.on('update', howtoTick)
     kickHowtoFn = kick

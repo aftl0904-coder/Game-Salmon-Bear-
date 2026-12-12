@@ -8457,8 +8457,8 @@ export class GameScene extends Phaser.Scene {
       onComplete: () => {
         if (!pal.active) return
         pal.setAngle(0)
-        // No walk frames on friends-hd — sit as idle trail pose (never wave / never re-cage).
-        playFriendPose(pal, id, 'sit')
+        // No walk frames on friends-hd — idle（企定）trail pose.
+        playFriendPose(pal, id, 'idle')
         if (!this.followPals.some((f) => f.spr === pal || f.id === id)) {
           this.followPals.push({ spr: pal, id, stuckMs: 0, teleporting: false })
         }
@@ -8501,8 +8501,8 @@ export class GameScene extends Phaser.Scene {
       // (When facing left, dest is to the right of pet, so dx>0 would wrongly un-flip.)
       pal.setFlipX(facing < 0)
 
-      // No walk frames — sit while moving/idle (never wave on trail).
-      playFriendPose(pal, f.id, 'sit')
+      // No walk frames — idle（企定／wave 格）while moving or stopped. Never sit on trail.
+      playFriendPose(pal, f.id, 'idle')
 
       if (!terrainEnabled()) {
         if (moving) {
@@ -8558,7 +8558,7 @@ export class GameScene extends Phaser.Scene {
           const stillFar = Math.abs(destX - pal.x) > 24
           if (!stillFar) {
             f.teleporting = false
-            playFriendPose(pal, f.id, 'sit')
+            playFriendPose(pal, f.id, 'idle')
             return
           }
           this.tweens.add({
@@ -8572,7 +8572,7 @@ export class GameScene extends Phaser.Scene {
                 (pet?.y ?? g.y)
               pal.setPosition(destX, top).setAlpha(1)
               pal.setFlipX(facing < 0)
-              playFriendPose(pal, f.id, 'sit')
+              playFriendPose(pal, f.id, 'idle')
               f.teleporting = false
             },
           })
