@@ -1,6 +1,9 @@
 import { buzz, HAPTIC } from './phone'
 /**
- * Warm riverside BGM + soft SFX (Flash / phone-game feel — not MIDI chip square).
+ * Chip-style BGM (bgm-chip-1) + soft SFX.
+ * Lead = 25% pulse mono · sub = 12.5% pulse · triangle staccato bass ·
+ * noise hats/snare + triangle kick · dry bus (no echo) · tempo ×1.15 ·
+ * chord pads (追加2) · 32nd arp + chorus 低三度 (追加1).
  * Original WebAudio composition; no copyright samples.
  */
 
@@ -382,12 +385,13 @@ type Song = {
   chords: string[]
   lead: string
   drums: string[]
-  /** Bars (by index) that get the 16th-note arpeggio layer. */
+  /** Bars (by index) that get the 32nd-note arpeggio layer (追加1). */
   arpBars?: number[]
   bassStyle: 'walk' | 'drive' | 'pad'
+  /** Original intent; runtime lead is always 25% pulse (bgm-chip-1 §1). */
   leadWave: 'pulse25' | 'pulse12' | 'triangle'
   vol: number
-  /** Bars where a second voice harmonises the lead (nearest chord tone ≥ a minor third below). */
+  /** Non-chorus bars: sub-melody from nearest chord tone ≥ minor third below. Chorus uses exact 低三度. */
   harmBars?: number[]
   /**
    * Bars that get the sustained chord pad (bgm-chip-1): root △ −8ve + 3rd/5th 50% □.
@@ -768,29 +772,14 @@ function pulseWave(c: AudioContext, duty: number): PeriodicWave {
 }
 
 /**
- * Music bus with an SNES-style echo (the SPC700's feedback delay): every song voice goes
- * through a short filtered delay that repeats and darkens — the "big room" chip sound.
+ * bgm-chip-1 §5: dry music bus only — no SPC700-style delay echo.
+ * (Echo made the mix muddy once pulse lead + pad + 32nd arp stacked.)
  */
 let musicBus: GainNode | null = null
-function bus(c: AudioContext): AudioNode {
+function bus(_c: AudioContext): AudioNode {
   if (!musicBus) {
-    musicBus = c.createGain()
+    musicBus = ac().createGain()
     musicBus.connect(master!)
-    const d = c.createDelay(1)
-    d.delayTime.value = 0.21
-    const lp = c.createBiquadFilter()
-    lp.type = 'lowpass'
-    lp.frequency.value = 2400
-    const fb = c.createGain()
-    fb.gain.value = 0.34
-    const wet = c.createGain()
-    wet.gain.value = 0.3
-    musicBus.connect(d)
-    d.connect(lp)
-    lp.connect(fb)
-    fb.connect(d)
-    lp.connect(wet)
-    wet.connect(master!)
   }
   return musicBus
 }
@@ -829,12 +818,16 @@ function voice(c: AudioContext, wave: Song['leadWave'] | 'triangle' | 'square', 
 
 /** Lead note gain before song.vol / duck (keep melody the loudest layer). */
 const LEAD_GAIN = 0.09
+/** Sub-melody (12.5% pulse) relative to lead — quieter, never louder than lead. */
+const SUB_GAIN = LEAD_GAIN * 0.55
 /** Pre–bgm-chip-1 pad was 3× square @ 0.012 — combined peak cap for the new pad. */
 const PAD_PEAK_CAP = 0.012 * 3
 const PAD_XFADE = 0.01
 /** ±6 cents → frequency depth scale (2^(cents/1200) − 1). */
 const PAD_VIBRATO_CENTS = 6
 const PAD_VIBRATO_HZ = 5
+/** bgm-chip-1 §6: every song runs 15% faster than the written BPM. */
+const TEMPO_SCALE = 1.15
 
 /**
  * bgm-chip-1 pad voice: full-bar sustain with 10ms linear crossfade at both ends.
@@ -916,24 +909,26 @@ function scheduleChordPad(c: AudioContext, chord: string, t: number, barDur: num
   padVoice(c, 'square', fifth, t, dur, fifthV, true)
 }
 
+/** bgm-chip-1 §4: triangle kick + white-noise hi-hat / snare (no sine kick). */
 function drum(c: AudioContext, kind: string, t: number, vol: number) {
   if (!master) return
   if (kind === 'k') {
     const o = c.createOscillator()
     const g = c.createGain()
-    o.type = 'sine'
-    o.frequency.setValueAtTime(150, t)
-    o.frequency.exponentialRampToValueAtTime(42, t + 0.12)
-    g.gain.setValueAtTime(0.32 * vol, t)
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16)
+    o.type = 'triangle'
+    o.frequency.setValueAtTime(160, t)
+    o.frequency.exponentialRampToValueAtTime(48, t + 0.1)
+    g.gain.setValueAtTime(0.3 * vol, t)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14)
     o.connect(g)
     g.connect(master)
     o.start(t)
-    o.stop(t + 0.18)
-    bgmNodes.push({ n: o, end: t + 0.18 })
+    o.stop(t + 0.16)
+    bgmNodes.push({ n: o, end: t + 0.16 })
     return
   }
-  const len = kind === 's' ? 0.13 : kind === 'o' ? 0.18 : 0.035
+  // White-noise hats / snare.
+  const len = kind === 's' ? 0.12 : kind === 'o' ? 0.16 : 0.032
   const n = Math.floor(c.sampleRate * len)
   const buf = c.createBuffer(1, n, c.sampleRate)
   const d = buf.getChannelData(0)
@@ -942,9 +937,9 @@ function drum(c: AudioContext, kind: string, t: number, vol: number) {
   src.buffer = buf
   const f = c.createBiquadFilter()
   f.type = kind === 's' ? 'bandpass' : 'highpass'
-  f.frequency.value = kind === 's' ? 1800 : 7000
+  f.frequency.value = kind === 's' ? 1800 : 7200
   const g = c.createGain()
-  const v = (kind === 's' ? 0.16 : kind === 'o' ? 0.05 : 0.04) * vol
+  const v = (kind === 's' ? 0.15 : kind === 'o' ? 0.048 : 0.038) * vol
   g.gain.setValueAtTime(v, t)
   g.gain.exponentialRampToValueAtTime(0.0001, t + len)
   src.connect(f)
@@ -953,26 +948,12 @@ function drum(c: AudioContext, kind: string, t: number, vol: number) {
   src.start(t)
   src.stop(t + len + 0.01)
   bgmNodes.push({ n: src, end: t + len + 0.01 })
-  if (kind === 's') {
-    // Tonal body under the snare noise.
-    const o = c.createOscillator()
-    const og = c.createGain()
-    o.type = 'triangle'
-    o.frequency.setValueAtTime(220, t)
-    o.frequency.exponentialRampToValueAtTime(140, t + 0.06)
-    og.gain.setValueAtTime(0.08 * vol, t)
-    og.gain.exponentialRampToValueAtTime(0.0001, t + 0.08)
-    o.connect(og)
-    og.connect(master)
-    o.start(t)
-    o.stop(t + 0.1)
-    bgmNodes.push({ n: o, end: t + 0.1 })
-  }
 }
 
 function scheduleSong(c: AudioContext) {
   const song = SONGS[currentSong]
-  const stepDur = 60 / song.bpm / 4
+  // §6: written BPM × 1.15. Lead grid stays 16th notes.
+  const stepDur = 60 / (song.bpm * TEMPO_SCALE) / 4
   const lead = tokens(song.lead)
   const total = song.chords.length * 16
   const horizon = c.currentTime + 0.35
@@ -983,50 +964,58 @@ function scheduleSong(c: AudioContext) {
     const inBar = step % 16
     const duck = (t < fanfareUntil ? 0.25 : 1) * (bgmDucked ? 0.3 : 1)
     const v = song.vol * duck
-    // Lead: start a note and measure its held length.
+    const chorus =
+      song.chorusBars?.includes(bar) ?? bar >= Math.ceil(song.chords.length / 2)
+    // §1: lead = 25% pulse, mono (no stacked octave echo).
     const tok = lead[step] ?? '.'
     if (tok !== '-' && tok !== '.') {
       let len = 1
       while (lead[(step + len) % total] === '-' && len < 32) len++
       const hz = noteHz(tok)
-      voice(c, song.leadWave, hz, t, len * stepDur * 0.95, LEAD_GAIN * v, { vibrato: true })
-      // Harmony: the nearest chord tone at least a minor third under the melody.
-      if (song.harmBars?.includes(Math.floor(step / 16))) {
-        const ch = song.chords[Math.floor(step / 16)] ?? song.chords[0]!
-        const cands = [3, 4, 5].flatMap((o) => chordTones(ch, o)).filter((f) => f <= hz / Math.pow(2, 3 / 12) + 0.5)
+      // §1: 25% pulse, single voice (mono).
+      voice(c, 'pulse25', hz, t, len * stepDur * 0.95, LEAD_GAIN * v, { vibrato: len >= 4 })
+      // §2: 12.5% pulse sub-melody. 追加1: chorus = exact 低三度 below lead.
+      if (chorus && hz > 0) {
+        voice(c, 'pulse12', hz / Math.pow(2, 3 / 12), t, len * stepDur * 0.9, SUB_GAIN * v)
+      } else if (song.harmBars?.includes(bar)) {
+        const ch = song.chords[bar] ?? song.chords[0]!
+        const cands = [3, 4, 5]
+          .flatMap((o) => chordTones(ch, o))
+          .filter((f) => f <= hz / Math.pow(2, 3 / 12) + 0.5)
         const h = cands.length ? Math.max(...cands) : 0
-        if (h) voice(c, 'pulse12', h, t, len * stepDur * 0.9, 0.045 * v)
+        if (h > 0) voice(c, 'pulse12', h, t, len * stepDur * 0.9, SUB_GAIN * v)
       }
-      // Soft echo one octave down, an 8th later — gives the SNES "two channel" width.
-      voice(c, 'triangle', noteHz(tok) / 2, t + stepDur * 2, Math.min(len, 3) * stepDur, 0.025 * v)
     }
-    // Bass from the chord.
+    // §3: triangle staccato bass (跳音) — short notes, no long pad bass.
     const chord = song.chords[bar] ?? song.chords[0]!
     const [r, , fifth] = chordTones(chord, 2)
     if (r) {
+      const staccato = stepDur * 0.55
       if (song.bassStyle === 'walk' && inBar % 2 === 0) {
         const pat = [r, 0, r * 2, 0, fifth!, 0, r * 2, 0, r, 0, r * 2, 0, fifth!, 0, r * 2, r * 1.122]
         const hz = pat[inBar]!
-        if (hz) voice(c, 'triangle', hz, t, stepDur * 1.8, 0.13 * v)
-      } else if (song.bassStyle === 'drive') {
-        voice(c, 'triangle', inBar % 4 === 2 ? r * 2 : r, t, stepDur * 0.9, 0.13 * v)
-      } else if (song.bassStyle === 'pad' && inBar % 8 === 0) {
-        voice(c, 'triangle', r, t, stepDur * 7.5, 0.1 * v)
+        if (hz) voice(c, 'triangle', hz, t, staccato, 0.12 * v, { decay: true })
+      } else if (song.bassStyle === 'drive' && inBar % 2 === 0) {
+        voice(c, 'triangle', inBar % 4 === 2 ? r * 2 : r, t, staccato, 0.12 * v, { decay: true })
+      } else if (song.bassStyle === 'pad' && inBar % 4 === 0) {
+        voice(c, 'triangle', inBar % 8 === 0 ? r : r * 2, t, staccato, 0.1 * v, { decay: true })
       }
-      // bgm-chip-1: 3 long pad tones (root △ −8ve + 3rd/5th 50% □), 10ms chord handoff.
+      // 追加2 pad: 3 long chord tones (kept).
       if (song.padBars?.includes(bar) && inBar === 0) {
-        const chorus =
-          song.chorusBars?.includes(bar) ?? bar >= Math.ceil(song.chords.length / 2)
         scheduleChordPad(c, chord, t, stepDur * 16, v, chorus)
       }
-      // Arpeggio layer (quiet 12.5% pulse, chord tones up and down).
+      // 追加1: 1/32 arpeggio (two notes per 16th step) on arpBars.
       if (song.arpBars?.includes(bar)) {
         const tones = chordTones(chord, 4)
-        const seq = [0, 1, 2, 1]
-        voice(c, 'pulse12', tones[seq[inBar % 4]!]!, t, stepDur * 0.8, 0.022 * v, { decay: true })
+        const seq = [0, 1, 2, 1, 2, 0, 1, 2]
+        const half = stepDur * 0.5
+        const i0 = (inBar * 2) % seq.length
+        const i1 = (inBar * 2 + 1) % seq.length
+        voice(c, 'pulse12', tones[seq[i0]!]!, t, half * 0.75, 0.02 * v, { decay: true })
+        voice(c, 'pulse12', tones[seq[i1]!]!, t + half, half * 0.75, 0.018 * v, { decay: true })
       }
     }
-    // Drums: pattern per bar (cycled).
+    // §4 drums
     const pat = tokens(song.drums[bar % song.drums.length]!)
     const d = pat[inBar] ?? '.'
     if (d !== '.') drum(c, d, t, duck)
