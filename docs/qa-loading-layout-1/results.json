@@ -1,0 +1,186 @@
+[
+  {
+    "kind": "assert",
+    "label": "01-desktop-loading",
+    "result": "PASS",
+    "fails": [],
+    "friends": [
+      {
+        "id": "huihui",
+        "x": 60,
+        "y": 95,
+        "size": 60
+      },
+      {
+        "id": "guard",
+        "x": 130,
+        "y": 95,
+        "size": 60
+      },
+      {
+        "id": "denim",
+        "x": 60,
+        "y": 160,
+        "size": 60
+      },
+      {
+        "id": "brownie",
+        "x": 130,
+        "y": 160,
+        "size": 60
+      },
+      {
+        "id": "snowcat",
+        "x": 60,
+        "y": 225,
+        "size": 60
+      },
+      {
+        "id": "shiba",
+        "x": 130,
+        "y": 225,
+        "size": 60
+      },
+      {
+        "id": "ginger",
+        "x": 510,
+        "y": 95,
+        "size": 60
+      },
+      {
+        "id": "fleecy",
+        "x": 580,
+        "y": 95,
+        "size": 60
+      },
+      {
+        "id": "gnome",
+        "x": 510,
+        "y": 160,
+        "size": 60
+      },
+      {
+        "id": "tigercub",
+        "x": 580,
+        "y": 160,
+        "size": 60
+      },
+      {
+        "id": "kuro",
+        "x": 545,
+        "y": 225,
+        "size": 60
+      }
+    ],
+    "clear": {
+      "x0": 220,
+      "x1": 420,
+      "y0": 70,
+      "y1": 215
+    },
+    "amp": 2.5,
+    "badgeD": 60,
+    "stamp": {
+      "x": 6,
+      "y": 352,
+      "fontSize": 8
+    }
+  },
+  {
+    "kind": "shot",
+    "id": "01-desktop-loading",
+    "size": 167355
+  },
+  {
+    "kind": "assert",
+    "label": "02-mobile-loading",
+    "result": "PASS",
+    "fails": [],
+    "friends": [
+      {
+        "id": "huihui",
+        "x": 60,
+        "y": 95,
+        "size": 60
+      },
+      {
+        "id": "guard",
+        "x": 130,
+        "y": 95,
+        "size": 60
+      },
+      {
+        "id": "denim",
+        "x": 60,
+        "y": 160,
+        "size": 60
+      },
+      {
+        "id": "brownie",
+        "x": 130,
+        "y": 160,
+        "size": 60
+      },
+      {
+        "id": "snowcat",
+        "x": 60,
+        "y": 225,
+        "size": 60
+      },
+      {
+        "id": "shiba",
+        "x": 130,
+        "y": 225,
+        "size": 60
+      },
+      {
+        "id": "ginger",
+        "x": 510,
+        "y": 95,
+        "size": 60
+      },
+      {
+        "id": "fleecy",
+        "x": 580,
+        "y": 95,
+        "size": 60
+      },
+      {
+        "id": "gnome",
+        "x": 510,
+        "y": 160,
+        "size": 60
+      },
+      {
+        "id": "tigercub",
+        "x": 580,
+        "y": 160,
+        "size": 60
+      },
+      {
+        "id": "kuro",
+        "x": 545,
+        "y": 225,
+        "size": 60
+      }
+    ],
+    "clear": {
+      "x0": 220,
+      "x1": 420,
+      "y0": 70,
+      "y1": 215
+    },
+    "amp": 2.5,
+    "badgeD": 60,
+    "stamp": {
+      "x": 6,
+      "y": 352,
+      "fontSize": 8
+    }
+  },
+  {
+    "kind": "shot",
+    "id": "02-mobile-loading",
+    "size": 643767
+  }
+]

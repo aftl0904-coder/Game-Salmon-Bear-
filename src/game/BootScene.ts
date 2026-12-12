@@ -49,6 +49,9 @@ import {
   allLoadingHeadSpecs,
   bakeQHead,
   layoutLoadingPoster,
+  FRIEND_BOB_AMP,
+  LOADING_CLEAR,
+  FRIEND_BADGE_D,
 } from './loadingHeads'
 
 const HD_PROP_RES = 2
@@ -187,16 +190,17 @@ export class BootScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(30)
 
+    // loading-layout-1: version stamp bottom-left — clear of badges / cast.
     this.stampLabel = buildStampLabel()
     this.add
-      .text(width - 6, height - 6, this.stampLabel, {
+      .text(6, 352, this.stampLabel, {
         fontFamily: FONT_UI,
-        fontSize: '12px',
+        fontSize: '8px',
         color: '#ffffff',
         stroke: '#1a1008',
-        strokeThickness: 3,
+        strokeThickness: 2,
       })
-      .setOrigin(1, 1)
+      .setOrigin(0, 1)
       .setDepth(40)
   }
 
@@ -273,12 +277,12 @@ export class BootScene extends Phaser.Scene {
 
   private buildHeadPile() {
     const specs = allLoadingHeadSpecs()
-    for (const s of specs) bakeQHead(this, s.src, s.out, s.size, s.crop)
+    for (const s of specs) bakeQHead(this, s.src, s.out, s.size, s.crop, s.poseFrame ?? 1)
 
     this.headsRoot = this.add.container(0, 0).setDepth(10)
     this.heads = []
 
-    // F2: poster fill — cast large centre-bottom, friends around edges, no overlap.
+    // loading-layout-1: 60px side grids + equal cast row (噗噗 centre).
     const layout = layoutLoadingPoster(specs)
     layout.forEach((p, i) => {
       const s = specs.find((x) => x.id === p.id)
@@ -294,19 +298,34 @@ export class BootScene extends Phaser.Scene {
       this.heads.push({
         img,
         baseY: p.y,
-        amp: 2 + (i % 3),
+        // Friends ≤3px bob; cast gentle.
+        amp: isCast ? 2 : FRIEND_BOB_AMP,
         phase: i * 0.7,
         speed: 2.2 + (i % 4) * 0.35,
       })
     })
 
-    // QA hook — character → file → size
-    ;(window as unknown as { __SAKE_LOADING_HEADS__?: unknown }).__SAKE_LOADING_HEADS__ = specs.map((s) => ({
-      id: s.id,
-      name: s.name,
-      file: s.url,
-      size: s.size,
-    }))
+    // QA hook — character → file → size + layout positions
+    ;(window as unknown as { __SAKE_LOADING_HEADS__?: unknown }).__SAKE_LOADING_HEADS__ = specs.map((s) => {
+      const p = layout.find((x) => x.id === s.id)
+      return {
+        id: s.id,
+        name: s.name,
+        file: s.url,
+        size: s.size,
+        crop: s.crop,
+        poseFrame: s.poseFrame ?? null,
+        x: p?.x ?? null,
+        y: p?.y ?? null,
+      }
+    })
+    ;(window as unknown as { __SAKE_LOADING_LAYOUT__?: unknown }).__SAKE_LOADING_LAYOUT__ = {
+      clear: { ...LOADING_CLEAR },
+      badgeD: FRIEND_BADGE_D,
+      bobAmp: FRIEND_BOB_AMP,
+      layout,
+      stamp: { x: 6, y: 352, fontSize: 8 },
+    }
 
     this.events.emit('heads-ready')
   }
@@ -510,6 +529,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   private publishLoadingHook() {
+    const layoutHook = (window as unknown as { __SAKE_LOADING_LAYOUT__?: unknown }).__SAKE_LOADING_LAYOUT__
     ;(window as unknown as { __SAKE_LOADING__: unknown }).__SAKE_LOADING__ = {
       phase: this.phase,
       progress: this.loadProgress,
@@ -522,6 +542,7 @@ export class BootScene extends Phaser.Scene {
       rayCount: 12,
       stamp: this.stampLabel || buildStampLabel(),
       sunburstAngle: this.sunburst?.angle ?? 0,
+      layout: layoutHook ?? null,
     }
   }
 
