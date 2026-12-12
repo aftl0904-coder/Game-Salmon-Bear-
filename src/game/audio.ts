@@ -389,8 +389,13 @@ type Song = {
   vol: number
   /** Bars where a second voice harmonises the lead (nearest chord tone ≥ a minor third below). */
   harmBars?: number[]
-  /** Bars that get a soft sustained chord pad ("strings"). */
+  /**
+   * Bars that get the sustained chord pad (bgm-chip-1): root △ −8ve + 3rd/5th 50% □.
+   * Intro + verse should be listed; chorus bars also go here (and in `chorusBars` for +10%).
+   */
   padBars?: number[]
+  /** Chorus bars: 3rd/5th pad voices +10% (still capped so pad peak ≤ pre-chip level). */
+  chorusBars?: number[]
 }
 
 const NOTE_IDX: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
@@ -430,6 +435,7 @@ const SONGS: Record<SongId, Song> = {
     leadWave: 'pulse25',
     harmBars: [2, 3, 6, 7],
     padBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    chorusBars: [4, 5, 6, 7],
     vol: 0.9,
   },
   // 第 1 關・百畝樹林：輕快、少少不安 (120 BPM)，C 段轉小調
@@ -453,7 +459,9 @@ const SONGS: Record<SongId, Song> = {
     bassStyle: 'walk',
     leadWave: 'pulse25',
     harmBars: [2, 3, 6, 7, 10, 11],
-    padBars: [8, 9, 10, 11],
+    // Intro + verse + chorus all pad; C 段 (8–11) gets +10% on 3rd/5th.
+    padBars: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    chorusBars: [8, 9, 10, 11],
     vol: 1,
   },
   // 祭壇伏兵 / Boss：壓迫 (138 BPM)，B 小調
@@ -490,7 +498,8 @@ const SONGS: Record<SongId, Song> = {
     bassStyle: 'walk',
     leadWave: 'pulse12',
     harmBars: [4, 5, 6, 7, 8, 9],
-    padBars: [0, 1, 2, 3, 8, 9, 10, 11],
+    padBars: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    chorusBars: [8, 9, 10, 11],
     vol: 0.95,
   },
   // 女王蜂 Boss：急、重 (150 BPM)，C 小調
@@ -527,6 +536,7 @@ const SONGS: Record<SongId, Song> = {
     bassStyle: 'walk',
     leadWave: 'triangle',
     padBars: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],
+    chorusBars: [8, 9, 10, 11],
     vol: 0.9,
   },
   // 月橋鏡鴞 Boss：華爾茲感（3+3+3+3+4）(138 BPM)，G 小調
@@ -560,7 +570,9 @@ const SONGS: Record<SongId, Song> = {
     arpBars: [2, 3, 6, 7],
     bassStyle: 'walk',
     leadWave: 'triangle',
-    padBars: [0, 1, 4, 5],
+    // Intro (0–1) + verse (2–5) + late bars; chorus = second half.
+    padBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    chorusBars: [4, 5, 6, 7],
     vol: 0.9,
   },
   // 泥鬃 Boss：電單車衝撞，急躁 (144 BPM)，C 小調
@@ -594,7 +606,8 @@ const SONGS: Record<SongId, Song> = {
     arpBars: [2, 3, 6, 7],
     bassStyle: 'drive',
     leadWave: 'pulse12',
-    padBars: [0, 4],
+    padBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    chorusBars: [4, 5, 6, 7],
     vol: 0.92,
   },
   // △畝大佬 Boss：三段變奏，由沉著到暴走 (150 BPM)，C 小調
@@ -629,6 +642,7 @@ const SONGS: Record<SongId, Song> = {
     bassStyle: 'walk',
     leadWave: 'triangle',
     padBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    chorusBars: [4, 5, 6, 7],
     vol: 0.88,
   },
   // 第7關・夜倉庫展銷中心：mall ×0.9 BPM、和弦／主旋律整體低 2 半音 (D6)
@@ -645,6 +659,7 @@ const SONGS: Record<SongId, Song> = {
     bassStyle: 'pad',
     leadWave: 'triangle',
     padBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    chorusBars: [4, 5, 6, 7],
     vol: 0.82,
   },
   // 商場保安總監 Boss：警報巡邏、步步進逼 (144 BPM)，D 小調
@@ -678,6 +693,7 @@ const SONGS: Record<SongId, Song> = {
     leadWave: 'triangle',
     vol: 0.85,
     padBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    chorusBars: [4, 5, 6, 7],
   },
   // 過場：溫暖、有希望 (92 BPM)，F 大調
   story: {
@@ -695,6 +711,7 @@ const SONGS: Record<SongId, Song> = {
     vol: 0.85,
     harmBars: [4, 5, 6, 7],
     padBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    chorusBars: [4, 5, 6, 7],
   },
   // 勝利：通關 (132 BPM)，D 大調
   victory: {
@@ -727,6 +744,7 @@ const SONGS: Record<SongId, Song> = {
     leadWave: 'triangle',
     harmBars: [2, 3, 6, 7],
     padBars: [0, 1, 2, 3, 4, 5, 6, 7],
+    chorusBars: [4, 5, 6, 7],
     vol: 0.85,
   },
 }
@@ -809,6 +827,95 @@ function voice(c: AudioContext, wave: Song['leadWave'] | 'triangle' | 'square', 
   bgmNodes.push({ n: o, end: t + dur + 0.02 })
 }
 
+/** Lead note gain before song.vol / duck (keep melody the loudest layer). */
+const LEAD_GAIN = 0.09
+/** Pre–bgm-chip-1 pad was 3× square @ 0.012 — combined peak cap for the new pad. */
+const PAD_PEAK_CAP = 0.012 * 3
+const PAD_XFADE = 0.01
+/** ±6 cents → frequency depth scale (2^(cents/1200) − 1). */
+const PAD_VIBRATO_CENTS = 6
+const PAD_VIBRATO_HZ = 5
+
+/**
+ * bgm-chip-1 pad voice: full-bar sustain with 10ms linear crossfade at both ends.
+ * Optional gentle vibrato (~5 Hz, ±6 cents) for 3rd/5th warmth.
+ */
+function padVoice(
+  c: AudioContext,
+  wave: 'triangle' | 'square',
+  hz: number,
+  t: number,
+  dur: number,
+  vol: number,
+  vibrato: boolean,
+) {
+  if (!master || hz <= 0 || vol <= 0) return
+  const o = c.createOscillator()
+  const g = c.createGain()
+  o.type = wave
+  o.frequency.setValueAtTime(hz, t)
+  if (vibrato && dur > 0.2) {
+    const depth = hz * (Math.pow(2, PAD_VIBRATO_CENTS / 1200) - 1)
+    const lfo = c.createOscillator()
+    const lg = c.createGain()
+    lfo.frequency.value = PAD_VIBRATO_HZ
+    lg.gain.setValueAtTime(depth, t)
+    lfo.connect(lg)
+    lg.connect(o.frequency)
+    lfo.start(t)
+    lfo.stop(t + dur + 0.05)
+    bgmNodes.push({ n: lfo, end: t + dur + 0.05 })
+  }
+  // 10ms handoff into / out of the next chord — no gap.
+  const fade = Math.min(PAD_XFADE, dur * 0.45)
+  g.gain.setValueAtTime(0.0001, t)
+  g.gain.linearRampToValueAtTime(vol, t + fade)
+  g.gain.setValueAtTime(vol, t + Math.max(fade, dur - fade))
+  g.gain.linearRampToValueAtTime(0.0001, t + dur)
+  o.connect(g)
+  g.connect(bus(c))
+  o.start(t)
+  o.stop(t + dur + 0.02)
+  bgmNodes.push({ n: o, end: t + dur + 0.02 })
+}
+
+/**
+ * Three long pad tones for one bar chord:
+ *   a) root △, one octave below pad octave, 40% of lead
+ *   b) third 50% □, 30% of lead (+10% in chorus)
+ *   c) fifth 50% □, 30% of lead (+10% in chorus)
+ * Combined pad peak is capped at the old 3×0.012 level so the lead stays clearest.
+ */
+function scheduleChordPad(c: AudioContext, chord: string, t: number, barDur: number, songVol: number, chorus: boolean) {
+  let rootV = LEAD_GAIN * 0.4
+  let thirdV = LEAD_GAIN * 0.3
+  let fifthV = LEAD_GAIN * 0.3
+  if (chorus) {
+    thirdV *= 1.1
+    fifthV *= 1.1
+  }
+  const sum = rootV + thirdV + fifthV
+  if (sum > PAD_PEAK_CAP) {
+    const s = PAD_PEAK_CAP / sum
+    rootV *= s
+    thirdV *= s
+    fifthV *= s
+  }
+  rootV *= songVol
+  thirdV *= songVol
+  fifthV *= songVol
+
+  const triad = chordTones(chord, 3)
+  const root = triad[0]! / 2 // 低 8 度
+  const third = triad[1]!
+  const fifth = triad[2]!
+  // Hold the whole bar; +10ms overlaps the next chord's attack.
+  const dur = barDur + PAD_XFADE
+  padVoice(c, 'triangle', root, t, dur, rootV, false)
+  padVoice(c, 'square', third, t, dur, thirdV, true)
+  padVoice(c, 'square', fifth, t, dur, fifthV, true)
+}
+
 function drum(c: AudioContext, kind: string, t: number, vol: number) {
   if (!master) return
   if (kind === 'k') {
@@ -882,7 +989,7 @@ function scheduleSong(c: AudioContext) {
       let len = 1
       while (lead[(step + len) % total] === '-' && len < 32) len++
       const hz = noteHz(tok)
-      voice(c, song.leadWave, hz, t, len * stepDur * 0.95, 0.09 * v, { vibrato: true })
+      voice(c, song.leadWave, hz, t, len * stepDur * 0.95, LEAD_GAIN * v, { vibrato: true })
       // Harmony: the nearest chord tone at least a minor third under the melody.
       if (song.harmBars?.includes(Math.floor(step / 16))) {
         const ch = song.chords[Math.floor(step / 16)] ?? song.chords[0]!
@@ -906,9 +1013,11 @@ function scheduleSong(c: AudioContext) {
       } else if (song.bassStyle === 'pad' && inBar % 8 === 0) {
         voice(c, 'triangle', r, t, stepDur * 7.5, 0.1 * v)
       }
-      // Pad: soft sustained triad across the bar.
+      // bgm-chip-1: 3 long pad tones (root △ −8ve + 3rd/5th 50% □), 10ms chord handoff.
       if (song.padBars?.includes(bar) && inBar === 0) {
-        for (const f of chordTones(chord, 3)) voice(c, 'square', f, t, stepDur * 15.5, 0.012 * v)
+        const chorus =
+          song.chorusBars?.includes(bar) ?? bar >= Math.ceil(song.chords.length / 2)
+        scheduleChordPad(c, chord, t, stepDur * 16, v, chorus)
       }
       // Arpeggio layer (quiet 12.5% pulse, chord tones up and down).
       if (song.arpBars?.includes(bar)) {
