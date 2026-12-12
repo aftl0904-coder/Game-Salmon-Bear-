@@ -3,7 +3,7 @@ import { buzz, HAPTIC } from './phone'
  * Chip-style BGM (bgm-chip-1) + soft SFX.
  * Lead = 25% pulse mono · sub = 12.5% pulse · triangle staccato bass ·
  * noise hats/snare + triangle kick · dry bus (no echo) · tempo ×1.15 ·
- * chord pads (追加2) · 32nd arp + chorus 低三度 (追加1).
+ * chord pads (追加2) · 32nd arp + chorus diatonic 3rd/6th (追加1).
  * Original WebAudio composition; no copyright samples.
  */
 
@@ -391,7 +391,7 @@ type Song = {
   /** Original intent; runtime lead is always 25% pulse (bgm-chip-1 §1). */
   leadWave: 'pulse25' | 'pulse12' | 'triangle'
   vol: number
-  /** Non-chorus bars: sub-melody from nearest chord tone ≥ minor third below. Chorus uses exact 低三度. */
+  /** Non-chorus bars: sub-melody from nearest chord tone ≥ minor third below. Chorus uses diatonic 3rd/6th. */
   harmBars?: number[]
   /**
    * Bars that get the sustained chord pad (bgm-chip-1): root △ −8ve + 3rd/5th 50% □.
@@ -419,6 +419,74 @@ function chordTones(ch: string, oct: number): number[] {
   const third = m[2] === 'm' ? 3 : m[2] === 'sus' ? 5 : 4
   return [root, root * Math.pow(2, third / 12), root * Math.pow(2, 7 / 12)]
 }
+
+function parseChordRoot(ch: string): { pc: number; minor: boolean } | null {
+  const m = /^([A-G])([#b]?)(m|sus)?$/.exec(ch)
+  if (!m) return null
+  const pc = (NOTE_IDX[m[1]!]! + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0) + 120) % 12
+  return { pc, minor: m[3] === 'm' }
+}
+
+/** Major / natural-minor pitch classes relative to tonic. */
+function scalePitchClasses(tonicPc: number, minor: boolean): number[] {
+  const intervals = minor ? [0, 2, 3, 5, 7, 8, 10] : [0, 2, 4, 5, 7, 9, 11]
+  return intervals.map((i) => (tonicPc + i) % 12)
+}
+
+function hzToMidi(hz: number): number {
+  return 69 + 12 * Math.log2(Math.max(1e-6, hz) / 440)
+}
+function midiToHz(midi: number): number {
+  return 440 * Math.pow(2, (midi - 69) / 12)
+}
+
+/**
+ * Chorus harmony (追加1 fix): diatonic third below the lead (scale down 2 degrees —
+ * major or minor third depending on the key). If that pitch class is not in the
+ * current chord triad, use the diatonic sixth below instead (scale down 5 degrees).
+ * Key = first chord of the song (root + major/minor quality).
+ */
+function diatonicHarmonyBelow(leadHz: number, chord: string, keyChord: string): number {
+  if (leadHz <= 0) return 0
+  const key = parseChordRoot(keyChord)
+  if (!key) return leadHz / Math.pow(2, 3 / 12)
+  const scale = scalePitchClasses(key.pc, key.minor)
+  const midi = hzToMidi(leadHz)
+  const pc = ((Math.round(midi) % 12) + 12) % 12
+  // Nearest scale degree to the lead pitch class.
+  let deg = 0
+  let best = 99
+  for (let i = 0; i < scale.length; i++) {
+    const d = Math.min((pc - scale[i]! + 12) % 12, (scale[i]! - pc + 12) % 12)
+    if (d < best) {
+      best = d
+      deg = i
+    }
+  }
+  const thirdDeg = (deg - 2 + 7) % 7
+  const sixthDeg = (deg - 5 + 7) % 7
+  const thirdPc = scale[thirdDeg]!
+  const sixthPc = scale[sixthDeg]!
+
+  const triad = parseChordRoot(chord)
+  const chordPcs = new Set<number>()
+  if (triad) {
+    const thirdSemis = chord.includes('sus') ? 5 : triad.minor ? 3 : 4
+    chordPcs.add(triad.pc)
+    chordPcs.add((triad.pc + thirdSemis) % 12)
+    chordPcs.add((triad.pc + 7) % 12)
+  }
+  const pickPc = chordPcs.has(thirdPc) ? thirdPc : sixthPc
+
+  // Place picked PC just below the lead (same or previous octave).
+  let harmMidi = Math.floor(midi) - ((Math.floor(midi) % 12) - pickPc + 12) % 12
+  if (harmMidi >= midi - 0.1) harmMidi -= 12
+  // Prefer the interval that matches third (~3–4 semis) or sixth (~8–9); clamp below lead.
+  while (harmMidi > midi - 1) harmMidi -= 12
+  while (harmMidi < midi - 12) harmMidi += 12
+  return midiToHz(harmMidi)
+}
+
 function tokens(src: string): string[] {
   return src.split(/[\s|]+/).filter(Boolean)
 }
@@ -974,11 +1042,12 @@ function scheduleSong(c: AudioContext) {
       const hz = noteHz(tok)
       // §1: 25% pulse, single voice (mono).
       voice(c, 'pulse25', hz, t, len * stepDur * 0.95, LEAD_GAIN * v, { vibrato: len >= 4 })
-      // §2: 12.5% pulse sub-melody. 追加1: chorus = exact 低三度 below lead.
+      // §2: 12.5% pulse sub-melody. Chorus = diatonic 3rd below (or 6th if not in chord).
+      const ch = song.chords[bar] ?? song.chords[0]!
       if (chorus && hz > 0) {
-        voice(c, 'pulse12', hz / Math.pow(2, 3 / 12), t, len * stepDur * 0.9, SUB_GAIN * v)
+        const h = diatonicHarmonyBelow(hz, ch, song.chords[0]!)
+        if (h > 0) voice(c, 'pulse12', h, t, len * stepDur * 0.9, SUB_GAIN * v)
       } else if (song.harmBars?.includes(bar)) {
-        const ch = song.chords[bar] ?? song.chords[0]!
         const cands = [3, 4, 5]
           .flatMap((o) => chordTones(ch, o))
           .filter((f) => f <= hz / Math.pow(2, 3 / 12) + 0.5)
