@@ -189,8 +189,8 @@ import { Stage2World } from './stage2World'
 import {
   setTerrain,
   groundTopBelow,
-  landingTopAt,
   pitDeathY,
+  solidTopAt,
   supportTopAt,
   terrainEnabled,
   wallClampX,
@@ -581,6 +581,12 @@ export class GameScene extends Phaser.Scene {
   /** art-wire-3: play pupu-land once after touchdown. */
   private petLandUntil = 0
   private readonly petFootHalfW = 8
+  /**
+   * fix-play-4: bottom transparent padding of anim-pupu frames (source px).
+   * Measured once from the sheet; pet.y (origin 1) = supportTop + inset×scale so
+   * opaque toes sit on terrain (no hard petFeetLift).
+   */
+  private pupuToeInsets: number[] | null = null
   /** Kinematic hop (friendWalk-style) — clears arcade ground collider fights. */
   private petLeap: {
     x0: number
@@ -591,6 +597,13 @@ export class GameScene extends Phaser.Scene {
     arc: number
     t: number
   } | null = null
+  /** fix-play-4 #2: rescued friends that trail the party (not parked at next cart). */
+  private followPals: Array<{
+    spr: Phaser.GameObjects.Sprite
+    id: string
+    stuckMs: number
+    teleporting: boolean
+  }> = []
   private scorePts = 0
   private killBonus = 0
   private deaths = 0
@@ -773,6 +786,7 @@ export class GameScene extends Phaser.Scene {
     this.encounters = []
     this.encounterClaimedXs = new Set()
     this.friendsSaved = []
+    this.followPals = []
     this.coffeeDone = false
     this.s8EnterDone = new Set()
     this.s8MidDone = new Set()
@@ -1423,6 +1437,7 @@ export class GameScene extends Phaser.Scene {
     }
     this.applyEscalatorBelt(0, dt)
     this.updatePet()
+    this.updateFollowFriends()
     this.activateDeferredEnemies()
     this.tickEnemyStagger(dt)
     this.tickStamina(dt)
@@ -3167,15 +3182,111 @@ export class GameScene extends Phaser.Scene {
     return this.girlHero()
   }
 
+  /** Cache per-frame bottom alpha insets for anim-pupu (source px). */
+  private ensurePupuToeInsets() {
+    if (this.pupuToeInsets) return
+    const key = animTex('pupu')
+    if (!this.textures.exists(key)) {
+      this.pupuToeInsets = [2]
+      return
+    }
+    const img = this.textures.get(key).getSourceImage() as HTMLImageElement | HTMLCanvasElement
+    const fw = 116
+    const fh = 126
+    const w = 'width' in img ? Number(img.width) : fw
+    const cols = Math.max(1, Math.floor(w / fw))
+    const canvas = document.createElement('canvas')
+    canvas.width = fw
+    canvas.height = fh
+    const ctx = canvas.getContext('2d')
+    const insets: number[] = []
+    if (!ctx) {
+      this.pupuToeInsets = Array.from({ length: cols }, () => 2)
+      return
+    }
+    for (let i = 0; i < cols; i++) {
+      ctx.clearRect(0, 0, fw, fh)
+      ctx.drawImage(img as CanvasImageSource, i * fw, 0, fw, fh, 0, 0, fw, fh)
+      const data = ctx.getImageData(0, 0, fw, fh).data
+      let inset = fh
+      for (let dy = 0; dy < fh; dy++) {
+        const y = fh - 1 - dy
+        let hit = false
+        for (let x = 0; x < fw; x++) {
+          if (data[(y * fw + x) * 4 + 3]! > 8) {
+            hit = true
+            break
+          }
+        }
+        if (hit) {
+          inset = dy
+          break
+        }
+      }
+      insets.push(inset === fh ? 2 : inset)
+    }
+    this.pupuToeInsets = insets
+  }
+
+  /** World-px transparent pad under opaque toes for the current pupu frame. */
+  private petToePad(): number {
+    const pet = this.pet
+    if (!pet || pet.texture.key !== animTex('pupu')) return 0
+    this.ensurePupuToeInsets()
+    const idx = Math.max(0, pet.frame?.sourceIndex ?? 0)
+    const inset = this.pupuToeInsets![Math.min(idx, this.pupuToeInsets!.length - 1)] ?? 2
+    return inset * Math.abs(pet.scaleY || 1)
+  }
+
+  /** Opaque toe world Y (origin is frame bottom). */
+  private petFeetY(): number {
+    return (this.pet?.y ?? 0) - this.petToePad()
+  }
+
+  /**
+   * Place sprite so opaque toes sit on supportTop.
+   * pet.y (origin 1) = supportTop + toePad.
+   */
+  private petStandOn(supportTop: number): number {
+    return supportTop + this.petToePad()
+  }
+
+  /** Only ground / platform / slope — never décor-like steps (路牌／凳／樹樁). */
+  private petSupportTopAt(x: number, feetY: number, halfW = 4, sinkTol = 3): number | null {
+    if (!terrainEnabled()) return null
+    let best: number | null = null
+    for (const s of terrainSolids()) {
+      if (s.kind === 'step') continue
+      if (x + halfW <= s.x0 || x - halfW >= s.x1) continue
+      const top = solidTopAt(s, x)
+      if (feetY >= top - 3 && feetY <= top + sinkTol) {
+        if (best === null || top < best) best = top
+      }
+    }
+    return best
+  }
+
+  private petGroundTopBelow(x: number, feetY: number, halfW = 4): number | null {
+    if (!terrainEnabled()) return null
+    let best: number | null = null
+    for (const s of terrainSolids()) {
+      if (s.kind === 'step') continue
+      if (x + halfW <= s.x0 || x - halfW >= s.x1) continue
+      const top = solidTopAt(s, x)
+      if (top >= feetY - 3 && (best === null || top < best)) best = top
+    }
+    return best
+  }
+
   /** Feet Y under the pet (nearest solid top), else lane floor. */
   private petGroundY(x: number, feetY: number): number {
     if (terrainEnabled()) {
       const top =
-        supportTopAt(x, feetY, this.petFootHalfW, 12) ??
-        groundTopBelow(x, feetY + 2, this.petFootHalfW)
-      if (top !== null) return top
+        this.petSupportTopAt(x, feetY, this.petFootHalfW, 12) ??
+        this.petGroundTopBelow(x, feetY + 2, this.petFootHalfW)
+      if (top !== null) return this.petStandOn(top)
     }
-    return laneY(0)
+    return this.petStandOn(laneY(0))
   }
 
   /**
@@ -3204,7 +3315,7 @@ export class GameScene extends Phaser.Scene {
       }
     }
     const landTop =
-      (terrainEnabled() ? groundTopBelow(toX, pet.y - 50, half) : null) ??
+      (terrainEnabled() ? this.petGroundTopBelow(toX, this.petFeetY() - 50, half) : null) ??
       this.petGroundY(toX, pet.y)
     const width = Math.abs(toX - pet.x)
     const rise = Math.max(0, pet.y - landTop)
@@ -3386,19 +3497,28 @@ export class GameScene extends Phaser.Scene {
         pet.setX(pet.x + Math.sign(dx) * step)
         movedX = true
       }
-      const top =
-        (terrainEnabled()
-          ? landingTopAt(pet.x, this.petPrevFeetY || pet.y, nextY, half) ??
-            groundTopBelow(pet.x, nextY - 2, half)
-          : laneY(g.lane))
-      if (top !== null && nextY >= top) {
-        pet.setY(top)
-        body.reset(pet.x, top)
+      const prevFeet = (this.petPrevFeetY || pet.y) - this.petToePad()
+      const nextFeet = nextY - this.petToePad()
+      let top: number | null = null
+      if (terrainEnabled()) {
+        // Prefer ground/platform under the opaque toes; skip décor steps.
+        top = this.petGroundTopBelow(pet.x, Math.min(prevFeet, nextFeet) - 2, half)
+        if (top !== null && !(prevFeet <= top + 1 && nextFeet >= top - 0.5)) {
+          // Not crossed this frame — keep falling unless already on it.
+          if (!(nextFeet >= top - 3 && nextFeet <= top + 12)) top = null
+        }
+      } else {
+        top = laneY(g.lane)
+      }
+      if (top !== null && nextFeet >= top - 0.5) {
+        const stand = this.petStandOn(top)
+        pet.setY(stand)
+        body.reset(pet.x, stand)
         body.updateFromGameObject()
         body.setVelocity(0, 0)
         this.petJumping = false
         this.petJumpHoldMs = 0
-        this.petPrevFeetY = top
+        this.petPrevFeetY = stand
         this.petLandUntil = this.time.now + 220
         if (pet.texture.key === animTex('pupu') && this.anims.exists('pupu-land')) {
           pet.anims.play('pupu-land')
@@ -3413,11 +3533,12 @@ export class GameScene extends Phaser.Scene {
         }
       }
     } else if (terrainEnabled()) {
-      // --- Grounded terrain follow ---
+      // --- Grounded terrain follow (opaque toes; skip décor steps) ---
+      const feet = this.petFeetY()
       const support =
-        supportTopAt(pet.x, pet.y, half, 12) ??
+        this.petSupportTopAt(pet.x, feet, half, 12) ??
         (Math.abs(pet.y - this.petGroundY(pet.x, pet.y)) < 20
-          ? groundTopBelow(pet.x, pet.y + 4, half)
+          ? this.petGroundTopBelow(pet.x, feet + 4, half)
           : null)
 
       if (support === null) {
@@ -3426,27 +3547,30 @@ export class GameScene extends Phaser.Scene {
         body.setVelocityY(Math.max(40, body.velocity.y))
         this.petJumpHoldMs = 999
       } else {
-        pet.setY(support)
+        const stand = this.petStandOn(support)
+        pet.setY(stand)
         body.allowGravity = false
         body.setGravity(0, 0)
         body.velocity.y = 0
         body.velocity.x = 0
-        this.petPrevFeetY = support
+        this.petPrevFeetY = stand
 
         if (Math.abs(dx) > 4) {
           const step = Math.min(Math.abs(dx), (speed * dt) / 1000)
           const nx = pet.x + Math.sign(dx) * step
           const lead = nx + dir * (half + 2)
-          const rise = stepUpTop(nx, pet.y, dir, half + 2, STEP_UP)
-          const wall = wallClampX(nx, pet.y, dir, half + 2)
-          const aheadTop = supportTopAt(lead, pet.y, 1, 12)
+          const feetNow = this.petFeetY()
+          // Steps are décor/stair colliders — pet jumps rather than stands on them.
+          const rise = stepUpTop(nx, feetNow, dir, half + 2, STEP_UP)
+          const wall = wallClampX(nx, feetNow, dir, half + 2)
+          const aheadTop = this.petSupportTopAt(lead, feetNow, 1, 12)
           const pitAhead = aheadTop === null
           const tallStep = wall !== null && rise === null
 
           // Auto-jump: tall obstacle ahead, or pit while owner is jumping / nearby.
           if (tallStep || (pitAhead && (ownerAirborne || Math.abs(g.x - pet.x) < 140))) {
-            if (rise !== null) {
-              pet.setY(rise)
+            if (rise !== null && this.petSupportTopAt(nx, rise, half, 4) !== null) {
+              pet.setY(this.petStandOn(rise))
               pet.setX(nx)
               body.reset(pet.x, pet.y)
               body.updateFromGameObject()
@@ -3459,8 +3583,8 @@ export class GameScene extends Phaser.Scene {
             }
           } else if (pitAhead || (wall !== null && rise === null)) {
             blocked = true
-          } else if (rise !== null) {
-            pet.setY(rise)
+          } else if (rise !== null && this.petSupportTopAt(nx, rise, half, 4) !== null) {
+            pet.setY(this.petStandOn(rise))
             pet.setX(nx)
             body.reset(pet.x, pet.y)
             body.updateFromGameObject()
@@ -3468,10 +3592,13 @@ export class GameScene extends Phaser.Scene {
           } else {
             pet.setX(nx)
             body.x = nx - body.halfWidth
-            const top = supportTopAt(pet.x, pet.y, half, 12) ?? groundTopBelow(pet.x, pet.y + 2, half)
+            const top =
+              this.petSupportTopAt(pet.x, this.petFeetY(), half, 12) ??
+              this.petGroundTopBelow(pet.x, this.petFeetY() + 2, half)
             if (top !== null) {
-              pet.setY(top)
-              body.y = top - body.height
+              const sy = this.petStandOn(top)
+              pet.setY(sy)
+              body.y = sy - body.height
             }
             movedX = true
           }
@@ -6980,7 +7107,18 @@ export class GameScene extends Phaser.Scene {
                 ]
               : pages
     const choice = await showTutorial(this, `stall-${st.game}`, pagesFinal)
-    if (this.ended || !this.scene.isActive()) return
+    console.log('[mg]', choice === 'skip' ? 'skip' : 'start', `stall-choice-${choice}`)
+    // Party dismiss (Space／Enter／tap) must not leave JustDown on pause keys —
+    // otherwise openPause() fires on the next frame and aborts flagRace.
+    this.resetPauseKeys()
+    if (this.scene.isPaused('play') || this.sys?.isPaused?.()) {
+      console.log('[mg] start', 'stall-resume-after-party')
+      this.scene.resume('play')
+    }
+    if (this.ended) {
+      console.log('[mg] skip', 'stall-aborted-ended')
+      return
+    }
     const after = (coins: number, pts: number, split?: { boy: number; girl: number }) => {
       if (this.storyIntro === activeGate) this.storyIntro = null
       if (this.ended || !this.scene.isActive()) return
@@ -8303,6 +8441,11 @@ export class GameScene extends Phaser.Scene {
     markFriendSaved(id)
     this.tweens.killTweensOf(pal)
     pal.setAngle(0).clearTint().setDepth(DEPTH.BREAKABLE + 2)
+    // No physics / no hurt — decorative follower only.
+    if (pal.body) {
+      const b = pal.body as Phaser.Physics.Arcade.Body
+      b.enable = false
+    }
     playFriendPose(pal, id, 'cheer')
     SFX.sparkle()
     burst(this, pal.x, pal.y - 20, 0xffe890, 12)
@@ -8314,7 +8457,7 @@ export class GameScene extends Phaser.Scene {
     this.addScorePop(pal.x, pal.y - 80, 500)
     this.killBonus += 500
     const floor = pal.y
-    // Two happy hops, then off to wait at the next coffee cart.
+    // fix-play-4 #2: two happy hops, then trail 噗噗 (not park at next coffee cart).
     this.tweens.add({
       targets: pal,
       y: floor - 14,
@@ -8323,22 +8466,129 @@ export class GameScene extends Phaser.Scene {
       repeat: 1,
       ease: 'Quad.out',
       onComplete: () => {
-        const next = this.checkpointXs.find((x) => x > pal.x + 40)
-        const destX = next !== undefined ? next + 56 + this.friendsSaved.length * 6 : pal.x + 420
-        playFriendPose(pal, id, 'wave')
+        if (!pal.active) return
+        pal.setAngle(0)
+        // No walk frames on friends-hd — idle（企定）trail pose.
+        playFriendPose(pal, id, 'idle')
+        if (!this.followPals.some((f) => f.spr === pal || f.id === id)) {
+          this.followPals.push({ spr: pal, id, stuckMs: 0, teleporting: false })
+        }
+      },
+    })
+  }
+
+  /**
+   * fix-play-4 #2/#3: rescued pals trail behind 噗噗 (28px then +24px each).
+   * Terrain follow mirrors friendWalk; >200px / stuck 2s → fade + reappear at tail.
+   * friends-hd sheets face right by default → flipX when moving / facing left.
+   */
+  private updateFollowFriends() {
+    if (!this.followPals.length) return
+    if (this.storyIntro || this.ended || this.bossFight) {
+      // Stay put / don't block — freeze in place during gates.
+      return
+    }
+    const g = this.petOwner()
+    if (!g) return
+    const pet = this.pet
+    const anchorX = pet?.active ? pet.x : g.x
+    const facing = g.facing || 1
+    const dt = this.game.loop.delta
+    const HALF = 8
+    const STEP_UP = 15
+    const SPEED = 1000 / 8
+
+    this.followPals = this.followPals.filter((f) => f.spr?.active)
+    this.followPals.forEach((f, i) => {
+      if (f.teleporting) return
+      const pal = f.spr
+      const behind = 28 + i * 24
+      const destX = anchorX - facing * behind
+      const dx = destX - pal.x
+      const moving = Math.abs(dx) > 3
+      const dir = (Math.sign(dx) || -facing) as 1 | -1
+
+      // #3: face party facing (not catch-up dx). Left → flipX true; right → false.
+      // (When facing left, dest is to the right of pet, so dx>0 would wrongly un-flip.)
+      pal.setFlipX(facing < 0)
+
+      // No walk frames — idle（企定／wave 格）while moving or stopped. Never sit on trail.
+      playFriendPose(pal, f.id, 'idle')
+
+      if (!terrainEnabled()) {
+        if (moving) {
+          const step = Math.min(Math.abs(dx), (SPEED * dt) / 1000)
+          pal.x += Math.sign(dx) * step
+        } else {
+          pal.x = destX
+        }
+        pal.y = (pet?.active ? pet.y : g.y)
+        pal.setDepth(DEPTH.PROP + 2)
+        return
+      }
+
+      const groundAt = (x: number, fy: number) => groundTopBelow(x, fy - STEP_UP, HALF)
+      let feetY = pal.y
+      if (moving) {
+        const step = Math.min(Math.abs(dx), (SPEED * dt) / 1000)
+        const nx = pal.x + Math.sign(dx) * step
+        const lead = nx + dir * HALF
+        const aheadTop = groundAt(lead, feetY)
+        const blockedWall =
+          wallClampX(nx, feetY, dir, HALF, false) !== null &&
+          stepUpTop(nx, feetY, dir, HALF, STEP_UP) === null
+        if (aheadTop === null || blockedWall) {
+          f.stuckMs += dt
+        } else {
+          pal.x = nx
+          feetY = aheadTop
+          if (aheadTop < pal.y) feetY = Math.max(aheadTop, pal.y - 140 * (dt / 1000))
+          else if (aheadTop > pal.y + 0.5) feetY = Math.min(aheadTop, pal.y + 900 * (dt / 1000))
+          else feetY = aheadTop
+          pal.y = feetY
+          f.stuckMs = Math.max(0, f.stuckMs - dt * 2)
+        }
+      } else {
+        const top = groundAt(pal.x, feetY) ?? feetY
+        pal.x = destX
+        pal.y = top
+        f.stuckMs = Math.max(0, f.stuckMs - dt * 2)
+      }
+
+      pal.setDepth(actorDepth('pet', 0, pal.y) - 1)
+      const gap = Math.abs(destX - pal.x)
+      if (gap > 200 || f.stuckMs >= 2000) {
+        f.teleporting = true
+        f.stuckMs = 0
+        // Prefer friendWalk hop across pits; fall back to fade-teleport if still far.
         this.friendWalk(pal, destX, () => {
-          pal.setAngle(0)
-          if (next === undefined) {
-            this.tweens.add({ targets: pal, alpha: 0, duration: 300, onComplete: () => pal.destroy() })
+          if (!pal.active) {
+            f.teleporting = false
             return
           }
-          const top = groundTopBelow(destX, LANE_FLOOR_Y - 60, 8) ?? LANE_FLOOR_Y
-          pal.setY(top + 1).setDepth(DEPTH.PROP + 2)
-          playFriendPose(pal, id, 'wave')
-          // Waves (little hops) at the cart while you pass.
-          this.tweens.add({ targets: pal, y: top - 5, duration: 220, yoyo: true, repeat: -1, repeatDelay: 900, ease: 'Quad.out' })
+          const stillFar = Math.abs(destX - pal.x) > 24
+          if (!stillFar) {
+            f.teleporting = false
+            playFriendPose(pal, f.id, 'idle')
+            return
+          }
+          this.tweens.add({
+            targets: pal,
+            alpha: 0,
+            duration: 180,
+            onComplete: () => {
+              if (!pal.active) return
+              const top =
+                (terrainEnabled() ? groundTopBelow(destX, (pet?.y ?? g.y) - 40, HALF) : null) ??
+                (pet?.y ?? g.y)
+              pal.setPosition(destX, top).setAlpha(1)
+              pal.setFlipX(facing < 0)
+              playFriendPose(pal, f.id, 'idle')
+              f.teleporting = false
+            },
+          })
         })
-      },
+      }
     })
   }
 
@@ -8353,6 +8603,7 @@ export class GameScene extends Phaser.Scene {
     const HALF = 8
     const STEP_UP = 15
     const dir = (Math.sign(destX - pal.x) || 1) as 1 | -1
+    // friends-hd sheets face right by default → flip when walking left.
     pal.setFlipX(dir < 0)
     let feetY = pal.y
     let vy = 0

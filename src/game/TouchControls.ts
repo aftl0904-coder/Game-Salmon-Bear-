@@ -32,6 +32,26 @@ export function setPhoneCombatPadsVisible(fromScene: Phaser.Scene, visible: bool
   if (!root) return
   root.setVisible(visible)
   root.setActive(visible)
+  // fix-play-4: invisible alone is not enough on some WebViews — tear down hit areas so
+  // UIScene (launched above `play`) cannot steal taps from party tutorials / minigames.
+  const walk = (objs: Phaser.GameObjects.GameObject[] | undefined) => {
+    for (const o of objs ?? []) {
+      const any = o as Phaser.GameObjects.GameObject & {
+        input?: unknown
+        disableInteractive?: () => void
+        setInteractive?: (cfg?: unknown) => void
+        list?: Phaser.GameObjects.GameObject[]
+      }
+      if (!visible) {
+        if (typeof any.disableInteractive === 'function' && any.input) any.disableInteractive()
+      } else if (typeof any.setInteractive === 'function' && any.type === 'Rectangle') {
+        // Only re-arm pad rectangles (labels stay non-hit).
+        any.setInteractive({ useHandCursor: false })
+      }
+      if (any.list) walk(any.list)
+    }
+  }
+  walk(root.list as Phaser.GameObjects.GameObject[] | undefined)
   if (!visible) {
     root.setAlpha(0)
     TouchInput.clearAll()
