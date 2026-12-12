@@ -34,11 +34,24 @@ export function fitCanvas(
 }
 
 export function installFit(
-  game: { canvas: HTMLCanvasElement },
+  game: {
+    canvas: HTMLCanvasElement
+    scale?: { displaySize?: { setSize?: (w: number, h: number) => void }; refresh?: () => void }
+  },
   GW: number,
   GH: number,
 ): () => void {
-  const run = () => fitCanvas(game.canvas, GW, GH)
+  const run = () => {
+    const { w, h } = fitCanvas(game.canvas, GW, GH)
+    // fix-play-4: Scale.NONE + CSS letterbox left Phaser reading CSS px as buffer px,
+    // so phone taps missed scrollFactor-0 UI (party tutorial ▶開始). Keep displaySize in sync.
+    try {
+      game.scale?.displaySize?.setSize?.(w, h)
+      game.scale?.refresh?.()
+    } catch {
+      /* older Phaser */
+    }
+  }
   run()
   window.addEventListener('resize', run)
   window.addEventListener('orientationchange', () => setTimeout(run, 200))

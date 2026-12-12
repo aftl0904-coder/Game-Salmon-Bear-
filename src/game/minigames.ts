@@ -112,8 +112,23 @@ export function showTutorial(scene: Phaser.Scene, id: string, pages: Page[]): Pr
   // pads-hide: combat cluster sits above tutorial (depth); hide for the whole card.
   // Skip restores; play leaves hidden so mountMinigamePads can own the screen.
   setPhoneCombatPadsVisible(scene, false)
+  // fix-play-4 #1: UIScene is launched above `play`. setVisible(false) alone still
+  // leaves its InputPlugin live on some builds, so phone taps never reach the party
+  // card on `play`. Disable UI input for the card, then restore.
+  const ui = scene.scene.get('UIScene') as Phaser.Scene | undefined
+  const uiWasVisible = !!ui && scene.scene.isVisible('UIScene')
+  const uiInputWas = ui?.input?.enabled !== false
+  if (ui) {
+    scene.scene.setVisible(false, 'UIScene')
+    if (ui.input) ui.input.enabled = false
+  }
   return showPartyTutorial(scene, brief).then((choice) => {
+    if (ui) {
+      if (ui.input) ui.input.enabled = uiInputWas
+      if (uiWasVisible) scene.scene.setVisible(true, 'UIScene')
+    }
     if (choice === 'skip') setPhoneCombatPadsVisible(scene, true)
+    else setPhoneCombatPadsVisible(scene, false)
     return choice
   })
 }
@@ -1426,10 +1441,14 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     drawScene()
   }
 
-  // ── how-to gate (must press 開始) ──
-  const howtoRoot = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 300)
+  // ── how-to gate (must press 開始) — fix-play-4: above minigame pads (UI+420)
+  const howtoRoot = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 560)
   {
-    howtoRoot.add(scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.94).setOrigin(0).setInteractive())
+    const dim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.94).setOrigin(0).setInteractive()
+    dim.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      p.event?.preventDefault?.()
+    })
+    howtoRoot.add(dim)
     const panel = scene.add.graphics()
     panel.fillStyle(0xc8902a, 1).fillRoundedRect(28, 24, GAME_W - 56, GAME_H - 48, 10)
     panel.fillStyle(0x1a1210, 0.98).fillRoundedRect(32, 28, GAME_W - 64, GAME_H - 56, 8)
@@ -1479,9 +1498,9 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
         .setOrigin(0.5),
     )
     const startBg = scene.add
-      .rectangle(cx, GAME_H - 56, 140, 44, 0x2a6a3a, 0.98)
+      .rectangle(cx, GAME_H - 56, 148, 52, 0x2a6a3a, 0.98)
       .setStrokeStyle(2, 0xffe08a)
-      .setInteractive({ useHandCursor: true })
+      .setScrollFactor(0)
     const startTx = scene.add
       .text(cx, GAME_H - 56, '▶ 開始', {
         fontFamily: FONT_UI,
@@ -1491,19 +1510,55 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
         strokeThickness: 3,
       })
       .setOrigin(0.5)
+      .setScrollFactor(0)
     howtoRoot.add([startBg, startTx])
     const kick = () => {
       if (howtoGone) return
       howtoGone = true
       SFX.blip(720)
+      scene.input.keyboard?.off('keydown', onHowtoKey)
+      scene.events.off('update', howtoTick)
+      scene.input.off('pointerdown', onHowtoPtr)
       howtoRoot.destroy(true)
       phase = 'gap'
       gapWait = 200
       refreshHud()
       // Permanent 左上「第 N 段」 already on screen — skip floating banner on open.
     }
-    startBg.on('pointerdown', kick)
-    startTx.setInteractive({ useHandCursor: true }).on('pointerdown', kick)
+    const onHowtoKey = (e: KeyboardEvent) => {
+      if (e.repeat) return
+      // Enter＝略過 on party card; here only one gate — Space／Z／Enter all start.
+      if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'Enter' || e.code === 'KeyJ') kick()
+    }
+    const howtoTick = () => {
+      if (howtoGone) return
+      if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump')) kick()
+    }
+    // Manual AABB — same HD/CSS pointer fix as party tutorial.
+    const onHowtoPtr = (ptr: Phaser.Input.Pointer) => {
+      if (howtoGone) return
+      const canvas = scene.game.canvas
+      const rect = canvas.getBoundingClientRect()
+      const ev = ptr.event as MouseEvent | TouchEvent | undefined
+      let cxCss = ptr.x
+      let cyCss = ptr.y
+      if (ev && 'clientX' in ev && typeof ev.clientX === 'number') {
+        cxCss = ev.clientX - rect.left
+        cyCss = ev.clientY - rect.top
+      } else if (ev && 'changedTouches' in ev && ev.changedTouches?.[0]) {
+        cxCss = ev.changedTouches[0]!.clientX - rect.left
+        cyCss = ev.changedTouches[0]!.clientY - rect.top
+      }
+      const gx = (cxCss / Math.max(1, rect.width)) * GAME_W
+      const gy = (cyCss / Math.max(1, rect.height)) * GAME_H
+      if (Math.abs(gx - cx) <= 74 && Math.abs(gy - (GAME_H - 56)) <= 26) {
+        ptr.event?.preventDefault?.()
+        kick()
+      }
+    }
+    scene.input.on('pointerdown', onHowtoPtr)
+    scene.input.keyboard?.on('keydown', onHowtoKey)
+    scene.events.on('update', howtoTick)
     kickHowtoFn = kick
   }
 

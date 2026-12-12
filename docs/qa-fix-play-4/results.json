@@ -1,0 +1,92 @@
+[
+  {
+    "kind": "shot",
+    "id": "01-mobile-party-tutorial",
+    "size": 15338
+  },
+  {
+    "kind": "after-party-tap",
+    "hasHowto": true,
+    "hasPartyStart": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "舉旗大賽・圖解",
+      "▶ 開始"
+    ],
+    "uiVisible": true
+  },
+  {
+    "kind": "shot",
+    "id": "02-mobile-after-party-start",
+    "size": 15338
+  },
+  {
+    "kind": "shot",
+    "id": "03-mobile-flag-play-or-howto",
+    "size": 15338
+  },
+  {
+    "kind": "desktop-keys",
+    "partyGone": true,
+    "sample": []
+  },
+  {
+    "kind": "shot",
+    "id": "04-desktop-after-space",
+    "size": 5875
+  },
+  {
+    "kind": "follow-spawn",
+    "n": 2,
+    "boyX": 380
+  },
+  {
+    "kind": "shot",
+    "id": "05-friends-follow-right",
+    "size": 5875
+  },
+  {
+    "kind": "shot",
+    "id": "06-friends-follow-left",
+    "size": 5875
+  },
+  {
+    "kind": "pupu-feet",
+    "stage": 1,
+    "petY": 279,
+    "boyY": 285,
+    "lift": 6,
+    "dy": -6
+  },
+  {
+    "kind": "shot",
+    "id": "07-pupu-feet-s1",
+    "size": 5860
+  },
+  {
+    "kind": "pupu-feet",
+    "stage": 3,
+    "petY": 279,
+    "boyY": 285,
+    "lift": 6,
+    "dy": -6
+  },
+  {
+    "kind": "shot",
+    "id": "07-pupu-feet-s3",
+    "size": 5875
+  },
+  {
+    "kind": "pupu-feet",
+    "stage": 5,
+    "petY": 279,
+    "boyY": 285,
+    "lift": 6,
+    "dy": -6
+  },
+  {
+    "kind": "shot",
+    "id": "07-pupu-feet-s5",
+    "size": 5875
+  }
+]

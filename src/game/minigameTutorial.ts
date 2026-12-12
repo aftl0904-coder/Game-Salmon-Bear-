@@ -87,13 +87,6 @@ function demoFrame(art: TutorialDemoArt, t: number): number {
 
 const SEEN_KEY = 'sake-kuma-mg-seen-v2'
 
-function seen(id: string): boolean {
-  try {
-    return !!JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}')[id]
-  } catch {
-    return false
-  }
-}
 function markSeen(id: string) {
   try {
     const o = JSON.parse(localStorage.getItem(SEEN_KEY) ?? '{}')
@@ -140,8 +133,17 @@ export function showPartyTutorial(
 ): Promise<'play' | 'skip'> {
   const face = detectInputFace()
   const mode = ((scene.registry.get('playMode') as '1p' | '2p') || '1p') as '1p' | '2p'
-  const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 280)
-  root.add(scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.92).setOrigin(0).setInteractive())
+  // fix-play-4: above combat pads (UI+400) / minigame pads (UI+420) / photoSpot (UI+390).
+  const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 560)
+  const dim = scene.add
+    .rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.92)
+    .setOrigin(0)
+    .setInteractive()
+  // Swallow background taps so world / leftover pads never see them.
+  dim.on('pointerdown', (p: Phaser.Input.Pointer) => {
+    p.event?.preventDefault?.()
+  })
+  root.add(dim)
 
   const panel = scene.add.graphics()
   panel.fillStyle(0xc8902a, 1).fillRoundedRect(36, 28, GAME_W - 72, GAME_H - 56, 10)
@@ -368,12 +370,18 @@ export function showPartyTutorial(
     }
   }
 
-  // Start / Skip — large phone-friendly hit targets (≥44×44)
+  // Start / Skip — large phone-friendly hit targets (≥64×48).
+  // fix-play-4: HD camera zoom + Container children often fail Phaser hitTest; keep
+  // visuals in `root` but resolve taps via manual AABB in game space (GAME_W×GAME_H).
+  type ActionHit = { x: number; y: number; w: number; h: number; go: () => void }
+  const actionHits: ActionHit[] = []
   const mkAction = (x: number, label: string, fill: number, onClick: () => void) => {
+    const bw = 148
+    const bh = 52
     const bg = scene.add
-      .rectangle(x, GAME_H - 48, 128, 48, fill, 0.98)
+      .rectangle(x, GAME_H - 48, bw, bh, fill, 0.98)
       .setStrokeStyle(2, 0xffe08a)
-      .setInteractive({ useHandCursor: true })
+      .setScrollFactor(0)
     const tx = scene.add
       .text(x, GAME_H - 48, label, {
         fontFamily: FONT_UI,
@@ -383,14 +391,11 @@ export function showPartyTutorial(
         strokeThickness: 3,
       })
       .setOrigin(0.5)
-    const go = (p: Phaser.Input.Pointer, _x: number, _y: number, ev?: Phaser.Types.Input.EventData) => {
-      ev?.stopPropagation?.()
-      p.event?.preventDefault?.()
-      onClick()
-    }
-    bg.on('pointerdown', go)
-    tx.setInteractive({ useHandCursor: true }).on('pointerdown', go)
+      .setScrollFactor(0)
     root.add([bg, tx])
+    root.bringToTop(bg)
+    root.bringToTop(tx)
+    actionHits.push({ x, y: GAME_H - 48, w: bw, h: bh, go: onClick })
   }
 
   let gone = false
@@ -402,6 +407,7 @@ export function showPartyTutorial(
       scene.events.off('update', demoTick)
       scene.events.off('update', inputTick)
       scene.input.keyboard?.off('keydown', onKey)
+      scene.input.off('pointerdown', onPointer)
       root.destroy(true)
       resolve(r)
     }
@@ -415,9 +421,36 @@ export function showPartyTutorial(
       end('skip')
     })
 
-    // Returning players still see full party card (glyphs matter on phone); demo shorter via seen.
-    if (seen(brief.id)) {
-      // keep UI; demo still runs once
+    const pointerToGame = (ptr: Phaser.Input.Pointer): { x: number; y: number } => {
+      const canvas = scene.game.canvas
+      const rect = canvas.getBoundingClientRect()
+      const ev = ptr.event as MouseEvent | TouchEvent | undefined
+      let cx = ptr.x
+      let cy = ptr.y
+      if (ev && 'clientX' in ev && typeof ev.clientX === 'number') {
+        cx = ev.clientX - rect.left
+        cy = ev.clientY - rect.top
+      } else if (ev && 'changedTouches' in ev && ev.changedTouches?.[0]) {
+        cx = ev.changedTouches[0]!.clientX - rect.left
+        cy = ev.changedTouches[0]!.clientY - rect.top
+      }
+      // CSS px → 640×360 game space (works with RENDER_SCALE / CSS letterbox).
+      return {
+        x: (cx / Math.max(1, rect.width)) * GAME_W,
+        y: (cy / Math.max(1, rect.height)) * GAME_H,
+      }
+    }
+
+    const onPointer = (ptr: Phaser.Input.Pointer) => {
+      if (gone) return
+      const { x, y } = pointerToGame(ptr)
+      for (const a of actionHits) {
+        if (Math.abs(x - a.x) <= a.w / 2 && Math.abs(y - a.y) <= a.h / 2) {
+          ptr.event?.preventDefault?.()
+          a.go()
+          return
+        }
+      }
     }
 
     const onKey = (e: KeyboardEvent) => {
@@ -429,6 +462,7 @@ export function showPartyTutorial(
       if (TouchInput.justPressed('start') || TouchInput.justPressed('menu')) end('skip')
       else if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump')) end('play')
     }
+    scene.input.on('pointerdown', onPointer)
     scene.input.keyboard?.on('keydown', onKey)
     scene.events.on('update', demoTick)
     scene.events.on('update', inputTick)
