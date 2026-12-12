@@ -578,7 +578,7 @@ export class GachaScene extends Phaser.Scene {
     for (const c of [...(this.children.list ?? [])]) {
       try {
         const t = String((c as Phaser.GameObjects.Text).text ?? '')
-        if ((c.depth ?? 0) >= DEPTH.UI + 250 && /金級|銅級|銀級|紀念|繼續|撳一下繼續/.test(t)) {
+        if (((c as Phaser.GameObjects.Text).depth ?? 0) >= DEPTH.UI + 250 && /金級|銅級|銀級|紀念|繼續|撳一下繼續/.test(t)) {
           c.destroy(true)
         }
       } catch {
