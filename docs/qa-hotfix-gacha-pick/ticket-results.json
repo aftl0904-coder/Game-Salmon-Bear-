@@ -2,7 +2,7 @@
   {
     "kind": "shot",
     "id": "10-tutorial",
-    "size": 122344
+    "size": 125579
   },
   {
     "kind": "spin-pads",
@@ -20,11 +20,11 @@
   {
     "kind": "shot",
     "id": "11-spin-tap1-stop",
-    "size": 87469
+    "size": 110103
   },
   {
     "kind": "console",
-    "text": "[gacha-pick] showGoldCharmPick {phase: charm, a: power, b: stamina}"
+    "text": "[gacha-pick] showGoldCharmPick {phase: charm, a: luck, b: power}"
   },
   {
     "kind": "pick-left-probe",
@@ -43,52 +43,40 @@
   },
   {
     "kind": "pick-ui-assert",
-    "a": "power",
-    "b": "stamina",
+    "a": "luck",
+    "b": "power",
     "names": [
-      "力符",
-      "氣符"
+      "運符",
+      "力符"
     ],
-    "iconCount": 4,
+    "iconCount": 2,
     "icons": [
       {
-        "key": "charm-power",
-        "x": 0,
-        "y": -44,
+        "key": "charm-luck",
         "displayHeight": 67,
-        "depth": 1
-      },
-      {
-        "key": "charm-stamina",
-        "x": 0,
-        "y": -44,
-        "displayHeight": 67,
-        "depth": 1
+        "visible": true,
+        "alpha": 1
       },
       {
         "key": "charm-power",
-        "x": 0,
-        "y": -44,
         "displayHeight": 67,
-        "depth": 1
-      },
-      {
-        "key": "charm-stamina",
-        "x": 0,
-        "y": -44,
-        "displayHeight": 67,
-        "depth": 1
+        "visible": true,
+        "alpha": 1
       }
     ],
     "iconOk": true,
+    "strayCharm": [],
+    "capsules": [],
     "ghosts": [],
     "ghostOk": true,
+    "capsuleOk": true,
+    "strayOk": true,
     "ok": true
   },
   {
     "kind": "shot",
     "id": "12-pick-highlight-left",
-    "size": 170722
+    "size": 147814
   },
   {
     "kind": "console",
@@ -112,7 +100,7 @@
   {
     "kind": "shot",
     "id": "13-pick-highlight-right",
-    "size": 169770
+    "size": 147201
   },
   {
     "kind": "console",
@@ -121,7 +109,7 @@
   {
     "kind": "shot",
     "id": "14-after-confirm-reveal",
-    "size": 87605
+    "size": 77714
   },
   {
     "kind": "console",
@@ -134,7 +122,7 @@
   {
     "kind": "shot",
     "id": "15-auto-pick-left",
-    "size": 103917
+    "size": 89431
   },
   {
     "kind": "silver",
@@ -146,7 +134,7 @@
   {
     "kind": "shot",
     "id": "16-silver-reveal",
-    "size": 26155
+    "size": 17552
   },
   {
     "kind": "bronze",
@@ -158,6 +146,6 @@
   {
     "kind": "shot",
     "id": "17-bronze-reveal",
-    "size": 27054
+    "size": 17554
   }
 ]

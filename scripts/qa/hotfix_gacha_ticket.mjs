@@ -116,6 +116,17 @@ const browser = await chromium.launch({
   page.on('pageerror', (e) => push({ kind: 'pageerror', text: e.message }))
   await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 })
   await page.waitForFunction(() => !!window.__SAKE_GAME__?.isBooted, null, { timeout: 120000 })
+  // Wait BootScene charm textures before starting gacha (else pick cards may miss icons).
+  await page.waitForFunction(
+    () => {
+      const g = window.__SAKE_GAME__
+      const boot = g?.scene?.getScene?.('boot') ?? g?.scene?.getScenes?.(false)?.[0]
+      const tex = g?.textures ?? boot?.textures
+      return !!(tex && tex.exists('charm-speed') && tex.exists('charm-omamori'))
+    },
+    null,
+    { timeout: 120000 },
+  )
 
   // 1) Tutorial
   await bootGacha(page, { clearSeen: true })
@@ -170,60 +181,87 @@ const browser = await chromium.launch({
     const p = s.charmPick
     const names = new Set([p?.a?.name, p?.b?.name].filter(Boolean))
     const descs = new Set([p?.a?.desc, p?.b?.desc].filter(Boolean))
-    const texts = []
-    const images = []
-    const walk = (objs, depth = 0) => {
-      for (const o of objs ?? []) {
-        if (o?.type === 'Text' && o.text && o.visible !== false && (o.alpha ?? 1) > 0.05) {
-          texts.push({ text: String(o.text), x: Math.round(o.x), y: Math.round(o.y), depth })
-        }
+    const cardH = 168
+    // Exactly the charm images inside card containers (must be 2).
+    const inCard = []
+    for (const cr of p?.cardRoots ?? []) {
+      for (const o of cr?.list ?? []) {
         const key = o?.texture?.key != null ? String(o.texture.key) : ''
         if ((o?.type === 'Image' || o?.type === 'Sprite') && key.startsWith('charm-')) {
-          const dispH = o.displayHeight ?? o.height ?? 0
-          images.push({
+          inCard.push({
             key,
-            x: Math.round(o.x),
-            y: Math.round(o.y),
-            displayHeight: Math.round(dispH),
-            depth,
+            displayHeight: Math.round(o.displayHeight ?? o.height ?? 0),
+            visible: o.visible !== false,
+            alpha: o.alpha ?? 1,
           })
         }
-        if (o?.list) walk(o.list, depth + 1)
       }
     }
-    walk(p?.root?.list)
-    for (const cr of p?.cardRoots ?? []) walk(cr?.list, 1)
-    // Orphan scene-level charm copy (ghost between cards) — not under pick root.
+    // Scene-level leftovers (must be none visible).
+    const strayCharm = []
+    const capsules = []
     const ghosts = []
-    const walkScene = (objs) => {
+    const cardSet = new Set(p?.cardRoots ?? [])
+    const walkScene = (objs, insideCard) => {
       for (const o of objs ?? []) {
-        if (o === p?.root) continue
-        if (o?.type === 'Text' && o.text && o.visible !== false) {
+        const inCardNow = insideCard || cardSet.has(o)
+        if (o === p?.root) {
+          walkScene(o.list, false)
+          continue
+        }
+        if (cardSet.has(o)) {
+          walkScene(o.list, true)
+          continue
+        }
+        const key = o?.texture?.key != null ? String(o.texture.key) : ''
+        const vis = o.visible !== false && (o.alpha ?? 1) > 0.05
+        if (vis && (o?.type === 'Image' || o?.type === 'Sprite') && key.startsWith('charm-') && !inCardNow) {
+          strayCharm.push({ key, x: Math.round(o.x), y: Math.round(o.y) })
+        }
+        if (vis && key === 'gacha-capsules') {
+          capsules.push({ x: Math.round(o.x), y: Math.round(o.y), visible: true })
+        }
+        if (o?.type === 'Text' && o.text && vis && !inCardNow) {
           const t = String(o.text)
           if (names.has(t) || descs.has(t) || [...descs].some((d) => d.length > 4 && t.includes(d))) {
             ghosts.push({ text: t, x: Math.round(o.x), y: Math.round(o.y) })
           }
         }
-        if (o?.list) walkScene(o.list)
+        if (o?.list) walkScene(o.list, inCardNow)
       }
     }
-    walkScene(s.children?.list)
-    const cardH = 168
+    walkScene(s.children?.list, false)
+    // Also check this.capsule ref.
+    if (s.capsule && s.capsule.visible !== false && (s.capsule.alpha ?? 1) > 0.05) {
+      capsules.push({ via: 'capsuleRef', visible: true })
+    }
+    const iconCount = inCard.length
     const iconOk =
-      images.length >= 2 && images.every((im) => im.displayHeight >= cardH * 0.35 && im.displayHeight <= cardH * 0.55)
+      iconCount === 2 &&
+      inCard.every((im) => im.displayHeight >= cardH * 0.35 && im.displayHeight <= cardH * 0.55)
+    const capsuleOk = capsules.length === 0
+    const strayOk = strayCharm.length === 0
+    const ghostOk = ghosts.length === 0
     return {
       a: p?.a?.id,
       b: p?.b?.id,
       names: [...names],
-      iconCount: images.length,
-      icons: images,
+      iconCount,
+      icons: inCard,
       iconOk,
+      strayCharm,
+      capsules,
       ghosts,
-      ghostOk: ghosts.length === 0,
-      ok: images.length >= 2 && ghosts.length === 0 && iconOk,
+      ghostOk,
+      capsuleOk,
+      strayOk,
+      ok: iconOk && ghostOk && capsuleOk && strayOk,
     }
   })
   push({ kind: 'pick-ui-assert', ...pickUi })
+  if (!pickUi.ok) {
+    push({ kind: 'FAIL', reason: 'pick-ui-assert', detail: pickUi })
+  }
   await shot(page, '12-pick-highlight-left')
 
   // → then right highlight

@@ -50,6 +50,8 @@ export class GachaScene extends Phaser.Scene {
   private prompt!: Phaser.GameObjects.Text
   private capsule: Phaser.GameObjects.Sprite | null = null
   private machine: Phaser.GameObjects.Image | null = null
+  /** Reveal-stage FX (charm icon / name / desc / glow) — cleared before gold pick. */
+  private revealFx: Phaser.GameObjects.GameObject[] = []
   private pendingConfirm: (() => void) | null = null
 
   private phase: Phase = 'intro'
@@ -93,6 +95,9 @@ export class GachaScene extends Phaser.Scene {
     const H = GAME_H
     this.inputReadyAt = this.time.now + 350
     this.pendingConfirm = null
+    this.capsule = null
+    this.revealFx = []
+    this.charmPick = null
     this.phase = 'intro'
     this.twoP = this.registry.get('playMode') === '2p'
     this.seg = 1
@@ -595,6 +600,49 @@ export class GachaScene extends Phaser.Scene {
     walk(this.children.list as Phaser.GameObjects.GameObject[])
   }
 
+  /**
+   * Kill reveal-stage capsule / charm icon / glow / related tweens so gold pick
+   * never shows leftover art between the two cards.
+   */
+  private clearRevealArtifacts() {
+    if (this.capsule) {
+      try {
+        this.tweens.killTweensOf(this.capsule)
+        this.capsule.destroy()
+      } catch {
+        /* ignore */
+      }
+      this.capsule = null
+    }
+    for (const fx of this.revealFx) {
+      try {
+        this.tweens.killTweensOf(fx)
+        fx.destroy(true)
+      } catch {
+        /* ignore */
+      }
+    }
+    this.revealFx = []
+
+    // Orphan scene-level capsule sprites / charm images (not yet tracked).
+    for (const c of [...(this.children.list ?? [])]) {
+      try {
+        const img = c as Phaser.GameObjects.Image & Phaser.GameObjects.Sprite
+        const key = String(img.texture?.key ?? '')
+        if (key === 'gacha-capsules' || key.startsWith('charm-')) {
+          this.tweens.killTweensOf(c)
+          c.destroy(true)
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    if (this.machine) {
+      this.tweens.killTweensOf(this.machine)
+      this.machine.setVisible(false).setAlpha(0)
+    }
+  }
+
   private charmIconKey(charm: CharmDef): string | null {
     if (this.textures.exists(charm.icon)) return charm.icon
     if (this.textures.exists('charm-omamori')) return 'charm-omamori'
@@ -608,10 +656,11 @@ export class GachaScene extends Phaser.Scene {
     const [a, b] = rollCharmPair()
     if (this.machine) this.tweens.add({ targets: this.machine, alpha: 0, duration: 280 })
 
-    // Clear spin titles + any leftover grade / prior-charm name+desc (ghost between cards).
+    // Clear spin titles + reveal leftovers (capsule / charm icon / glow) + ghost text.
     this.titleMain?.setVisible(false)
     this.titleSub?.setVisible(false)
     this.scoreTxt?.setVisible(false)
+    this.clearRevealArtifacts()
     this.clearCharmPickGhostText()
 
     // Problem 1C: drop mash／tap1 → pick2（← → 確定, ≥64×64）. force so desktop QA also gets pads.
@@ -830,13 +879,23 @@ export class GachaScene extends Phaser.Scene {
     const W = GAME_W
     const H = GAME_H
     const cy = H / 2 - 30
-    // Gold pick skips the capsule spin — never tween a null target (Phaser throws).
+    // Fresh reveal art — drop any prior pick/reveal leftovers first.
+    this.clearRevealArtifacts()
+    // Gold pick skips the capsule spin — create capsule here if missing.
+    if (!this.capsule && this.textures.exists('gacha-capsules')) {
+      this.capsule = this.add.sprite(W / 2, cy + 20, 'gacha-capsules', 0).setScale(1.6)
+    }
     if (this.capsule) {
+      const finalFrame = Math.max(0, CHARMS.findIndex((c) => c.id === charm.id))
+      this.capsule.setFrame(finalFrame).setVisible(true).setPosition(W / 2, cy + 20)
       this.tweens.add({ targets: this.capsule, scale: { from: 1.6, to: 2.1 }, duration: 160, yoyo: true })
     }
 
-    if (this.textures.exists(charm.icon)) this.add.image(W / 2, cy - 48, charm.icon).setScale(1.3)
-    this.add
+    if (this.textures.exists(charm.icon)) {
+      const icon = this.add.image(W / 2, cy - 48, charm.icon).setScale(1.3)
+      this.revealFx.push(icon)
+    }
+    const name = this.add
       .text(W / 2, cy, charm.name, {
         fontFamily: FONT_TITLE,
         fontSize: '18px',
@@ -845,7 +904,7 @@ export class GachaScene extends Phaser.Scene {
         strokeThickness: 4,
       })
       .setOrigin(0.5)
-    this.add
+    const desc = this.add
       .text(W / 2, cy + 56, charm.desc, {
         fontFamily: FONT_UI,
         fontSize: '11px',
@@ -854,6 +913,7 @@ export class GachaScene extends Phaser.Scene {
         wordWrap: { width: W - 90 },
       })
       .setOrigin(0.5)
+    this.revealFx.push(name, desc)
 
     this.prompt.setText('撳一下開始').setAlpha(1).setY(H - 28).setVisible(true)
     this.tweens.add({ targets: this.prompt, alpha: 0.3, duration: 560, yoyo: true, repeat: -1 })
