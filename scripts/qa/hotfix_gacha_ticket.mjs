@@ -25,12 +25,20 @@ async function shot(page, id) {
   push({ kind: 'shot', id, size: fs.statSync(p).size })
 }
 
-async function bootGacha(page) {
+async function bootGacha(page, { clearSeen = true } = {}) {
+  if (clearSeen) {
+    await page.evaluate(() => localStorage.removeItem('sake-kuma-mg-seen-v2'))
+  } else {
+    await page.evaluate(() =>
+      localStorage.setItem('sake-kuma-mg-seen-v2', JSON.stringify({ all: true })),
+    )
+  }
   await page.evaluate(() => {
     const g = window.__SAKE_GAME__
     g.registry.set('playMode', '1p')
     g.registry.set('soloCast', 'boy')
     g.registry.set('difficulty', 'normal')
+    g.registry.remove('forceCharm')
     for (const s of g.scene.getScenes(true)) g.scene.stop(s.scene.key)
     g.scene.start('gacha')
   })
@@ -38,6 +46,14 @@ async function bootGacha(page) {
     timeout: 20000,
   })
   await page.waitForTimeout(300)
+}
+
+async function dismissTutorialKeys(page) {
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press('Enter')
+    await page.waitForTimeout(40)
+  }
+  await page.waitForTimeout(200)
 }
 
 async function forceGrade(page, good) {
@@ -52,11 +68,36 @@ async function forceGrade(page, good) {
   }, good)
 }
 
+function padProbe(page) {
+  return page.evaluate(() => {
+    const s = window.__SAKE_GAME__.scene.getScene('gacha')
+    const pads = s?.children?.list?.find((c) => c?.name === 'minigame-pads')
+    const labels = []
+    const walk = (objs) => {
+      for (const o of objs ?? []) {
+        if (o?.type === 'Text' && o.text) labels.push(String(o.text))
+        if (o?.list) walk(o.list)
+      }
+    }
+    if (pads?.list) walk(pads.list)
+    return {
+      phase: s?.phase ?? null,
+      focus: s?.charmPick?.focus ?? null,
+      hasPick: !!s?.charmPick,
+      labels: [...new Set(labels)],
+      hasStop: labels.some((t) => /停/.test(t)),
+      hasMash: labels.some((t) => /連撳|跳/.test(t)),
+      hasPick2:
+        labels.includes('←') && labels.includes('→') && labels.some((t) => /確定/.test(t)),
+    }
+  })
+}
+
 const browser = await chromium.launch({
   args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
 })
 
-// ── Mobile pack (iPhone landscape ~844×390) ───────────────────────────────
+// ── Mobile pack (844×390) ─────────────────────────────────────────────────
 {
   const ctx = await browser.newContext({
     ...devices['iPhone 13 landscape'],
@@ -72,11 +113,12 @@ const browser = await chromium.launch({
     const t = m.text()
     if (t.includes('[gacha-pick]')) push({ kind: 'console', text: t })
   })
+  page.on('pageerror', (e) => push({ kind: 'pageerror', text: e.message }))
   await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 })
   await page.waitForFunction(() => !!window.__SAKE_GAME__?.isBooted, null, { timeout: 120000 })
 
   // 1) Tutorial
-  await bootGacha(page)
+  await bootGacha(page, { clearSeen: true })
   await page.waitForFunction(
     () => {
       const s = window.__SAKE_GAME__.scene.getScene('gacha')
@@ -88,7 +130,7 @@ const browser = await chromium.launch({
         }
       }
       walk(s?.children?.list)
-      return texts.some((t) => /對準目標撳停|停！/.test(t))
+      return texts.some((t) => /對準目標撳停|停！|轉盤轉緊/.test(t))
     },
     null,
     { timeout: 15000 },
@@ -96,96 +138,42 @@ const browser = await chromium.launch({
   await page.waitForTimeout(800)
   await shot(page, '10-tutorial')
 
-  // Start tutorial → intro → force into spin for 停！ pad shot
+  // 2) Spin 「停！」 pad — dismiss via ▶開始 then tap to start
   const box = await page.locator('canvas').boundingBox()
   const tap = async (gx, gy) => {
     await page.touchscreen.tap(box.x + (box.width * gx) / 640, box.y + (box.height * gy) / 360)
   }
   await tap(240, 312) // ▶開始
+  await page.waitForTimeout(500)
+  await tap(320, 200) // begin skill
+  await page.waitForTimeout(600)
+  await page
+    .waitForFunction(() => window.__SAKE_GAME__.scene.getScene('gacha')?.phase === 'spin', null, {
+      timeout: 12000,
+    })
+    .catch(() => {})
   await page.waitForTimeout(400)
-  await page.evaluate(() => {
-    const s = window.__SAKE_GAME__.scene.getScene('gacha')
-    // Skip remaining tutorial if still up
-    for (const c of [...(s.children?.list ?? [])]) {
-      try {
-        if (/開始|略過/.test(String(c.text ?? ''))) c.destroy?.(true)
-      } catch {}
-    }
-    s.inputReadyAt = 0
-    s.beginSkill?.()
-  })
-  await page.waitForTimeout(200)
-  // Jump straight to segment spin
-  await page.evaluate(async () => {
-    const s = window.__SAKE_GAME__.scene.getScene('gacha')
-    if (s.phase !== 'spin') {
-      s.phase = 'segWait'
-      await s.startSegment?.(1)
-    }
-  })
-  await page.waitForFunction(() => window.__SAKE_GAME__.scene.getScene('gacha')?.phase === 'spin', null, {
-    timeout: 10000,
-  })
-  await page.waitForTimeout(300)
-  const spinPads = await page.evaluate(() => {
-    const s = window.__SAKE_GAME__.scene.getScene('gacha')
-    const pads = s.children.list.find((c) => c?.name === 'minigame-pads')
-    const labels = []
-    const walk = (objs) => {
-      for (const o of objs ?? []) {
-        if (o?.type === 'Text' && o.text) labels.push(String(o.text))
-        if (o?.list) walk(o.list)
-      }
-    }
-    if (pads?.list) walk(pads.list)
-    return { phase: s.phase, labels: [...new Set(labels)] }
-  })
-  push({ kind: 'spin-pads', ...spinPads })
+  push({ kind: 'spin-pads', ...(await padProbe(page)) })
   await shot(page, '11-spin-tap1-stop')
 
-  // 2) Gold pick — left highlight
-  await bootGacha(page)
-  for (let i = 0; i < 8; i++) {
-    await page.keyboard.press('Enter')
-    await page.waitForTimeout(30)
-  }
+  // 3) Gold pick — left highlight
+  await bootGacha(page, { clearSeen: false })
+  await dismissTutorialKeys(page)
   await forceGrade(page, 3)
   await page.waitForFunction(() => window.__SAKE_GAME__.scene.getScene('gacha')?.charmPick, null, {
     timeout: 20000,
   })
   await page.waitForTimeout(400)
-  const pickProbe = await page.evaluate(() => {
-    const s = window.__SAKE_GAME__.scene.getScene('gacha')
-    const pads = s.children.list.find((c) => c?.name === 'minigame-pads')
-    const labels = []
-    const walk = (objs) => {
-      for (const o of objs ?? []) {
-        if (o?.type === 'Text' && o.text) labels.push(String(o.text))
-        if (o?.list) walk(o.list)
-      }
-    }
-    if (pads?.list) walk(pads.list)
-    return {
-      focus: s.charmPick?.focus,
-      labels: [...new Set(labels)],
-      hasPick2:
-        labels.includes('←') && labels.includes('→') && labels.some((t) => /確定/.test(t)),
-      hasMash: labels.some((t) => /連撳|跳/.test(t)),
-    }
-  })
-  push({ kind: 'pick-left-probe', ...pickProbe })
+  push({ kind: 'pick-left-probe', ...(await padProbe(page)) })
   await shot(page, '12-pick-highlight-left')
 
   // → then right highlight
   await page.evaluate(() => window.__SAKE_GAME__.scene.getScene('gacha').setCharmFocus(1))
-  await page.waitForTimeout(200)
-  push({
-    kind: 'pick-right-probe',
-    focus: await page.evaluate(() => window.__SAKE_GAME__.scene.getScene('gacha').charmPick?.focus),
-  })
+  await page.waitForTimeout(250)
+  push({ kind: 'pick-right-probe', ...(await padProbe(page)) })
   await shot(page, '13-pick-highlight-right')
 
-  // Confirm → reveal / toward game
+  // Confirm → reveal
   await page.evaluate(() => {
     const s = window.__SAKE_GAME__.scene.getScene('gacha')
     s.commitCharmPick(s.charmPick.focus)
@@ -193,15 +181,12 @@ const browser = await chromium.launch({
   await page.waitForFunction(() => window.__SAKE_GAME__.scene.getScene('gacha')?.phase === 'reveal', null, {
     timeout: 8000,
   })
-  await page.waitForTimeout(400)
+  await page.waitForTimeout(450)
   await shot(page, '14-after-confirm-reveal')
 
-  // 15s auto-pick evidence (shorten timer)
-  await bootGacha(page)
-  for (let i = 0; i < 8; i++) {
-    await page.keyboard.press('Enter')
-    await page.waitForTimeout(30)
-  }
+  // 15s auto-pick (shortened timer for evidence)
+  await bootGacha(page, { clearSeen: false })
+  await dismissTutorialKeys(page)
   await forceGrade(page, 3)
   await page.waitForFunction(() => window.__SAKE_GAME__.scene.getScene('gacha')?.charmPick, null, {
     timeout: 20000,
@@ -234,11 +219,8 @@ const browser = await chromium.launch({
   await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 })
   await page.waitForFunction(() => !!window.__SAKE_GAME__?.isBooted, null, { timeout: 120000 })
 
-  await bootGacha(page)
-  for (let i = 0; i < 8; i++) {
-    await page.keyboard.press('Enter')
-    await page.waitForTimeout(30)
-  }
+  await bootGacha(page, { clearSeen: false })
+  await dismissTutorialKeys(page)
   await forceGrade(page, 2)
   await page.waitForFunction(() => window.__SAKE_GAME__.scene.getScene('gacha')?.phase === 'reveal', null, {
     timeout: 20000,
@@ -250,11 +232,8 @@ const browser = await chromium.launch({
   push({ kind: 'silver', ...silver, ok: silver.grade === 'silver' && !silver.hasPick })
   await shot(page, '16-silver-reveal')
 
-  await bootGacha(page)
-  for (let i = 0; i < 8; i++) {
-    await page.keyboard.press('Enter')
-    await page.waitForTimeout(30)
-  }
+  await bootGacha(page, { clearSeen: false })
+  await dismissTutorialKeys(page)
   await forceGrade(page, 0)
   await page.waitForFunction(() => window.__SAKE_GAME__.scene.getScene('gacha')?.phase === 'reveal', null, {
     timeout: 20000,

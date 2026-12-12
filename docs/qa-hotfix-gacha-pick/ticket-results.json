@@ -1,0 +1,119 @@
+[
+  {
+    "kind": "shot",
+    "id": "10-tutorial",
+    "size": 122609
+  },
+  {
+    "kind": "spin-pads",
+    "phase": "spin",
+    "focus": null,
+    "hasPick": false,
+    "labels": [
+      "停！",
+      "Ⅱ"
+    ],
+    "hasStop": true,
+    "hasMash": false,
+    "hasPick2": false
+  },
+  {
+    "kind": "shot",
+    "id": "11-spin-tap1-stop",
+    "size": 87770
+  },
+  {
+    "kind": "console",
+    "text": "[gacha-pick] showGoldCharmPick {phase: charm, a: stamina, b: omamori}"
+  },
+  {
+    "kind": "pick-left-probe",
+    "phase": "charm",
+    "focus": 0,
+    "hasPick": true,
+    "labels": [
+      "←",
+      "→",
+      "確定",
+      "Ⅱ"
+    ],
+    "hasStop": false,
+    "hasMash": false,
+    "hasPick2": true
+  },
+  {
+    "kind": "shot",
+    "id": "12-pick-highlight-left",
+    "size": 179251
+  },
+  {
+    "kind": "console",
+    "text": "[gacha-pick] focus 1"
+  },
+  {
+    "kind": "pick-right-probe",
+    "phase": "charm",
+    "focus": 1,
+    "hasPick": true,
+    "labels": [
+      "←",
+      "→",
+      "確定",
+      "Ⅱ"
+    ],
+    "hasStop": false,
+    "hasMash": false,
+    "hasPick2": true
+  },
+  {
+    "kind": "shot",
+    "id": "13-pick-highlight-right",
+    "size": 177254
+  },
+  {
+    "kind": "console",
+    "text": "[gacha-pick] commitCharmPick {idx: 1, phase: charm, hasPick: true}"
+  },
+  {
+    "kind": "shot",
+    "id": "14-after-confirm-reveal",
+    "size": 110500
+  },
+  {
+    "kind": "console",
+    "text": "[gacha-pick] showGoldCharmPick {phase: charm, a: omamori, b: power}"
+  },
+  {
+    "kind": "console",
+    "text": "[gacha-pick] commitCharmPick {idx: 0, phase: charm, hasPick: true}"
+  },
+  {
+    "kind": "shot",
+    "id": "15-auto-pick-left",
+    "size": 89198
+  },
+  {
+    "kind": "silver",
+    "phase": "reveal",
+    "grade": "silver",
+    "hasPick": false,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "16-silver-reveal",
+    "size": 25352
+  },
+  {
+    "kind": "bronze",
+    "phase": "reveal",
+    "grade": "bronze",
+    "hasPick": false,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "17-bronze-reveal",
+    "size": 28398
+  }
+]
