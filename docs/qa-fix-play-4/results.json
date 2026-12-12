@@ -10,7 +10,7 @@
   },
   {
     "kind": "tap-party",
-    "tag": "dsf1-844x390",
+    "tag": "dsf1-844x390-r1",
     "gx": 240,
     "gy": 312,
     "party": false,
@@ -22,11 +22,16 @@
       "舉旗大賽・圖解",
       "▶ 開始",
       "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
     ]
   },
   {
     "kind": "after-party",
-    "tag": "dsf1-844x390",
+    "tag": "dsf1-844x390-r1",
     "partyGone": true,
     "hasHowto": true,
     "sample": [
@@ -36,16 +41,16 @@
       "▶ 開始",
       "略過"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf1-844x390-howto",
-    "size": 70418
-  },
-  {
     "kind": "tap-howto",
-    "tag": "dsf1-844x390",
+    "tag": "dsf1-844x390-r1",
     "gx": 320,
     "gy": 304,
     "party": false,
@@ -54,27 +59,34 @@
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
     ]
   },
   {
     "kind": "after-howto",
-    "tag": "dsf1-844x390",
+    "tag": "dsf1-844x390-r1",
     "howtoGone": true,
     "hasSeg": true,
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf1-844x390-flag-play",
-    "size": 480000
-  },
-  {
     "kind": "pads-after-return",
-    "tag": "dsf1-844x390",
+    "tag": "dsf1-844x390-r1",
     "expectPhonePads": true,
     "uiVisible": true,
     "uiInput": true,
@@ -94,17 +106,24 @@
   {
     "kind": "shot",
     "id": "dsf1-844x390-pads-return",
-    "size": 346731
+    "size": 347090
   },
   {
     "kind": "matrix-cell",
-    "tag": "dsf1-844x390",
+    "tag": "dsf1-844x390-r1",
     "dsf": 1,
     "viewport": {
       "w": 844,
       "h": 390
     },
-    "ok": true
+    "rep": 1,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
   },
   {
     "kind": "boot-meta",
@@ -117,23 +136,20 @@
   },
   {
     "kind": "tap-party",
-    "tag": "dsf1-932x430",
+    "tag": "dsf1-844x390-r2",
     "gx": 240,
     "gy": 312,
     "party": false,
-    "howto": true,
-    "seg": true,
-    "sample": [
-      "咖啡媽媽：舉旗大賽！",
-      "第 1 段",
-      "舉旗大賽・圖解",
-      "▶ 開始",
-      "略過"
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
     ]
   },
   {
     "kind": "after-party",
-    "tag": "dsf1-932x430",
+    "tag": "dsf1-844x390-r2",
     "partyGone": true,
     "hasHowto": true,
     "sample": [
@@ -143,16 +159,17 @@
       "▶ 開始",
       "略過"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start stall-resume-after-party",
+      "[mg] start flagRace-howto-mount"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf1-932x430-howto",
-    "size": 81444
-  },
-  {
     "kind": "tap-howto",
-    "tag": "dsf1-932x430",
+    "tag": "dsf1-844x390-r2",
     "gx": 320,
     "gy": 304,
     "party": false,
@@ -161,27 +178,493 @@
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start stall-resume-after-party",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
     ]
   },
   {
     "kind": "after-howto",
-    "tag": "dsf1-932x430",
+    "tag": "dsf1-844x390-r2",
     "howtoGone": true,
     "hasSeg": true,
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start stall-resume-after-party",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf1-932x430-flag-play",
-    "size": 563419
+    "kind": "pads-after-return",
+    "tag": "dsf1-844x390-r2",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf1-844x390-r2",
+    "dsf": 1,
+    "viewport": {
+      "w": 844,
+      "h": 390
+    },
+    "rep": 2,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start stall-resume-after-party",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf1-844x390-r3",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf1-844x390-r3",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf1-844x390-r3",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf1-844x390-r3",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
   },
   {
     "kind": "pads-after-return",
-    "tag": "dsf1-932x430",
+    "tag": "dsf1-844x390-r3",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf1-844x390-r3",
+    "dsf": 1,
+    "viewport": {
+      "w": 844,
+      "h": 390
+    },
+    "rep": 3,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf1-844x390-r4",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf1-844x390-r4",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start stall-resume-after-party",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf1-844x390-r4",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start stall-resume-after-party",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf1-844x390-r4",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start stall-resume-after-party",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf1-844x390-r4",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf1-844x390-r4",
+    "dsf": 1,
+    "viewport": {
+      "w": 844,
+      "h": 390
+    },
+    "rep": 4,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start stall-resume-after-party",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf1-844x390-r5",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf1-844x390-r5",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf1-844x390-r5",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf1-844x390-r5",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf1-844x390-r5",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf1-844x390-r5",
+    "dsf": 1,
+    "viewport": {
+      "w": 844,
+      "h": 390
+    },
+    "rep": 5,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf1-932x430-r1",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf1-932x430-r1",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf1-932x430-r1",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf1-932x430-r1",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf1-932x430-r1",
     "expectPhonePads": true,
     "uiVisible": true,
     "uiInput": true,
@@ -201,17 +684,24 @@
   {
     "kind": "shot",
     "id": "dsf1-932x430-pads-return",
-    "size": 408320
+    "size": 407574
   },
   {
     "kind": "matrix-cell",
-    "tag": "dsf1-932x430",
+    "tag": "dsf1-932x430-r1",
     "dsf": 1,
     "viewport": {
       "w": 932,
       "h": 430
     },
-    "ok": true
+    "rep": 1,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
   },
   {
     "kind": "boot-meta",
@@ -224,23 +714,20 @@
   },
   {
     "kind": "tap-party",
-    "tag": "dsf1-1280x720",
+    "tag": "dsf1-932x430-r2",
     "gx": 240,
     "gy": 312,
     "party": false,
-    "howto": true,
-    "seg": true,
-    "sample": [
-      "咖啡媽媽：舉旗大賽！",
-      "第 1 段",
-      "舉旗大賽・圖解",
-      "▶ 開始",
-      "略過"
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
     ]
   },
   {
     "kind": "after-party",
-    "tag": "dsf1-1280x720",
+    "tag": "dsf1-932x430-r2",
     "partyGone": true,
     "hasHowto": true,
     "sample": [
@@ -250,16 +737,16 @@
       "▶ 開始",
       "略過"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf1-1280x720-howto",
-    "size": 115159
-  },
-  {
     "kind": "tap-howto",
-    "tag": "dsf1-1280x720",
+    "tag": "dsf1-932x430-r2",
     "gx": 320,
     "gy": 304,
     "party": false,
@@ -268,27 +755,486 @@
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
     ]
   },
   {
     "kind": "after-howto",
-    "tag": "dsf1-1280x720",
+    "tag": "dsf1-932x430-r2",
     "howtoGone": true,
     "hasSeg": true,
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf1-1280x720-flag-play",
-    "size": 1016796
+    "kind": "pads-after-return",
+    "tag": "dsf1-932x430-r2",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf1-932x430-r2",
+    "dsf": 1,
+    "viewport": {
+      "w": 932,
+      "h": 430
+    },
+    "rep": 2,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf1-932x430-r3",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf1-932x430-r3",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf1-932x430-r3",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf1-932x430-r3",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
   },
   {
     "kind": "pads-after-return",
-    "tag": "dsf1-1280x720",
+    "tag": "dsf1-932x430-r3",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf1-932x430-r3",
+    "dsf": 1,
+    "viewport": {
+      "w": 932,
+      "h": 430
+    },
+    "rep": 3,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf1-932x430-r4",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf1-932x430-r4",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf1-932x430-r4",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf1-932x430-r4",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf1-932x430-r4",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf1-932x430-r4",
+    "dsf": 1,
+    "viewport": {
+      "w": 932,
+      "h": 430
+    },
+    "rep": 4,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf1-932x430-r5",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf1-932x430-r5",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf1-932x430-r5",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf1-932x430-r5",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf1-932x430-r5",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf1-932x430-r5",
+    "dsf": 1,
+    "viewport": {
+      "w": 932,
+      "h": 430
+    },
+    "rep": 5,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf1-1280x720-r1",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf1-1280x720-r1",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf1-1280x720-r1",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf1-1280x720-r1",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf1-1280x720-r1",
     "expectPhonePads": false,
     "uiVisible": true,
     "uiInput": true,
@@ -308,17 +1254,24 @@
   {
     "kind": "shot",
     "id": "dsf1-1280x720-pads-return",
-    "size": 765935
+    "size": 767296
   },
   {
     "kind": "matrix-cell",
-    "tag": "dsf1-1280x720",
+    "tag": "dsf1-1280x720-r1",
     "dsf": 1,
     "viewport": {
       "w": 1280,
       "h": 720
     },
-    "ok": true
+    "rep": 1,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
   },
   {
     "kind": "boot-meta",
@@ -331,7 +1284,346 @@
   },
   {
     "kind": "tap-party",
-    "tag": "dsf2-844x390",
+    "tag": "dsf1-1280x720-r2",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf1-1280x720-r2",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf1-1280x720-r2",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf1-1280x720-r2",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf1-1280x720-r2",
+    "expectPhonePads": false,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf1-1280x720-r2",
+    "dsf": 1,
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "rep": 2,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf1-1280x720-r3",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf1-1280x720-r3",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf1-1280x720-r3",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf1-1280x720-r3",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf1-1280x720-r3",
+    "expectPhonePads": false,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf1-1280x720-r3",
+    "dsf": 1,
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "rep": 3,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf1-1280x720-r4",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf1-1280x720-r4",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf1-1280x720-r4",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf1-1280x720-r4",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf1-1280x720-r4",
+    "expectPhonePads": false,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf1-1280x720-r4",
+    "dsf": 1,
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "rep": 4,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf1-1280x720-r5",
     "gx": 240,
     "gy": 312,
     "party": false,
@@ -343,11 +1635,16 @@
       "舉旗大賽・圖解",
       "▶ 開始",
       "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
     ]
   },
   {
     "kind": "after-party",
-    "tag": "dsf2-844x390",
+    "tag": "dsf1-1280x720-r5",
     "partyGone": true,
     "hasHowto": true,
     "sample": [
@@ -357,16 +1654,16 @@
       "▶ 開始",
       "略過"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf2-844x390-howto",
-    "size": 183490
-  },
-  {
     "kind": "tap-howto",
-    "tag": "dsf2-844x390",
+    "tag": "dsf1-1280x720-r5",
     "gx": 320,
     "gy": 304,
     "party": false,
@@ -375,27 +1672,147 @@
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
     ]
   },
   {
     "kind": "after-howto",
-    "tag": "dsf2-844x390",
+    "tag": "dsf1-1280x720-r5",
     "howtoGone": true,
     "hasSeg": true,
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf2-844x390-flag-play",
-    "size": 1417919
+    "kind": "pads-after-return",
+    "tag": "dsf1-1280x720-r5",
+    "expectPhonePads": false,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf1-1280x720-r5",
+    "dsf": 1,
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "rep": 5,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf2-844x390-r1",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf2-844x390-r1",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf2-844x390-r1",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf2-844x390-r1",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
   },
   {
     "kind": "pads-after-return",
-    "tag": "dsf2-844x390",
+    "tag": "dsf2-844x390-r1",
     "expectPhonePads": true,
     "uiVisible": true,
     "uiInput": true,
@@ -415,17 +1832,24 @@
   {
     "kind": "shot",
     "id": "dsf2-844x390-pads-return",
-    "size": 1031916
+    "size": 1030252
   },
   {
     "kind": "matrix-cell",
-    "tag": "dsf2-844x390",
+    "tag": "dsf2-844x390-r1",
     "dsf": 2,
     "viewport": {
       "w": 844,
       "h": 390
     },
-    "ok": true
+    "rep": 1,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
   },
   {
     "kind": "boot-meta",
@@ -438,7 +1862,346 @@
   },
   {
     "kind": "tap-party",
-    "tag": "dsf2-932x430",
+    "tag": "dsf2-844x390-r2",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf2-844x390-r2",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf2-844x390-r2",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf2-844x390-r2",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf2-844x390-r2",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf2-844x390-r2",
+    "dsf": 2,
+    "viewport": {
+      "w": 844,
+      "h": 390
+    },
+    "rep": 2,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf2-844x390-r3",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf2-844x390-r3",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf2-844x390-r3",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf2-844x390-r3",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf2-844x390-r3",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf2-844x390-r3",
+    "dsf": 2,
+    "viewport": {
+      "w": 844,
+      "h": 390
+    },
+    "rep": 3,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf2-844x390-r4",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf2-844x390-r4",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf2-844x390-r4",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf2-844x390-r4",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf2-844x390-r4",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf2-844x390-r4",
+    "dsf": 2,
+    "viewport": {
+      "w": 844,
+      "h": 390
+    },
+    "rep": 4,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf2-844x390-r5",
     "gx": 240,
     "gy": 312,
     "party": false,
@@ -450,11 +2213,16 @@
       "舉旗大賽・圖解",
       "▶ 開始",
       "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
     ]
   },
   {
     "kind": "after-party",
-    "tag": "dsf2-932x430",
+    "tag": "dsf2-844x390-r5",
     "partyGone": true,
     "hasHowto": true,
     "sample": [
@@ -464,16 +2232,16 @@
       "▶ 開始",
       "略過"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf2-932x430-howto",
-    "size": 207526
-  },
-  {
     "kind": "tap-howto",
-    "tag": "dsf2-932x430",
+    "tag": "dsf2-844x390-r5",
     "gx": 320,
     "gy": 304,
     "party": false,
@@ -482,27 +2250,147 @@
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
     ]
   },
   {
     "kind": "after-howto",
-    "tag": "dsf2-932x430",
+    "tag": "dsf2-844x390-r5",
     "howtoGone": true,
     "hasSeg": true,
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf2-932x430-flag-play",
-    "size": 1604710
+    "kind": "pads-after-return",
+    "tag": "dsf2-844x390-r5",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf2-844x390-r5",
+    "dsf": 2,
+    "viewport": {
+      "w": 844,
+      "h": 390
+    },
+    "rep": 5,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf2-932x430-r1",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf2-932x430-r1",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf2-932x430-r1",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf2-932x430-r1",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
   },
   {
     "kind": "pads-after-return",
-    "tag": "dsf2-932x430",
+    "tag": "dsf2-932x430-r1",
     "expectPhonePads": true,
     "uiVisible": true,
     "uiInput": true,
@@ -522,17 +2410,24 @@
   {
     "kind": "shot",
     "id": "dsf2-932x430-pads-return",
-    "size": 1191757
+    "size": 1193673
   },
   {
     "kind": "matrix-cell",
-    "tag": "dsf2-932x430",
+    "tag": "dsf2-932x430-r1",
     "dsf": 2,
     "viewport": {
       "w": 932,
       "h": 430
     },
-    "ok": true
+    "rep": 1,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
   },
   {
     "kind": "boot-meta",
@@ -545,23 +2440,20 @@
   },
   {
     "kind": "tap-party",
-    "tag": "dsf2-1280x720",
+    "tag": "dsf2-932x430-r2",
     "gx": 240,
     "gy": 312,
     "party": false,
-    "howto": true,
-    "seg": true,
-    "sample": [
-      "咖啡媽媽：舉旗大賽！",
-      "第 1 段",
-      "舉旗大賽・圖解",
-      "▶ 開始",
-      "略過"
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
     ]
   },
   {
     "kind": "after-party",
-    "tag": "dsf2-1280x720",
+    "tag": "dsf2-932x430-r2",
     "partyGone": true,
     "hasHowto": true,
     "sample": [
@@ -571,16 +2463,16 @@
       "▶ 開始",
       "略過"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf2-1280x720-howto",
-    "size": 159148
-  },
-  {
     "kind": "tap-howto",
-    "tag": "dsf2-1280x720",
+    "tag": "dsf2-932x430-r2",
     "gx": 320,
     "gy": 304,
     "party": false,
@@ -589,27 +2481,486 @@
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
     ]
   },
   {
     "kind": "after-howto",
-    "tag": "dsf2-1280x720",
+    "tag": "dsf2-932x430-r2",
     "howtoGone": true,
     "hasSeg": true,
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf2-1280x720-flag-play",
-    "size": 1328770
+    "kind": "pads-after-return",
+    "tag": "dsf2-932x430-r2",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf2-932x430-r2",
+    "dsf": 2,
+    "viewport": {
+      "w": 932,
+      "h": 430
+    },
+    "rep": 2,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf2-932x430-r3",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf2-932x430-r3",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf2-932x430-r3",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf2-932x430-r3",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
   },
   {
     "kind": "pads-after-return",
-    "tag": "dsf2-1280x720",
+    "tag": "dsf2-932x430-r3",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf2-932x430-r3",
+    "dsf": 2,
+    "viewport": {
+      "w": 932,
+      "h": 430
+    },
+    "rep": 3,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf2-932x430-r4",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf2-932x430-r4",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf2-932x430-r4",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf2-932x430-r4",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf2-932x430-r4",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf2-932x430-r4",
+    "dsf": 2,
+    "viewport": {
+      "w": 932,
+      "h": 430
+    },
+    "rep": 4,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf2-932x430-r5",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf2-932x430-r5",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf2-932x430-r5",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf2-932x430-r5",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf2-932x430-r5",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf2-932x430-r5",
+    "dsf": 2,
+    "viewport": {
+      "w": 932,
+      "h": 430
+    },
+    "rep": 5,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf2-1280x720-r1",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf2-1280x720-r1",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf2-1280x720-r1",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf2-1280x720-r1",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf2-1280x720-r1",
     "expectPhonePads": false,
     "uiVisible": true,
     "uiInput": true,
@@ -629,17 +2980,24 @@
   {
     "kind": "shot",
     "id": "dsf2-1280x720-pads-return",
-    "size": 985848
+    "size": 986438
   },
   {
     "kind": "matrix-cell",
-    "tag": "dsf2-1280x720",
+    "tag": "dsf2-1280x720-r1",
     "dsf": 2,
     "viewport": {
       "w": 1280,
       "h": 720
     },
-    "ok": true
+    "rep": 1,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
   },
   {
     "kind": "boot-meta",
@@ -652,23 +3010,20 @@
   },
   {
     "kind": "tap-party",
-    "tag": "dsf3-844x390",
+    "tag": "dsf2-1280x720-r2",
     "gx": 240,
     "gy": 312,
     "party": false,
-    "howto": true,
-    "seg": true,
-    "sample": [
-      "咖啡媽媽：舉旗大賽！",
-      "第 1 段",
-      "舉旗大賽・圖解",
-      "▶ 開始",
-      "略過"
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
     ]
   },
   {
     "kind": "after-party",
-    "tag": "dsf3-844x390",
+    "tag": "dsf2-1280x720-r2",
     "partyGone": true,
     "hasHowto": true,
     "sample": [
@@ -678,16 +3033,16 @@
       "▶ 開始",
       "略過"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf3-844x390-howto",
-    "size": 309106
-  },
-  {
     "kind": "tap-howto",
-    "tag": "dsf3-844x390",
+    "tag": "dsf2-1280x720-r2",
     "gx": 320,
     "gy": 304,
     "party": false,
@@ -696,27 +3051,486 @@
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
     ]
   },
   {
     "kind": "after-howto",
-    "tag": "dsf3-844x390",
+    "tag": "dsf2-1280x720-r2",
     "howtoGone": true,
     "hasSeg": true,
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf3-844x390-flag-play",
-    "size": 2412588
+    "kind": "pads-after-return",
+    "tag": "dsf2-1280x720-r2",
+    "expectPhonePads": false,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf2-1280x720-r2",
+    "dsf": 2,
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "rep": 2,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf2-1280x720-r3",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf2-1280x720-r3",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf2-1280x720-r3",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf2-1280x720-r3",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
   },
   {
     "kind": "pads-after-return",
-    "tag": "dsf3-844x390",
+    "tag": "dsf2-1280x720-r3",
+    "expectPhonePads": false,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf2-1280x720-r3",
+    "dsf": 2,
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "rep": 3,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf2-1280x720-r4",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf2-1280x720-r4",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf2-1280x720-r4",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf2-1280x720-r4",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf2-1280x720-r4",
+    "expectPhonePads": false,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf2-1280x720-r4",
+    "dsf": 2,
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "rep": 4,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf2-1280x720-r5",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf2-1280x720-r5",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf2-1280x720-r5",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf2-1280x720-r5",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf2-1280x720-r5",
+    "expectPhonePads": false,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf2-1280x720-r5",
+    "dsf": 2,
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "rep": 5,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf3-844x390-r1",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf3-844x390-r1",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf3-844x390-r1",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf3-844x390-r1",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf3-844x390-r1",
     "expectPhonePads": true,
     "uiVisible": true,
     "uiInput": true,
@@ -736,17 +3550,24 @@
   {
     "kind": "shot",
     "id": "dsf3-844x390-pads-return",
-    "size": 1837967
+    "size": 1837367
   },
   {
     "kind": "matrix-cell",
-    "tag": "dsf3-844x390",
+    "tag": "dsf3-844x390-r1",
     "dsf": 3,
     "viewport": {
       "w": 844,
       "h": 390
     },
-    "ok": true
+    "rep": 1,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
   },
   {
     "kind": "boot-meta",
@@ -759,23 +3580,20 @@
   },
   {
     "kind": "tap-party",
-    "tag": "dsf3-932x430",
+    "tag": "dsf3-844x390-r2",
     "gx": 240,
     "gy": 312,
     "party": false,
-    "howto": true,
-    "seg": true,
-    "sample": [
-      "咖啡媽媽：舉旗大賽！",
-      "第 1 段",
-      "舉旗大賽・圖解",
-      "▶ 開始",
-      "略過"
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
     ]
   },
   {
     "kind": "after-party",
-    "tag": "dsf3-932x430",
+    "tag": "dsf3-844x390-r2",
     "partyGone": true,
     "hasHowto": true,
     "sample": [
@@ -785,16 +3603,16 @@
       "▶ 開始",
       "略過"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf3-932x430-howto",
-    "size": 350265
-  },
-  {
     "kind": "tap-howto",
-    "tag": "dsf3-932x430",
+    "tag": "dsf3-844x390-r2",
     "gx": 320,
     "gy": 304,
     "party": false,
@@ -803,27 +3621,486 @@
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
     ]
   },
   {
     "kind": "after-howto",
-    "tag": "dsf3-932x430",
+    "tag": "dsf3-844x390-r2",
     "howtoGone": true,
     "hasSeg": true,
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf3-932x430-flag-play",
-    "size": 2835649
+    "kind": "pads-after-return",
+    "tag": "dsf3-844x390-r2",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf3-844x390-r2",
+    "dsf": 3,
+    "viewport": {
+      "w": 844,
+      "h": 390
+    },
+    "rep": 2,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf3-844x390-r3",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf3-844x390-r3",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf3-844x390-r3",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf3-844x390-r3",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
   },
   {
     "kind": "pads-after-return",
-    "tag": "dsf3-932x430",
+    "tag": "dsf3-844x390-r3",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf3-844x390-r3",
+    "dsf": 3,
+    "viewport": {
+      "w": 844,
+      "h": 390
+    },
+    "rep": 3,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf3-844x390-r4",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf3-844x390-r4",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf3-844x390-r4",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf3-844x390-r4",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf3-844x390-r4",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf3-844x390-r4",
+    "dsf": 3,
+    "viewport": {
+      "w": 844,
+      "h": 390
+    },
+    "rep": 4,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf3-844x390-r5",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf3-844x390-r5",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf3-844x390-r5",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf3-844x390-r5",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf3-844x390-r5",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf3-844x390-r5",
+    "dsf": 3,
+    "viewport": {
+      "w": 844,
+      "h": 390
+    },
+    "rep": 5,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf3-932x430-r1",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf3-932x430-r1",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf3-932x430-r1",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf3-932x430-r1",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf3-932x430-r1",
     "expectPhonePads": true,
     "uiVisible": true,
     "uiInput": true,
@@ -843,17 +4120,24 @@
   {
     "kind": "shot",
     "id": "dsf3-932x430-pads-return",
-    "size": 2105345
+    "size": 1254495
   },
   {
     "kind": "matrix-cell",
-    "tag": "dsf3-932x430",
+    "tag": "dsf3-932x430-r1",
     "dsf": 3,
     "viewport": {
       "w": 932,
       "h": 430
     },
-    "ok": true
+    "rep": 1,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
   },
   {
     "kind": "boot-meta",
@@ -866,23 +4150,20 @@
   },
   {
     "kind": "tap-party",
-    "tag": "dsf3-1280x720",
+    "tag": "dsf3-932x430-r2",
     "gx": 240,
     "gy": 312,
     "party": false,
-    "howto": true,
-    "seg": true,
-    "sample": [
-      "咖啡媽媽：舉旗大賽！",
-      "第 1 段",
-      "舉旗大賽・圖解",
-      "▶ 開始",
-      "略過"
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
     ]
   },
   {
     "kind": "after-party",
-    "tag": "dsf3-1280x720",
+    "tag": "dsf3-932x430-r2",
     "partyGone": true,
     "hasHowto": true,
     "sample": [
@@ -892,16 +4173,16 @@
       "▶ 開始",
       "略過"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf3-1280x720-howto",
-    "size": 189312
-  },
-  {
     "kind": "tap-howto",
-    "tag": "dsf3-1280x720",
+    "tag": "dsf3-932x430-r2",
     "gx": 320,
     "gy": 304,
     "party": false,
@@ -910,27 +4191,486 @@
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
     ]
   },
   {
     "kind": "after-howto",
-    "tag": "dsf3-1280x720",
+    "tag": "dsf3-932x430-r2",
     "howtoGone": true,
     "hasSeg": true,
     "sample": [
       "咖啡媽媽：舉旗大賽！",
       "第 1 段"
     ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
     "ok": true
   },
   {
-    "kind": "shot",
-    "id": "dsf3-1280x720-flag-play",
-    "size": 1453116
+    "kind": "pads-after-return",
+    "tag": "dsf3-932x430-r2",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf3-932x430-r2",
+    "dsf": 3,
+    "viewport": {
+      "w": 932,
+      "h": 430
+    },
+    "rep": 2,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf3-932x430-r3",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf3-932x430-r3",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf3-932x430-r3",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf3-932x430-r3",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
   },
   {
     "kind": "pads-after-return",
-    "tag": "dsf3-1280x720",
+    "tag": "dsf3-932x430-r3",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf3-932x430-r3",
+    "dsf": 3,
+    "viewport": {
+      "w": 932,
+      "h": 430
+    },
+    "rep": 3,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf3-932x430-r4",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf3-932x430-r4",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf3-932x430-r4",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf3-932x430-r4",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf3-932x430-r4",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf3-932x430-r4",
+    "dsf": 3,
+    "viewport": {
+      "w": 932,
+      "h": 430
+    },
+    "rep": 4,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf3-932x430-r5",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf3-932x430-r5",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf3-932x430-r5",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf3-932x430-r5",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf3-932x430-r5",
+    "expectPhonePads": true,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf3-932x430-r5",
+    "dsf": 3,
+    "viewport": {
+      "w": 932,
+      "h": 430
+    },
+    "rep": 5,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf3-1280x720-r1",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf3-1280x720-r1",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf3-1280x720-r1",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf3-1280x720-r1",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf3-1280x720-r1",
     "expectPhonePads": false,
     "uiVisible": true,
     "uiInput": true,
@@ -950,22 +4690,482 @@
   {
     "kind": "shot",
     "id": "dsf3-1280x720-pads-return",
-    "size": 1128509
+    "size": 1127479
   },
   {
     "kind": "matrix-cell",
-    "tag": "dsf3-1280x720",
+    "tag": "dsf3-1280x720-r1",
     "dsf": 3,
     "viewport": {
       "w": 1280,
       "h": 720
     },
+    "rep": 1,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf3-1280x720-r2",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf3-1280x720-r2",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
     "ok": true
   },
   {
+    "kind": "tap-howto",
+    "tag": "dsf3-1280x720-r2",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf3-1280x720-r2",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf3-1280x720-r2",
+    "expectPhonePads": false,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf3-1280x720-r2",
+    "dsf": 3,
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "rep": 2,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf3-1280x720-r3",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf3-1280x720-r3",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf3-1280x720-r3",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf3-1280x720-r3",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf3-1280x720-r3",
+    "expectPhonePads": false,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf3-1280x720-r3",
+    "dsf": 3,
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "rep": 3,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf3-1280x720-r4",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf3-1280x720-r4",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf3-1280x720-r4",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf3-1280x720-r4",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf3-1280x720-r4",
+    "expectPhonePads": false,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf3-1280x720-r4",
+    "dsf": 3,
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "rep": 4,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "tap-party",
+    "tag": "dsf3-1280x720-r5",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": false,
+    "seg": false,
+    "sample": [],
+    "mgLogs": [
+      "[mg] start party-btn-start"
+    ]
+  },
+  {
+    "kind": "after-party",
+    "tag": "dsf3-1280x720-r5",
+    "partyGone": true,
+    "hasHowto": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始",
+      "略過"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "tap-howto",
+    "tag": "dsf3-1280x720-r5",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
+    "kind": "after-howto",
+    "tag": "dsf3-1280x720-r5",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "pads-after-return",
+    "tag": "dsf3-1280x720-r5",
+    "expectPhonePads": false,
+    "uiVisible": true,
+    "uiInput": true,
+    "phonePadsOn": true,
+    "labels": [
+      "←",
+      "→",
+      "蹲",
+      "跳",
+      "攻",
+      "絕",
+      "換",
+      "Ⅱ"
+    ],
+    "ok": true
+  },
+  {
+    "kind": "matrix-cell",
+    "tag": "dsf3-1280x720-r5",
+    "dsf": 3,
+    "viewport": {
+      "w": 1280,
+      "h": 720
+    },
+    "rep": 5,
+    "ok": true,
+    "mgLogs": [
+      "[mg] start party-btn-start",
+      "[mg] start stall-choice-play",
+      "[mg] start flagRace-howto-mount",
+      "[mg] start howto-tap-start"
+    ]
+  },
+  {
     "kind": "matrix-summary",
-    "total": 9,
-    "passed": 9,
+    "total": 45,
+    "expected": 45,
+    "passed": 45,
     "failed": [],
     "ok": true
   },
@@ -986,13 +5186,13 @@
         "id": "huihui",
         "flipX": false,
         "frame": 2,
-        "x": 549.7
+        "x": 529.5
       },
       {
         "id": "shiba",
         "flipX": false,
         "frame": 2,
-        "x": 525.7
+        "x": 505.5
       }
     ],
     "ok": true
@@ -1000,7 +5200,7 @@
   {
     "kind": "shot",
     "id": "27-friends-follow-right",
-    "size": 769054
+    "size": 769541
   },
   {
     "kind": "follow-left",
@@ -1009,13 +5209,13 @@
         "id": "huihui",
         "flipX": true,
         "frame": 2,
-        "x": 334.5
+        "x": 370.3
       },
       {
         "id": "shiba",
         "flipX": true,
         "frame": 2,
-        "x": 358.5
+        "x": 394.3
       }
     ],
     "ok": true
@@ -1023,7 +5223,7 @@
   {
     "kind": "shot",
     "id": "28-friends-follow-left",
-    "size": 769982
+    "size": 770034
   },
   {
     "kind": "boot-meta",
@@ -1049,7 +5249,7 @@
   {
     "kind": "shot",
     "id": "29-pupu-feet-s1",
-    "size": 763210
+    "size": 761731
   },
   {
     "kind": "boot-meta",
@@ -1075,7 +5275,7 @@
   {
     "kind": "shot",
     "id": "29-pupu-feet-s3",
-    "size": 614027
+    "size": 736876
   },
   {
     "kind": "boot-meta",
@@ -1101,6 +5301,6 @@
   {
     "kind": "shot",
     "id": "29-pupu-feet-s5",
-    "size": 784342
+    "size": 776650
   }
 ]

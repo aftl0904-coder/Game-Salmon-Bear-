@@ -6,7 +6,7 @@ import { SFX } from './audio'
 import { TouchInput, isPhonePlay } from './touchInput'
 import { isTouchDevice } from './phone'
 import { p2Pad } from './gamepadBridge'
-import { bindGamePointer, hitTestGame } from './fitCanvas'
+import { bindGamePointer, freezeGamePointer, hitTestGame } from './fitCanvas'
 import {
   BIKE_ART,
   FLAG_ART,
@@ -402,51 +402,67 @@ export function showPartyTutorial(
   let gone = false
   let unbindPtr: (() => void) | null = null
   return new Promise<'play' | 'skip'>((resolve) => {
-    const end = (r: 'play' | 'skip') => {
+    const end = (r: 'play' | 'skip', source: string) => {
       if (gone) return
       gone = true
-      markSeen(brief.id)
+      // One-shot: drop listeners before resolve so the same tap cannot hit 圖解.
+      unbindPtr?.()
+      unbindPtr = null
       scene.events.off('update', demoTick)
       scene.events.off('update', inputTick)
       scene.input.keyboard?.off('keydown', onKey)
-      unbindPtr?.()
-      unbindPtr = null
+      freezeGamePointer(300)
+      console.log(r === 'play' ? '[mg] start' : '[mg] skip', source)
+      markSeen(brief.id)
       root.destroy(true)
-      resolve(r)
+      // Clear pause JustDown so Enter／Space from this card cannot open PauseScene.
+      try {
+        ;(scene as { resetPauseKeys?: () => void }).resetPauseKeys?.()
+      } catch {
+        /* */
+      }
+      // Defer resolve on play so leftover touch/pointer events drain before 圖解 mounts.
+      // Use wall-clock setTimeout — scene.time may be paused with physics during stalls.
+      if (r === 'play') {
+        setTimeout(() => resolve(r), 280)
+      } else {
+        resolve(r)
+      }
     }
 
     mkAction(GAME_W / 2 - 80, '▶ 開始', 0x2a6a3a, () => {
       SFX.blip(720)
-      end('play')
+      end('play', 'party-btn-start')
     })
     mkAction(GAME_W / 2 + 80, '略過', 0x4a3020, () => {
       SFX.blip(420)
-      end('skip')
+      end('skip', 'party-btn-skip')
     })
 
-    // DOM pointerdown + touchstart + Phaser pointerdown → same hitTest.
-    unbindPtr = bindGamePointer(scene, GAME_W, GAME_H, (x, y, ev) => {
-      if (gone) return
+    // Returns true when a button consumed the gesture (one-shot unbind inside bindGamePointer).
+    unbindPtr = bindGamePointer(scene, GAME_W, GAME_H, (x, y) => {
+      if (gone) return false
       for (const a of actionHits) {
         if (hitTestGame(x, y, a.x, a.y, a.w / 2, a.h / 2)) {
-          ev?.preventDefault?.()
           a.go()
-          return
+          return true
         }
       }
+      return false
     })
 
     // Space／Z／J＝開始（入圖解）；Enter／Escape＝略過（跳過遊戲）。
     const onKey = (e: KeyboardEvent) => {
-      if (e.repeat) return
-      if (e.code === 'Escape' || e.code === 'Enter') end('skip')
-      else if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ') end('play')
+      if (gone || e.repeat) return
+      if (e.code === 'Escape' || e.code === 'Enter') end('skip', `party-key-${e.code}`)
+      else if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ')
+        end('play', `party-key-${e.code}`)
     }
     const inputTick = () => {
       if (gone) return
       // Pads hidden — never map TouchInput start/menu → skip.
-      // Attack／jump still count as ▶開始.
-      if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump')) end('play')
+      if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump'))
+        end('play', 'party-touch-attack')
     }
     scene.input.keyboard?.on('keydown', onKey)
     scene.events.on('update', demoTick)

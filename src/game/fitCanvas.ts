@@ -148,9 +148,24 @@ export function hitTestGame(
   return Math.abs(gx - cx) <= halfW && Math.abs(gy - cy) <= halfH
 }
 
+/** Global input freeze after a tutorial button fires (party→howto handoff). */
+let inputCoolUntil = 0
+
+export function freezeGamePointer(ms = 250): void {
+  inputCoolUntil = Math.max(inputCoolUntil, performance.now() + ms)
+}
+
+export function gamePointerFrozen(): boolean {
+  return performance.now() < inputCoolUntil
+}
+
 /**
- * Bind both DOM `pointerdown` + `touchstart` on the canvas AND Phaser `pointerdown`,
- * all routed through `pointerToGame` so phone／DPR／letterbox stay consistent.
+ * Bind DOM `touchstart` + `pointerdown` and Phaser `pointerdown`, all via
+ * `pointerToGame`. One physical gesture → at most one `onGame` that returns true:
+ * shared `gestureHandled` flag + immediate unbind + preventDefault so the same
+ * tap cannot also hit the next page's 略過.
+ *
+ * `onGame` must return true when a button was hit (consumed).
  */
 export function bindGamePointer(
   scene: SceneLike & {
@@ -161,23 +176,60 @@ export function bindGamePointer(
   },
   gameW: number,
   gameH: number,
-  onGame: (gx: number, gy: number, ev?: Event | null) => void,
+  onGame: (gx: number, gy: number, ev?: Event | null) => boolean,
 ): () => void {
   const canvas = scene.game.canvas
-  const onDom = (ev: Event) => {
-    const { x, y } = pointerToGame(scene, { x: 0, y: 0, event: ev }, gameW, gameH)
-    onGame(x, y, ev)
+  let live = true
+  let gestureHandled = false
+
+  const finishGesture = () => {
+    gestureHandled = false
   }
-  const onPtr = (ptr: Phaser.Input.Pointer) => {
-    const { x, y } = pointerToGame(scene, ptr, gameW, gameH)
-    onGame(x, y, (ptr.event as Event | null) ?? null)
-  }
-  canvas.addEventListener('pointerdown', onDom)
-  canvas.addEventListener('touchstart', onDom, { passive: false })
-  scene.input.on('pointerdown', onPtr)
-  return () => {
+
+  const unbind = () => {
+    if (!live) return
+    live = false
     canvas.removeEventListener('pointerdown', onDom)
     canvas.removeEventListener('touchstart', onDom)
+    canvas.removeEventListener('pointerup', finishGesture)
+    canvas.removeEventListener('touchend', finishGesture)
+    canvas.removeEventListener('touchcancel', finishGesture)
     scene.input.off('pointerdown', onPtr)
   }
+
+  const handle = (ev: Event | null | undefined, gx: number, gy: number) => {
+    if (!live || gestureHandled || gamePointerFrozen()) return
+    const consumed = onGame(gx, gy, ev ?? null)
+    if (!consumed) return
+    gestureHandled = true
+    try {
+      ev?.preventDefault?.()
+      ev?.stopPropagation?.()
+      ;(ev as Event & { stopImmediatePropagation?: () => void })?.stopImmediatePropagation?.()
+    } catch {
+      /* */
+    }
+    // Drop all further listeners for this card immediately (one-shot page).
+    unbind()
+    freezeGamePointer(250)
+  }
+
+  const onDom = (ev: Event) => {
+    const { x, y } = pointerToGame(scene, { x: 0, y: 0, event: ev }, gameW, gameH)
+    handle(ev, x, y)
+  }
+  const onPtr = (ptr: Phaser.Input.Pointer) => {
+    // Prefer DOM path when the native event already ran this gesture.
+    if (gestureHandled || !live || gamePointerFrozen()) return
+    const { x, y } = pointerToGame(scene, ptr, gameW, gameH)
+    handle((ptr.event as Event | null) ?? null, x, y)
+  }
+
+  canvas.addEventListener('pointerdown', onDom)
+  canvas.addEventListener('touchstart', onDom, { passive: false })
+  canvas.addEventListener('pointerup', finishGesture)
+  canvas.addEventListener('touchend', finishGesture)
+  canvas.addEventListener('touchcancel', finishGesture)
+  scene.input.on('pointerdown', onPtr)
+  return unbind
 }

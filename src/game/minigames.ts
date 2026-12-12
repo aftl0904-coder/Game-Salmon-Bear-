@@ -32,7 +32,7 @@ import {
   flagPlayerFrame,
   setSheetFrame,
 } from './minigameArt'
-import { bindGamePointer, hitTestGame } from './fitCanvas'
+import { bindGamePointer, freezeGamePointer, gamePointerFrozen, hitTestGame } from './fitCanvas'
 
 export type { Page }
 
@@ -1443,6 +1443,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   }
 
   // ── how-to gate (must press 開始) — fix-play-4: above minigame pads (UI+420)
+  console.log('[mg] start', 'flagRace-howto-mount')
   const howtoRoot = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 560)
   {
     const dim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.94).setOrigin(0).setInteractive()
@@ -1531,62 +1532,74 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     howtoRoot.add([skipBg, skipTx])
 
     let unbindHowto: (() => void) | null = null
+    // 圖解頁出現頭 250ms 唔收任何 tap（承接 party 同一下 tap 嘅殘餘 event）。
+    const howtoAcceptAt = performance.now() + 250
+    freezeGamePointer(250)
     const clearHowtoInput = () => {
       scene.input.keyboard?.off('keydown', onHowtoKey)
       scene.events.off('update', howtoTick)
       unbindHowto?.()
       unbindHowto = null
     }
-    const kick = () => {
+    const kick = (source = 'howto-btn-start') => {
       if (howtoGone) return
       howtoGone = true
       SFX.blip(720)
       clearHowtoInput()
+      freezeGamePointer(250)
+      console.log('[mg] start', source)
       howtoRoot.destroy(true)
       phase = 'gap'
       gapWait = 200
       refreshHud()
-      // Permanent 左上「第 N 段」 already on screen — skip floating banner on open.
     }
-    const skipHowto = () => {
+    const skipHowto = (source = 'howto-btn-skip') => {
       if (howtoGone) return
       howtoGone = true
       SFX.blip(420)
       clearHowtoInput()
+      freezeGamePointer(250)
+      console.log('[mg] skip', source)
       try {
         howtoRoot.destroy(true)
       } catch {
         /* */
       }
-      // Skip the whole flag race → restore combat pads via destroy().
       destroy()
     }
     const onHowtoKey = (e: KeyboardEvent) => {
-      if (e.repeat) return
-      // Space／Z／J＝開始入遊戲；Enter／Escape＝略過（跳過遊戲）。
-      if (e.code === 'Escape' || e.code === 'Enter') skipHowto()
-      else if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ') kick()
+      if (howtoGone || e.repeat) return
+      if (performance.now() < howtoAcceptAt || gamePointerFrozen()) return
+      if (e.code === 'Escape' || e.code === 'Enter') skipHowto(`howto-key-${e.code}`)
+      else if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ')
+        kick(`howto-key-${e.code}`)
     }
     const howtoTick = () => {
       if (howtoGone) return
-      if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump')) kick()
+      if (performance.now() < howtoAcceptAt || gamePointerFrozen()) return
+      if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump'))
+        kick('howto-touch-attack')
     }
-    // Shared fitCanvas bindGamePointer (pointerdown + touchstart) — same as party card.
-    unbindHowto = bindGamePointer(scene, GAME_W, GAME_H, (gx, gy, ev) => {
+    // Delay binding taps until the 250ms gate opens (party→howto handoff).
+    // Wall-clock timer — do not rely on scene.time while physics may be paused.
+    setTimeout(() => {
       if (howtoGone) return
-      if (hitTestGame(gx, gy, cx, GAME_H - 56, 74, 26)) {
-        ev?.preventDefault?.()
-        kick()
-        return
-      }
-      if (hitTestGame(gx, gy, cx + 160, GAME_H - 56, 50, 22)) {
-        ev?.preventDefault?.()
-        skipHowto()
-      }
-    })
+      unbindHowto = bindGamePointer(scene, GAME_W, GAME_H, (gx, gy) => {
+        if (howtoGone || performance.now() < howtoAcceptAt || gamePointerFrozen()) return false
+        if (hitTestGame(gx, gy, cx, GAME_H - 56, 74, 26)) {
+          kick('howto-tap-start')
+          return true
+        }
+        if (hitTestGame(gx, gy, cx + 160, GAME_H - 56, 50, 22)) {
+          skipHowto('howto-tap-skip')
+          return true
+        }
+        return false
+      })
+    }, 250)
     scene.input.keyboard?.on('keydown', onHowtoKey)
     scene.events.on('update', howtoTick)
-    kickHowtoFn = kick
+    kickHowtoFn = () => kick('howto-kickHowto')
   }
 
   // ── mobile pads (large, bottom corners — clear of characters) ──

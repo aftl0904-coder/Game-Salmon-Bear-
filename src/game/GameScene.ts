@@ -7107,7 +7107,18 @@ export class GameScene extends Phaser.Scene {
                 ]
               : pages
     const choice = await showTutorial(this, `stall-${st.game}`, pagesFinal)
-    if (this.ended || !this.scene.isActive()) return
+    console.log('[mg]', choice === 'skip' ? 'skip' : 'start', `stall-choice-${choice}`)
+    // Party dismiss (Space／Enter／tap) must not leave JustDown on pause keys —
+    // otherwise openPause() fires on the next frame and aborts flagRace.
+    this.resetPauseKeys()
+    if (this.scene.isPaused('play') || this.sys?.isPaused?.()) {
+      console.log('[mg] start', 'stall-resume-after-party')
+      this.scene.resume('play')
+    }
+    if (this.ended) {
+      console.log('[mg] skip', 'stall-aborted-ended')
+      return
+    }
     const after = (coins: number, pts: number, split?: { boy: number; girl: number }) => {
       if (this.storyIntro === activeGate) this.storyIntro = null
       if (this.ended || !this.scene.isActive()) return

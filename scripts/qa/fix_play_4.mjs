@@ -252,10 +252,10 @@ async function padsVisible(page, expectPhonePads) {
 
 /**
  * One matrix cell: open party → tap ▶開始 → howto → tap ▶開始 → finish flag → pads back.
- * NO Space fallback — tap failure = FAIL.
+ * NO Space fallback — tap failure = FAIL. Captures console `[mg] start|skip`.
  */
-async function runTutorialMatrixCell(browser, { dsf, vw, vh }) {
-  const tag = `dsf${dsf}-${vw}x${vh}`
+async function runTutorialMatrixCell(browser, { dsf, vw, vh, rep }) {
+  const tag = `dsf${dsf}-${vw}x${vh}-r${rep}`
   const ctx = await browser.newContext({
     viewport: { width: vw, height: vh },
     deviceScaleFactor: dsf,
@@ -268,7 +268,21 @@ async function runTutorialMatrixCell(browser, { dsf, vw, vh }) {
     localStorage.removeItem('sake-kuma-mg-seen-v2')
   })
   const page = await ctx.newPage()
-  const cell = { tag, dsf, viewport: { w: vw, h: vh }, ok: false }
+  const mgLogs = []
+  page.on('console', (msg) => {
+    const t = msg.text()
+    if (/\[mg\]\s+(start|skip)/.test(t)) mgLogs.push(t)
+  })
+  const cell = { tag, dsf, viewport: { w: vw, h: vh }, rep, ok: false, mgLogs }
+  const fail = async (reason, extra = {}) => {
+    cell.fail = reason
+    cell.ok = false
+    cell.mgLogs = [...mgLogs]
+    push({ kind: 'FAIL', tag, reason, mgLogs: [...mgLogs], ...extra })
+    push({ kind: 'matrix-cell', ...cell, ok: false })
+    await ctx.close()
+    return cell
+  }
   try {
     await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 })
     await waitBootReady(page)
@@ -300,28 +314,23 @@ async function runTutorialMatrixCell(browser, { dsf, vw, vh }) {
 
     const collectUi = () => page.evaluate(collectUiFn())
 
-    // Party ▶開始 @ (240, 312)
+    // Party ▶開始 @ (240, 312) — single intentional tap (one-shot page).
     let ui = await collectUi()
-    for (const [gx, gy] of [
-      [240, 312],
-      [240, 310],
-      [240, 314],
-    ]) {
-      await tapGame(page, gx, gy)
-      await page.waitForTimeout(450)
-      ui = await collectUi()
-      push({ kind: 'tap-party', tag, gx, gy, ...ui })
-      if (!ui.party) break
-    }
+    await tapGame(page, 240, 312)
+    await page.waitForTimeout(300) // respect 250ms party→howto cooldown
+    ui = await collectUi()
+    push({ kind: 'tap-party', tag, gx: 240, gy: 312, ...ui, mgLogs: [...mgLogs] })
     if (ui.party) {
-      push({ kind: 'FAIL', tag, reason: 'party-tap-miss', sample: ui.sample })
-      cell.fail = 'party-tap-miss'
-      await shot(page, `${tag}-FAIL-party`)
-      await ctx.close()
-      push({ kind: 'matrix-cell', ...cell, ok: false })
-      return cell
+      // one retry only if first truly missed (still on party)
+      await tapGame(page, 240, 310)
+      await page.waitForTimeout(300)
+      ui = await collectUi()
+      push({ kind: 'tap-party', tag, gx: 240, gy: 310, ...ui, mgLogs: [...mgLogs] })
     }
-    for (let i = 0; i < 40 && !(ui.howto && !ui.party); i++) {
+    if (ui.party) return await fail('party-tap-miss', { sample: ui.sample })
+
+    // Wait up to 12s for 圖解 (must NOT skip).
+    for (let i = 0; i < 120 && !(ui.howto && !ui.party); i++) {
       await page.waitForTimeout(100)
       ui = await collectUi()
     }
@@ -329,39 +338,28 @@ async function runTutorialMatrixCell(browser, { dsf, vw, vh }) {
       partyGone: !ui.party,
       hasHowto: !!ui.howto,
       sample: ui.sample,
+      mgLogs: [...mgLogs],
     }
     const partyOk = afterParty.partyGone && afterParty.hasHowto
     push({ kind: 'after-party', tag, ...afterParty, ok: partyOk })
     if (!partyOk) {
-      push({ kind: 'FAIL', tag, reason: 'after-party', ...afterParty })
-      cell.fail = 'after-party'
-      await shot(page, `${tag}-FAIL-after-party`)
-      await ctx.close()
-      push({ kind: 'matrix-cell', ...cell, ok: false })
-      return cell
+      return await fail('after-party', afterParty)
     }
-    await shot(page, `${tag}-howto`)
 
-    // Howto ▶開始 @ (320, 304)
-    for (const [gx, gy] of [
-      [320, 304],
-      [320, 302],
-      [320, 306],
-    ]) {
-      await tapGame(page, gx, gy)
-      await page.waitForTimeout(450)
-      ui = await collectUi()
-      push({ kind: 'tap-howto', tag, gx, gy, ...ui })
-      if (!ui.howto) break
-    }
+    // 圖解 gate: wait past 250ms accept window, then tap ▶開始 once.
+    await page.waitForTimeout(300)
+    await tapGame(page, 320, 304)
+    await page.waitForTimeout(400)
+    ui = await collectUi()
+    push({ kind: 'tap-howto', tag, gx: 320, gy: 304, ...ui, mgLogs: [...mgLogs] })
     if (ui.howto) {
-      push({ kind: 'FAIL', tag, reason: 'howto-tap-miss', sample: ui.sample })
-      cell.fail = 'howto-tap-miss'
-      await shot(page, `${tag}-FAIL-howto`)
-      await ctx.close()
-      push({ kind: 'matrix-cell', ...cell, ok: false })
-      return cell
+      await tapGame(page, 320, 302)
+      await page.waitForTimeout(400)
+      ui = await collectUi()
+      push({ kind: 'tap-howto', tag, gx: 320, gy: 302, ...ui, mgLogs: [...mgLogs] })
     }
+    if (ui.howto) return await fail('howto-tap-miss', { sample: ui.sample })
+
     for (let i = 0; i < 40 && ui.howto; i++) {
       await page.waitForTimeout(100)
       ui = await collectUi()
@@ -370,17 +368,11 @@ async function runTutorialMatrixCell(browser, { dsf, vw, vh }) {
       howtoGone: !ui.howto,
       hasSeg: !!ui.seg,
       sample: ui.sample,
+      mgLogs: [...mgLogs],
     }
     const howtoOk = afterHowto.howtoGone && afterHowto.hasSeg
     push({ kind: 'after-howto', tag, ...afterHowto, ok: howtoOk })
-    if (!howtoOk) {
-      push({ kind: 'FAIL', tag, reason: 'after-howto', ...afterHowto })
-      cell.fail = 'after-howto'
-      await ctx.close()
-      push({ kind: 'matrix-cell', ...cell, ok: false })
-      return cell
-    }
-    await shot(page, `${tag}-flag-play`)
+    if (!howtoOk) return await fail('after-howto', afterHowto)
 
     // Finish flag race → return to stage (combat pads back).
     await page.evaluate(() => {
@@ -389,7 +381,6 @@ async function runTutorialMatrixCell(browser, { dsf, vw, vh }) {
       if (gate && typeof gate.destroy === 'function') gate.destroy()
     })
     await page.waitForTimeout(800)
-    // Grade banner may be up — Enter through it.
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press('Enter')
       await page.waitForTimeout(80)
@@ -398,24 +389,19 @@ async function runTutorialMatrixCell(browser, { dsf, vw, vh }) {
     const expectPhonePads = vw <= 1100
     const pads = await padsVisible(page, expectPhonePads)
     push({ kind: 'pads-after-return', tag, ...pads })
-    await shot(page, `${tag}-pads-return`)
-    if (!pads.ok) {
-      push({ kind: 'FAIL', tag, reason: 'pads-missing', ...pads })
-      cell.fail = 'pads-missing'
-      await ctx.close()
-      push({ kind: 'matrix-cell', ...cell, ok: false })
-      return cell
+    if (!pads.ok) return await fail('pads-missing', pads)
+
+    // Shot once per combo (rep 1) to keep artifacts bounded.
+    if (rep === 1) {
+      await shot(page, `dsf${dsf}-${vw}x${vh}-pads-return`)
     }
 
     cell.ok = true
+    cell.mgLogs = [...mgLogs]
     push({ kind: 'matrix-cell', ...cell, ok: true })
-  } catch (e) {
-    push({ kind: 'FAIL', tag, reason: 'exception', message: String(e?.message || e) })
-    cell.fail = 'exception'
-    cell.ok = false
-    push({ kind: 'matrix-cell', ...cell, ok: false })
-  } finally {
     await ctx.close()
+  } catch (e) {
+    return await fail('exception', { message: String(e?.message || e) })
   }
   return cell
 }
@@ -424,20 +410,24 @@ const browser = await chromium.launch({
   args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
 })
 
-// ── Matrix: dsf × viewport ───────────────────────────────────────────────
+// ── Matrix: dsf × viewport × 5 reps = 45 ─────────────────────────────────
+const REPS = 5
 const matrixResults = []
 for (const dsf of DSFS) {
   for (const { w, h } of VIEWPORTS) {
-    const cell = await runTutorialMatrixCell(browser, { dsf, vw: w, vh: h })
-    matrixResults.push(cell)
+    for (let rep = 1; rep <= REPS; rep++) {
+      const cell = await runTutorialMatrixCell(browser, { dsf, vw: w, vh: h, rep })
+      matrixResults.push(cell)
+    }
   }
 }
-const matrixOk = matrixResults.every((c) => c.ok)
+const matrixOk = matrixResults.length === DSFS.length * VIEWPORTS.length * REPS && matrixResults.every((c) => c.ok)
 push({
   kind: 'matrix-summary',
   total: matrixResults.length,
+  expected: DSFS.length * VIEWPORTS.length * REPS,
   passed: matrixResults.filter((c) => c.ok).length,
-  failed: matrixResults.filter((c) => !c.ok).map((c) => c.tag),
+  failed: matrixResults.filter((c) => !c.ok).map((c) => ({ tag: c.tag, fail: c.fail, mgLogs: c.mgLogs })),
   ok: matrixOk,
 })
 
