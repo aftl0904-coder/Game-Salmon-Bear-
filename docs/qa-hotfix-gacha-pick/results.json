@@ -1,0 +1,47 @@
+[
+  {
+    "kind": "mobile-left",
+    "shot": "01-mobile-pick-left.png",
+    "pads": [
+      "←",
+      "→",
+      "確定"
+    ],
+    "hasMash": false,
+    "focus": 0,
+    "title": "金級！ / 揀一個御守 split"
+  },
+  {
+    "kind": "mobile-right",
+    "shot": "02-mobile-pick-right.png",
+    "focus": 1,
+    "confirmed": true
+  },
+  {
+    "kind": "mobile-auto",
+    "shot": "03-mobile-auto-pick-left.png",
+    "failsafe": "15s production / 1.2s in QA evidence"
+  },
+  {
+    "kind": "desktop",
+    "ok": true,
+    "phase": "reveal"
+  },
+  {
+    "kind": "2p-gold",
+    "ok": true,
+    "phase": "reveal"
+  },
+  {
+    "kind": "silver-direct",
+    "ok": true,
+    "grade": "silver",
+    "hasPick": false
+  },
+  {
+    "kind": "bronze-direct",
+    "ok": true,
+    "grade": "bronze",
+    "hasPick": false
+  }
+]
