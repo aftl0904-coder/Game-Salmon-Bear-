@@ -1,170 +1,186 @@
 [
   {
-    "kind": "probe",
+    "kind": "assert",
     "label": "01-desktop-loading",
-    "phase": "rest",
-    "headCount": 14,
-    "stamp": "v2026-12-12 08:43（HK）· local",
+    "result": "PASS",
+    "fails": [],
     "friends": [
       {
         "id": "huihui",
-        "size": 72,
-        "file": "/art/friends-hd/huihui.png"
+        "x": 60,
+        "y": 95,
+        "size": 60
       },
       {
         "id": "guard",
-        "size": 72,
-        "file": "/art/friends-hd/guard.png"
+        "x": 130,
+        "y": 95,
+        "size": 60
       },
       {
         "id": "denim",
-        "size": 72,
-        "file": "/art/friends-hd/denim.png"
+        "x": 60,
+        "y": 160,
+        "size": 60
       },
       {
         "id": "brownie",
-        "size": 72,
-        "file": "/art/friends-hd/brownie.png"
+        "x": 130,
+        "y": 160,
+        "size": 60
       },
       {
         "id": "snowcat",
-        "size": 72,
-        "file": "/art/friends-hd/snowcat.png"
+        "x": 60,
+        "y": 225,
+        "size": 60
       },
       {
         "id": "shiba",
-        "size": 72,
-        "file": "/art/friends-hd/shiba.png"
+        "x": 130,
+        "y": 225,
+        "size": 60
       },
       {
         "id": "ginger",
-        "size": 72,
-        "file": "/art/friends-hd/ginger.png"
+        "x": 510,
+        "y": 95,
+        "size": 60
       },
       {
         "id": "fleecy",
-        "size": 72,
-        "file": "/art/friends-hd/fleecy.png"
+        "x": 580,
+        "y": 95,
+        "size": 60
       },
       {
         "id": "gnome",
-        "size": 72,
-        "file": "/art/friends-hd/gnome.png"
+        "x": 510,
+        "y": 160,
+        "size": 60
       },
       {
         "id": "tigercub",
-        "size": 72,
-        "file": "/art/friends-hd/tigercub.png"
+        "x": 580,
+        "y": 160,
+        "size": 60
       },
       {
         "id": "kuro",
-        "size": 72,
-        "file": "/art/friends-hd/kuro.png"
+        "x": 545,
+        "y": 225,
+        "size": 60
       }
     ],
-    "cast": [
-      {
-        "id": "lunbo",
-        "size": 96
-      },
-      {
-        "id": "kibobo",
-        "size": 96
-      },
-      {
-        "id": "pupu",
-        "size": 96
-      }
-    ],
-    "noLoadingHeads": true
+    "clear": {
+      "x0": 220,
+      "x1": 420,
+      "y0": 70,
+      "y1": 215
+    },
+    "amp": 2.5,
+    "badgeD": 60,
+    "stamp": {
+      "x": 6,
+      "y": 352,
+      "fontSize": 8
+    }
   },
   {
     "kind": "shot",
     "id": "01-desktop-loading",
-    "size": 192625
+    "size": 167355
   },
   {
-    "kind": "probe",
+    "kind": "assert",
     "label": "02-mobile-loading",
-    "phase": "rest",
-    "headCount": 14,
-    "stamp": "v2026-12-12 08:43（HK）· local",
+    "result": "PASS",
+    "fails": [],
     "friends": [
       {
         "id": "huihui",
-        "size": 72,
-        "file": "/art/friends-hd/huihui.png"
+        "x": 60,
+        "y": 95,
+        "size": 60
       },
       {
         "id": "guard",
-        "size": 72,
-        "file": "/art/friends-hd/guard.png"
+        "x": 130,
+        "y": 95,
+        "size": 60
       },
       {
         "id": "denim",
-        "size": 72,
-        "file": "/art/friends-hd/denim.png"
+        "x": 60,
+        "y": 160,
+        "size": 60
       },
       {
         "id": "brownie",
-        "size": 72,
-        "file": "/art/friends-hd/brownie.png"
+        "x": 130,
+        "y": 160,
+        "size": 60
       },
       {
         "id": "snowcat",
-        "size": 72,
-        "file": "/art/friends-hd/snowcat.png"
+        "x": 60,
+        "y": 225,
+        "size": 60
       },
       {
         "id": "shiba",
-        "size": 72,
-        "file": "/art/friends-hd/shiba.png"
+        "x": 130,
+        "y": 225,
+        "size": 60
       },
       {
         "id": "ginger",
-        "size": 72,
-        "file": "/art/friends-hd/ginger.png"
+        "x": 510,
+        "y": 95,
+        "size": 60
       },
       {
         "id": "fleecy",
-        "size": 72,
-        "file": "/art/friends-hd/fleecy.png"
+        "x": 580,
+        "y": 95,
+        "size": 60
       },
       {
         "id": "gnome",
-        "size": 72,
-        "file": "/art/friends-hd/gnome.png"
+        "x": 510,
+        "y": 160,
+        "size": 60
       },
       {
         "id": "tigercub",
-        "size": 72,
-        "file": "/art/friends-hd/tigercub.png"
+        "x": 580,
+        "y": 160,
+        "size": 60
       },
       {
         "id": "kuro",
-        "size": 72,
-        "file": "/art/friends-hd/kuro.png"
+        "x": 545,
+        "y": 225,
+        "size": 60
       }
     ],
-    "cast": [
-      {
-        "id": "lunbo",
-        "size": 96
-      },
-      {
-        "id": "kibobo",
-        "size": 96
-      },
-      {
-        "id": "pupu",
-        "size": 96
-      }
-    ],
-    "noLoadingHeads": true
+    "clear": {
+      "x0": 220,
+      "x1": 420,
+      "y0": 70,
+      "y1": 215
+    },
+    "amp": 2.5,
+    "badgeD": 60,
+    "stamp": {
+      "x": 6,
+      "y": 352,
+      "fontSize": 8
+    }
   },
   {
     "kind": "shot",
     "id": "02-mobile-loading",
-    "size": 719164
+    "size": 643767
   }
 ]

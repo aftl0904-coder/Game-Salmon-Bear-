@@ -3,8 +3,8 @@ import { FRIENDS, type FriendId } from './friends'
 
 /**
  * loading-layout-1 — transitional loading poster:
- * friends from friends-hd cheer/wave (not loading-heads), 72px gold badges on dual arcs;
- * cast (倫／琪／噗) equal size bottom row with 噗噗 centre.
+ * friends-hd cheer/wave badges (60px) on left/right grids;
+ * clear centre for honey jar + progress; cast bottom row unchanged.
  */
 
 export type LoadingHeadSpec = {
@@ -51,8 +51,14 @@ const FRIEND_SHEET: Record<FriendId, { fw: number; fh: number; cols: number }> =
   tigercub: { fw: 360, fh: 384, cols: 4 },
 }
 
-/** Friend badge diameter @640×360 (ticket). */
-export const FRIEND_BADGE_D = 72
+/** Friend badge diameter @640×360 (loading-layout-1 rework). */
+export const FRIEND_BADGE_D = 60
+
+/** Max vertical bob for friend badges (≤3px; keep gap ≥ diameter when bobbing). */
+export const FRIEND_BOB_AMP = 2.5
+
+/** Centre clear zone — jar + progress only (logic 640×360). */
+export const LOADING_CLEAR = { x0: 220, x1: 420, y0: 70, y1: 215 } as const
 
 /** Cast heads — equal size, chin clear of bottom edge. */
 export const CAST_HEAD_SIZE = 96
@@ -85,7 +91,7 @@ export const LOADING_CAST: ReadonlyArray<LoadingHeadSpec> = [
   },
 ]
 
-/** Picnic friends — friends-hd sheets (cheer/wave), baked into 72px badges. */
+/** Picnic friends — friends-hd sheets (cheer/wave), baked into badges. */
 export const LOADING_FRIENDS: ReadonlyArray<LoadingHeadSpec> = (Object.keys(FRIENDS) as FriendId[]).map(
   (id) => ({
     id,
@@ -204,7 +210,6 @@ function bakeFriendBadge(
   const sx0 = col * fw
   const sy0 = row * fh
 
-  // Extract cell → trim alpha → keep head+shoulders (~58% from top of content).
   const cell = document.createElement('canvas')
   cell.width = fw
   cell.height = fh
@@ -228,26 +233,23 @@ function bakeFriendBadge(
   ctx.clearRect(0, 0, d, d)
 
   const r = d / 2
-  // Light fill
   ctx.beginPath()
   ctx.arc(r, r, r - 1, 0, Math.PI * 2)
   ctx.fillStyle = '#fff4e0'
   ctx.fill()
 
-  // Clip head into circle (inset for stroke)
   ctx.save()
   ctx.beginPath()
   ctx.arc(r, r, r - 3, 0, Math.PI * 2)
   ctx.clip()
-  const pad = 6
+  const pad = 5
   const fit = d - pad * 2
   const scale = Math.min(fit / headW, fit / headH)
   const dw = headW * scale
   const dh = headH * scale
-  ctx.drawImage(cell, hx, hy, headW, headH, (d - dw) / 2, (d - dh) / 2 + 2, dw, dh)
+  ctx.drawImage(cell, hx, hy, headW, headH, (d - dw) / 2, (d - dh) / 2 + 1, dw, dh)
   ctx.restore()
 
-  // 2px gold border
   ctx.beginPath()
   ctx.arc(r, r, r - 1.5, 0, Math.PI * 2)
   ctx.strokeStyle = '#e0b86a'
@@ -266,18 +268,18 @@ export function allLoadingHeadSpecs() {
 }
 
 /**
- * Dual-arc friend badges (upper 6 / lower 5) around honey jar; cast bottom row.
- * No mutual overlap; keep clear of edges and cast chins.
+ * Left 6 = 3×2 grid; right 5 = 3 rows (2+2+1 centred).
+ * Clear centre (220–420 × 70–215) kept empty for jar + progress.
  */
 export function layoutLoadingPoster(
   specs: ReadonlyArray<{ id: string; size: number }>,
-  W = 640,
+  _W = 640,
   H = 360,
 ): Array<{ id: string; x: number; y: number; size: number; angle: number }> {
   const byId = new Map(specs.map((s) => [s.id, s]))
   const out: Array<{ id: string; x: number; y: number; size: number; angle: number }> = []
 
-  // Cast — same height, 噗噗 centre; chin above bottom (size/2 margin).
+  // Cast — unchanged: same height, 噗噗 centre.
   const castSize = byId.get('pupu')?.size ?? CAST_HEAD_SIZE
   const castY = Math.min(H - castSize / 2 - 4, 318)
   const castOrder: Array<{ id: string; x: number }> = [
@@ -291,7 +293,6 @@ export function layoutLoadingPoster(
     out.push({ id: c.id, x: c.x, y: castY, size: s.size, angle: 0 })
   }
 
-  // Friends — fixed order for arcs (11): upper 6 / lower 5.
   const friendIds: FriendId[] = [
     'huihui',
     'guard',
@@ -305,53 +306,34 @@ export function layoutLoadingPoster(
     'tigercub',
     'kuro',
   ]
-  const upperIds = friendIds.slice(0, 6)
-  const lowerIds = friendIds.slice(6)
-  const castTop = castY - castSize / 2
-  const badgeR = FRIEND_BADGE_D / 2
-  const minGap = FRIEND_BADGE_D + 6
+  const leftIds = friendIds.slice(0, 6)
+  const rightIds = friendIds.slice(6)
 
-  // Upper arc (6): left wing 3 + right wing 3 — clear jar / title column (~260–380).
-  const upperXs = [50, 130, 210, 430, 510, 590]
-  upperIds.forEach((id, i) => {
+  // Left: 3 rows × 2 cols — x 60/130, y 95/160/225
+  const leftXs = [60, 130]
+  const rowYs = [95, 160, 225]
+  leftIds.forEach((id, i) => {
     const s = byId.get(id)
     if (!s) return
-    const x = upperXs[i]!
-    // Bow up toward outer sides slightly; inner (near jar) a touch lower.
-    const wingT = i < 3 ? i / 2 : (5 - i) / 2
-    const y = 108 + 10 * (1 - wingT)
-    out.push({
-      id,
-      x: clamp(x, badgeR + 2, W - badgeR - 2),
-      y: Math.max(y, badgeR + 58),
-      size: s.size,
-      angle: 0,
-    })
+    const col = i % 2
+    const row = Math.floor(i / 2)
+    out.push({ id, x: leftXs[col]!, y: rowYs[row]!, size: FRIEND_BADGE_D, angle: 0 })
   })
 
-  // Lower arc (5): continuous bow under progress, above cast.
-  const lowerMaxY = castTop - badgeR - 8
-  const lower = bowArc(lowerIds.length, 70, W - 70, Math.min(206, lowerMaxY - 14), 14, 'down')
-  lowerIds.forEach((id, i) => {
+  // Right: row0/1 two cols (510/580); row2 one centred (545)
+  const rightSlots: Array<{ x: number; y: number }> = [
+    { x: 510, y: 95 },
+    { x: 580, y: 95 },
+    { x: 510, y: 160 },
+    { x: 580, y: 160 },
+    { x: 545, y: 225 },
+  ]
+  rightIds.forEach((id, i) => {
     const s = byId.get(id)
     if (!s) return
-    const p = lower[i]!
-    out.push({
-      id,
-      x: clamp(p.x, badgeR + 2, W - badgeR - 2),
-      y: Math.min(p.y, lowerMaxY),
-      size: s.size,
-      angle: 0,
-    })
+    const slot = rightSlots[i]!
+    out.push({ id, x: slot.x, y: slot.y, size: FRIEND_BADGE_D, angle: 0 })
   })
-
-  separate(
-    out.filter((p) => !['lunbo', 'kibobo', 'pupu'].includes(p.id)),
-    minGap,
-    W,
-    H,
-    badgeR,
-  )
 
   for (const s of specs) {
     if (out.some((p) => p.id === s.id)) continue
@@ -360,55 +342,22 @@ export function layoutLoadingPoster(
   return out
 }
 
-function clamp(v: number, lo: number, hi: number) {
-  return Math.max(lo, Math.min(hi, v))
+/** Axis-aligned badge box expanded by bob amp (friends only). */
+export function friendBadgeBox(x: number, y: number, size = FRIEND_BADGE_D, amp = FRIEND_BOB_AMP) {
+  const r = size / 2
+  return { x0: x - r, x1: x + r, y0: y - r - amp, y1: y + r + amp }
 }
 
-/** Horizontal bow: equal x spacing; `up` peaks toward smaller y (over jar). */
-function bowArc(
-  n: number,
-  x0: number,
-  x1: number,
-  baseY: number,
-  amp: number,
-  dir: 'up' | 'down',
-): Array<{ x: number; y: number }> {
-  const pts: Array<{ x: number; y: number }> = []
-  if (n <= 0) return pts
-  for (let i = 0; i < n; i++) {
-    const t = n === 1 ? 0.5 : i / (n - 1)
-    const x = x0 + (x1 - x0) * t
-    const bow = Math.sin(Math.PI * t)
-    const y = dir === 'up' ? baseY - amp * bow : baseY + amp * bow
-    pts.push({ x, y })
-  }
-  return pts
-}
-
-function separate(
-  pts: Array<{ x: number; y: number; size: number }>,
-  minDist: number,
-  W: number,
-  H: number,
-  margin: number,
+export function boxHitsClear(
+  box: { x0: number; x1: number; y0: number; y1: number },
+  clear = LOADING_CLEAR,
 ) {
-  for (let pass = 0; pass < 8; pass++) {
-    for (let i = 0; i < pts.length; i++) {
-      for (let j = i + 1; j < pts.length; j++) {
-        const a = pts[i]!
-        const b = pts[j]!
-        let dx = b.x - a.x
-        let dy = b.y - a.y
-        let d = Math.hypot(dx, dy) || 0.001
-        if (d >= minDist) continue
-        const push = (minDist - d) / 2
-        dx /= d
-        dy /= d
-        a.x = clamp(a.x - dx * push, margin + 2, W - margin - 2)
-        a.y = clamp(a.y - dy * push, margin + 58, H - margin - 2)
-        b.x = clamp(b.x + dx * push, margin + 2, W - margin - 2)
-        b.y = clamp(b.y + dy * push, margin + 58, H - margin - 2)
-      }
-    }
-  }
+  return !(box.x1 <= clear.x0 || box.x0 >= clear.x1 || box.y1 <= clear.y0 || box.y0 >= clear.y1)
+}
+
+export function boxesOverlap(
+  a: { x0: number; x1: number; y0: number; y1: number },
+  b: { x0: number; x1: number; y0: number; y1: number },
+) {
+  return !(a.x1 <= b.x0 || a.x0 >= b.x1 || a.y1 <= b.y0 || a.y0 >= b.y1)
 }
