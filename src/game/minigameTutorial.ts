@@ -6,6 +6,7 @@ import { SFX } from './audio'
 import { TouchInput, isPhonePlay } from './touchInput'
 import { isTouchDevice } from './phone'
 import { p2Pad } from './gamepadBridge'
+import { hitTestGame, pointerToGame } from './fitCanvas'
 import {
   BIKE_ART,
   FLAG_ART,
@@ -421,31 +422,11 @@ export function showPartyTutorial(
       end('skip')
     })
 
-    const pointerToGame = (ptr: Phaser.Input.Pointer): { x: number; y: number } => {
-      const canvas = scene.game.canvas
-      const rect = canvas.getBoundingClientRect()
-      const ev = ptr.event as MouseEvent | TouchEvent | undefined
-      let cx = ptr.x
-      let cy = ptr.y
-      if (ev && 'clientX' in ev && typeof ev.clientX === 'number') {
-        cx = ev.clientX - rect.left
-        cy = ev.clientY - rect.top
-      } else if (ev && 'changedTouches' in ev && ev.changedTouches?.[0]) {
-        cx = ev.changedTouches[0]!.clientX - rect.left
-        cy = ev.changedTouches[0]!.clientY - rect.top
-      }
-      // CSS px → 640×360 game space (works with RENDER_SCALE / CSS letterbox).
-      return {
-        x: (cx / Math.max(1, rect.width)) * GAME_W,
-        y: (cy / Math.max(1, rect.height)) * GAME_H,
-      }
-    }
-
     const onPointer = (ptr: Phaser.Input.Pointer) => {
       if (gone) return
-      const { x, y } = pointerToGame(ptr)
+      const { x, y } = pointerToGame(scene, ptr, GAME_W, GAME_H)
       for (const a of actionHits) {
-        if (Math.abs(x - a.x) <= a.w / 2 && Math.abs(y - a.y) <= a.h / 2) {
+        if (hitTestGame(x, y, a.x, a.y, a.w / 2, a.h / 2)) {
           ptr.event?.preventDefault?.()
           a.go()
           return
@@ -459,8 +440,10 @@ export function showPartyTutorial(
     }
     const inputTick = () => {
       if (gone) return
-      if (TouchInput.justPressed('start') || TouchInput.justPressed('menu')) end('skip')
-      else if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump')) end('play')
+      // Combat pads are hidden during the card — do NOT map residual TouchInput
+      // start/menu → skip (headless taps were racing end('skip') before ▶開始).
+      // Skip only via 略過 button / Escape / Enter (onKey). Attack／jump still start.
+      if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump')) end('play')
     }
     scene.input.on('pointerdown', onPointer)
     scene.input.keyboard?.on('keydown', onKey)

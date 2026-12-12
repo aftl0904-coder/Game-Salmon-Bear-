@@ -32,6 +32,7 @@ import {
   flagPlayerFrame,
   setSheetFrame,
 } from './minigameArt'
+import { hitTestGame, pointerToGame } from './fitCanvas'
 
 export type { Page }
 
@@ -1534,24 +1535,11 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
       if (howtoGone) return
       if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump')) kick()
     }
-    // Manual AABB — same HD/CSS pointer fix as party tutorial.
+    // Shared hitTest with party tutorial (fitCanvas.pointerToGame) — not a second path.
     const onHowtoPtr = (ptr: Phaser.Input.Pointer) => {
       if (howtoGone) return
-      const canvas = scene.game.canvas
-      const rect = canvas.getBoundingClientRect()
-      const ev = ptr.event as MouseEvent | TouchEvent | undefined
-      let cxCss = ptr.x
-      let cyCss = ptr.y
-      if (ev && 'clientX' in ev && typeof ev.clientX === 'number') {
-        cxCss = ev.clientX - rect.left
-        cyCss = ev.clientY - rect.top
-      } else if (ev && 'changedTouches' in ev && ev.changedTouches?.[0]) {
-        cxCss = ev.changedTouches[0]!.clientX - rect.left
-        cyCss = ev.changedTouches[0]!.clientY - rect.top
-      }
-      const gx = (cxCss / Math.max(1, rect.width)) * GAME_W
-      const gy = (cyCss / Math.max(1, rect.height)) * GAME_H
-      if (Math.abs(gx - cx) <= 74 && Math.abs(gy - (GAME_H - 56)) <= 26) {
+      const { x: gx, y: gy } = pointerToGame(scene, ptr, GAME_W, GAME_H)
+      if (hitTestGame(gx, gy, cx, GAME_H - 56, 74, 26)) {
         ptr.event?.preventDefault?.()
         kick()
       }

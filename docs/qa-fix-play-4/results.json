@@ -11,7 +11,7 @@
   {
     "kind": "shot",
     "id": "20-mobile-playfield",
-    "size": 1832533
+    "size": 1833775
   },
   {
     "kind": "party-probe",
@@ -28,7 +28,21 @@
   {
     "kind": "shot",
     "id": "21-mobile-party-tutorial",
-    "size": 223680
+    "size": 220263
+  },
+  {
+    "kind": "tap-party",
+    "gx": 240,
+    "gy": 312,
+    "party": false,
+    "howto": true,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
+      "舉旗大賽・圖解",
+      "▶ 開始"
+    ]
   },
   {
     "kind": "after-party",
@@ -48,6 +62,18 @@
     "size": 303415
   },
   {
+    "kind": "tap-howto",
+    "gx": 320,
+    "gy": 304,
+    "party": false,
+    "howto": false,
+    "seg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ]
+  },
+  {
     "kind": "after-howto",
     "howtoGone": true,
     "hasSeg": true,
@@ -60,7 +86,7 @@
   {
     "kind": "shot",
     "id": "23-mobile-flag-play",
-    "size": 2414167
+    "size": 2422294
   },
   {
     "kind": "boot-meta",
@@ -74,12 +100,12 @@
   {
     "kind": "shot",
     "id": "24-desktop-party",
-    "size": 75907
+    "size": 75775
   },
   {
     "kind": "shot",
     "id": "25-desktop-howto",
-    "size": 124302
+    "size": 124488
   },
   {
     "kind": "desktop-keys",
@@ -90,7 +116,7 @@
   {
     "kind": "shot",
     "id": "26-desktop-flag-play",
-    "size": 1069688
+    "size": 1068746
   },
   {
     "kind": "boot-meta",
@@ -107,22 +133,23 @@
     "flips": [
       {
         "id": "huihui",
-        "flipX": true,
-        "x": 549.2
+        "flipX": false,
+        "x": 555.5
       },
       {
         "id": "shiba",
-        "flipX": true,
-        "x": 525.2
+        "flipX": false,
+        "x": 531.5
       }
     ],
     "boyX": 620,
-    "petX": 584
+    "petX": 584,
+    "ok": true
   },
   {
     "kind": "shot",
     "id": "27-friends-follow-right",
-    "size": 772471
+    "size": 764797
   },
   {
     "kind": "follow-left",
@@ -130,20 +157,21 @@
       {
         "id": "huihui",
         "flipX": true,
-        "x": 405.3
+        "x": 393.5
       },
       {
         "id": "shiba",
         "flipX": true,
-        "x": 429.3
+        "x": 417.5
       }
     ],
-    "boyX": 326
+    "boyX": 314,
+    "ok": true
   },
   {
     "kind": "shot",
     "id": "28-friends-follow-left",
-    "size": 767838
+    "size": 765907
   },
   {
     "kind": "boot-meta",
@@ -157,10 +185,13 @@
   {
     "kind": "pupu-feet",
     "stage": 1,
-    "petY": 279,
+    "petY": 287,
     "boyY": 285,
-    "lift": 6,
-    "dy": -6,
+    "petFeetY": 285,
+    "boyFeetY": 284,
+    "lift": null,
+    "toePad": 2,
+    "dy": 1,
     "petTex": "anim-pupu",
     "boyTex": "anim-lunbo",
     "ok": true
@@ -168,7 +199,7 @@
   {
     "kind": "shot",
     "id": "29-pupu-feet-s1",
-    "size": 761301
+    "size": 759812
   },
   {
     "kind": "boot-meta",
@@ -182,10 +213,13 @@
   {
     "kind": "pupu-feet",
     "stage": 3,
-    "petY": 279,
+    "petY": 287,
     "boyY": 285,
-    "lift": 6,
-    "dy": -6,
+    "petFeetY": 285,
+    "boyFeetY": 284,
+    "lift": null,
+    "toePad": 2,
+    "dy": 1,
     "petTex": "anim-pupu",
     "boyTex": "anim-lunbo",
     "ok": true
@@ -193,7 +227,7 @@
   {
     "kind": "shot",
     "id": "29-pupu-feet-s3",
-    "size": 615709
+    "size": 737557
   },
   {
     "kind": "boot-meta",
@@ -207,10 +241,13 @@
   {
     "kind": "pupu-feet",
     "stage": 5,
-    "petY": 279,
+    "petY": 287,
     "boyY": 285,
-    "lift": 6,
-    "dy": -6,
+    "petFeetY": 285,
+    "boyFeetY": 284,
+    "lift": null,
+    "toePad": 2,
+    "dy": 1,
     "petTex": "anim-pupu",
     "boyTex": "anim-lunbo",
     "ok": true
@@ -218,6 +255,32 @@
   {
     "kind": "shot",
     "id": "29-pupu-feet-s5",
-    "size": 782509
+    "size": 784469
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "shot",
+    "id": "29-pupu-feet-platform",
+    "size": 769453
+  },
+  {
+    "kind": "pupu-platform",
+    "found": {
+      "x": 1044,
+      "top": 229,
+      "floorY": 285
+    },
+    "petFeetY": 229,
+    "boyFeetY": 228,
+    "dy": 1,
+    "ok": true
   }
 ]

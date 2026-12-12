@@ -58,3 +58,51 @@ export function installFit(
   window.visualViewport?.addEventListener('resize', run)
   return run
 }
+
+/**
+ * Shared HD/CSS → game-space pointer map (fix-play-4 party／圖解／gacha).
+ * Prefer DOM client coords (Scale.NONE + CSS letterbox). Fallback: Phaser ptr
+ * is in the HD canvas buffer (CANVAS_W×CANVAS_H), not GAME_W×GAME_H.
+ */
+export function pointerToGame(
+  scene: { game: { canvas: HTMLCanvasElement } },
+  ptr: { x: number; y: number; event?: Event | null },
+  gameW: number,
+  gameH: number,
+): { x: number; y: number } {
+  const canvas = scene.game.canvas
+  const rect = canvas.getBoundingClientRect()
+  const ev = ptr.event as MouseEvent | TouchEvent | undefined
+  if (ev && 'clientX' in ev && typeof ev.clientX === 'number') {
+    return {
+      x: ((ev.clientX - rect.left) / Math.max(1, rect.width)) * gameW,
+      y: ((ev.clientY - rect.top) / Math.max(1, rect.height)) * gameH,
+    }
+  }
+  if (ev && 'changedTouches' in ev && ev.changedTouches?.[0]) {
+    const t = ev.changedTouches[0]!
+    return {
+      x: ((t.clientX - rect.left) / Math.max(1, rect.width)) * gameW,
+      y: ((t.clientY - rect.top) / Math.max(1, rect.height)) * gameH,
+    }
+  }
+  // No DOM event (synthetic / some touch paths): ptr is buffer-space (e.g. 1280×720).
+  const bw = Math.max(1, canvas.width || gameW)
+  const bh = Math.max(1, canvas.height || gameH)
+  return {
+    x: (ptr.x / bw) * gameW,
+    y: (ptr.y / bh) * gameH,
+  }
+}
+
+/** Axis-aligned hit in game space (center + half extents). */
+export function hitTestGame(
+  gx: number,
+  gy: number,
+  cx: number,
+  cy: number,
+  halfW: number,
+  halfH: number,
+): boolean {
+  return Math.abs(gx - cx) <= halfW && Math.abs(gy - cy) <= halfH
+}

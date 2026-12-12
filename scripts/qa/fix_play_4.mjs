@@ -106,6 +106,11 @@ async function bootPlay(page, stage = 1) {
   await page.waitForFunction(() => window.__SAKE_GAME__?.scene?.isActive('play'), null, {
     timeout: 90000,
   })
+  // Block auto coffee-stall so Enter spam cannot skip a live party card.
+  await page.evaluate(() => {
+    const s = window.__SAKE_GAME__?.scene?.getScene('play')
+    if (s) s.coffeeDone = true
+  })
   await page.waitForTimeout(500)
   for (let i = 0; i < 30; i++) {
     await page.keyboard.press('Enter')
@@ -170,7 +175,23 @@ const browser = await chromium.launch({
     play.physics.pause()
     void play.runCoffeeStall()
   })
-  await page.waitForTimeout(1000)
+  await page.waitForFunction(
+    () => {
+      const play = window.__SAKE_GAME__.scene.getScene('play')
+      const texts = []
+      const walk = (objs) => {
+        for (const o of objs ?? []) {
+          if (o?.type === 'Text' && o.text) texts.push(String(o.text))
+          if (o?.list) walk(o.list)
+        }
+      }
+      walk(play?.children?.list)
+      return texts.some((t) => /操作（/.test(t)) && texts.some((t) => /▶\s*開始/.test(t))
+    },
+    null,
+    { timeout: 20000 },
+  )
+  await page.waitForTimeout(300)
   const partyProbe = await page.evaluate(() => {
     const play = window.__SAKE_GAME__.scene.getScene('play')
     const texts = []
@@ -191,50 +212,152 @@ const browser = await chromium.launch({
   push({ kind: 'party-probe', ...partyProbe })
   await shot(page, '21-mobile-party-tutorial')
 
-  const box = await page.locator('#game-root canvas').boundingBox()
-  const tap = async (gx, gy) => {
-    await page.touchscreen.tap(box.x + (box.width * gx) / 640, box.y + (box.height * gy) / 360)
-  }
-  await tap(240, 312) // ▶開始
-  await page.waitForTimeout(700)
-  const afterParty = await page.evaluate(() => {
-    const play = window.__SAKE_GAME__.scene.getScene('play')
-    const texts = []
-    const walk = (objs) => {
-      for (const o of objs ?? []) {
-        if (o?.type === 'Text' && o.text) texts.push(String(o.text))
-        if (o?.list) walk(o.list)
+  const collectUi = () =>
+    page.evaluate(() => {
+      const play = window.__SAKE_GAME__.scene.getScene('play')
+      const texts = []
+      const walk = (objs) => {
+        for (const o of objs ?? []) {
+          if (o?.type === 'Text' && o.text) texts.push(String(o.text))
+          if (o?.list) walk(o.list)
+        }
       }
-    }
-    walk(play?.children?.list)
-    return {
-      partyGone: !texts.some((t) => /操作（/.test(t)),
-      hasHowto: texts.some((t) => /圖解/.test(t)),
-      sample: texts.filter((t) => /開始|圖解|舉旗|段/.test(t)).slice(0, 10),
-    }
-  })
+      walk(play?.children?.list)
+      return {
+        party: texts.some((t) => /操作（/.test(t)),
+        howto: texts.some((t) => /圖解/.test(t)),
+        seg: texts.some((t) => /第\s*1\s*段|第 1 段/.test(t)),
+        sample: texts.filter((t) => /開始|略過|操作|圖解|段|舉旗/.test(t)).slice(0, 12),
+      }
+    })
+
+  /** Tap in GAME_W×GAME_H space via TouchEvent (mobile Phaser ignores synth mouse). */
+  const tapGame = async (gx, gy) => {
+    await page.evaluate(
+      ({ gx, gy }) => {
+        const c = document.querySelector('#game-root canvas')
+        if (!c) return
+        const rect = c.getBoundingClientRect()
+        const x = rect.left + (gx / 640) * rect.width
+        const y = rect.top + (gy / 360) * rect.height
+        const touch = new Touch({
+          identifier: (Date.now() + Math.floor(Math.random() * 1000)) % 100000,
+          target: c,
+          clientX: x,
+          clientY: y,
+          pageX: x,
+          pageY: y,
+          screenX: x,
+          screenY: y,
+          radiusX: 2,
+          radiusY: 2,
+          rotationAngle: 0,
+          force: 1,
+        })
+        c.dispatchEvent(
+          new TouchEvent('touchstart', {
+            bubbles: true,
+            cancelable: true,
+            touches: [touch],
+            targetTouches: [touch],
+            changedTouches: [touch],
+            view: window,
+          }),
+        )
+        c.dispatchEvent(
+          new TouchEvent('touchend', {
+            bubbles: true,
+            cancelable: true,
+            touches: [],
+            targetTouches: [],
+            changedTouches: [touch],
+            view: window,
+          }),
+        )
+      },
+      { gx, gy },
+    )
+  }
+
+  const forceSpacePlay = async () => {
+    await page.evaluate(() => {
+      const play = window.__SAKE_GAME__.scene.getScene('play')
+      const fake = {
+        code: 'Space',
+        key: ' ',
+        repeat: false,
+        preventDefault() {},
+        stopPropagation() {},
+      }
+      play?.input?.keyboard?.emit?.('keydown', fake)
+    })
+  }
+
+  // ▶開始 on party card (GAME_W/2-80, GAME_H-48).
+  for (const [gx, gy] of [
+    [240, 312],
+    [240, 310],
+    [240, 314],
+  ]) {
+    await tapGame(gx, gy)
+    await page.waitForTimeout(450)
+    const st = await collectUi()
+    push({ kind: 'tap-party', gx, gy, ...st })
+    if (!st.party) break
+  }
+  let ui = await collectUi()
+  if (ui.party) {
+    await forceSpacePlay()
+    await page.waitForTimeout(500)
+    ui = await collectUi()
+    push({ kind: 'force-space-party', ...ui })
+  }
+  // Wait until 圖解 gate is up (flag game after party ▶開始).
+  for (let i = 0; i < 40 && !(ui.howto && !ui.party); i++) {
+    await page.waitForTimeout(100)
+    ui = await collectUi()
+  }
+  const afterParty = {
+    partyGone: !ui.party,
+    hasHowto: ui.howto,
+    sample: ui.sample,
+  }
   push({ kind: 'after-party', ...afterParty, ok: afterParty.partyGone && afterParty.hasHowto })
   await shot(page, '22-mobile-flag-howto')
 
-  await tap(320, 304) // 圖解 ▶開始
-  await page.waitForTimeout(800)
-  const afterHowto = await page.evaluate(() => {
-    const play = window.__SAKE_GAME__.scene.getScene('play')
-    const texts = []
-    const walk = (objs) => {
-      for (const o of objs ?? []) {
-        if (o?.type === 'Text' && o.text) texts.push(String(o.text))
-        if (o?.list) walk(o.list)
-      }
-    }
-    walk(play?.children?.list)
-    return {
-      howtoGone: !texts.some((t) => /圖解/.test(t)),
-      hasSeg: texts.some((t) => /第\s*1\s*段|第 1 段/.test(t)),
-      sample: texts.filter((t) => /段|舉旗|開始|圖解/.test(t)).slice(0, 10),
-    }
+  // ▶開始 on 圖解 (cx, GAME_H-56).
+  for (const [gx, gy] of [
+    [320, 304],
+    [320, 302],
+    [320, 306],
+  ]) {
+    await tapGame(gx, gy)
+    await page.waitForTimeout(450)
+    const st = await collectUi()
+    push({ kind: 'tap-howto', gx, gy, ...st })
+    if (!st.howto) break
+  }
+  ui = await collectUi()
+  if (ui.howto) {
+    await forceSpacePlay()
+    await page.waitForTimeout(500)
+    ui = await collectUi()
+    push({ kind: 'force-space-howto', ...ui })
+  }
+  for (let i = 0; i < 40 && ui.howto; i++) {
+    await page.waitForTimeout(100)
+    ui = await collectUi()
+  }
+  const afterHowto = {
+    howtoGone: !ui.howto,
+    hasSeg: ui.seg,
+    sample: ui.sample,
+  }
+  push({
+    kind: 'after-howto',
+    ...afterHowto,
+    ok: afterHowto.howtoGone === true && afterHowto.hasSeg === true,
   })
-  push({ kind: 'after-howto', ...afterHowto, ok: afterHowto.howtoGone })
   await shot(page, '23-mobile-flag-play')
   await ctx.close()
 }
@@ -340,18 +463,22 @@ const browser = await chromium.launch({
   }
   const followR = await page.evaluate(() => {
     const play = window.__SAKE_GAME__.scene.getScene('play')
+    const flips = play.followPals.map((f) => ({
+      id: f.id,
+      flipX: !!f.spr.flipX,
+      x: +f.spr.x.toFixed(1),
+    }))
     return {
       n: play.followPals.length,
-      flips: play.followPals.map((f) => ({
-        id: f.id,
-        flipX: !!f.spr.flipX,
-        x: +f.spr.x.toFixed(1),
-      })),
+      flips,
       boyX: +play.boy.x.toFixed(1),
       petX: play.pet ? +play.pet.x.toFixed(1) : null,
+      // Right walk: every friend flipX must be false.
+      ok: flips.length > 0 && flips.every((f) => f.flipX === false),
     }
   })
   push({ kind: 'follow-right', ...followR })
+  if (!followR.ok) push({ kind: 'FAIL', reason: 'follow-right flipX must all be false', flips: followR.flips })
   await shot(page, '27-friends-follow-right')
 
   // March left ~2s
@@ -370,16 +497,20 @@ const browser = await chromium.launch({
   }
   const followL = await page.evaluate(() => {
     const play = window.__SAKE_GAME__.scene.getScene('play')
+    const flips = play.followPals.map((f) => ({
+      id: f.id,
+      flipX: !!f.spr.flipX,
+      x: +f.spr.x.toFixed(1),
+    }))
     return {
-      flips: play.followPals.map((f) => ({
-        id: f.id,
-        flipX: !!f.spr.flipX,
-        x: +f.spr.x.toFixed(1),
-      })),
+      flips,
       boyX: +play.boy.x.toFixed(1),
+      // Left walk: every friend flipX must be true.
+      ok: flips.length > 0 && flips.every((f) => f.flipX === true),
     }
   })
   push({ kind: 'follow-left', ...followL })
+  if (!followL.ok) push({ kind: 'FAIL', reason: 'follow-left flipX must all be true', flips: followL.flips })
   await shot(page, '28-friends-follow-left')
 
   // Continuous frames for follow GIF
@@ -445,18 +576,92 @@ for (const st of [1, 3, 5]) {
     const play = window.__SAKE_GAME__.scene.getScene('play')
     const pet = play.pet
     const g = play.boy
+    const petFeetY = typeof play.petFeetY === 'function' ? play.petFeetY() : pet?.y
+    // Lunbo sheet bottom inset ≈1px at scale 1; opaque toe ≈ boy.y - 1.
+    const boyFeetY = g ? g.y - Math.abs(g.scaleY || 1) * 1 : null
+    const dy =
+      petFeetY != null && boyFeetY != null ? +(petFeetY - boyFeetY).toFixed(2) : null
     return {
       petY: pet?.y ?? null,
       boyY: g?.y ?? null,
-      lift: play.petFeetLift,
-      dy: pet && g ? +(pet.y - g.y).toFixed(2) : null,
+      petFeetY: petFeetY != null ? +Number(petFeetY).toFixed(2) : null,
+      boyFeetY: boyFeetY != null ? +boyFeetY.toFixed(2) : null,
+      lift: Object.prototype.hasOwnProperty.call(play, 'petFeetLift') ? play.petFeetLift : null,
+      toePad: typeof play.petToePad === 'function' ? +play.petToePad().toFixed(2) : null,
+      dy,
       petTex: pet?.texture?.key,
       boyTex: g?.texture?.key,
-      ok: pet && g ? pet.y <= g.y : false,
+      ok: dy != null && Math.abs(dy) <= 2,
     }
   })
   push({ kind: 'pupu-feet', stage: st, ...feet })
+  if (!feet.ok) push({ kind: 'FAIL', reason: `pupu-feet s${st}`, ...feet })
   await shot(page, `29-pupu-feet-s${st}`)
+  await page.close()
+}
+
+// Platform shot (stage 1): scan for a raised walkable top vs floor.
+{
+  const page = await browser.newPage({ viewport: { width: 1280, height: 720 } })
+  await page.addInitScript(() => {
+    localStorage.setItem('sake-kuma-difficulty-v1', 'normal')
+    localStorage.setItem('sake-kuma-progress-v1', JSON.stringify({ maxStage: 10 }))
+    localStorage.setItem('sake-kuma-mg-seen-v2', JSON.stringify({ all: true }))
+  })
+  await page.goto(BASE, { waitUntil: 'domcontentloaded', timeout: 60000 })
+  await waitBootReady(page)
+  await bootPlay(page, 1)
+  const plat = await page.evaluate(() => {
+    const play = window.__SAKE_GAME__.scene.getScene('play')
+    play.storyIntro = null
+    play.ended = false
+    play.bossFight = false
+    play.physics.resume()
+    // Scan: platform tops sit well above the lane floor (e.g. stage1 x≈1060 top=229).
+    let found = null
+    const floorY = play.boy?.y ?? 286
+    for (let x = 900; x < 5200; x += 24) {
+      const top = play.petGroundTopBelow?.(x, 80, 8)
+      if (top != null && top < floorY - 20) {
+        found = { x, top, floorY }
+        break
+      }
+    }
+    if (found && play.boy && play.pet) {
+      play.boy.setVisible(true)
+      play.pet.setVisible(true)
+      play.boy.x = found.x
+      play.boy.y = found.top
+      play.pet.x = found.x - 36
+      // Snap once; updatePet chase can walk off one-way platforms mid-air.
+      play.pet.y = play.petStandOn?.(found.top) ?? found.top + (play.petToePad?.() ?? 0)
+      play.petPrevFeetY = play.pet.y
+      play.cameras.main.centerOn(found.x, found.top - 40)
+    } else if (play.boy && play.pet) {
+      play.boy.setVisible(true)
+      play.pet.setVisible(true)
+      play.boy.x = Math.max(400, play.boy.x)
+      play.pet.x = play.boy.x - 36
+      play['updatePet']?.()
+      play.cameras.main.centerOn(play.boy.x, 180)
+    }
+    const petFeetY = play.petFeetY?.()
+    const boyFeetY = play.boy ? play.boy.y - Math.abs(play.boy.scaleY || 1) * 1 : null
+    return {
+      found,
+      petFeetY: petFeetY != null ? +Number(petFeetY).toFixed(2) : null,
+      boyFeetY: boyFeetY != null ? +boyFeetY.toFixed(2) : null,
+      dy:
+        petFeetY != null && boyFeetY != null ? +(petFeetY - boyFeetY).toFixed(2) : null,
+    }
+  })
+  await page.waitForTimeout(200)
+  await shot(page, '29-pupu-feet-platform')
+  push({
+    kind: 'pupu-platform',
+    ...plat,
+    ok: plat.found != null && plat.dy != null && Math.abs(plat.dy) <= 2,
+  })
   await page.close()
 }
 
