@@ -136,11 +136,11 @@ export class GachaScene extends Phaser.Scene {
         H - 28,
         this.twoP
           ? touch
-            ? '左半＝P1　右半＝P2'
-            : 'P1＝攻擊鍵　P2＝，．'
+            ? '左半＝P1　右半＝P2　撳「停！」'
+            : 'P1＝Space／Enter　P2＝，．'
           : touch
-            ? '撳畫面停轉盤'
-            : '撳攻擊鍵停轉盤',
+            ? '對準目標撳「停！」'
+            : '對準目標撳 Space／Enter',
         {
           fontFamily: FONT_UI,
           fontSize: '13px',
@@ -167,7 +167,7 @@ export class GachaScene extends Phaser.Scene {
       this.doSkip()
     })
 
-    // pads-hide: gacha owns the screen — mash pads for spin; gold pick swaps to ←→／確定.
+    // pads-hide: gacha owns the screen — single「停！」 for spin; gold pick swaps to ←→／確定.
     this.padsRoot = mountMinigamePads(this, padLayoutFor('gacha'))
 
     // fix-play-2：20 格教學頁 — 開局扭蛋用 showTutorial（第一次多頁，之後一行）。
@@ -342,7 +342,9 @@ export class GachaScene extends Phaser.Scene {
       {
         title: '扭蛋・停轉盤',
         lines: ['轉盤轉緊，撳一下停喺目標區。', '愈後面轉愈快、目標愈窄。'],
-        tip: this.twoP ? '2P：左半＝P1，右半＝P2，各停一盤。' : '手機撳畫面／電腦撳攻擊鍵停。',
+        tip: this.twoP
+          ? '2P：左半＝P1，右半＝P2，各停一盤。'
+          : '手機「停！」／電腦 Space／Enter／手掣 A。',
       },
       {
         title: '三段評級',

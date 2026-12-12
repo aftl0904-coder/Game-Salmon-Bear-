@@ -30,7 +30,7 @@ export type ControlGlyph = {
 }
 
 /** tutorial-art: Manus #204 demo pose family (no more ellipse dolls). */
-export type TutorialDemoArt = 'flag' | 'bike' | 'photo' | 'idle'
+export type TutorialDemoArt = 'flag' | 'bike' | 'photo' | 'idle' | 'gacha'
 
 export type TutorialBrief = {
   id: string
@@ -53,7 +53,7 @@ export type TutorialBrief = {
 
 function normalizeDemoArt(raw: TutorialBrief['demoArt']): TutorialDemoArt {
   if (raw === 'flag' || raw === 'flag-lunbo') return 'flag'
-  if (raw === 'bike' || raw === 'photo') return raw
+  if (raw === 'bike' || raw === 'photo' || raw === 'gacha') return raw
   return 'idle'
 }
 
@@ -219,7 +219,7 @@ export function showPartyTutorial(
     drawCtrlRow(brief.controls2p, ctrlY + 62, '2P')
   }
 
-  // Demo stage (auto 3.5–4.5s) — tutorial-art: always Manus 倫寶／琪寶寶 (no ellipse dolls).
+  // Demo stage (auto 3.5–4.5s) — tutorial-art: Manus dolls, or gacha wheel stop demo.
   const demoTop = mode === '2p' && brief.controls2p?.length ? 188 : 160
   const demoArea = scene.add.graphics()
   demoArea.fillStyle(0x0e1820, 1).fillRoundedRect(56, demoTop, GAME_W - 112, 96, 6)
@@ -227,8 +227,9 @@ export function showPartyTutorial(
   root.add(demoArea)
 
   const demoArt = normalizeDemoArt(brief.demoArt)
+  const isGachaDemo = demoArt === 'gacha'
   const who = demoWho(scene)
-  const sheet = demoSheet(demoArt, who)
+  const sheet = demoSheet(isGachaDemo ? 'idle' : demoArt, who)
   const dollH = demoArt === 'bike' ? 64 : 72
   const dollSpr = addMgSheetSprite(
     scene,
@@ -236,34 +237,39 @@ export function showPartyTutorial(
     sheet.url,
     sheet.fw,
     sheet.fh,
-    GAME_W / 2 - 40,
+    isGachaDemo ? GAME_W / 2 - 120 : GAME_W / 2 - 40,
     demoTop + 88,
-    dollH,
+    isGachaDemo ? 56 : dollH,
     0,
   )
   root.add(dollSpr)
 
   const hintTarget = brief.demoHint ?? 'confirm'
-  const hintX =
-    hintTarget === 'left' || hintTarget === 'up'
+  const hintX = isGachaDemo
+    ? GAME_W / 2 + 130
+    : hintTarget === 'left' || hintTarget === 'up'
       ? 110
       : hintTarget === 'right' || hintTarget === 'down'
         ? GAME_W - 110
         : GAME_W / 2 + 90
-  const hintY = demoTop + (hintTarget === 'up' ? 28 : hintTarget === 'down' ? 78 : 58)
+  const hintY = demoTop + (isGachaDemo ? 58 : hintTarget === 'up' ? 28 : hintTarget === 'down' ? 78 : 58)
+  const stopGlyph =
+    face === 'touch' ? '停！' : face === 'gamepad' ? 'A' : 'Space'
   const hintBtn = scene.add
-    .rectangle(hintX, hintY, 56, 36, 0x1a1420, 0.95)
+    .rectangle(hintX, hintY, isGachaDemo ? 64 : 56, isGachaDemo ? 40 : 36, 0x1a1420, 0.95)
     .setStrokeStyle(2, 0xffe08a)
   const hintLbl = scene.add
     .text(
       hintX,
       hintY,
-      face === 'touch'
-        ? brief.controls[0]?.touch ?? '確定'
-        : face === 'gamepad'
-          ? brief.controls[0]?.pad[0] ?? 'A'
-          : brief.controls[0]?.keys[0] ?? 'Z',
-      { fontFamily: FONT_UI, fontSize: '12px', color: '#fff4d0' },
+      isGachaDemo
+        ? stopGlyph
+        : face === 'touch'
+          ? brief.controls[0]?.touch ?? '確定'
+          : face === 'gamepad'
+            ? brief.controls[0]?.pad[0] ?? 'A'
+            : brief.controls[0]?.keys[0] ?? 'Z',
+      { fontFamily: FONT_UI, fontSize: isGachaDemo ? '14px' : '12px', color: '#fff4d0' },
     )
     .setOrigin(0.5)
   const finger = scene.add
@@ -277,22 +283,84 @@ export function showPartyTutorial(
     .setOrigin(0.5)
   root.add([hintBtn, hintLbl, finger])
 
+  // Gacha: draw a spinning wheel + green target; pulse「停！」when needle is in zone.
+  const wheelG = scene.add.graphics()
+  root.add(wheelG)
+  const wheelCx = GAME_W / 2 - 10
+  const wheelCy = demoTop + 50
+  let wheelAngle = 0
+  let wheelStopped = false
+  const ZONE = 50 // degrees of green target centered at 90° (top)
+
+  const drawWheel = (ang: number, flash: boolean) => {
+    wheelG.clear()
+    const r = 34
+    wheelG.fillStyle(0x2a1a10, 1).fillCircle(wheelCx, wheelCy, r + 3)
+    wheelG.fillStyle(0x3a2a20, 1).fillCircle(wheelCx, wheelCy, r)
+    // Green target arc (top)
+    wheelG.fillStyle(flash ? 0x6ad070 : 0x3a8a40, 1)
+    wheelG.beginPath()
+    wheelG.moveTo(wheelCx, wheelCy)
+    wheelG.arc(
+      wheelCx,
+      wheelCy,
+      r - 2,
+      Phaser.Math.DegToRad(90 - ZONE / 2),
+      Phaser.Math.DegToRad(90 + ZONE / 2),
+      false,
+    )
+    wheelG.closePath()
+    wheelG.fillPath()
+    // Needle
+    const rad = Phaser.Math.DegToRad(ang - 90)
+    wheelG.lineStyle(3, 0xffe08a, 1)
+    wheelG.lineBetween(wheelCx, wheelCy, wheelCx + Math.cos(rad) * (r - 4), wheelCy + Math.sin(rad) * (r - 4))
+    wheelG.fillStyle(0xfff6e0, 1).fillCircle(wheelCx, wheelCy, 4)
+  }
+  if (isGachaDemo) drawWheel(0, false)
+
   // Demo animation: Manus walks toward hint and "presses" (pose cycles by demoArt).
+  // Gacha: wheel spins then stops in the green zone while「停！」flashes.
   let demoT = 0
   const demoMs = 3800 + Math.floor(Math.random() * 800)
   const demoTick = (_t: number, dt: number) => {
     if (gone) return
     demoT += dt
     const p = Math.min(1, demoT / demoMs)
+    const pulse = 0.75 + 0.25 * Math.sin(demoT / 90)
+    finger.setAlpha(pulse)
+    hintBtn.setScale(1 + 0.06 * Math.sin(demoT / 90))
+
+    if (isGachaDemo) {
+      const stopAt = demoMs * 0.55
+      if (!wheelStopped) {
+        wheelAngle = (wheelAngle + 220 * (dt / 1000)) % 360
+        if (demoT >= stopAt) {
+          // Snap needle into the green zone (near top).
+          wheelAngle = 90 + (Math.random() * 20 - 10)
+          wheelStopped = true
+        }
+      }
+      const flash = wheelStopped
+      drawWheel(wheelAngle, flash)
+      if (flash) {
+        hintBtn.setFillStyle(0xe07a4f, 0.95)
+        dollSpr.setPosition(GAME_W / 2 - 120, demoTop + 88)
+      } else {
+        hintBtn.setFillStyle(0x1a1420, 0.95)
+        const bob = Math.sin(demoT / 120) * 2
+        dollSpr.setPosition(GAME_W / 2 - 120, demoTop + 88 + bob)
+      }
+      setSheetFrame(dollSpr, demoFrame('idle', demoT))
+      return
+    }
+
     const bob = Math.sin(demoT / 120) * 3
     const x0 = GAME_W / 2 - 80
     const x1 = hintX - 36
     const x = x0 + (x1 - x0) * Math.min(1, p * 1.4)
     dollSpr.setPosition(x, demoTop + 88 + bob)
     setSheetFrame(dollSpr, demoFrame(demoArt, demoT))
-    const pulse = 0.75 + 0.25 * Math.sin(demoT / 90)
-    finger.setAlpha(pulse)
-    hintBtn.setScale(1 + 0.06 * Math.sin(demoT / 90))
     if (demoT > demoMs * 0.55 && Math.floor(demoT / 280) % 2 === 0) {
       hintBtn.setFillStyle(0xe07a4f, 0.95)
     } else {
@@ -393,10 +461,10 @@ export function briefFromPages(
 /** Catalog of device-aware controls for all 20 slots. */
 export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
   gacha: {
-    howTo: '轉扭蛋機攞獎',
-    controls: [{ action: '轉掣', keys: ['Z', '空白'], pad: ['A'], touch: '連撳' }],
-    demoHint: 'mash',
-    demoArt: 'idle',
+    howTo: '轉盤轉緊時，對準目標撳一下',
+    controls: [{ action: '停', keys: ['Space', 'Enter'], pad: ['A'], touch: '停！' }],
+    demoHint: 'confirm',
+    demoArt: 'gacha',
   },
   'stall-flag': {
     howTo: '跟指令舉紅或藍旗',
@@ -420,7 +488,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
   },
   'stall-pour': {
     howTo: '倒漿到線就停',
-    controls: [{ action: '倒漿', keys: ['空白', 'Z'], pad: ['A'], touch: '連撳' }],
+    controls: [{ action: '倒漿', keys: ['空白', 'Z'], pad: ['A'], touch: '撳住' }],
     demoHint: 'confirm',
     demoArt: 'idle',
   },
@@ -469,7 +537,7 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
   },
   'stall-sashimi': {
     howTo: '標記到中線落刀',
-    controls: [{ action: '落刀', keys: ['Z', '空白'], pad: ['A'], touch: '確定' }],
+    controls: [{ action: '落刀', keys: ['Space', 'Enter'], pad: ['A'], touch: '確定' }],
     demoHint: 'confirm',
     demoArt: 'idle',
   },
@@ -577,13 +645,16 @@ export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
   },
   'stall-shake': {
     howTo: '左右搖勻蜜糖',
-    controls: [{ action: '搖', keys: ['空白', 'Z'], pad: ['A'], touch: '連撳' }],
-    demoHint: 'mash',
+    controls: [
+      { action: '左拍', keys: ['A', '←'], pad: ['←'], touch: '←' },
+      { action: '右拍', keys: ['D', '→'], pad: ['→'], touch: '→' },
+    ],
+    demoHint: 'left',
     demoArt: 'idle',
   },
   'stall-timing': {
     howTo: '睇節奏撳落',
-    controls: [{ action: '撳', keys: ['Z', '空白'], pad: ['A'], touch: '確定' }],
+    controls: [{ action: '撳', keys: ['Space', 'Enter'], pad: ['A'], touch: '確定' }],
     demoHint: 'confirm',
     demoArt: 'idle',
   },

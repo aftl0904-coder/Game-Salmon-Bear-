@@ -7007,7 +7007,10 @@ export class GameScene extends Phaser.Scene {
       return
     }
     // fix-play-2 / pads-hide：小遊戲專用掣；隱藏關卡 ←→蹲／攻跳換絕，完結再顯示。
-    const pads = mountMinigamePads(this, padLayoutFor(`stall-${st.game}`))
+    const padId = `stall-${st.game}`
+    const pads = mountMinigamePads(this, padLayoutFor(padId), {
+      confirmLabel: st.game === 'pour' ? '撳住' : st.game === 'sashimi' ? '落刀' : undefined,
+    })
     const wrap = async (r: RoundResult | GoldfishResult, coins: number, pts: number, split?: { boy: number; girl: number }) => {
       releaseMinigamePads(pads)
       if (medal) await this.stallGradeBanner(this.toGraded(r as RoundResult, medal.kind, medal.id))
