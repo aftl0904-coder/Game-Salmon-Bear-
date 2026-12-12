@@ -7,7 +7,7 @@
 
 | # | id | 名 | 電腦鍵 | 手掣 | 手機畫面掣（位置＋樣子） | padLayout | 教學一致 |
 |---|----|----|--------|------|---------------------------|-----------|----------|
-| 0 | gacha | 扭蛋 | Space／Enter＝停 | A | 右下大粒「停！」（無連撳／跳／←→） | stop | Y |
+| 0 | gacha | 扭蛋 | Space／Enter／Z＝停 | A | 轉盤：右下 96×96「停！」（`tap1`）；金級揀卡：←→＋確定（`pick2`，各≥64） | tap1／pick2 | Y |
 | 1 | flag | 舉旗大賽 | 紅 W／S；藍 I／K（2P：1P 同上、2P ↑↓＋O／L） | 十字↑↓＝紅；Y／A＝藍 | **own**：左下紅▲▼、右下藍▲▼（2P：左簇 1P、右簇 2P）；金色描邊色塊 ≥64×48 | own | Y |
 | 2 | bike-climb | 單車上斜 | Z／J 踩（2P：→／.） | A（2P：B） | 右下「連撳」＋「跳」；左下 ←→ | mash | Y |
 | 3 | pour | 倒雞蛋仔漿 | 空白／Z **撳住**倒 | A | 右下「撳住」（hold）；無跳 | confirm | Y |
@@ -32,7 +32,7 @@
 
 | id | 改動 |
 |----|------|
-| **gacha** | 教學 howTo→「轉盤轉緊時，對準目標撳一下」；glyph→停／Space／Enter／A／停！；demo 轉盤＋目標區停；padLayout `mash`→`stop`（只顯示大「停！」） |
+| **gacha** | 教學 howTo→「轉盤轉緊時，對準目標撳停」；glyph→停！／Space／Enter／Z／A；demo 轉盤＋目標區停；`mash`→`tap1`（96×96「停！」）；金級揀卡用 `pick2` |
 | **pour** | 教學 touch「連撳」→「撳住」；padLayout `mash`→`confirm`（標籤撳住） |
 | **sashimi** | padLayout `mash`→`confirm`（落刀）；鍵標 Space／Enter |
 | **timing**（stall） | padLayout `mash`→`confirm`；鍵標 Space／Enter |
@@ -47,7 +47,7 @@
 | pads-hide | `mountMinigamePads`／flag／quiz 期間 UIScene `touch-controls`（蹲攻跳換絕）`visible=false`、`alpha=0` |
 | Start「Ⅱ」 | 右上角 ≈ (604, 56)，48×48；暫停／略過流 |
 | 教學 ▶開始／略過 | 底列各 128×48 |
-| 扭蛋「停！」 | 右下 ≈ (568, 308)，100×72 |
+| 扭蛋「停！」 | 右下 ≈ (576, 304)，**96×96**（`tap1`） |
 
 ## 驗收（手機 touch-only）
 

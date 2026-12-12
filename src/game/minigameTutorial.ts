@@ -461,8 +461,8 @@ export function briefFromPages(
 /** Catalog of device-aware controls for all 20 slots. */
 export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
   gacha: {
-    howTo: '轉盤轉緊時，對準目標撳一下',
-    controls: [{ action: '停', keys: ['Space', 'Enter'], pad: ['A'], touch: '停！' }],
+    howTo: '轉盤轉緊時，對準目標撳停',
+    controls: [{ action: '停！', keys: ['Space', 'Enter', 'Z'], pad: ['A'], touch: '停！' }],
     demoHint: 'confirm',
     demoArt: 'gacha',
   },

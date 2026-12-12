@@ -209,7 +209,7 @@ export class GachaScene extends Phaser.Scene {
           this.setCharmFocus(1)
           return
         }
-        if (e.code === 'Enter' || e.code === 'Space') {
+        if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ') {
           this.commitCharmPick(this.charmPick.focus)
           return
         }
@@ -288,12 +288,18 @@ export class GachaScene extends Phaser.Scene {
       return
     }
 
-    // Gold charm pick: ←→ move highlight; 確定／attack confirm. Never require mash/jump.
+    // Gold charm pick: ←→ move highlight; 確定／attack（手掣 A）confirm.
     if (this.phase === 'charm' && this.charmPick) {
-      if (TouchInput.justPressed('left')) this.setCharmFocus(0)
-      if (TouchInput.justPressed('right')) this.setCharmFocus(1)
-      // Gamepad D-pad / stick via padHeld also feeds TouchInput; A = attack.
+      if (TouchInput.justPressed('left')) {
+        console.log('[gacha-pick] pad ←')
+        this.setCharmFocus(0)
+      }
+      if (TouchInput.justPressed('right')) {
+        console.log('[gacha-pick] pad →')
+        this.setCharmFocus(1)
+      }
       if (this.time.now >= this.inputReadyAt && TouchInput.justPressed('attack')) {
+        console.log('[gacha-pick] pad 確定／A')
         this.commitCharmPick(this.charmPick.focus)
       }
       return
@@ -565,15 +571,26 @@ export class GachaScene extends Phaser.Scene {
     const [a, b] = rollCharmPair()
     if (this.machine) this.tweens.add({ targets: this.machine, alpha: 0, duration: 280 })
 
-    // Hide spin titles so "金級！" / "揀一個御守" never stack on "扭　蛋" / "!".
+    // Problem 2: clear spin titles / any leftover grade toast so「!」唔同細字疊住.
     this.titleMain?.setVisible(false)
     this.titleSub?.setVisible(false)
+    this.scoreTxt?.setVisible(false)
+    for (const c of [...(this.children.list ?? [])]) {
+      try {
+        const t = String((c as Phaser.GameObjects.Text).text ?? '')
+        if ((c.depth ?? 0) >= DEPTH.UI + 250 && /金級|銅級|銀級|紀念|繼續|撳一下繼續/.test(t)) {
+          c.destroy(true)
+        }
+      } catch {
+        /* ignore */
+      }
+    }
 
-    // Swap mash（跳／連撳）→ ← → 確定 only for the pick.
+    // Problem 1C: drop mash／tap1 → pick2（← → 確定, ≥64×64）. force so desktop QA also gets pads.
     releaseMinigamePads(this.padsRoot)
-    this.padsRoot = mountMinigamePads(this, 'lr-confirm')
-
-    const root = this.add.container(0, 0).setDepth(DEPTH.UI + 100)
+    this.padsRoot = mountMinigamePads(this, 'pick2', { force: true })
+    // Pads sit at UI+420; pick UI above so cards receive taps (ticket B).
+    const root = this.add.container(0, 0).setDepth(DEPTH.UI + 500)
     const titleBang = this.add
       .text(W / 2, 22, '金級！', {
         fontFamily: FONT_TITLE,
@@ -603,15 +620,13 @@ export class GachaScene extends Phaser.Scene {
 
     const cards: Phaser.GameObjects.Rectangle[] = []
     const labels: Phaser.GameObjects.Text[] = []
-    const cardY = H / 2 + 6
+    const cardY = H / 2 - 4
 
     const mkCard = (charm: CharmDef, x: number, idx: 0 | 1) => {
       const bg = this.add
         .rectangle(x, cardY, 200, 168, 0x2a1a10, 0.95)
         .setStrokeStyle(2, 0xc8902a)
         .setInteractive({ useHandCursor: true })
-      // Above any leftover grade flash; below pad strip so ←→／確定 stay tappable.
-      bg.setDepth(DEPTH.UI + 110)
       const icon = this.textures.exists(charm.icon)
         ? this.add.image(x, cardY - 48, charm.icon).setScale(1.1)
         : null
@@ -635,23 +650,25 @@ export class GachaScene extends Phaser.Scene {
         .setOrigin(0.5)
       if (icon) root.add(icon)
       root.add([bg, name, desc])
-      // Mobile + mouse: tap / click the card to pick immediately.
-      bg.on('pointerup', (p: Phaser.Input.Pointer) => {
+      const onCard = (p: Phaser.Input.Pointer) => {
+        console.log('[gacha-pick] card tap', { idx, phase: this.phase, ready: this.time.now >= this.inputReadyAt })
         if (this.time.now < this.inputReadyAt) return
         p.event?.stopPropagation?.()
         this.commitCharmPick(idx)
-      })
+      }
+      bg.on('pointerdown', onCard)
+      bg.on('pointerup', onCard)
       cards.push(bg)
       labels.push(name)
     }
     mkCard(a, W / 2 - 118, 0)
     mkCard(b, W / 2 + 118, 1)
 
+    // White 4px focus ring (ticket C2) — sits above cards inside the pick root.
     const highlight = this.add
-      .rectangle(W / 2 - 118, cardY, 212, 180)
-      .setStrokeStyle(4, 0xffe070, 1)
+      .rectangle(W / 2 - 118, cardY, 214, 182)
+      .setStrokeStyle(4, 0xffffff, 1)
       .setFillStyle(0x000000, 0)
-      .setDepth(DEPTH.UI + 120)
     root.add(highlight)
 
     this.charmPick = {
@@ -667,22 +684,25 @@ export class GachaScene extends Phaser.Scene {
     this.drawCharmPickFocus()
 
     this.prompt
-      .setText(isTouchDevice() ? '撳卡 或 ←→＋確定' : '←→ 揀 · Enter／Space 確定')
+      .setText(isTouchDevice() ? '撳卡 或 ←→＋確定' : '←→／AD 揀 · Enter／Space／Z 確定')
       .setAlpha(1)
       .setY(H - 28)
       .setVisible(true)
     this.inputReadyAt = this.time.now + 220
-    // Do NOT arm global pendingConfirm — that made every screen tap confirm / race pads.
     this.pendingConfirm = null
 
-    // Failsafe: 15s → auto left so mobile can never soft-lock.
+    console.log('[gacha-pick] showGoldCharmPick', { phase: this.phase, a: a.id, b: b.id })
+
+    // Failsafe D: 15s → auto left.
     this.charmPick.autoTimer = this.time.delayedCall(CHARM_PICK_TIMEOUT_MS, () => {
+      console.log('[gacha-pick] auto-pick left after 15s', { phase: this.phase })
       if (this.phase === 'charm' && this.charmPick) this.commitCharmPick(0)
     })
   }
 
   private setCharmFocus(idx: 0 | 1) {
     if (!this.charmPick) return
+    console.log('[gacha-pick] focus', idx)
     this.charmPick.focus = idx
     this.drawCharmPickFocus()
     SFX.blip(idx === 0 ? 480 : 560)
@@ -694,19 +714,25 @@ export class GachaScene extends Phaser.Scene {
     p.labels.forEach((tx, i) => tx.setColor(i === p.focus ? '#ffffff' : '#c8a060'))
     p.cards.forEach((card, i) => {
       const on = i === p.focus
-      card.setStrokeStyle(on ? 3 : 2, on ? 0xffe070 : 0xc8902a)
-      card.setScale(on ? 1.04 : 1)
+      // White 4px border + 1.05 scale when focused (ticket C2).
+      card.setStrokeStyle(on ? 4 : 2, on ? 0xffffff : 0xc8902a)
+      card.setScale(on ? 1.05 : 1)
     })
     const focused = p.cards[p.focus]
     if (focused) {
       p.highlight.setPosition(focused.x, focused.y)
+      p.highlight.setStrokeStyle(4, 0xffffff, 1)
       p.highlight.setVisible(true)
     }
   }
 
   private commitCharmPick(idx: 0 | 1) {
     const p = this.charmPick
-    if (!p || this.phase !== 'charm') return
+    console.log('[gacha-pick] commitCharmPick', { idx, phase: this.phase, hasPick: !!p })
+    if (!p || this.phase !== 'charm') {
+      console.warn('[gacha-pick] commit blocked', { phase: this.phase, hasPick: !!p })
+      return
+    }
     const charm = setActiveCharm((idx === 0 ? p.a : p.b).id)
     p.autoTimer?.remove(false)
     p.autoTimer = null
@@ -718,7 +744,6 @@ export class GachaScene extends Phaser.Scene {
     this.charmPick = null
     this.pendingConfirm = null
     rememberCharm(charm.id)
-    // Reveal keeps ←→／確定 or falls back to mash — remount confirm-only for clean "撳一下開始".
     releaseMinigamePads(this.padsRoot)
     this.padsRoot = mountMinigamePads(this, 'confirm')
     this.reveal(charm)
