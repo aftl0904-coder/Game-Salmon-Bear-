@@ -152,7 +152,7 @@ function footPad(key: string, h: number) {
   return Math.round(h * (AW5_FOOT_PAD_RATIO[key] ?? 0))
 }
 
-function crownAt(key: string, h: number, groundY: number) {
+export function crownAt(key: string, h: number, groundY: number) {
   const head = Math.round(h * (AW5_HEAD_PAD_RATIO[key] ?? 0))
   return groundY + footPad(key, h) - (h - head)
 }
@@ -329,7 +329,7 @@ function autoKite(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): Au
     pupuHead.setCrop(0, 0, fw, Math.floor(fh * 0.42))
     pupuHead.setDisplaySize(46, 40)
     root.add(pupuHead)
-    if (taxi) root.moveAbove(pupuHead, taxi)
+    if (taxi) root.moveAbove(pupuHead as Phaser.GameObjects.GameObject, taxi as Phaser.GameObjects.GameObject)
   }
   const stringG = scene.add.graphics()
   root.add(stringG)
@@ -373,7 +373,7 @@ function autoKite(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): Au
     const sillY = taxiBottom - Math.round(taxiH * 0.58)
     if (pupuHead) {
       pupuHead.setPosition(pupuX, sillY + 6)
-      if (taxi) root.moveAbove(pupuHead, taxi)
+      if (taxi) root.moveAbove(pupuHead as Phaser.GameObjects.GameObject, taxi as Phaser.GameObjects.GameObject)
     } else {
       drawPupu(g, pupuX, sillY - 8, 0.85)
     }
@@ -382,11 +382,11 @@ function autoKite(scene: Phaser.Scene, shell: ReturnType<typeof mountShell>): Au
     const kx = taxiX + Math.round(taxiW * 0.06) + Math.sin(t * 1.6) * 16
     const ky = sillY - 78 - Math.cos(t * 1.4) * 12
     stringG.lineStyle(1.5, 0xfff0d0, 0.95).lineBetween(handX, handY, kx, ky)
-    if (taxi) root.moveAbove(stringG, taxi)
-    if (pupuHead) root.moveAbove(stringG, pupuHead)
+    if (taxi) root.moveAbove(stringG as Phaser.GameObjects.GameObject, taxi as Phaser.GameObjects.GameObject)
+    if (pupuHead) root.moveAbove(stringG as Phaser.GameObjects.GameObject, pupuHead as Phaser.GameObjects.GameObject)
     if (kite) {
       kite.setPosition(kx, ky)
-      root.moveAbove(kite, stringG)
+      root.moveAbove(kite as Phaser.GameObjects.GameObject, stringG as Phaser.GameObjects.GameObject)
     } else {
       stringG.fillStyle(0xe04050, 1).fillTriangle(kx, ky, kx - 16, ky + 24, kx + 16, ky + 24)
     }
