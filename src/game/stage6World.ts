@@ -7,6 +7,7 @@ import { FONT_UI } from './ui/fonts'
 import { GAME_W, GAME_H } from './display'
 import { drawMallProp } from './mallDecor'
 import { type Solid } from './engine/terrain'
+import { AW6, aw6MallPropKey } from './propArt6'
 
 /**
  * 第二大陸・購物中心 mechanics that are new to stage 6 (the dark veil is Stage3World's own):
@@ -209,22 +210,29 @@ export class Stage6World {
     this.liftRoot = root
   }
 
-  /** C5: glass-sided escalator with animated step stripes. */
+  /**
+   * C5 / art-wire-6 APPEND #1: wall-side escalator.
+   * Sprite already draws a BL→TR ramp — do NOT also setAngle (that jammed it into the floor
+   * and covered shops). Bottom landing on ground, top at upper deck; depth behind shops.
+   * Collision belt (ESCALATOR x0–x1) unchanged.
+   */
   buildEscalatorVisual(floorY: number) {
     const s = this.ctx.scene
     if (this.escRoot) {
       this.escRoot.destroy(true)
       this.escRoot = null
     }
-    const root = s.add.container(0, 0).setDepth(DEPTH.PROP + 1)
-    // art-wire-5: Manus side escalator art stretched across ramp run.
+    // Wall-side ramp in the clear bay (shops stop before x0). Depth under corridor clutter.
+    const root = s.add.container(0, 0).setDepth(DEPTH.PROP)
+    const run = ESCALATOR.x1 - ESCALATOR.x0
+    const rise = ESCALATOR.h1 - ESCALATOR.h0
     if (s.textures.exists('aw5-escalator')) {
-      const midX = (ESCALATOR.x0 + ESCALATOR.x1) / 2
-      const midY = floorY - (ESCALATOR.h0 + ESCALATOR.h1) / 2
-      const img = s.add.image(midX, midY, 'aw5-escalator').setOrigin(0.5)
-      const run = ESCALATOR.x1 - ESCALATOR.x0
-      img.setDisplaySize(run + 24, ESCALATOR.h1 + 28)
-      img.setAngle((-Math.atan2(ESCALATOR.h1 - ESCALATOR.h0, run) * 180) / Math.PI)
+      // Origin bottom-left on ground at x0; size matches ramp so top landing hits upper deck.
+      const img = s.add
+        .image(ESCALATOR.x0, floorY - ESCALATOR.h0, 'aw5-escalator')
+        .setOrigin(0, 1)
+        .setDisplaySize(run, rise + 14)
+      // No setAngle — art already includes the slope.
       root.add(img)
       this.escStepsGfx = null
       this.escRoot = root
@@ -232,21 +240,31 @@ export class Stage6World {
       return
     }
     const g = s.add.graphics()
-    // Glass side panels (left & right of ramp)
-    g.fillStyle(0xa8c8e0, 0.28)
-    g.fillTriangle(ESCALATOR.x0 - 4, floorY - 2, ESCALATOR.x1 - 4, floorY - 2, ESCALATOR.x1 - 4, floorY - ESCALATOR.h1 - 8)
-    g.fillStyle(0xd0e8f8, 0.18)
-    g.fillTriangle(ESCALATOR.x0 + 8, floorY - 2, ESCALATOR.x1 + 8, floorY - 2, ESCALATOR.x1 + 8, floorY - ESCALATOR.h1 - 8)
-    // Silver handrails
-    g.lineStyle(3, 0xc8d4e0, 1)
-    g.lineBetween(ESCALATOR.x0, floorY - 10, ESCALATOR.x1, floorY - ESCALATOR.h1 - 10)
-    g.lineStyle(3, 0xa0b0c0, 1)
-    g.lineBetween(ESCALATOR.x0 + 10, floorY - 4, ESCALATOR.x1 + 10, floorY - ESCALATOR.h1 - 4)
-    // Dark grey step bed
+    // Procedural wall-side ramp (fallback): thin glass + rail along collision, not a floor wedge.
+    g.fillStyle(0xa8c8e0, 0.22)
+    g.fillTriangle(
+      ESCALATOR.x0,
+      floorY - 2,
+      ESCALATOR.x1,
+      floorY - 2,
+      ESCALATOR.x1,
+      floorY - ESCALATOR.h1 - 6,
+    )
     g.fillStyle(0x3a424c, 1)
-    g.fillTriangle(ESCALATOR.x0, floorY - ESCALATOR.h0, ESCALATOR.x1, floorY - ESCALATOR.h0, ESCALATOR.x1, floorY - ESCALATOR.h1)
+    g.fillTriangle(
+      ESCALATOR.x0 + 6,
+      floorY - ESCALATOR.h0,
+      ESCALATOR.x1 - 4,
+      floorY - ESCALATOR.h0,
+      ESCALATOR.x1 - 4,
+      floorY - ESCALATOR.h1,
+    )
+    g.lineStyle(3, 0xc8d4e0, 0.9)
+    g.lineBetween(ESCALATOR.x0, floorY - 10, ESCALATOR.x1, floorY - ESCALATOR.h1 - 10)
+    g.lineStyle(2, 0xa0b0c0, 0.75)
+    g.lineBetween(ESCALATOR.x0 + 8, floorY - 4, ESCALATOR.x1 + 4, floorY - ESCALATOR.h1 - 4)
     root.add(g)
-    const steps = s.add.graphics().setDepth(DEPTH.PROP + 1.5)
+    const steps = s.add.graphics()
     root.add(steps)
     this.escStepsGfx = steps
     this.escRoot = root
@@ -324,22 +342,29 @@ export class Stage6World {
     const s = this.ctx.scene
     const f = this.ctx.floorY
     const root = s.add.container(x, f).setDepth(DEPTH.PROP + 2)
-    // Prefer C2 PNG props (PR-K); fall back to T5b Graphics bin (same hurt footprint via w).
-    const propKeys = ['c2-prop-barrier', 'c2-prop-cart', 'c2-prop-trash'] as const
-    const pick = propKeys[Math.abs(Math.floor(x / 17)) % propKeys.length]!
-    if (s.textures.exists(pick)) {
-      root.add(s.add.image(0, 0, pick).setOrigin(0.5, 1))
-    } else if (s.textures.exists('c2-prop-barrier')) {
-      root.add(s.add.image(0, 0, 'c2-prop-barrier').setOrigin(0.5, 1))
+    // art-wire-6 APPEND #4: Manus bench/bin/railing — no yellow「雜物」tag block.
+    const propKeys = ['c2-prop-barrier', 'c2-prop-bench', 'c2-prop-trash'] as const
+    const sizes = [
+      { w: 64, h: 36 },
+      { w: 56, h: 28 },
+      { w: 40, h: 48 },
+    ] as const
+    const idx = Math.abs(Math.floor(x / 17)) % propKeys.length
+    const pick = propKeys[idx]!
+    const size = sizes[idx]!
+    const key = aw6MallPropKey(s, pick)
+    if (s.textures.exists(key)) {
+      const img = s.add.image(0, 0, key).setOrigin(0.5, 1)
+      img.setDisplaySize(size.w, size.h)
+      root.add(img)
+    } else if (s.textures.exists(AW6.bin.key)) {
+      root.add(s.add.image(0, 0, AW6.bin.key).setOrigin(0.5, 1).setDisplaySize(40, 48))
     } else {
       const g = s.add.graphics()
       g.fillStyle(0x0a0a0c, 0.45).fillEllipse(0, -2, w + 10, 10)
       drawMallProp(g, 'bin', Math.max(28, Math.min(48, w + 8)), false)
       root.add(g)
     }
-    const tag = s.add.text(0, -40, '雜物', { fontFamily: FONT_UI, fontSize: '10px', color: '#ffe0a0', backgroundColor: '#802018', padding: { x: 2, y: 1 } }).setOrigin(0.5)
-    root.add(tag)
-    s.tweens.add({ targets: tag, alpha: { from: 0.65, to: 1 }, duration: 480, yoyo: true, repeat: -1 })
     this.junk.push({ x, w, root, cd: new Map() })
   }
 
@@ -704,7 +729,7 @@ export class Stage6World {
       if (lead) {
         const s = this.ctx.scene
         const tip = s.add
-          .text(lead.x, this.ctx.floorY - 110, '新機制：地下雜物！要跳過，踩中會扣血', {
+          .text(lead.x, this.ctx.floorY - 110, '新機制：地下障礙！要跳過，踩中會扣血', {
             fontFamily: FONT_UI,
             fontSize: '14px',
             color: '#fff8e0',

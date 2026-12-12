@@ -1,0 +1,36 @@
+{
+  "e1": {
+    "pit": [
+      "aw6-pit-floor-dirt",
+      "aw6-pit-wall-dirt"
+    ],
+    "missing": 0,
+    "hasBench": true,
+    "stageNo": 1
+  },
+  "e2": {
+    "pit": [
+      "aw6-pit-floor-metal",
+      "aw6-pit-wall-metal"
+    ],
+    "missing": 0,
+    "hasBench": true,
+    "stageNo": 6
+  },
+  "still": true,
+  "g1": {
+    "pit": [
+      "aw6-pit-floor-metal",
+      "aw6-pit-wall-metal"
+    ],
+    "missing": 0,
+    "hasBench": true,
+    "stageNo": 6
+  },
+  "summary": {
+    "E1": true,
+    "E2": true,
+    "F1": true,
+    "G1": true
+  }
+}

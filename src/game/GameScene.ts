@@ -182,6 +182,7 @@ import {
   placeMallProp,
   type ShopIconKind,
 } from './mallDecor'
+import { AW6, aw6MallPropKey, applyAw6CoinDisplay, pitThemeIsMetal } from './propArt6'
 import { stageLabel, stageTitle } from './stageNames'
 import { WarriorKing, type KingHooks } from './enemies/Stage1Boss'
 import { Stage2World } from './stage2World'
@@ -862,8 +863,17 @@ export class GameScene extends Phaser.Scene {
 
     this.drawWorld()
     this.palette = installStagePalette(this, this.stageNo)
+    // APPEND #4 (f/g): warehouse wall replaces stage-7 purple palette sky/fog.
+    if (this.exhibit && this.textures.exists(AW6.wall.key)) {
+      this.palette?.skyImg?.setVisible(false)
+      this.palette?.fog?.setVisible(false)
+    }
     this.buildLevel()
     this.spawnCast()
+    // Drop unresolved textures after cast/enemies spawn (diagonal __MISSING__ boxes).
+    this.sweepMissingTextures()
+    this.time.delayedCall(200, () => this.sweepMissingTextures())
+    this.time.delayedCall(800, () => this.sweepMissingTextures())
     this.applyCarriedHp()
     this.gearFx = []
     for (const h of [this.boy, this.girl]) if (h) this.gearFx.push(attachGearFx(this, h))
@@ -2428,6 +2438,15 @@ export class GameScene extends Phaser.Scene {
       .setDepth(DEPTH.FX + 4)
     pe.setData('blockHintText', label)
     const born = now
+    const clampTipX = (x: number) => {
+      // Keep full tip text inside the camera (Claude reject: left edge cut「先打。」).
+      const half = Math.max(24, label.width * 0.5)
+      const cam = this.cameras.main
+      const minX = cam.scrollX + half + 10
+      const maxX = cam.scrollX + GAME_W - half - 10
+      return Phaser.Math.Clamp(x, minX, maxX)
+    }
+    label.setX(clampTipX(pe.x))
     const follow = () => {
       if (!label.active) {
         this.events.off(Phaser.Scenes.Events.UPDATE, follow)
@@ -2438,7 +2457,10 @@ export class GameScene extends Phaser.Scene {
         this.events.off(Phaser.Scenes.Events.UPDATE, follow)
         return
       }
-      label.setPosition(pe.x, pe.y - Math.max(48, pe.displayHeight * 0.55 + 8))
+      label.setPosition(
+        clampTipX(pe.x),
+        pe.y - Math.max(48, pe.displayHeight * 0.55 + 8),
+      )
       if (this.time.now - born >= 2000 && label.alpha >= 1) {
         this.tweens.add({
           targets: label,
@@ -4166,6 +4188,42 @@ export class GameScene extends Phaser.Scene {
     return 's7-floor-arena'
   }
 
+  /** art-wire-6 APPEND #4 (g): remove Phaser __MISSING__ placeholder boxes (diagonal slash). */
+  private sweepMissingTextures() {
+    const isMissing = (o: Phaser.GameObjects.GameObject) => {
+      const img = o as Phaser.GameObjects.Image
+      const key = img?.texture?.key
+      if (!key) return false
+      if (key === '__MISSING' || key === '__MISSING__') return true
+      // Failed loads sometimes keep the intended key but render the 32×32 slash frame.
+      try {
+        const frame = img.frame
+        const src = frame?.source as { width?: number; height?: number } | undefined
+        if (frame && (frame.name === '__BASE' || frame.name === '__MISSING') && img.width === 32 && img.height === 32) {
+          // Real 32×32 art is rare for props at depth≥100; slash placeholder always is 32×32.
+          if (!src || src.width === 32 || !this.textures.exists(key) || this.textures.get(key).key === '__MISSING') {
+            return true
+          }
+        }
+      } catch {
+        return true
+      }
+      return false
+    }
+    const walk = (list: Phaser.GameObjects.GameObject[] | undefined) => {
+      for (const o of [...(list ?? [])]) {
+        try {
+          if (isMissing(o)) o.destroy()
+        } catch {
+          /* ignore */
+        }
+        const cont = o as Phaser.GameObjects.Container
+        if (cont?.list) walk(cont.list as Phaser.GameObjects.GameObject[])
+      }
+    }
+    walk(this.children.list as Phaser.GameObjects.GameObject[])
+  }
+
   private drawMallWorld() {
     if (this.exhibit) { this.drawExhibitWorld(); return }
     if (this.lab) { this.drawLabWorld(); return }
@@ -4197,8 +4255,9 @@ export class GameScene extends Phaser.Scene {
     placeShop('s6-shop-c', 610)
     placeShop('s6-shop-a', 760)
     // B · shop corridor.
+    // art-wire-6 APPEND #1: last bay is the escalator (1860–1980) — no shop at 1930.
     const shops = ['s6-shop-b', 's6-shop-c', 's6-shop-a', 's6-shop-b', 's6-shop-c', 's6-shop-a']
-    ;[930, 1100, 1290, 1480, 1700, 1930].forEach((x, i) => placeShop(shops[i]!, x))
+    ;[930, 1100, 1290, 1480, 1620, 1760].forEach((x, i) => placeShop(shops[i]!, x))
     // art-wire-5: 6 Manus shop décor props along corridor (collision unchanged).
     {
       const aw5Shops = [
@@ -4209,7 +4268,7 @@ export class GameScene extends Phaser.Scene {
         'aw5-shop-coffee',
         'aw5-shop-plant',
       ]
-      ;[930, 1100, 1290, 1480, 1700, 1930].forEach((x, i) => {
+      ;[930, 1100, 1290, 1480, 1620, 1760].forEach((x, i) => {
         const key = aw5Shops[i]!
         if (!this.textures.exists(key)) return
         const img = this.add.image(x, f, key).setOrigin(0.5, 1).setDepth(DEPTH.PROP + 2)
@@ -4222,11 +4281,22 @@ export class GameScene extends Phaser.Scene {
       const aw = this.add.graphics().setDepth(DEPTH.PROP - 1)
       // #210 Manus sign-icons (8): restaurant/shoes/electronics/handbag/books/fashion/toys/coffee.
       const signs = ['茶餐廳', '鞋店', '電器', '手袋', '書店', '服飾', '玩具', '咖啡']
-      const xs = [610, 760, 930, 1100, 1290, 1480, 1700, 1930]
+      // art-wire-6 APPEND #1: keep icons off the escalator bay (1860–1980).
+      const xs = [610, 760, 930, 1100, 1290, 1480, 1620, 1760]
+      const awnKey = AW6.awning.key
+      const hasAwn = this.textures.exists(awnKey)
       xs.forEach((x, i) => {
-        const awn = [0xc45a4a, 0xf0f0f0]
-        for (let k = 0; k < 8; k++) {
-          aw.fillStyle(awn[k % 2]!, 0.95).fillRect(x - 48 + k * 12, f - 118, 12, 10)
+        if (hasAwn) {
+          // art-wire-6: seamless awning tile (~96×16 display over shop).
+          this.add
+            .tileSprite(x - 48, f - 118, 96, 16, awnKey)
+            .setOrigin(0, 0)
+            .setDepth(DEPTH.PROP - 1)
+        } else {
+          const cols = [0xc45a4a, 0xf0f0f0]
+          for (let k = 0; k < 8; k++) {
+            aw.fillStyle(cols[k % 2]!, 0.95).fillRect(x - 48 + k * 12, f - 118, 12, 10)
+          }
         }
         aw.fillStyle(0x1a2a4a, 0.92).fillRect(x - 36, f - 108, 72, 14)
         const kind = SHOP_ICON_BY_LABEL[signs[i]!] as ShopIconKind | undefined
@@ -4240,7 +4310,7 @@ export class GameScene extends Phaser.Scene {
           .setDisplaySize(32, 32)
           .setDepth(DEPTH.SIGN)
       })
-      // T5b: atrium / escalator décor — prefer C2 PNG art when BootScene loaded it.
+      // T5b / art-wire-6: prefer Manus décor, else C2 PNG, else procedural.
       const placeArtOrProp = (
         kind: Parameters<typeof placeMallProp>[1],
         c2key: string,
@@ -4249,32 +4319,36 @@ export class GameScene extends Phaser.Scene {
         h: number,
         depth: number,
         originY: number = 1,
+        display?: { w: number; h: number },
       ) => {
-        if (this.textures.exists(c2key)) {
-          const img = this.add.image(x, y, c2key).setOrigin(0.5, originY).setDepth(depth)
+        const key = aw6MallPropKey(this, c2key)
+        if (this.textures.exists(key)) {
+          const img = this.add.image(x, y, key).setOrigin(0.5, originY).setDepth(depth)
+          if (display) img.setDisplaySize(display.w, display.h)
           enablePixelSprite(img)
           return
         }
         placeMallProp(this, kind, x, y, h, depth)
       }
       placeArtOrProp('lightbox', 'c2-prop-lightbox', 400, f - 100, 48, DEPTH.PROP - 1, 0.5)
-      placeArtOrProp('plant', 'c2-prop-plant', 340, f, 44, DEPTH.PROP + 1)
-      placeArtOrProp('bench', 'c2-prop-bench', 480, f, 32, DEPTH.PROP + 1)
+      placeArtOrProp('plant', 'c2-prop-plant', 340, f, 44, DEPTH.PROP + 1, 1, { w: 36, h: 52 })
+      placeArtOrProp('bench', 'c2-prop-bench', 480, f, 32, DEPTH.PROP + 1, 1, { w: 56, h: 28 })
       // C5 escalator visual is built when Stage6World constructs (see buildEscalatorVisual).
-      placeArtOrProp('escalator-sign', 'c2-prop-escalator', 1848, f, 40, DEPTH.PROP + 2)
-      // C4: pre-escalator wayfinding
+      // art-wire-6 APPEND #1/#4: only Stage6World escalator art — no second prop, no plant on ramp.
+      // APPEND #4 (e): stagger labels — 扶手電梯 near feet; 上層 tip only after crest (see tickStage6).
+      // Tip above ramp feet so enemies / coins won't cover the label.
       this.add
-        .text(1840, f - 96, '↑ 上層繼續前進 →', {
+        .text((ESCALATOR.x0 + ESCALATOR.x1) / 2, f - 56, '扶手電梯', {
           fontFamily: FONT_UI,
-          fontSize: '14px',
-          color: '#fff8d0',
-          backgroundColor: '#203040',
-          padding: { x: 5, y: 3 },
+          fontSize: '12px',
+          color: '#1a2430',
+          backgroundColor: '#d8e8f8',
+          padding: { x: 4, y: 2 },
         })
         .setOrigin(0.5)
         .setDepth(DEPTH.SIGN)
       this.escalatorArrow = this.add
-        .text(1972, f - 96, '→', {
+        .text(ESCALATOR.x1 + 18, f - ESCALATOR.h1 - 20, '→', {
           fontFamily: FONT_UI,
           fontSize: '22px',
           color: '#ffe060',
@@ -4286,42 +4360,59 @@ export class GameScene extends Phaser.Scene {
       this.tweens.add({
         targets: this.escalatorArrow,
         alpha: { from: 0.35, to: 1 },
-        y: '-=6',
+        x: '+=6',
         duration: 520,
         yoyo: true,
         repeat: -1,
       })
-      // Corridor décor props (T5b).
+      // Corridor décor props (T5b / art-wire-6).
       placeArtOrProp('cart', 'c2-prop-cart', 1020, f, 36, DEPTH.PROP + 1)
       placeArtOrProp('wayfind', 'c2-prop-sign', 1200, f, 48, DEPTH.PROP + 1)
-      placeArtOrProp('rail', 'c2-prop-barrier', 1550, f, 28, DEPTH.PROP + 1)
-      placeArtOrProp('plant', 'c2-prop-plant', 880, f, 36, DEPTH.PROP + 1)
-      // Floor-button room door (optional side content) — near B corridor mid.
-      aw.fillStyle(0x4a5568, 1).fillRect(1410, f - 78, 44, 78)
-      aw.fillStyle(0x2a3340, 1).fillRect(1416, f - 72, 32, 66)
-      aw.fillStyle(0xd4af37, 1).fillCircle(1440, f - 40, 2)
-      aw.fillStyle(0x1a5a9a, 1).fillRoundedRect(1418, f - 96, 28, 16, 2)
-      this.add.text(1432, f - 88, 'P', { fontFamily: FONT_UI, fontSize: '11px', color: '#ffe080' }).setOrigin(0.5).setDepth(DEPTH.SIGN)
-      this.add.text(1432, f - 110, '維修門↑', { fontFamily: FONT_UI, fontSize: '10px', color: '#d0e0f0', backgroundColor: '#203040', padding: { x: 3, y: 1 } }).setOrigin(0.5).setDepth(DEPTH.SIGN)
+      placeArtOrProp('rail', 'c2-prop-barrier', 1550, f, 28, DEPTH.PROP + 1, 1, { w: 64, h: 36 })
+      placeArtOrProp('plant', 'c2-prop-plant', 880, f, 36, DEPTH.PROP + 1, 1, { w: 32, h: 48 })
+      // Floor-button room door — Manus/c2 lift-door art (no program grey rectangle).
+      {
+        const doorKey = this.textures.exists('aw5-lift-door')
+          ? 'aw5-lift-door'
+          : this.textures.exists('c2-prop-lift-door')
+            ? 'c2-prop-lift-door'
+            : null
+        if (doorKey) {
+          this.add
+            .image(this.floorDoorX, f + 1, doorKey, doorKey === 'aw5-lift-door' ? 1 : undefined)
+            .setOrigin(0.5, 1)
+            .setDisplaySize(48, 82)
+            .setDepth(DEPTH.PROP)
+        } else {
+          aw.fillStyle(0x4a5568, 1).fillRect(1410, f - 78, 44, 78)
+          aw.fillStyle(0x2a3340, 1).fillRect(1416, f - 72, 32, 66)
+          aw.fillStyle(0xd4af37, 1).fillCircle(1440, f - 40, 2)
+        }
+        aw.fillStyle(0x1a5a9a, 1).fillRoundedRect(1418, f - 96, 28, 16, 2)
+        this.add.text(1432, f - 88, 'P', { fontFamily: FONT_UI, fontSize: '11px', color: '#ffe080' }).setOrigin(0.5).setDepth(DEPTH.SIGN)
+      }
+      // Door tip only via tickFloorDoor prompt when near — no permanent stacked labels.
     }
-    // C2 mall clutter props (PR-K / B7) — extra PNG sprites along later segments.
+    // C2 / art-wire-6 mall clutter — Manus décor replaces low-res bench/plant/bin/rail.
     {
-      const clutter: Array<{ key: string; x: number; label?: string }> = [
-        { key: 'c2-prop-plant', x: 280 },
-        { key: 'c2-prop-bench', x: 520 },
-        { key: 'c2-prop-trash', x: 680 },
-        { key: 'c2-prop-barrier', x: 1520 },
-        { key: 'c2-prop-escalator', x: 1920, label: '扶手電梯' },
-        { key: 'c2-prop-plant', x: 2150 },
-        { key: 'c2-prop-bench', x: 2680 },
+      const clutter: Array<{ key: string; x: number; label?: string; dw?: number; dh?: number }> = [
+        { key: 'c2-prop-plant', x: 280, dw: 36, dh: 52 },
+        { key: 'c2-prop-bench', x: 520, dw: 56, dh: 28 },
+        { key: 'c2-prop-trash', x: 680, dw: 40, dh: 48 },
+        { key: 'c2-prop-barrier', x: 1520, dw: 64, dh: 36 },
+        // art-wire-6 APPEND #1/#4: escalator bay 1860–1980 clear; plant well past upper deck.
+        { key: 'c2-prop-plant', x: 2280, dw: 36, dh: 52 },
+        { key: 'c2-prop-bench', x: 2680, dw: 56, dh: 28 },
         { key: 'c2-prop-sign', x: 3400 },
-        { key: 'c2-prop-trash', x: 3800 },
-        { key: 'c2-prop-barrier', x: 4300 },
+        { key: 'c2-prop-trash', x: 3800, dw: 40, dh: 48 },
+        { key: 'c2-prop-barrier', x: 4300, dw: 64, dh: 36 },
         { key: 'c2-prop-lightbox', x: 4480 },
       ]
       for (const c of clutter) {
-        if (!this.textures.exists(c.key)) continue
-        const img = this.add.image(c.x, f + 2, c.key).setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+        const key = aw6MallPropKey(this, c.key)
+        if (!this.textures.exists(key)) continue
+        const img = this.add.image(c.x, f + 2, key).setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+        if (c.dw && c.dh) img.setDisplaySize(c.dw, c.dh)
         enablePixelSprite(img)
         if (c.label) {
           this.add
@@ -4337,12 +4428,24 @@ export class GameScene extends Phaser.Scene {
         }
       }
     }
-    // C · half-finished shopfronts; T5b: scaffolding geometry → 膠欄杆 props (same blocking read).
+    // C · half-finished shopfronts; T5b / art-wire-6: Manus rail + bin when present.
     const sg = this.add.graphics().setDepth(DEPTH.PROP - 2)
     ;[2090, 2380, 2740, 3020].forEach((x, i) => {
       prop(shops[i % 3]!, x, DEPTH.PROP - 3, 0x7f8088)
-      placeMallProp(this, 'rail', x - 10, f, 36 + (i % 2) * 8, DEPTH.PROP + 1)
-      placeMallProp(this, 'bin', x + 40, f, 32, DEPTH.PROP + 1)
+      if (this.textures.exists(AW6.railing.key)) {
+        this.add
+          .image(x - 10, f, AW6.railing.key)
+          .setOrigin(0.5, 1)
+          .setDisplaySize(64, 36 + (i % 2) * 8)
+          .setDepth(DEPTH.PROP + 1)
+      } else {
+        placeMallProp(this, 'rail', x - 10, f, 36 + (i % 2) * 8, DEPTH.PROP + 1)
+      }
+      if (this.textures.exists(AW6.bin.key)) {
+        this.add.image(x + 40, f, AW6.bin.key).setOrigin(0.5, 1).setDisplaySize(40, 48).setDepth(DEPTH.PROP + 1)
+      } else {
+        placeMallProp(this, 'bin', x + 40, f, 32, DEPTH.PROP + 1)
+      }
     })
     for (const d of ST.debris ?? []) {
       sg.fillStyle(0x0c0a10, 1).fillRect(d.x - 22, 28, 44, 6)
@@ -4375,27 +4478,57 @@ export class GameScene extends Phaser.Scene {
     bg.fillStyle(0x141820, 1).fillRect(0, 0, WORLD_W, WORLD_H)
     bg.fillStyle(0x1f3a44, 1).fillRect(0, 42, WORLD_W, f - 42)
     bg.fillStyle(0x2e5560, 0.45).fillRect(0, 42, WORLD_W, 48)
-    // A · 卸貨區：貨櫃＋捲閘剪影（唔用商場舖頭素材）
-    for (const x of [80, 360, 640]) {
-      bg.fillStyle(0x2a3840, 1).fillRect(x, f - 110, 90, 108)
-      bg.fillStyle(0xf28c28, 0.85).fillRect(x + 4, f - 106, 82, 6)
-      bg.lineStyle(2, 0x101820, 1).strokeRect(x, f - 110, 90, 108)
-      for (let y = f - 100; y < f - 8; y += 14) bg.lineStyle(1, 0x3a4850, 1).lineBetween(x + 6, y, x + 84, y)
+    // art-wire-6 APPEND #4 (f): warehouse wall tiles as far scenery + dark depth mask (no purple/pink program blocks).
+    // Depth 1 sits above palette sky (0) but below SKY_BAND tint band (2+) so stage-7 purple tint won't recolor the wall.
+    const hasWall = this.textures.exists(AW6.wall.key)
+    if (hasWall) {
+      // Opaque camera-locked plate under the wall tile (wall PNG has ~25% clear pixels —
+      // without this, purple palette sky / “pine” silhouettes show through).
+      const base = this.add.graphics().setScrollFactor(0).setDepth(0.5).setName('aw6-wh-wall-base')
+      base.fillStyle(0x1a2430, 1).fillRect(0, 42, GAME_W, f - 48)
+      this.add
+        .tileSprite(0, 42, GAME_W, f - 48, AW6.wall.key)
+        .setOrigin(0, 0)
+        .setScrollFactor(0)
+        .setDepth(1)
+        .setName('aw6-wh-wall-far')
+        .setAlpha(1)
+      const veil = this.add.graphics().setScrollFactor(0).setDepth(1.5).setName('aw6-wh-wall-veil')
+      veil.fillStyle(0x0a1018, 0.28).fillRect(0, 42, GAME_W, f - 48)
+      veil.fillStyle(0x060a10, 0.18).fillRect(0, 42, GAME_W, 56)
+    } else {
+      // Fallback dock silhouettes only when Manus wall missing.
+      for (const x of [80, 360, 640]) {
+        bg.fillStyle(0x2a3840, 1).fillRect(x, f - 110, 90, 108)
+        bg.fillStyle(0xf28c28, 0.85).fillRect(x + 4, f - 106, 82, 6)
+        bg.lineStyle(2, 0x101820, 1).strokeRect(x, f - 110, 90, 108)
+        for (let y = f - 100; y < f - 8; y += 14) bg.lineStyle(1, 0x3a4850, 1).lineBetween(x + 6, y, x + 84, y)
+      }
+      for (const x of [200, 500]) {
+        bg.fillStyle(0x3a4850, 1).fillRect(x, f - 130, 70, 128)
+        for (let y = f - 128; y < f - 4; y += 8) bg.fillStyle(0x2a3840, 1).fillRect(x + 2, y, 66, 3)
+        bg.fillStyle(0xf28c28, 1).fillRect(x + 28, f - 70, 14, 8)
+      }
     }
-    for (const x of [200, 500]) {
-      // Roll-up door
-      bg.fillStyle(0x3a4850, 1).fillRect(x, f - 130, 70, 128)
-      for (let y = f - 128; y < f - 4; y += 8) bg.fillStyle(0x2a3840, 1).fillRect(x + 2, y, 66, 3)
-      bg.fillStyle(0xf28c28, 1).fillRect(x + 28, f - 70, 14, 8)
-    }
-    // C · 倉庫高貨架
-    for (const x of [2050, 2300, 2550, 2800, 3000]) {
-      bg.fillStyle(0x243038, 1).fillRect(x, 50, 14, f - 54)
-      bg.fillStyle(0x3a4850, 1).fillRect(x - 40, 70, 94, 10)
-      bg.fillStyle(0x3a4850, 1).fillRect(x - 40, 120, 94, 10)
-      bg.fillStyle(0x3a4850, 1).fillRect(x - 40, 170, 94, 10)
-      bg.fillStyle(0x4a5860, 0.7).fillRect(x - 36, 78, 28, 36)
-      bg.fillStyle(0x4a5860, 0.7).fillRect(x + 8, 128, 28, 36)
+    // C · 倉庫高貨架 — midground shelf units (art-wire-6 Manus).
+    if (this.textures.exists(AW6.shelf.key)) {
+      for (const x of [900, 1200, 1500, 1800, 2050, 2300, 2550, 2800, 3000]) {
+        this.add
+          .image(x, f, AW6.shelf.key)
+          .setOrigin(0.5, 1)
+          .setDisplaySize(96, Math.min(160, f - 50))
+          .setDepth(DEPTH.PROP - 2)
+          .setTint(0xc8d0d8)
+      }
+    } else {
+      for (const x of [2050, 2300, 2550, 2800, 3000]) {
+        bg.fillStyle(0x243038, 1).fillRect(x, 50, 14, f - 54)
+        bg.fillStyle(0x3a4850, 1).fillRect(x - 40, 70, 94, 10)
+        bg.fillStyle(0x3a4850, 1).fillRect(x - 40, 120, 94, 10)
+        bg.fillStyle(0x3a4850, 1).fillRect(x - 40, 170, 94, 10)
+        bg.fillStyle(0x4a5860, 0.7).fillRect(x - 36, 78, 28, 36)
+        bg.fillStyle(0x4a5860, 0.7).fillRect(x + 8, 128, 28, 36)
+      }
     }
     // D · 拍賣槌＋空白大屏幕（無字）— art-wire-5 prefer Manus stand/panel
     {
@@ -4422,58 +4555,91 @@ export class GameScene extends Phaser.Scene {
         bg.fillStyle(0xa87848, 1).fillRect(ax + 128, f - 82, 34, 16)
       }
     }
-    // art-wire-5: display stands along shelf corridor
-    if (this.textures.exists('aw5-display-stand')) {
-      for (const x of [2100, 2450, 2750]) {
-        this.add
-          .image(x, f, 'aw5-display-stand')
-          .setOrigin(0.5, 1)
-          .setDisplaySize(64, 64)
-          .setDepth(DEPTH.PROP + 1)
+    // art-wire-5: display stands — only when texture has a real source (not 32×32 slash).
+    {
+      const okStand =
+        this.textures.exists('aw5-display-stand') &&
+        this.textures.get('aw5-display-stand').key !== '__MISSING' &&
+        (this.textures.get('aw5-display-stand').get().width ?? 0) > 40
+      if (okStand) {
+        for (const x of [2100, 2450, 2750]) {
+          const img = this.add
+            .image(x, f, 'aw5-display-stand')
+            .setOrigin(0.5, 1)
+            .setDisplaySize(64, 64)
+            .setDepth(DEPTH.PROP + 1)
+          if (img.texture?.key === '__MISSING' || img.width <= 32) img.destroy()
+        }
       }
     }
-    // E · 圓形表演場邊位籠剪影
+    // E · 圓形表演場邊位籠（APPEND #4: Manus cage when present）
     {
       const cx = 4960
       bg.lineStyle(4, 0xf28c28, 0.55).strokeCircle(cx, f - 20, 160)
       bg.lineStyle(2, 0x2e5560, 0.7).strokeCircle(cx, f - 20, 148)
       for (const ox of [-140, 140]) {
-        bg.fillStyle(0x1c252a, 1).fillRect(cx + ox - 28, f - 70, 56, 66)
-        bg.lineStyle(2, 0xb2a47e, 1).strokeRect(cx + ox - 28, f - 70, 56, 66)
+        if (this.textures.exists('aw5-animal-cage')) {
+          this.add
+            .image(cx + ox, f, 'aw5-animal-cage', 0)
+            .setOrigin(0.5, 1)
+            .setDisplaySize(64, 76)
+            .setDepth(DEPTH.PROP - 1)
+        } else {
+          bg.fillStyle(0x1c252a, 1).fillRect(cx + ox - 28, f - 70, 56, 66)
+          bg.lineStyle(2, 0xb2a47e, 1).strokeRect(cx + ox - 28, f - 70, 56, 66)
+        }
       }
     }
-    // Camera-fixed A/D/E paintings are clipped to their visible world segments.
-    const far = (name: string) => this.textures.exists(`s7-${name}`)
-      ? this.add.image(0, 0, `s7-${name}`).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.SKY_BAND).setVisible(false)
-      : null
-    this.exhibitFar = { A: far('entrance-far'), D: far('backstage-far'), E: far('arena-far') }
-    // The first 240 rows of each normalized 360px art start at y=45. The painted
-    // floors/railings begin at about row 240: keep them behind the real floor,
-    // especially over C's pits. The existing ceiling/base remains underneath.
-    const midTop = 45
-    const mid = (name: string, segment: string) => {
-      const key = `s7-${name}`
-      if (!this.textures.exists(key)) return null
-      this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
-      const tile = this.add.tileSprite(0, midTop, GAME_W, LANE_FLOOR_Y - midTop, key)
-        .setOrigin(0).setScrollFactor(0).setDepth(DEPTH.SKY_BAND + 1).setVisible(false).setName(`stage7-mid-${segment}`)
-      enablePixelSprite(tile)
-      return tile
+    // art-wire-6 APPEND #4 (f/g): when Manus wall tiles are up, skip purple far/mid plates
+    // (they showed as purple/red blocks + half-cut shapes). Keep plates only as fallback.
+    if (hasWall) {
+      this.exhibitFar = { A: null, D: null, E: null }
+      this.exhibitMid = { B: null, C: null }
+    } else {
+      const far = (name: string) => this.textures.exists(`s7-${name}`)
+        ? this.add.image(0, 0, `s7-${name}`).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.SKY_BAND).setVisible(false)
+        : null
+      this.exhibitFar = { A: far('entrance-far'), D: far('backstage-far'), E: far('arena-far') }
+      const midTop = 45
+      const mid = (name: string, segment: string) => {
+        const key = `s7-${name}`
+        if (!this.textures.exists(key)) return null
+        this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+        const tile = this.add.tileSprite(0, midTop, GAME_W, LANE_FLOOR_Y - midTop, key)
+          .setOrigin(0).setScrollFactor(0).setDepth(DEPTH.SKY_BAND + 1).setVisible(false).setName(`stage7-mid-${segment}`)
+        enablePixelSprite(tile)
+        return tile
+      }
+      this.exhibitMid = { B: mid('corridor-mid', 'B'), C: mid('training-mid', 'C') }
+      this.updateExhibitBackdrops()
     }
-    this.exhibitMid = { B: mid('corridor-mid', 'B'), C: mid('training-mid', 'C') }
-    this.updateExhibitBackdrops()
+    // APPEND #4 (i): sign fully on-screen, high-contrast stroke.
     const hasSign = this.textures.exists('s7-sign-blank')
+    const signX = 420
+    const signY = 48
     if (hasSign) {
-      this.add.image(450, -1, 's7-sign-blank').setOrigin(0.5, 0).setDepth(DEPTH.PROP - 2)
+      this.add.image(signX, 8, 's7-sign-blank').setOrigin(0.5, 0).setDepth(DEPTH.PROP - 2)
         .setName('stage7-static-sign-plate').setData('stage7-static', true)
+        .setDisplaySize(220, 56)
     }
-    const sign = this.add.text(450, 55, '森友展銷中心・夜', { fontFamily: FONT_TITLE, fontSize: '18px', color: hasSign ? '#e8e0c8' : '#fff2c0', ...(hasSign ? {} : { backgroundColor: '#243040', padding: { x: 8, y: 4 } }) }).setOrigin(0.5).setDepth(DEPTH.PROP - 1)
+    const sign = this.add
+      .text(signX, signY, '森友展銷中心・夜', {
+        fontFamily: FONT_TITLE,
+        fontSize: '20px',
+        color: '#fff8e0',
+        stroke: '#1a2030',
+        strokeThickness: 5,
+        ...(hasSign ? {} : { backgroundColor: '#243040', padding: { x: 10, y: 5 } }),
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.PROP - 1)
     sign.setData('stage7-static', true)
     for (const [i, d] of (ST.staticDecor ?? []).entries()) {
       if ((d as { kind: string }).kind === 'price') {
         const label = String((d as { label?: string }).label ?? '$')
+        const priceY = Math.max(24, LANE_FLOOR_Y - 88)
         this.add
-          .text(d.x, LANE_FLOOR_Y - 88, label, {
+          .text(d.x, priceY, label, {
             fontFamily: FONT_UI,
             fontSize: '14px',
             color: '#102010',
@@ -4489,30 +4655,47 @@ export class GameScene extends Phaser.Scene {
       if (d.kind === 'net' && this.textures.exists('s7-net-static')) {
         this.add.image(d.x, LANE_FLOOR_Y - 66, 's7-net-static').setDepth(DEPTH.PROP - 1)
           .setName(`stage7-static-${i}-${d.kind}`).setData('stage7-static', true)
-      } else {
+      } else if (d.kind === 'cage' && this.textures.exists('aw5-animal-cage')) {
+        // APPEND #4 (h): Manus #208 animal cage — no program bar frame.
+        const cage = this.add
+          .image(d.x, LANE_FLOOR_Y, 'aw5-animal-cage', 1)
+          .setOrigin(0.5, 1)
+          .setDisplaySize(78, 92)
+          .setDepth(DEPTH.PROP - 1)
+          .setName(`stage7-static-${i}-cage`)
+          .setData('stage7-static', true)
+        enablePixelSprite(cage)
+      } else if (d.kind === 'chain') {
         const g = this.add.graphics().setDepth(DEPTH.PROP - 1).setPosition(d.x, LANE_FLOOR_Y)
         g.setName(`stage7-static-${i}-${d.kind}`).setData('stage7-static', true)
-        if (d.kind === 'cage') {
-          g.fillStyle(0x1c252a, 1).fillRect(-42, -96, 84, 91)
-          // A caged-animal silhouette, scenery only; no actor or collision body.
-          g.fillStyle(0x8f7864, 1).fillCircle(0, -46, 18).fillCircle(-12, -64, 7).fillCircle(12, -64, 7)
-          g.lineStyle(3, 0xb2a47e, 1).strokeRect(-42, -96, 84, 91)
-          for (let x = -30; x <= 30; x += 15) g.lineBetween(x, -95, x, -6)
-          g.lineBetween(-42, -55, 42, -55)
-        } else if (d.kind === 'chain') {
-          g.lineStyle(3, 0xa99d82, 1)
-          for (let y = -120; y < -30; y += 12) g.strokeEllipse(0, y, 7, 11)
-        } else {
-          g.lineStyle(2, 0xa99d82, 0.85).strokeRect(-52, -100, 104, 68)
-          for (let x = -52; x <= 52; x += 13) g.lineBetween(x, -100, x, -32)
-          for (let y = -100; y <= -32; y += 13) g.lineBetween(-52, y, 52, y)
+        g.lineStyle(3, 0xa99d82, 1)
+        for (let y = -120; y < -30; y += 12) g.strokeEllipse(0, y, 7, 11)
+      } else if (d.kind === 'net') {
+        // APPEND #4 (g): no semi-transparent diagonal placeholder grid.
+        if (this.textures.exists(AW6.railing.key)) {
+          this.add
+            .image(d.x, LANE_FLOOR_Y - 8, AW6.railing.key)
+            .setOrigin(0.5, 1)
+            .setDisplaySize(72, 40)
+            .setDepth(DEPTH.PROP - 1)
+            .setName(`stage7-static-${i}-net`)
+            .setData('stage7-static', true)
         }
+      } else if (d.kind === 'cage') {
+        const g = this.add.graphics().setDepth(DEPTH.PROP - 1).setPosition(d.x, LANE_FLOOR_Y)
+        g.setName(`stage7-static-${i}-${d.kind}`).setData('stage7-static', true)
+        g.fillStyle(0x1c252a, 1).fillRect(-42, -96, 84, 91)
+        g.fillStyle(0x8f7864, 1).fillCircle(0, -46, 18).fillCircle(-12, -64, 7).fillCircle(12, -64, 7)
+        g.lineStyle(3, 0xb2a47e, 1).strokeRect(-42, -96, 84, 91)
+        for (let x = -30; x <= 30; x += 15) g.lineBetween(x, -95, x, -6)
+        g.lineBetween(-42, -55, 42, -55)
       }
       if (d.kind === 'cage') {
         const hasPlate = this.textures.exists('s7-number-plate-blank')
-        if (hasPlate) this.add.image(d.x, LANE_FLOOR_Y - 104, 's7-number-plate-blank').setDepth(DEPTH.PROP - 0.5)
+        const plateY = Math.max(18, LANE_FLOOR_Y - 104)
+        if (hasPlate) this.add.image(d.x, plateY, 's7-number-plate-blank').setDepth(DEPTH.PROP - 0.5)
           .setName(`stage7-static-plate-${i}`).setData('stage7-static', true)
-        const label = this.add.text(d.x, LANE_FLOOR_Y - 104, String(d.number ?? ''), { fontFamily: FONT_UI, fontSize: '11px', color: hasPlate ? '#302c27' : '#f7e9c3', ...(hasPlate ? {} : { backgroundColor: '#423b36', padding: { x: 4, y: 1 } }) }).setOrigin(0.5).setDepth(DEPTH.PROP)
+        const label = this.add.text(d.x, plateY, String(d.number ?? ''), { fontFamily: FONT_UI, fontSize: '11px', color: hasPlate ? '#302c27' : '#f7e9c3', ...(hasPlate ? {} : { backgroundColor: '#423b36', padding: { x: 4, y: 1 } }) }).setOrigin(0.5).setDepth(DEPTH.PROP)
         label.setName(`stage7-static-label-${i}`).setData('stage7-static', true)
       }
     }
@@ -4958,11 +5141,13 @@ export class GameScene extends Phaser.Scene {
       )
       if (onUpper) {
         this.escalatorUpperTipShown = true
-        const tipX = Math.max(lead, ESCALATOR.x1 + 20)
+        // APPEND #4 (e): upper tip only after crest, clear of 扶手電梯 / 會員中心 labels.
+        const tipX = Math.max(lead, ESCALATOR.x1 + 48)
+        const tipY = LANE_FLOOR_Y - ESCALATOR.h1 - 56
         const tip = this.add
-          .text(tipX, LANE_FLOOR_Y - ESCALATOR.h1 - 48, '上層繼續前進 →', {
+          .text(tipX, tipY, '上層繼續前進 →', {
             fontFamily: FONT_UI,
-            fontSize: '18px',
+            fontSize: '16px',
             color: '#fff8d0',
             backgroundColor: '#203048',
             padding: { x: 6, y: 4 },
@@ -4970,9 +5155,9 @@ export class GameScene extends Phaser.Scene {
           .setOrigin(0.5)
           .setDepth(DEPTH.SIGN)
         const arrow = this.add
-          .text(tipX + 70, LANE_FLOOR_Y - ESCALATOR.h1 - 48, '→', {
+          .text(tipX + 78, tipY, '→', {
             fontFamily: FONT_UI,
-            fontSize: '22px',
+            fontSize: '20px',
             color: '#ffe060',
             stroke: '#203040',
             strokeThickness: 4,
@@ -5097,7 +5282,7 @@ export class GameScene extends Phaser.Scene {
     const near = heroes.some((h) => Math.abs(h.x - this.floorDoorX) < 36)
     if (!this.floorPrompt) {
       this.floorPrompt = this.add
-        .text(this.floorDoorX, LANE_FLOOR_Y - 120, '↑ 入維修房', {
+        .text(this.floorDoorX, LANE_FLOOR_Y - 148, '↑ 入維修房', {
           fontFamily: FONT_UI,
           fontSize: '11px',
           color: '#ffe08a',
@@ -6090,8 +6275,13 @@ export class GameScene extends Phaser.Scene {
     for (const mp of ST.movingPlatforms ?? []) {
       const solid: Solid = { x0: mp.x, x1: mp.x + mp.w, top: floor - mp.h, oneWay: true, kind: 'platform' }
       solids.push(solid)
-      const mvTex = this.tree && this.textures.exists('s2-bark-platform') ? 's2-bark-platform' : 'blk-wood'
-      const mvH = mvTex === 'blk-wood' ? 8 : this.textures.get(mvTex).get().height
+      const mvTex =
+        this.tree && this.textures.exists('s2-bark-platform')
+          ? 's2-bark-platform'
+          : this.mall && this.textures.exists(AW6.plank.key)
+            ? AW6.plank.key
+            : 'blk-wood'
+      const mvH = mvTex === 'blk-wood' || mvTex === AW6.plank.key ? 8 : this.textures.get(mvTex).get().height
       const img = this.textures.exists(mvTex)
         ? this.add.tileSprite(mp.x, floor - mp.h, mp.w, mvH, mvTex).setOrigin(0, 0).setDepth(DEPTH.SHADOW + 4)
         : null
@@ -6114,28 +6304,67 @@ export class GameScene extends Phaser.Scene {
       : this.exhibit || this.lab || this.vault || this.rainTower ? { hole: 0x141820, edge: 0xf28c28, top: 0xb9bdb8 }
       : this.mall ? { hole: 0x1a1420, edge: 0xf2c230, top: 0xf4eee4 }
       : { hole: 0x090d0b, edge: 0x9bb47e, top: 0xc0d59a }
+    const metalPit = pitThemeIsMetal({
+      mall: this.mall,
+      exhibit: this.exhibit,
+      lab: this.lab,
+      vault: this.vault,
+      rainTower: this.rainTower,
+      tower: this.tower,
+      depot: this.depot,
+    })
+    const pitFloorKey = metalPit ? AW6.pitFloorMetal.key : AW6.pitFloorDirt.key
+    const pitWallKey = metalPit ? AW6.pitWallMetal.key : AW6.pitWallDirt.key
+    const hasPitArt = this.textures.exists(pitFloorKey) && this.textures.exists(pitWallKey)
     for (const p of pits) {
-      // Only vertical walls inside the pit: never paint a horizontal lip across its mouth.
-      g.fillStyle(colors.hole, 1).fillRect(p.x0, floor, p.x1 - p.x0, GAME_H - floor)
-      // B6: mall pits get yellow/black hazard stripes (6px) + subtle upward dark-red glow.
-      // D1: exhibit pits reuse hazard stripes with warehouse orange edge.
+      const pitW = p.x1 - p.x0
+      const pitH = GAME_H - floor
+      if (hasPitArt) {
+        // art-wire-6 APPEND #4 (c/j): mall/warehouse pits = metal floor + metal walls (tiled).
+        const floorTile = this.add
+          .tileSprite(p.x0, floor, pitW, pitH, pitFloorKey)
+          .setOrigin(0, 0)
+          .setDepth(DEPTH.GROUND + 2)
+        // Metal source art is very dark/red — cool tint so the well reads as steel, not dirt.
+        if (metalPit) floorTile.setTint(0xb8c4d0)
+        enablePixelSprite(floorTile as unknown as Phaser.GameObjects.Image)
+        const wallW = metalPit ? 20 : 16
+        const left = this.add
+          .tileSprite(p.x0, floor, wallW, pitH, pitWallKey)
+          .setOrigin(0, 0)
+          .setDepth(DEPTH.GROUND + 2.5)
+        const right = this.add
+          .tileSprite(p.x1 - wallW, floor, wallW, pitH, pitWallKey)
+          .setOrigin(0, 0)
+          .setDepth(DEPTH.GROUND + 2.5)
+        if (metalPit) {
+          left.setTint(0xc0ccd8)
+          right.setTint(0xc0ccd8)
+        }
+        enablePixelSprite(left as unknown as Phaser.GameObjects.Image)
+        enablePixelSprite(right as unknown as Phaser.GameObjects.Image)
+      } else {
+        // Only vertical walls inside the pit: never paint a horizontal lip across its mouth.
+        g.fillStyle(colors.hole, 1).fillRect(p.x0, floor, pitW, pitH)
+      }
+      // B6 / D1: hazard stripes on lip only (keep metal floor readable in the pit well).
       if (this.mall || this.exhibit || this.lab || this.vault || this.rainTower) {
-        const pitH = GAME_H - floor
-        // Subtle upward dark-red glow from pit mouth (layered alpha fills).
-        const redGlow = this.add.graphics().setDepth(DEPTH.GROUND + 2.2)
-        for (let i = 0; i < 6; i++) {
-          redGlow.fillStyle(0x4a1020, 0.12 - i * 0.015)
-          redGlow.fillRect(p.x0, floor + i * 6, p.x1 - p.x0, 8)
+        if (!hasPitArt) {
+          const redGlow = this.add.graphics().setDepth(DEPTH.GROUND + 2.2)
+          for (let i = 0; i < 6; i++) {
+            redGlow.fillStyle(0x4a1020, 0.12 - i * 0.015)
+            redGlow.fillRect(p.x0, floor + i * 6, pitW, 8)
+          }
         }
         const stripe = this.add.graphics().setDepth(DEPTH.GROUND + 3)
         const band = 6
-        for (let y = 0; y < pitH; y += band) {
+        for (let y = 0; y < Math.min(pitH, 48); y += band) {
           const even = Math.floor(y / band) % 2 === 0
           stripe.fillStyle(even ? 0xf2c230 : 0x2a2a2a, 1).fillRect(p.x0, floor + y, band, band)
           stripe.fillStyle(even ? 0x2a2a2a : 0xf2c230, 1).fillRect(p.x1 - band, floor + y, band, band)
         }
-      } else {
-        g.fillStyle(colors.edge, 1).fillRect(p.x0, floor, 2, GAME_H - floor).fillRect(p.x1 - 2, floor, 2, GAME_H - floor)
+      } else if (!hasPitArt) {
+        g.fillStyle(colors.edge, 1).fillRect(p.x0, floor, 2, pitH).fillRect(p.x1 - 2, floor, 2, pitH)
       }
     }
     // Paint above ground-surface tints, but below real steps, planks, props and darkness.
@@ -6148,12 +6377,21 @@ export class GameScene extends Phaser.Scene {
     for (const st of ST.steps) {
       const top = floor - st.h
       // Earth body + grass lip (same tile as the ground ribbon); 1px dark outline.
+      // art-wire-6 APPEND #4 (b): mall/warehouse steps use floor tiles — never solid cream blocks.
       const stepTex = this.tree && this.textures.exists('s2-bark-ground')
         ? 's2-bark-ground'
         : this.market && this.textures.exists('s3-market-ground') ? 's3-market-ground' : this.exhibit || this.lab || this.vault || this.rainTower ? this.warehouseFloorKey(st.x) : this.mall ? this.mallFloorKey(st.x) : 'tile-ground-top'
       if (this.textures.exists(stepTex)) {
         const body = this.add.tileSprite(st.x, top, st.w, st.h + 8, stepTex).setOrigin(0, 0).setDepth(DEPTH.SHADOW + 4)
         enablePixelSprite(body as unknown as Phaser.GameObjects.Image)
+        // APPEND #4 (b): wood-plank lip so raised steps read as boards, not solid cream slabs.
+        if ((this.mall || this.exhibit) && this.textures.exists(AW6.plank.key)) {
+          const lip = this.add
+            .tileSprite(st.x, top, st.w, 10, AW6.plank.key)
+            .setOrigin(0, 0)
+            .setDepth(DEPTH.SHADOW + 4.5)
+          enablePixelSprite(lip as unknown as Phaser.GameObjects.Image)
+        }
       } else {
         g.fillStyle(0x6b4428, 1).fillRect(st.x, top, st.w, st.h)
       }
@@ -6163,24 +6401,55 @@ export class GameScene extends Phaser.Scene {
         .fillRect(st.x + st.w, top, 1, st.h)
     }
     const barkPlank = this.tree && this.textures.exists('s2-bark-platform')
-    const woodTex = barkPlank ? 's2-bark-platform' : this.textures.exists('blk-wood') ? 'blk-wood' : null
-    const plankH = barkPlank ? this.textures.get('s2-bark-platform').get().height : 8
+    const aw6Plank = (this.mall || this.exhibit) && this.textures.exists(AW6.plank.key)
+    const woodTex = barkPlank
+      ? 's2-bark-platform'
+      : aw6Plank
+        ? AW6.plank.key
+        : this.textures.exists('blk-wood')
+          ? 'blk-wood'
+          : null
+    const plankH = barkPlank
+      ? this.textures.get('s2-bark-platform').get().height
+      : aw6Plank
+        ? 10
+        : 8
     for (const pl of ST.platforms) {
       const top = floor - pl.h
+      // art-wire-6 APPEND #4 (b/d): mall/warehouse platforms = floor-tile body + wood lip (not solid white).
+      // Skip drawing a stair-stack over the escalator bay — collision stays; visual is the escalator only.
+      const onEscalatorBay =
+        this.mall && !this.exhibit && pl.x < ESCALATOR.x1 + 20 && pl.x + pl.w > ESCALATOR.x0 - 20
+      if (onEscalatorBay) continue
+      const floorTex =
+        this.mall && !this.exhibit
+          ? this.mallFloorKey(pl.x)
+          : this.exhibit || this.lab || this.vault || this.rainTower
+            ? this.warehouseFloorKey(pl.x)
+            : null
+      if (floorTex && this.textures.exists(floorTex) && pl.h > 12) {
+        const body = this.add
+          .tileSprite(pl.x, top, pl.w, pl.h, floorTex)
+          .setOrigin(0, 0)
+          .setDepth(DEPTH.SHADOW + 3)
+        enablePixelSprite(body as unknown as Phaser.GameObjects.Image)
+      }
       if (woodTex) {
-        const plank = this.add.tileSprite(pl.x, top, pl.w, plankH, woodTex).setOrigin(0, 0).setDepth(DEPTH.SHADOW + 4)
+        // APPEND accept (b): thicker wood lip so platforms never read as solid cream slabs.
+        const lipH = this.mall || this.exhibit ? Math.max(plankH, 12) : plankH
+        const plank = this.add.tileSprite(pl.x, top, pl.w, lipH, woodTex).setOrigin(0, 0).setDepth(DEPTH.SHADOW + 4)
         enablePixelSprite(plank as unknown as Phaser.GameObjects.Image)
-      } else {
+      } else if (!(floorTex && this.textures.exists(floorTex))) {
         g.fillStyle(0x8a5a30, 1).fillRect(pl.x, top, pl.w, 8)
       }
       if (barkPlank) {
         // Branch: vines tie it up to the canopy.
         g.fillStyle(0x3a5a22, 1).fillRect(pl.x + 6, 30, 2, top - 30).fillRect(pl.x + pl.w - 8, 30, 2, top - 30)
         g.fillStyle(0x6a9a3a, 1).fillRect(pl.x + 6, 30, 1, top - 30).fillRect(pl.x + pl.w - 8, 30, 1, top - 30)
-      } else {
-        g.fillStyle(0x12100c, 1).fillRect(pl.x - 1, top - 1, pl.w + 2, 1).fillRect(pl.x - 1, top + 8, pl.w + 2, 1)
+      } else if (woodTex) {
+        g.fillStyle(0x12100c, 1).fillRect(pl.x - 1, top - 1, pl.w + 2, 1).fillRect(pl.x - 1, top + plankH, pl.w + 2, 1)
         // Rope posts so the plank reads as hanging, not floating.
-        g.fillStyle(0x3a2616, 1).fillRect(pl.x + 3, top + 8, 2, 10).fillRect(pl.x + pl.w - 5, top + 8, 2, 10)
+        g.fillStyle(0x3a2616, 1).fillRect(pl.x + 3, top + plankH, 2, 10).fillRect(pl.x + pl.w - 5, top + plankH, 2, 10)
       }
     }
     // Bracket fungus shelves on the trunk wall (stage 2) — only reachable by gliding.
@@ -6274,15 +6543,16 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
+  /** Level tip labels — kept fully inside the camera (Claude:「先打。」被切走). */
+  private levelTipLabels: Phaser.GameObjects.Text[] = []
+
   /** Level JSON `signs:[{x,text}]` — display-only tip boards (no collision / blocking). */
   private placeLevelSigns() {
+    const EDGE = 16
+    this.levelTipLabels = []
     for (const s of ST.signs ?? []) {
       const top = groundTopBelow(s.x, LANE_FLOOR_Y - 60, 6) ?? LANE_FLOOR_Y
-      if (this.textures.exists('deco-sign-post')) {
-        const post = this.add.image(s.x, top + 2, 'deco-sign-post').setOrigin(0.5, 1).setDepth(DEPTH.PROP - 2)
-        enablePixelSprite(post)
-      }
-      this.add
+      const label = this.add
         .text(s.x, top - 36, s.text, {
           fontFamily: FONT_UI,
           fontSize: '10px',
@@ -6290,10 +6560,62 @@ export class GameScene extends Phaser.Scene {
           backgroundColor: '#2a1e14',
           padding: { x: 4, y: 3 },
           align: 'center',
-          wordWrap: { width: 120, useAdvancedWrap: true },
+          // Wide enough for one line so「先打。」isn't a clipped wrap fragment.
+          wordWrap: { width: 200, useAdvancedWrap: true },
         })
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.SIGN)
+      label.setData('tipAnchorX', s.x)
+      label.setData('tipTop', top - 36)
+      const w = label.width
+      let x = s.x
+      let originX = 0.5
+      const leftPad = Math.max(EDGE, 40)
+      if (x - w * 0.5 < leftPad) {
+        originX = 0
+        x = leftPad
+      } else if (x + w * 0.5 > WORLD_W - EDGE) {
+        originX = 1
+        x = WORLD_W - EDGE
+      }
+      label.setOrigin(originX, 1).setPosition(x, top - 36)
+      this.levelTipLabels.push(label)
+      if (this.textures.exists('deco-sign-post')) {
+        const post = this.add.image(x, top + 2, 'deco-sign-post').setOrigin(0.5, 1).setDepth(DEPTH.PROP - 2)
+        enablePixelSprite(post)
+      }
+    }
+    this.clampLevelTipsInView()
+    this.events.on(Phaser.Scenes.Events.UPDATE, this.clampLevelTipsInView, this)
+  }
+
+  /** Nudge tip labels so the full text stays inside the live camera view. */
+  private clampLevelTipsInView() {
+    const cam = this.cameras.main
+    if (!cam || !this.levelTipLabels.length) return
+    const pad = 12
+    const viewL = cam.scrollX + pad
+    const viewR = cam.scrollX + GAME_W - pad
+    for (const label of this.levelTipLabels) {
+      if (!label.active) continue
+      const top = (label.getData('tipTop') as number) ?? label.y
+      const w = label.width
+      let x = (label.getData('tipAnchorX') as number) ?? label.x
+      let originX = 0.5
+      // If the natural box would be cut by the camera, slide/origin-shift into view.
+      if (x - w * 0.5 < viewL) {
+        originX = 0
+        x = viewL
+      } else if (x + w * 0.5 > viewR) {
+        originX = 1
+        x = viewR
+      }
+      // Also respect world edges.
+      if (x - (originX === 0 ? 0 : originX === 1 ? w : w * 0.5) < 8) {
+        originX = 0
+        x = 8
+      }
+      label.setOrigin(originX, 1).setPosition(x, top)
     }
   }
 
@@ -6378,8 +6700,10 @@ export class GameScene extends Phaser.Scene {
         this.add.circle(x + 10, top - 26, 18, 0xffc070, 0.18).setDepth(DEPTH.PROP - 1).setBlendMode(Phaser.BlendModes.ADD)
         this.tweens.add({ targets: lamp, angle: { from: -3, to: 3 }, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
       }
+      // art-wire-6 APPEND #4 (e): mall membership sign sits low so it won't stack on 扶手電梯／上層 tip.
+      const signY = this.mall && !this.exhibit && isStall ? top - 52 : top - 74
       this.add
-        .text(x + (isStall ? 30 : 10), top - 74, isStall ? st.sign : '存檔點', { fontFamily: FONT_UI, fontSize: '11px', color: '#2a1a10', backgroundColor: '#f7e7c0', padding: { x: 3, y: 1 } })
+        .text(x + (isStall ? 30 : 10), signY, isStall ? st.sign : '存檔點', { fontFamily: FONT_UI, fontSize: '11px', color: '#2a1a10', backgroundColor: '#f7e7c0', padding: { x: 3, y: 1 } })
         .setOrigin(0.5)
         .setDepth(DEPTH.SIGN)
     }
@@ -7084,15 +7408,20 @@ export class GameScene extends Phaser.Scene {
   }
 
   private spawnCoin(x: number, y: number) {
-    const spin = hasFx(this, 'coin-spin')
-    const c = this.coinPickups.create(x, y, spin ? 'fxa-coin-spin' : 'coin') as Phaser.Physics.Arcade.Sprite
+    const aw6Coin = this.textures.exists(AW6.coinSpin.key)
+    const spin = hasFx(this, 'coin-spin') || this.anims.exists('fxa-coin-spin')
+    const tex = aw6Coin ? AW6.coinSpin.key : spin ? 'fxa-coin-spin' : 'coin'
+    const c = this.coinPickups.create(x, y, tex) as Phaser.Physics.Arcade.Sprite
     if (spin) c.play('fxa-coin-spin')
     c.setScale(PROP_DISPLAY_SCALE).setDepth(DEPTH.PICKUP)
     enablePixelSprite(c)
     const body = c.body as Phaser.Physics.Arcade.Body
     body.allowGravity = false
-    // Generous pickup — torso fringe counts; standing reach for mid-height coins.
-    body.setCircle(14, (c.width - 28) / 2, (c.height - 28) / 2)
+    if (aw6Coin) applyAw6CoinDisplay(c)
+    else {
+      // Generous pickup — torso fringe counts; standing reach for mid-height coins.
+      body.setCircle(14, (c.width - 28) / 2, (c.height - 28) / 2)
+    }
     addGroundShadow(this, c, () => y, 0.45)
     // Subtle bob that keeps body synced (updateFromGameObject each frame via physics).
     this.tweens.add({
@@ -7570,9 +7899,10 @@ export class GameScene extends Phaser.Scene {
 
   /** Play the selected stage's story before enabling gameplay. */
   private showIntro() {
-    this.boy.setVelocity(0, 0)
-    this.girl?.setVelocity(0, 0)
-    this.pet?.setVelocity(0, 0)
+    // Guard: QA scene restarts can race before Arcade bodies exist.
+    if (this.boy?.body) this.boy.setVelocity(0, 0)
+    if (this.girl?.body) this.girl.setVelocity(0, 0)
+    if (this.pet?.body) this.pet.setVelocity(0, 0)
 
     // s9-4: S9_OPEN (coffee pour + stage card), then play.
     if (this.vault) {
@@ -7656,15 +7986,30 @@ export class GameScene extends Phaser.Scene {
       return
     }
 
+    // Exhibit (stage 7): never fall through to C1 picnic still — it covered tips / wrong identity.
+    if (this.exhibit) {
+      playSong('exhibit')
+      if (this.scene.get('UIScene')) this.scene.setVisible(true, 'UIScene')
+      this.started = true
+      this.startedAt = this.time.now
+      this.pauseReadyAt = this.time.now + 1200
+      this.resetPauseKeys()
+      this.storyIntro = null
+      this.emitScore(
+        this.mode === '1p'
+          ? '單人：ＡＤ左右　Ｓ蹲　Ｇ跳　Ｆ攻　Ｔ絕招　Ｈ切換｜Enter暫停'
+          : '雙人：←→／Ｓ蹲　Ｇ／．跳　Ｆ／，攻　Ｔ／；絕招　Ｈ／／切換',
+      )
+      return
+    }
+
     // HUD lives in its own scene above us — hide it while the cutscene plays.
     this.time.delayedCall(0, () => {
       if (this.scene.isActive('UIScene') && !this.started) this.scene.setVisible(false, 'UIScene')
     })
     const handle = playCutscene(this, this.mall ? 'C2_INTRO' : this.tower ? 'C8' : this.depot ? 'C7' : this.market ? 'C5' : this.tree ? 'C3' : 'C1', () => {
         playSong(
-          this.exhibit
-            ? 'exhibit'
-            : this.mall
+          this.mall
               ? 'mall'
               : this.tower
                 ? 'stage5'

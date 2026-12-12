@@ -1,0 +1,91 @@
+[
+  {
+    "kind": "textures",
+    "tex": {
+      "aw6-bench": true,
+      "aw6-bin": true,
+      "aw6-railing": true,
+      "aw6-plank": true,
+      "aw6-wh-wall": true,
+      "aw6-wh-shelf": true,
+      "aw6-pit-floor-metal": true,
+      "aw6-pit-wall-metal": true,
+      "aw5-escalator": true,
+      "aw5-animal-cage": true,
+      "s6-floor-marble": true
+    }
+  },
+  {
+    "kind": "stage6-corridor-probe",
+    "has雜物Label": false,
+    "has扶手": true,
+    "has上層": false,
+    "has會員": true,
+    "pit": [
+      "aw6-pit-floor-metal",
+      "aw6-pit-wall-metal"
+    ],
+    "props": [
+      "aw6-bench",
+      "aw6-bin",
+      "aw6-railing",
+      "aw6-plank"
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "stage6-corridor",
+    "size": 1246244
+  },
+  {
+    "kind": "stage6-escalator-probe",
+    "texts": [
+      {
+        "text": "扶手電梯",
+        "x": 1920,
+        "y": 257
+      },
+      {
+        "text": "會員中心・搶答",
+        "x": 1510,
+        "y": 181
+      }
+    ],
+    "hasEscalator": true,
+    "plantNearEsc": false
+  },
+  {
+    "kind": "shot",
+    "name": "stage6-escalator",
+    "size": 1258585
+  },
+  {
+    "kind": "stage7-entrance-probe",
+    "sign": "森友展銷中心・夜",
+    "wall": true,
+    "cage": true,
+    "pit": [
+      "aw6-pit-floor-metal",
+      "aw6-pit-wall-metal"
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "stage7-entrance",
+    "size": 660886
+  },
+  {
+    "kind": "stage7-shelves-probe",
+    "shelf": true,
+    "wall": true,
+    "pit": [
+      "aw6-pit-floor-metal",
+      "aw6-pit-wall-metal"
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "stage7-shelves",
+    "size": 620652
+  }
+]

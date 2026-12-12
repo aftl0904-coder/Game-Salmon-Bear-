@@ -52,21 +52,24 @@ export const AW5 = {
     bird: { key: 'aw5-mem-bird', url: `${BASE}/mem-bird.png` },
     bear: { key: 'aw5-mem-bear', url: `${BASE}/mem-bear.png` },
   },
-  /** #204 Manus characters for auto cutscenes */
+  /**
+   * #204 Manus characters for auto cutscenes — photo / idle sheets (no flags).
+   * Keys suffixed `-idle` so we never reuse a cached art-flag-1 spritesheet.
+   */
   charLunbo: {
-    key: 'aw5-char-lunbo',
-    url: '/art/minigames/art-flag-1/lunbo.png',
+    key: 'aw5-char-lunbo-idle',
+    url: '/art/minigames/art-mini-1/photo/photo-lunbo.png',
     fw: 256,
     fh: 352,
   },
   charKibobo: {
-    key: 'aw5-char-kibobo',
-    url: '/art/minigames/art-flag-1/kibobo.png',
+    key: 'aw5-char-kibobo-idle',
+    url: '/art/minigames/art-mini-1/photo/photo-kibobo.png',
     fw: 256,
     fh: 352,
   },
   charPupu: {
-    key: 'aw5-char-pupu',
+    key: 'aw5-char-pupu-idle',
     url: '/art/minigames/art-mini-1/photo/photo-pupu.png',
     fw: 256,
     fh: 352,

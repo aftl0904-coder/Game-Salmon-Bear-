@@ -86,7 +86,7 @@ type DroneRuntime = {
   x: number
   img: Phaser.GameObjects.Container
   t: number
-  drop: Phaser.GameObjects.Rectangle | null
+  drop: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle | null
   dropUntil: number
 }
 
@@ -213,9 +213,17 @@ export class Stage7World {
   private buildDrone(d: Stage7CageDrone) {
     const s = this.ctx.scene
     const root = s.add.container(d.x, this.ctx.floorY - 120).setDepth(DEPTH.PROP + 4)
-    const body = s.add.rectangle(0, 0, 36, 16, 0x607080).setStrokeStyle(2, 0xa0b0c0)
-    const blade = s.add.rectangle(0, -10, 48, 4, 0xc0d0e0, 0.7)
-    root.add([body, blade])
+    // art-wire-6 accept: no program grey boxes — Manus cage (or railing) as hanging drone.
+    if (s.textures.exists('aw5-animal-cage')) {
+      const cage = s.add.image(0, 8, 'aw5-animal-cage', 0).setOrigin(0.5, 0.5)
+      cage.setDisplaySize(44, 52)
+      const hook = s.add.rectangle(0, -22, 4, 18, 0x8a9098)
+      root.add([hook, cage])
+    } else {
+      const body = s.add.rectangle(0, 0, 36, 16, 0x607080).setStrokeStyle(2, 0xa0b0c0)
+      const blade = s.add.rectangle(0, -10, 48, 4, 0xc0d0e0, 0.7)
+      root.add([body, blade])
+    }
     this.drones.push({ x: d.x, img: root, t: 0, drop: null, dropUntil: 0 })
   }
 
@@ -364,17 +372,25 @@ export class Stage7World {
     for (const d of this.drones) {
       d.t += dt
       d.img.y = f - 120 + Math.sin(d.t / 400) * 6
-      d.img.list[1] && ((d.img.list[1] as Phaser.GameObjects.Rectangle).rotation = d.t / 80)
+      const spin = d.img.list[1] as Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle | undefined
+      if (spin && 'setRotation' in spin) spin.setRotation(d.t / 80)
       if (d.drop && now >= d.dropUntil) {
         d.drop.destroy()
         d.drop = null
       }
       if (d.t >= DRONE_DROP_MS && !d.drop) {
         d.t = 0
-        const drop = this.ctx.scene.add
-          .rectangle(d.img.x, f - 8, 40, 28, 0x6a5848)
-          .setStrokeStyle(2, 0xc0a878)
-          .setDepth(DEPTH.HAZARD + 2)
+        // art-wire-6 accept: dropped cage uses Manus art, not a brown program rect.
+        const drop = this.ctx.scene.textures.exists('aw5-animal-cage')
+          ? this.ctx.scene.add
+              .image(d.img.x, f, 'aw5-animal-cage', 0)
+              .setOrigin(0.5, 1)
+              .setDisplaySize(48, 56)
+              .setDepth(DEPTH.HAZARD + 2)
+          : this.ctx.scene.add
+              .rectangle(d.img.x, f - 8, 40, 28, 0x6a5848)
+              .setStrokeStyle(2, 0xc0a878)
+              .setDepth(DEPTH.HAZARD + 2)
         d.drop = drop
         d.dropUntil = now + DROP_LIFE_MS
         this.log('drone-drop', d.img.x)

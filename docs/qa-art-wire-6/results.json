@@ -1,0 +1,156 @@
+[
+  {
+    "kind": "textures",
+    "tex": {
+      "aw6-bg-coast": true,
+      "aw6-bg-night-sea": true,
+      "aw6-bg-rain-road": true,
+      "aw6-bg-research": true,
+      "aw6-taxi": true,
+      "aw6-ferry": true,
+      "aw6-umbrella": true,
+      "aw6-search-cone": true,
+      "aw6-bench": true,
+      "aw6-plant": true,
+      "aw6-bin": true,
+      "aw6-railing": true,
+      "aw6-plank": true,
+      "aw6-awning": true,
+      "aw6-wh-shelf": true,
+      "aw6-wh-wall": true,
+      "aw6-honey-real": true,
+      "aw6-honey-fake": true,
+      "aw6-coin-spin": true,
+      "cs-jar-real": true,
+      "cs-jar-fake": true,
+      "aw6-pit-wall-dirt": true,
+      "aw6-pit-floor-dirt": true,
+      "aw6-pit-wall-metal": true,
+      "aw6-pit-floor-metal": true
+    }
+  },
+  {
+    "kind": "auto",
+    "id": "kite",
+    "keys": {
+      "aw6-bg-coast": true,
+      "aw6-taxi": true
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "auto-kite",
+    "size": 317491
+  },
+  {
+    "kind": "auto",
+    "id": "ferry",
+    "keys": {
+      "aw6-bg-night-sea": true,
+      "aw6-ferry": true
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "auto-ferry",
+    "size": 270022
+  },
+  {
+    "kind": "auto",
+    "id": "umbrella",
+    "keys": {
+      "aw6-bg-rain-road": true,
+      "aw6-umbrella": true
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "auto-umbrella",
+    "size": 567177
+  },
+  {
+    "kind": "auto",
+    "id": "stealth",
+    "keys": {
+      "aw6-bg-research": true,
+      "aw6-search-cone": true
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "auto-stealth",
+    "size": 16875
+  },
+  {
+    "kind": "shot",
+    "name": "stage6-bench",
+    "size": 1274535
+  },
+  {
+    "kind": "shot",
+    "name": "stage6-corridor",
+    "size": 1101510
+  },
+  {
+    "kind": "shot",
+    "name": "stage6-escalator",
+    "size": 127315
+  },
+  {
+    "kind": "shot",
+    "name": "stage7-entrance",
+    "size": 467231
+  },
+  {
+    "kind": "shot",
+    "name": "stage7-shelves",
+    "size": 64236
+  },
+  {
+    "kind": "pit-tex-stage1",
+    "keys": [
+      "aw6-pit-floor-dirt",
+      "aw6-pit-wall-dirt"
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "pit-stage1-dirt",
+    "size": 802726
+  },
+  {
+    "kind": "pit-tex-stage6",
+    "keys": [
+      "aw6-pit-floor-metal",
+      "aw6-pit-wall-metal",
+      "aw6-awning",
+      "aw6-bench",
+      "aw6-plank"
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "pit-stage6-metal",
+    "size": 130802
+  },
+  {
+    "kind": "pickup-sizes",
+    "sizes": {
+      "jar": {
+        "tex": "cs-jar-real",
+        "dw": 18,
+        "dh": 22,
+        "w": 18,
+        "h": 22
+      },
+      "coin": {
+        "tex": "aw6-coin-spin",
+        "dw": 24,
+        "dh": 24,
+        "w": 48,
+        "h": 48
+      },
+      "jarTexSize": 18
+    }
+  }
+]

@@ -1,0 +1,232 @@
+[
+  {
+    "kind": "before-seed",
+    "id": "01-kite",
+    "src": "docs/qa-art-wire-6/auto-kite.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "02-ferry-scale",
+    "src": "docs/qa-art-wire-6/append1/ferry.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "03-escalator-wall",
+    "src": "docs/qa-art-wire-6/append1/escalator.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "04-ferry-feet",
+    "src": "docs/qa-art-wire-6/append1/ferry.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "05-umbrella-head",
+    "src": "docs/qa-art-wire-6/auto-umbrella.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "06-umbrella-basket",
+    "src": "docs/qa-art-wire-6/auto-umbrella.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "07a-junk",
+    "src": "docs/qa-art-wire-6/stage6-corridor.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "08b-floor-tiles",
+    "src": "docs/qa-art-wire-6/stage6-corridor.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "09c-mall-pit",
+    "src": "docs/qa-art-wire-6/pit-stage6-metal.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "10d-escalator-clean",
+    "src": "docs/qa-art-wire-6/pit-stage6-metal.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "11e-tips",
+    "src": "docs/qa-art-wire-6/append1/escalator.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "12f-warehouse-wall",
+    "src": "docs/qa-art-wire-6/stage7-entrance.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "13g-no-slash",
+    "src": "docs/qa-art-wire-6/append4/stage7-shelves.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "14h-cages",
+    "src": "docs/qa-art-wire-6/stage7-entrance.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "15i-sign",
+    "src": "docs/qa-art-wire-6/stage7-entrance.png",
+    "ok": true
+  },
+  {
+    "kind": "before-seed",
+    "id": "16j-warehouse-pit",
+    "src": "docs/qa-art-wire-6/stage7-shelves.png",
+    "ok": true
+  },
+  {
+    "kind": "after",
+    "id": "01-kite",
+    "size": 317582
+  },
+  {
+    "kind": "after",
+    "id": "02-ferry-scale",
+    "size": 282020
+  },
+  {
+    "kind": "after",
+    "id": "04-ferry-feet",
+    "size": 282040
+  },
+  {
+    "kind": "after",
+    "id": "05-umbrella-head",
+    "size": 582265
+  },
+  {
+    "kind": "after",
+    "id": "06-umbrella-basket",
+    "size": 582425
+  },
+  {
+    "kind": "probe-s6-corridor",
+    "has雜物": false,
+    "tips": [
+      "扶手電梯",
+      "會員中心・搶答",
+      "↑ 入維修房"
+    ],
+    "pit": [
+      "aw6-pit-floor-metal",
+      "aw6-pit-wall-metal"
+    ],
+    "missing": 0
+  },
+  {
+    "kind": "after",
+    "id": "07a-junk",
+    "size": 1251935
+  },
+  {
+    "kind": "after",
+    "id": "08b-floor-tiles",
+    "size": 1251935
+  },
+  {
+    "kind": "after",
+    "id": "09c-mall-pit",
+    "size": 1265941
+  },
+  {
+    "kind": "probe-s6-esc",
+    "texts": [
+      {
+        "text": "扶手電梯",
+        "x": 1920,
+        "y": 229
+      },
+      {
+        "text": "會員中心・搶答",
+        "x": 1510,
+        "y": 181
+      }
+    ],
+    "hasEsc": true,
+    "plantOnEsc": false
+  },
+  {
+    "kind": "after",
+    "id": "03-escalator-wall",
+    "size": 1256296
+  },
+  {
+    "kind": "after",
+    "id": "10d-escalator-clean",
+    "size": 1256296
+  },
+  {
+    "kind": "after",
+    "id": "11e-tips",
+    "size": 1256296
+  },
+  {
+    "kind": "probe-s7-entrance",
+    "sign": "森友展銷中心・夜",
+    "wall": true,
+    "cage": true,
+    "pit": [
+      "aw6-pit-floor-metal",
+      "aw6-pit-wall-metal"
+    ],
+    "missing": 0,
+    "skyVis": false
+  },
+  {
+    "kind": "after",
+    "id": "12f-warehouse-wall",
+    "size": 657677
+  },
+  {
+    "kind": "after",
+    "id": "14h-cages",
+    "size": 657677
+  },
+  {
+    "kind": "after",
+    "id": "15i-sign",
+    "size": 657677
+  },
+  {
+    "kind": "probe-s7-shelves",
+    "shelf": true,
+    "wall": true,
+    "pit": [
+      "aw6-pit-floor-metal",
+      "aw6-pit-wall-metal"
+    ],
+    "missing": 0,
+    "missList": []
+  },
+  {
+    "kind": "after",
+    "id": "13g-no-slash",
+    "size": 613533
+  },
+  {
+    "kind": "after",
+    "id": "16j-warehouse-pit",
+    "size": 613533
+  }
+]

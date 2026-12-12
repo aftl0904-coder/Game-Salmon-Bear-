@@ -90,10 +90,10 @@ export const TRANSIT_META: Record<
     tip: '轉燈前有預警；2P 只有被照到嗰個重來。',
   },
   'coffee-tray': {
-    name: '電視搶答節目',
-    kind: 'puzzle',
-    hint: '普通→難→地產題；2P 先撳先答',
-    tip: '唔重複第6關已出題；禁按揭／買樓／睇樓／供款。',
+    name: '端咖啡落樓',
+    kind: 'balance',
+    hint: '端穩托盤，一步步落樓',
+    tip: '自動過場；略過亦可。',
   },
   photo: {
     name: '合照',
@@ -1310,11 +1310,11 @@ export function coffeeTrayGame(scene: Phaser.Scene): Mini<RoundResult> {
   const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   ui.root.add([g, label])
   // art-wire-5: #204 Manus chars instead of stick-figure circles (visual only).
-  const charA = scene.textures.exists('aw5-char-lunbo')
-    ? scene.add.image(0, 0, 'aw5-char-lunbo', 0).setOrigin(0.5, 1).setVisible(false)
+  const charA = scene.textures.exists('aw5-char-lunbo-idle')
+    ? scene.add.image(0, 0, 'aw5-char-lunbo-idle', 0).setOrigin(0.5, 1).setVisible(false)
     : null
-  const charB = scene.textures.exists('aw5-char-kibobo')
-    ? scene.add.image(0, 0, 'aw5-char-kibobo', 0).setOrigin(0.5, 1).setVisible(false)
+  const charB = scene.textures.exists('aw5-char-kibobo-idle')
+    ? scene.add.image(0, 0, 'aw5-char-kibobo-idle', 0).setOrigin(0.5, 1).setVisible(false)
     : null
   if (charA) {
     charA.setScale(56 / Math.max(1, charA.height))

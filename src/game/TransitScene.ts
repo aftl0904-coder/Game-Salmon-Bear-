@@ -114,8 +114,7 @@ export class TransitScene extends Phaser.Scene {
   private async run() {
     const meta = TRANSIT_META[this.transitId]
 
-    // transit-trim: 4 legs are auto cutscenes (no play / no tutorial pages).
-    // 8→9 coffee-tray → 電視搶答 playable (tutorial + pads below).
+    // art-wire-6: umbrella / kite / ferry / stealth / coffee-tray are auto cutscenes.
     if (isAutoTransit(this.transitId)) {
       try {
         this.mini = transitAutoCutscene(this, this.transitId)

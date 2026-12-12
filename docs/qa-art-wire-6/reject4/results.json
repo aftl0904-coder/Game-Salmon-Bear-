@@ -1,0 +1,78 @@
+[
+  {
+    "kind": "probe-umbrella",
+    "keys": [
+      "aw6-bg-rain-road",
+      "aw5-char-lunbo-idle",
+      "anim-pupu",
+      "aw6-umbrella"
+    ],
+    "hasAnimLunbo": true,
+    "hasAnimKibobo": true,
+    "aw5LunboFrames": 6,
+    "hasFlagSheet": false
+  },
+  {
+    "kind": "shot",
+    "id": "01-umbrella-hold-no-flag",
+    "size": 581781
+  },
+  {
+    "kind": "probe-ferry",
+    "keys": [
+      "aw6-bg-night-sea",
+      "aw6-ferry",
+      "aw5-char-lunbo-idle",
+      "aw5-char-kibobo-idle",
+      "aw5-char-pupu-idle"
+    ],
+    "hasAnimLunbo": true,
+    "hasAnimKibobo": true,
+    "aw5LunboFrames": 6,
+    "hasFlagSheet": false
+  },
+  {
+    "kind": "shot",
+    "id": "02-ferry-idle-no-flag",
+    "size": 292445
+  },
+  {
+    "kind": "probe-kite",
+    "keys": [
+      "aw6-bg-coast",
+      "aw6-taxi",
+      "aw5-char-pupu-idle",
+      "mg-kite"
+    ],
+    "hasAnimLunbo": true,
+    "hasAnimKibobo": true,
+    "aw5LunboFrames": 6,
+    "hasFlagSheet": false
+  },
+  {
+    "kind": "shot",
+    "id": "03-kite-pupu-rear-window",
+    "size": 301802
+  },
+  {
+    "kind": "probe-s7-tip",
+    "tipText": "輸送帶推住行，企穩先打。",
+    "tipX": 260,
+    "width": 128,
+    "originX": 0.5,
+    "scrollX": 0,
+    "left": 196,
+    "right": 324,
+    "ok": true,
+    "stageNo": 7,
+    "loading": false,
+    "activeScenes": [
+      "play"
+    ]
+  },
+  {
+    "kind": "shot",
+    "id": "04-stage7-tip-onscreen",
+    "size": 651993
+  }
+]
