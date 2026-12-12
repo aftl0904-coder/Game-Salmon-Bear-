@@ -152,8 +152,9 @@ export class GachaScene extends Phaser.Scene {
       .setOrigin(0.5)
     this.tweens.add({ targets: this.prompt, alpha: 0.35, duration: 560, yoyo: true, repeat: -1 })
 
+    // Keep clear of the big「停！」pad (right-bottom) — skip sits mid-left.
     this.skipBtn = this.add
-      .text(W - 54, H - 28, '跳過', {
+      .text(54, H - 28, '跳過', {
         fontFamily: FONT_UI,
         fontSize: '12px',
         color: '#e0b86a',
