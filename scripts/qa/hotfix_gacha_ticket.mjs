@@ -165,6 +165,65 @@ const browser = await chromium.launch({
   })
   await page.waitForTimeout(400)
   push({ kind: 'pick-left-probe', ...(await padProbe(page)) })
+  const pickUi = await page.evaluate(() => {
+    const s = window.__SAKE_GAME__.scene.getScene('gacha')
+    const p = s.charmPick
+    const names = new Set([p?.a?.name, p?.b?.name].filter(Boolean))
+    const descs = new Set([p?.a?.desc, p?.b?.desc].filter(Boolean))
+    const texts = []
+    const images = []
+    const walk = (objs, depth = 0) => {
+      for (const o of objs ?? []) {
+        if (o?.type === 'Text' && o.text && o.visible !== false && (o.alpha ?? 1) > 0.05) {
+          texts.push({ text: String(o.text), x: Math.round(o.x), y: Math.round(o.y), depth })
+        }
+        const key = o?.texture?.key != null ? String(o.texture.key) : ''
+        if ((o?.type === 'Image' || o?.type === 'Sprite') && key.startsWith('charm-')) {
+          const dispH = o.displayHeight ?? o.height ?? 0
+          images.push({
+            key,
+            x: Math.round(o.x),
+            y: Math.round(o.y),
+            displayHeight: Math.round(dispH),
+            depth,
+          })
+        }
+        if (o?.list) walk(o.list, depth + 1)
+      }
+    }
+    walk(p?.root?.list)
+    for (const cr of p?.cardRoots ?? []) walk(cr?.list, 1)
+    // Orphan scene-level charm copy (ghost between cards) — not under pick root.
+    const ghosts = []
+    const walkScene = (objs) => {
+      for (const o of objs ?? []) {
+        if (o === p?.root) continue
+        if (o?.type === 'Text' && o.text && o.visible !== false) {
+          const t = String(o.text)
+          if (names.has(t) || descs.has(t) || [...descs].some((d) => d.length > 4 && t.includes(d))) {
+            ghosts.push({ text: t, x: Math.round(o.x), y: Math.round(o.y) })
+          }
+        }
+        if (o?.list) walkScene(o.list)
+      }
+    }
+    walkScene(s.children?.list)
+    const cardH = 168
+    const iconOk =
+      images.length >= 2 && images.every((im) => im.displayHeight >= cardH * 0.35 && im.displayHeight <= cardH * 0.55)
+    return {
+      a: p?.a?.id,
+      b: p?.b?.id,
+      names: [...names],
+      iconCount: images.length,
+      icons: images,
+      iconOk,
+      ghosts,
+      ghostOk: ghosts.length === 0,
+      ok: images.length >= 2 && ghosts.length === 0 && iconOk,
+    }
+  })
+  push({ kind: 'pick-ui-assert', ...pickUi })
   await shot(page, '12-pick-highlight-left')
 
   // → then right highlight

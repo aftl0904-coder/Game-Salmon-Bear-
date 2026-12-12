@@ -74,6 +74,7 @@ export class GachaScene extends Phaser.Scene {
     focus: 0 | 1
     labels: Phaser.GameObjects.Text[]
     cards: Phaser.GameObjects.Rectangle[]
+    cardRoots: Phaser.GameObjects.Container[]
     highlight: Phaser.GameObjects.Rectangle
     root: Phaser.GameObjects.Container
     autoTimer: Phaser.Time.TimerEvent | null
@@ -564,6 +565,42 @@ export class GachaScene extends Phaser.Scene {
     this.spinToCharm(rollCharm())
   }
 
+  /** Destroy leftover charm / grade Text so gold pick only shows the two cards' copy. */
+  private clearCharmPickGhostText() {
+    const keep = new Set<Phaser.GameObjects.GameObject>(
+      [this.titleMain, this.titleSub, this.scoreTxt, this.padsRoot, this.prompt].filter(
+        Boolean,
+      ) as Phaser.GameObjects.GameObject[],
+    )
+    const charmBits = new Set(
+      CHARMS.flatMap((c) => [c.name, c.desc]).filter((s) => s && s.length >= 2),
+    )
+    const walk = (objs: Phaser.GameObjects.GameObject[] | undefined) => {
+      for (const c of [...(objs ?? [])]) {
+        try {
+          if (keep.has(c)) continue
+          const any = c as Phaser.GameObjects.Container & Phaser.GameObjects.Text
+          if (any.list) walk(any.list as Phaser.GameObjects.GameObject[])
+          const t = String(any.text ?? '')
+          if (!t) continue
+          const isGrade = /金級|銅級|銀級|紀念|繼續|撳一下繼續/.test(t)
+          const isCharmCopy =
+            charmBits.has(t) || [...charmBits].some((b) => b.length > 4 && t.includes(b))
+          if (isGrade || isCharmCopy) c.destroy(true)
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    walk(this.children.list as Phaser.GameObjects.GameObject[])
+  }
+
+  private charmIconKey(charm: CharmDef): string | null {
+    if (this.textures.exists(charm.icon)) return charm.icon
+    if (this.textures.exists('charm-omamori')) return 'charm-omamori'
+    return null
+  }
+
   /** Gold-tier upside: choose between two random charms (no downside vs silver/bronze). */
   private showGoldCharmPick() {
     const W = GAME_W
@@ -571,20 +608,11 @@ export class GachaScene extends Phaser.Scene {
     const [a, b] = rollCharmPair()
     if (this.machine) this.tweens.add({ targets: this.machine, alpha: 0, duration: 280 })
 
-    // Problem 2: clear spin titles / any leftover grade toast so「!」唔同細字疊住.
+    // Clear spin titles + any leftover grade / prior-charm name+desc (ghost between cards).
     this.titleMain?.setVisible(false)
     this.titleSub?.setVisible(false)
     this.scoreTxt?.setVisible(false)
-    for (const c of [...(this.children.list ?? [])]) {
-      try {
-        const t = String((c as Phaser.GameObjects.Text).text ?? '')
-        if (((c as Phaser.GameObjects.Text).depth ?? 0) >= DEPTH.UI + 250 && /金級|銅級|銀級|紀念|繼續|撳一下繼續/.test(t)) {
-          c.destroy(true)
-        }
-      } catch {
-        /* ignore */
-      }
-    }
+    this.clearCharmPickGhostText()
 
     // Problem 1C: drop mash／tap1 → pick2（← → 確定, ≥64×64）. force so desktop QA also gets pads.
     releaseMinigamePads(this.padsRoot)
@@ -620,18 +648,32 @@ export class GachaScene extends Phaser.Scene {
 
     const cards: Phaser.GameObjects.Rectangle[] = []
     const labels: Phaser.GameObjects.Text[] = []
+    const cardRoots: Phaser.GameObjects.Container[] = []
+    const CARD_W = 200
+    const CARD_H = 168
     const cardY = H / 2 - 4
+    const iconSlotH = CARD_H * 0.4
 
     const mkCard = (charm: CharmDef, x: number, idx: 0 | 1) => {
+      // Local coords so focus scale moves icon+copy with the card (no orphan center ghost).
+      const card = this.add.container(x, cardY)
       const bg = this.add
-        .rectangle(x, cardY, 200, 168, 0x2a1a10, 0.95)
+        .rectangle(0, 0, CARD_W, CARD_H, 0x2a1a10, 0.95)
         .setStrokeStyle(2, 0xc8902a)
         .setInteractive({ useHandCursor: true })
-      const icon = this.textures.exists(charm.icon)
-        ? this.add.image(x, cardY - 48, charm.icon).setScale(1.1)
-        : null
+      card.add(bg)
+      const iconKey = this.charmIconKey(charm)
+      if (iconKey) {
+        const icon = this.add.image(0, -CARD_H / 2 + iconSlotH / 2 + 6, iconKey)
+        const tex = this.textures.get(iconKey).getSourceImage() as { width?: number; height?: number }
+        const iw = Math.max(1, tex.width ?? 48)
+        const ih = Math.max(1, tex.height ?? 48)
+        const fit = Math.min((CARD_W - 24) / iw, iconSlotH / ih)
+        icon.setDisplaySize(iw * fit, ih * fit)
+        card.add(icon)
+      }
       const name = this.add
-        .text(x, cardY + 14, charm.name, {
+        .text(0, 18, charm.name, {
           fontFamily: FONT_TITLE,
           fontSize: '15px',
           color: '#ffe08a',
@@ -640,7 +682,7 @@ export class GachaScene extends Phaser.Scene {
         })
         .setOrigin(0.5)
       const desc = this.add
-        .text(x, cardY + 50, charm.desc, {
+        .text(0, 54, charm.desc, {
           fontFamily: FONT_UI,
           fontSize: '10px',
           color: '#f0e6d8',
@@ -648,8 +690,8 @@ export class GachaScene extends Phaser.Scene {
           wordWrap: { width: 176 },
         })
         .setOrigin(0.5)
-      if (icon) root.add(icon)
-      root.add([bg, name, desc])
+      card.add([name, desc])
+      root.add(card)
       const onCard = (p: Phaser.Input.Pointer) => {
         console.log('[gacha-pick] card tap', { idx, phase: this.phase, ready: this.time.now >= this.inputReadyAt })
         if (this.time.now < this.inputReadyAt) return
@@ -660,6 +702,7 @@ export class GachaScene extends Phaser.Scene {
       bg.on('pointerup', onCard)
       cards.push(bg)
       labels.push(name)
+      cardRoots.push(card)
     }
     mkCard(a, W / 2 - 118, 0)
     mkCard(b, W / 2 + 118, 1)
@@ -677,6 +720,7 @@ export class GachaScene extends Phaser.Scene {
       focus: 0,
       labels,
       cards,
+      cardRoots,
       highlight,
       root,
       autoTimer: null,
@@ -714,11 +758,11 @@ export class GachaScene extends Phaser.Scene {
     p.labels.forEach((tx, i) => tx.setColor(i === p.focus ? '#ffffff' : '#c8a060'))
     p.cards.forEach((card, i) => {
       const on = i === p.focus
-      // White 4px border + 1.05 scale when focused (ticket C2).
+      // White 4px border when focused (ticket C2).
       card.setStrokeStyle(on ? 4 : 2, on ? 0xffffff : 0xc8902a)
-      card.setScale(on ? 1.05 : 1)
     })
-    const focused = p.cards[p.focus]
+    p.cardRoots.forEach((cr, i) => cr.setScale(i === p.focus ? 1.05 : 1))
+    const focused = p.cardRoots[p.focus]
     if (focused) {
       p.highlight.setPosition(focused.x, focused.y)
       p.highlight.setStrokeStyle(4, 0xffffff, 1)
