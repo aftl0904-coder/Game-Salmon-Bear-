@@ -1,0 +1,40 @@
+[
+  {
+    "kind": "tutorial-probe",
+    "hasHowTo": true,
+    "hasStopGlyph": true,
+    "noMashGlyph": true,
+    "sample": [
+      "撳一下停喺目標區",
+      "對準目標撳「停！」",
+      "扭蛋・停轉盤",
+      "轉盤轉緊時，對準目標撳一下",
+      "停！",
+      "停",
+      "停！",
+      "▶ 開始",
+      "略過",
+      "停！"
+    ]
+  },
+  {
+    "kind": "shot",
+    "id": "04-mobile-gacha-tutorial",
+    "size": 99711
+  },
+  {
+    "kind": "play-pads",
+    "phase": "spin",
+    "padLabels": [
+      "停！",
+      "Ⅱ"
+    ],
+    "hasStop": true,
+    "hasMash": false
+  },
+  {
+    "kind": "shot",
+    "id": "05-mobile-gacha-play-stop-pad",
+    "size": 72666
+  }
+]

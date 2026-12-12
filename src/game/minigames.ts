@@ -126,7 +126,7 @@ const anyPress = () =>
 export function shakeHoney(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, '搖勻啲蜂蜜！')
   const touch = isTouchDevice()
-  ui.hint.setText(touch ? '左右交替跟拍（或連撳）' : '← → 交替跟拍，或連撳攻擊鍵')
+  ui.hint.setText(touch ? '左右交替跟拍（← →）' : '← → 交替跟拍（空白＝跟當前邊）')
   const jarKey = scene.textures.exists('cs-jar-real') ? 'cs-jar-real' : 'coin'
   const jar = scene.add.image(GAME_W / 2, GAME_H / 2 + 30, jarKey).setOrigin(0.5, 0.85).setScale(3)
   ui.root.add(jar)
@@ -404,7 +404,7 @@ export function pourGame(
 ): Mini<RoundResult> {
   const ui = frame(scene, opts?.title ?? '夾餅叔叔：倒啱啱滿')
   const touch = isTouchDevice()
-  ui.hint.setText(touch ? '撳住「連撳／確定」倒漿，到線放手' : '撳住攻擊鍵／空白鍵倒漿，到線放手')
+  ui.hint.setText(touch ? '撳住「撳住」倒漿，到線放手' : '撳住空白鍵／Z 倒漿，到線放手')
   const cx = GAME_W / 2
   const cy = GAME_H / 2 + 28
   const W = 150

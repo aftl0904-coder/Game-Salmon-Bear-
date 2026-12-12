@@ -14,6 +14,11 @@ export type PadLayout =
   | 'ud-confirm'
   | 'dir4-confirm'
   | 'mash'
+  /** Gacha wheel timing — one large「停！」 (alias: stop). */
+  | 'tap1'
+  | 'stop'
+  /** Gold charm pick — ← → 確定 only, ≥64×64 each. */
+  | 'pick2'
   /** Minigame draws its own controls (flag red/blue, quiz 搶／A–D); only Start remains. */
   | 'own'
 
@@ -29,7 +34,7 @@ const RELEASE_KEY = 'releaseMinigamePads'
 export function mountMinigamePads(
   scene: Phaser.Scene,
   layout: PadLayout = 'dir4-confirm',
-  opts?: { force?: boolean },
+  opts?: { force?: boolean; confirmLabel?: string },
 ): Phaser.GameObjects.Container | null {
   if (!opts?.force && !isPhonePlay()) return null
 
@@ -53,7 +58,7 @@ export function mountMinigamePads(
     const tx = scene.add
       .text(spec.x, spec.y, spec.label, {
         fontFamily: FONT_UI,
-        fontSize: '14px',
+        fontSize: spec.label.length >= 2 && (spec.w ?? 0) >= 80 ? '18px' : '14px',
         color: '#fff4d0',
         stroke: '#2a1810',
         strokeThickness: 3,
@@ -78,6 +83,7 @@ export function mountMinigamePads(
   const ly = GAME_H - 48
   const rx = GAME_W - 58
   const ry = GAME_H - 46
+  const confirmLabel = opts?.confirmLabel ?? '確定'
 
   const leftRight = () => {
     mk({ btn: 'left', x: lx - 54, y: ly, label: '←', w: 54, h: 50 })
@@ -95,11 +101,21 @@ export function mountMinigamePads(
     mk({ btn: 'right', x: lx + 56, y: ly - 26, label: '→', w: 52, h: 48 })
   }
   const confirm = () => {
-    mk({ btn: 'attack', x: rx, y: ry, label: '確定', w: 64, h: 56 })
+    mk({ btn: 'attack', x: rx, y: ry, label: confirmLabel, w: 64, h: 56 })
   }
   const mash = () => {
     mk({ btn: 'attack', x: rx, y: ry, label: '連撳', w: 68, h: 58 })
     mk({ btn: 'jump', x: rx - 66, y: ry - 4, label: '跳', w: 54, h: 52 })
+  }
+  /** Gacha timing: one large 96×96 stop — no 連撳／跳／←→ clutter. */
+  const tap1 = () => {
+    mk({ btn: 'attack', x: GAME_W - 64, y: GAME_H - 56, label: '停！', w: 96, h: 96 })
+  }
+  /** Gold pick-2: left ←, mid-left →, right 確定 — each ≥64×64. */
+  const pick2 = () => {
+    mk({ btn: 'left', x: 48, y: ly, label: '←', w: 64, h: 64 })
+    mk({ btn: 'right', x: 48 + 72, y: ly, label: '→', w: 64, h: 64 })
+    mk({ btn: 'attack', x: GAME_W - 56, y: ly, label: '確定', w: 72, h: 64 })
   }
 
   switch (layout) {
@@ -130,6 +146,13 @@ export function mountMinigamePads(
     case 'mash':
       mash()
       leftRight()
+      break
+    case 'tap1':
+    case 'stop':
+      tap1()
+      break
+    case 'pick2':
+      pick2()
       break
     case 'own':
       // Flag / quiz draw their own hit targets — do not overlay ←→／攻／跳.
@@ -175,11 +198,18 @@ export function padLayoutFor(id: string): PadLayout {
   const key = id.replace(/^(stall-|transit-|bike-)/, '')
   switch (key) {
     case 'gacha':
+      // Timing stop on the wheel — single「停！」 (not mash／跳). Charm pick mounts 'pick2' separately.
+      return 'tap1'
     case 'pour':
+      // Hold to pour — one confirm pad (label overridden to 撳住 at mount).
+      return 'confirm'
     case 'sashimi':
-    case 'shake':
     case 'timing':
-      return 'mash'
+      // Single press when pointer hits green — not mash.
+      return 'confirm'
+    case 'shake':
+      // Alternate ←→ on the beat (Space also works as “current side”).
+      return 'lr'
     case 'flag':
     case 'goldfish':
     case 'coffee-tray':

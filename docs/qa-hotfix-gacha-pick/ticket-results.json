@@ -1,0 +1,151 @@
+[
+  {
+    "kind": "shot",
+    "id": "10-tutorial",
+    "size": 125579
+  },
+  {
+    "kind": "spin-pads",
+    "phase": "spin",
+    "focus": null,
+    "hasPick": false,
+    "labels": [
+      "停！",
+      "Ⅱ"
+    ],
+    "hasStop": true,
+    "hasMash": false,
+    "hasPick2": false
+  },
+  {
+    "kind": "shot",
+    "id": "11-spin-tap1-stop",
+    "size": 110103
+  },
+  {
+    "kind": "console",
+    "text": "[gacha-pick] showGoldCharmPick {phase: charm, a: luck, b: power}"
+  },
+  {
+    "kind": "pick-left-probe",
+    "phase": "charm",
+    "focus": 0,
+    "hasPick": true,
+    "labels": [
+      "←",
+      "→",
+      "確定",
+      "Ⅱ"
+    ],
+    "hasStop": false,
+    "hasMash": false,
+    "hasPick2": true
+  },
+  {
+    "kind": "pick-ui-assert",
+    "a": "luck",
+    "b": "power",
+    "names": [
+      "運符",
+      "力符"
+    ],
+    "iconCount": 2,
+    "icons": [
+      {
+        "key": "charm-luck",
+        "displayHeight": 67,
+        "visible": true,
+        "alpha": 1
+      },
+      {
+        "key": "charm-power",
+        "displayHeight": 67,
+        "visible": true,
+        "alpha": 1
+      }
+    ],
+    "iconOk": true,
+    "strayCharm": [],
+    "capsules": [],
+    "ghosts": [],
+    "ghostOk": true,
+    "capsuleOk": true,
+    "strayOk": true,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "12-pick-highlight-left",
+    "size": 147814
+  },
+  {
+    "kind": "console",
+    "text": "[gacha-pick] focus 1"
+  },
+  {
+    "kind": "pick-right-probe",
+    "phase": "charm",
+    "focus": 1,
+    "hasPick": true,
+    "labels": [
+      "←",
+      "→",
+      "確定",
+      "Ⅱ"
+    ],
+    "hasStop": false,
+    "hasMash": false,
+    "hasPick2": true
+  },
+  {
+    "kind": "shot",
+    "id": "13-pick-highlight-right",
+    "size": 147201
+  },
+  {
+    "kind": "console",
+    "text": "[gacha-pick] commitCharmPick {idx: 1, phase: charm, hasPick: true}"
+  },
+  {
+    "kind": "shot",
+    "id": "14-after-confirm-reveal",
+    "size": 77714
+  },
+  {
+    "kind": "console",
+    "text": "[gacha-pick] showGoldCharmPick {phase: charm, a: omamori, b: stamina}"
+  },
+  {
+    "kind": "console",
+    "text": "[gacha-pick] commitCharmPick {idx: 0, phase: charm, hasPick: true}"
+  },
+  {
+    "kind": "shot",
+    "id": "15-auto-pick-left",
+    "size": 89431
+  },
+  {
+    "kind": "silver",
+    "phase": "reveal",
+    "grade": "silver",
+    "hasPick": false,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "16-silver-reveal",
+    "size": 17552
+  },
+  {
+    "kind": "bronze",
+    "phase": "reveal",
+    "grade": "bronze",
+    "hasPick": false,
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "17-bronze-reveal",
+    "size": 17554
+  }
+]

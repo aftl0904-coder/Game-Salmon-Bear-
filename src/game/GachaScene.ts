@@ -2,7 +2,8 @@ import { GAME_W, GAME_H } from './display'
 import Phaser from 'phaser'
 import { unlockAudio, SFX } from './audio'
 import { TouchInput } from './touchInput'
-import { mountMinigamePads, padLayoutFor } from './minigamePads'
+import { mountMinigamePads, padLayoutFor, releaseMinigamePads } from './minigamePads'
+import { DEPTH } from './engine/depth'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import { CHARMS, rollCharm, rollCharmPair, setActiveCharm, type CharmDef, type CharmId } from './charms'
 import { rememberCharm } from './run'
@@ -26,6 +27,8 @@ const SPEEDS_DEG = [90, 150, 220] as const
 const ZONES_DEG = [60, 40, 25] as const
 /** Soft cap per segment so whole run stays ~30–45s. */
 const SEG_TIMEOUT_MS = 12000
+/** Gold pick soft-lock guard — auto-choose left if the player never confirms. */
+const CHARM_PICK_TIMEOUT_MS = 15000
 const MEDAL_ID = 'gacha'
 
 type Phase = 'intro' | 'spin' | 'segWait' | 'grade' | 'charm' | 'reveal' | 'done'
@@ -47,6 +50,8 @@ export class GachaScene extends Phaser.Scene {
   private prompt!: Phaser.GameObjects.Text
   private capsule: Phaser.GameObjects.Sprite | null = null
   private machine: Phaser.GameObjects.Image | null = null
+  /** Reveal-stage FX (charm icon / name / desc / glow) — cleared before gold pick. */
+  private revealFx: Phaser.GameObjects.GameObject[] = []
   private pendingConfirm: (() => void) | null = null
 
   private phase: Phase = 'intro'
@@ -65,7 +70,21 @@ export class GachaScene extends Phaser.Scene {
   private pad2Prev = false
   /** Last skill grade — gold opens pick-1-of-2 charm UI (fix-play-1). */
   private lastGrade: MiniGrade = 'bronze'
-  private charmPick: { a: CharmDef; b: CharmDef; focus: 0 | 1; labels: Phaser.GameObjects.Text[] } | null = null
+  private charmPick: {
+    a: CharmDef
+    b: CharmDef
+    focus: 0 | 1
+    labels: Phaser.GameObjects.Text[]
+    cards: Phaser.GameObjects.Rectangle[]
+    cardRoots: Phaser.GameObjects.Container[]
+    highlight: Phaser.GameObjects.Rectangle
+    root: Phaser.GameObjects.Container
+    autoTimer: Phaser.Time.TimerEvent | null
+  } | null = null
+  /** On-screen minigame pads — swapped to ←→／確定 during gold charm pick. */
+  private padsRoot: Phaser.GameObjects.Container | null = null
+  private titleMain: Phaser.GameObjects.Text | null = null
+  private titleSub: Phaser.GameObjects.Text | null = null
 
   constructor() {
     super('gacha')
@@ -76,6 +95,9 @@ export class GachaScene extends Phaser.Scene {
     const H = GAME_H
     this.inputReadyAt = this.time.now + 350
     this.pendingConfirm = null
+    this.capsule = null
+    this.revealFx = []
+    this.charmPick = null
     this.phase = 'intro'
     this.twoP = this.registry.get('playMode') === '2p'
     this.seg = 1
@@ -88,7 +110,7 @@ export class GachaScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#140a1e')
     this.cameras.main.fadeIn(280, 20, 10, 30)
 
-    this.add
+    this.titleMain = this.add
       .text(W / 2, 28, '扭　蛋', {
         fontFamily: FONT_TITLE,
         fontSize: '22px',
@@ -97,7 +119,7 @@ export class GachaScene extends Phaser.Scene {
         strokeThickness: 4,
       })
       .setOrigin(0.5)
-    this.add
+    this.titleSub = this.add
       .text(W / 2, 52, '撳一下停喺目標區', {
         fontFamily: FONT_UI,
         fontSize: '12px',
@@ -120,11 +142,11 @@ export class GachaScene extends Phaser.Scene {
         H - 28,
         this.twoP
           ? touch
-            ? '左半＝P1　右半＝P2'
-            : 'P1＝攻擊鍵　P2＝，．'
+            ? '左半＝P1　右半＝P2　撳「停！」'
+            : 'P1＝Space／Enter　P2＝，．'
           : touch
-            ? '撳畫面停轉盤'
-            : '撳攻擊鍵停轉盤',
+            ? '對準目標撳「停！」'
+            : '對準目標撳 Space／Enter',
         {
           fontFamily: FONT_UI,
           fontSize: '13px',
@@ -136,8 +158,9 @@ export class GachaScene extends Phaser.Scene {
       .setOrigin(0.5)
     this.tweens.add({ targets: this.prompt, alpha: 0.35, duration: 560, yoyo: true, repeat: -1 })
 
+    // Keep clear of the big「停！」pad (right-bottom) — skip sits mid-left.
     this.skipBtn = this.add
-      .text(W - 54, H - 28, '跳過', {
+      .text(54, H - 28, '跳過', {
         fontFamily: FONT_UI,
         fontSize: '12px',
         color: '#e0b86a',
@@ -151,14 +174,16 @@ export class GachaScene extends Phaser.Scene {
       this.doSkip()
     })
 
-    // pads-hide: gacha owns the screen — mash pads only, no combat cluster.
-    mountMinigamePads(this, padLayoutFor('gacha'))
+    // pads-hide: gacha owns the screen — single「停！」 for spin; gold pick swaps to ←→／確定.
+    this.padsRoot = mountMinigamePads(this, padLayoutFor('gacha'))
 
     // fix-play-2：20 格教學頁 — 開局扭蛋用 showTutorial（第一次多頁，之後一行）。
     void this.runTutorialThenReady()
 
     const firePointer = (p: Phaser.Input.Pointer) => {
       if (this.time.now < this.inputReadyAt) return
+      // Gold pick: cards + ←→／確定 own input — never steal taps into a soft-lock.
+      if (this.phase === 'charm' && this.charmPick) return
       if (this.phase === 'intro') {
         this.beginSkill()
         return
@@ -178,6 +203,22 @@ export class GachaScene extends Phaser.Scene {
       if (this.time.now < this.inputReadyAt) return
       if (e.code === 'Escape') {
         this.doSkip()
+        return
+      }
+      // Gold pick: arrows move focus; Enter/Space confirm (handled below / in update).
+      if (this.phase === 'charm' && this.charmPick) {
+        if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+          this.setCharmFocus(0)
+          return
+        }
+        if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+          this.setCharmFocus(1)
+          return
+        }
+        if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ') {
+          this.commitCharmPick(this.charmPick.focus)
+          return
+        }
         return
       }
       if (this.phase === 'intro') {
@@ -253,17 +294,24 @@ export class GachaScene extends Phaser.Scene {
       return
     }
 
-    if (!this.pendingConfirm) return
+    // Gold charm pick: ←→ move highlight; 確定／attack（手掣 A）confirm.
     if (this.phase === 'charm' && this.charmPick) {
       if (TouchInput.justPressed('left')) {
-        this.charmPick.focus = 0
-        this.drawCharmPickFocus()
+        console.log('[gacha-pick] pad ←')
+        this.setCharmFocus(0)
       }
       if (TouchInput.justPressed('right')) {
-        this.charmPick.focus = 1
-        this.drawCharmPickFocus()
+        console.log('[gacha-pick] pad →')
+        this.setCharmFocus(1)
       }
+      if (this.time.now >= this.inputReadyAt && TouchInput.justPressed('attack')) {
+        console.log('[gacha-pick] pad 確定／A')
+        this.commitCharmPick(this.charmPick.focus)
+      }
+      return
     }
+
+    if (!this.pendingConfirm) return
     if (TouchInput.justPressed('start') || TouchInput.justPressed('jump') || TouchInput.justPressed('attack')) {
       if (this.time.now < this.inputReadyAt) return
       const action = this.pendingConfirm
@@ -307,7 +355,9 @@ export class GachaScene extends Phaser.Scene {
       {
         title: '扭蛋・停轉盤',
         lines: ['轉盤轉緊，撳一下停喺目標區。', '愈後面轉愈快、目標愈窄。'],
-        tip: this.twoP ? '2P：左半＝P1，右半＝P2，各停一盤。' : '手機撳畫面／電腦撳攻擊鍵停。',
+        tip: this.twoP
+          ? '2P：左半＝P1，右半＝P2，各停一盤。'
+          : '手機「停！」／電腦 Space／Enter／手掣 A。',
       },
       {
         title: '三段評級',
@@ -520,38 +570,159 @@ export class GachaScene extends Phaser.Scene {
     this.spinToCharm(rollCharm())
   }
 
+  /** Destroy leftover charm / grade Text so gold pick only shows the two cards' copy. */
+  private clearCharmPickGhostText() {
+    const keep = new Set<Phaser.GameObjects.GameObject>(
+      [this.titleMain, this.titleSub, this.scoreTxt, this.padsRoot, this.prompt].filter(
+        Boolean,
+      ) as Phaser.GameObjects.GameObject[],
+    )
+    const charmBits = new Set(
+      CHARMS.flatMap((c) => [c.name, c.desc]).filter((s) => s && s.length >= 2),
+    )
+    const walk = (objs: Phaser.GameObjects.GameObject[] | undefined) => {
+      for (const c of [...(objs ?? [])]) {
+        try {
+          if (keep.has(c)) continue
+          const any = c as Phaser.GameObjects.Container & Phaser.GameObjects.Text
+          if (any.list) walk(any.list as Phaser.GameObjects.GameObject[])
+          const t = String(any.text ?? '')
+          if (!t) continue
+          const isGrade = /金級|銅級|銀級|紀念|繼續|撳一下繼續/.test(t)
+          const isCharmCopy =
+            charmBits.has(t) || [...charmBits].some((b) => b.length > 4 && t.includes(b))
+          if (isGrade || isCharmCopy) c.destroy(true)
+        } catch {
+          /* ignore */
+        }
+      }
+    }
+    walk(this.children.list as Phaser.GameObjects.GameObject[])
+  }
+
+  /**
+   * Kill reveal-stage capsule / charm icon / glow / related tweens so gold pick
+   * never shows leftover art between the two cards.
+   */
+  private clearRevealArtifacts() {
+    if (this.capsule) {
+      try {
+        this.tweens.killTweensOf(this.capsule)
+        this.capsule.destroy()
+      } catch {
+        /* ignore */
+      }
+      this.capsule = null
+    }
+    for (const fx of this.revealFx) {
+      try {
+        this.tweens.killTweensOf(fx)
+        fx.destroy(true)
+      } catch {
+        /* ignore */
+      }
+    }
+    this.revealFx = []
+
+    // Orphan scene-level capsule sprites / charm images (not yet tracked).
+    for (const c of [...(this.children.list ?? [])]) {
+      try {
+        const img = c as Phaser.GameObjects.Image & Phaser.GameObjects.Sprite
+        const key = String(img.texture?.key ?? '')
+        if (key === 'gacha-capsules' || key.startsWith('charm-')) {
+          this.tweens.killTweensOf(c)
+          c.destroy(true)
+        }
+      } catch {
+        /* ignore */
+      }
+    }
+    if (this.machine) {
+      this.tweens.killTweensOf(this.machine)
+      this.machine.setVisible(false).setAlpha(0)
+    }
+  }
+
+  private charmIconKey(charm: CharmDef): string | null {
+    if (this.textures.exists(charm.icon)) return charm.icon
+    if (this.textures.exists('charm-omamori')) return 'charm-omamori'
+    return null
+  }
+
   /** Gold-tier upside: choose between two random charms (no downside vs silver/bronze). */
   private showGoldCharmPick() {
     const W = GAME_W
     const H = GAME_H
     const [a, b] = rollCharmPair()
-    this.charmPick = { a, b, focus: 0, labels: [] }
     if (this.machine) this.tweens.add({ targets: this.machine, alpha: 0, duration: 280 })
-    this.add
-      .text(W / 2, 48, '金級！揀一個御守', {
+
+    // Clear spin titles + reveal leftovers (capsule / charm icon / glow) + ghost text.
+    this.titleMain?.setVisible(false)
+    this.titleSub?.setVisible(false)
+    this.scoreTxt?.setVisible(false)
+    this.clearRevealArtifacts()
+    this.clearCharmPickGhostText()
+
+    // Problem 1C: drop mash／tap1 → pick2（← → 確定, ≥64×64）. force so desktop QA also gets pads.
+    releaseMinigamePads(this.padsRoot)
+    this.padsRoot = mountMinigamePads(this, 'pick2', { force: true })
+    // Pads sit at UI+420; pick UI above so cards receive taps (ticket B).
+    const root = this.add.container(0, 0).setDepth(DEPTH.UI + 500)
+    const titleBang = this.add
+      .text(W / 2, 22, '金級！', {
         fontFamily: FONT_TITLE,
-        fontSize: '18px',
+        fontSize: '20px',
         color: '#ffd76a',
         stroke: '#2a1408',
         strokeThickness: 4,
       })
       .setOrigin(0.5)
-    this.add
-      .text(W / 2, 74, '兩個隨機抽出，揀你想要嗰個', {
+    const titlePick = this.add
+      .text(W / 2, 46, '揀一個御守', {
+        fontFamily: FONT_TITLE,
+        fontSize: '16px',
+        color: '#ffe08a',
+        stroke: '#2a1408',
+        strokeThickness: 3,
+      })
+      .setOrigin(0.5)
+    const hint = this.add
+      .text(W / 2, 68, '撳卡直接揀 · ←→ 再確定', {
         fontFamily: FONT_UI,
-        fontSize: '12px',
+        fontSize: '11px',
         color: '#c8b090',
       })
       .setOrigin(0.5)
+    root.add([titleBang, titlePick, hint])
+
+    const cards: Phaser.GameObjects.Rectangle[] = []
+    const labels: Phaser.GameObjects.Text[] = []
+    const cardRoots: Phaser.GameObjects.Container[] = []
+    const CARD_W = 200
+    const CARD_H = 168
+    const cardY = H / 2 - 4
+    const iconSlotH = CARD_H * 0.4
 
     const mkCard = (charm: CharmDef, x: number, idx: 0 | 1) => {
+      // Local coords so focus scale moves icon+copy with the card (no orphan center ghost).
+      const card = this.add.container(x, cardY)
       const bg = this.add
-        .rectangle(x, H / 2 - 10, 200, 180, 0x2a1a10, 0.95)
+        .rectangle(0, 0, CARD_W, CARD_H, 0x2a1a10, 0.95)
         .setStrokeStyle(2, 0xc8902a)
         .setInteractive({ useHandCursor: true })
-      if (this.textures.exists(charm.icon)) this.add.image(x, H / 2 - 55, charm.icon).setScale(1.15)
+      card.add(bg)
+      const iconKey = this.charmIconKey(charm)
+      if (iconKey) {
+        const icon = this.add.image(0, -CARD_H / 2 + iconSlotH / 2 + 6, iconKey)
+        const tex = this.textures.get(iconKey).getSourceImage() as { width?: number; height?: number }
+        const iw = Math.max(1, tex.width ?? 48)
+        const ih = Math.max(1, tex.height ?? 48)
+        const fit = Math.min((CARD_W - 24) / iw, iconSlotH / ih)
+        icon.setDisplaySize(iw * fit, ih * fit)
+        card.add(icon)
+      }
       const name = this.add
-        .text(x, H / 2 + 8, charm.name, {
+        .text(0, 18, charm.name, {
           fontFamily: FONT_TITLE,
           fontSize: '15px',
           color: '#ffe08a',
@@ -559,8 +730,8 @@ export class GachaScene extends Phaser.Scene {
           strokeThickness: 3,
         })
         .setOrigin(0.5)
-      this.add
-        .text(x, H / 2 + 48, charm.desc, {
+      const desc = this.add
+        .text(0, 54, charm.desc, {
           fontFamily: FONT_UI,
           fontSize: '10px',
           color: '#f0e6d8',
@@ -568,53 +739,106 @@ export class GachaScene extends Phaser.Scene {
           wordWrap: { width: 176 },
         })
         .setOrigin(0.5)
-      bg.on('pointerdown', () => this.commitCharmPick(idx))
-      this.charmPick!.labels.push(name)
+      card.add([name, desc])
+      root.add(card)
+      const onCard = (p: Phaser.Input.Pointer) => {
+        console.log('[gacha-pick] card tap', { idx, phase: this.phase, ready: this.time.now >= this.inputReadyAt })
+        if (this.time.now < this.inputReadyAt) return
+        p.event?.stopPropagation?.()
+        this.commitCharmPick(idx)
+      }
+      bg.on('pointerdown', onCard)
+      bg.on('pointerup', onCard)
+      cards.push(bg)
+      labels.push(name)
+      cardRoots.push(card)
     }
     mkCard(a, W / 2 - 118, 0)
     mkCard(b, W / 2 + 118, 1)
-    this.prompt.setText('撳左邊或右邊揀').setAlpha(1).setY(H - 28).setVisible(true)
-    this.inputReadyAt = this.time.now + 280
+
+    // White 4px focus ring (ticket C2) — sits above cards inside the pick root.
+    const highlight = this.add
+      .rectangle(W / 2 - 118, cardY, 214, 182)
+      .setStrokeStyle(4, 0xffffff, 1)
+      .setFillStyle(0x000000, 0)
+    root.add(highlight)
+
+    this.charmPick = {
+      a,
+      b,
+      focus: 0,
+      labels,
+      cards,
+      cardRoots,
+      highlight,
+      root,
+      autoTimer: null,
+    }
     this.drawCharmPickFocus()
-    this.armConfirm(() => {
-      if (!this.charmPick) return
-      this.commitCharmPick(this.charmPick.focus)
+
+    this.prompt
+      .setText(isTouchDevice() ? '撳卡 或 ←→＋確定' : '←→／AD 揀 · Enter／Space／Z 確定')
+      .setAlpha(1)
+      .setY(H - 28)
+      .setVisible(true)
+    this.inputReadyAt = this.time.now + 220
+    this.pendingConfirm = null
+
+    console.log('[gacha-pick] showGoldCharmPick', { phase: this.phase, a: a.id, b: b.id })
+
+    // Failsafe D: 15s → auto left.
+    this.charmPick.autoTimer = this.time.delayedCall(CHARM_PICK_TIMEOUT_MS, () => {
+      console.log('[gacha-pick] auto-pick left after 15s', { phase: this.phase })
+      if (this.phase === 'charm' && this.charmPick) this.commitCharmPick(0)
     })
-    const kb = this.input.keyboard
-    const left = () => {
-      if (!this.charmPick) return
-      this.charmPick.focus = 0
-      this.drawCharmPickFocus()
-    }
-    const right = () => {
-      if (!this.charmPick) return
-      this.charmPick.focus = 1
-      this.drawCharmPickFocus()
-    }
-    kb?.on('keydown-LEFT', left)
-    kb?.on('keydown-A', left)
-    kb?.on('keydown-RIGHT', right)
-    kb?.on('keydown-D', right)
-    this.events.once('shutdown', () => {
-      kb?.off('keydown-LEFT', left)
-      kb?.off('keydown-A', left)
-      kb?.off('keydown-RIGHT', right)
-      kb?.off('keydown-D', right)
-    })
+  }
+
+  private setCharmFocus(idx: 0 | 1) {
+    if (!this.charmPick) return
+    console.log('[gacha-pick] focus', idx)
+    this.charmPick.focus = idx
+    this.drawCharmPickFocus()
+    SFX.blip(idx === 0 ? 480 : 560)
   }
 
   private drawCharmPickFocus() {
     const p = this.charmPick
     if (!p) return
-    p.labels.forEach((tx, i) => tx.setColor(i === p.focus ? '#ffffff' : '#ffe08a'))
+    p.labels.forEach((tx, i) => tx.setColor(i === p.focus ? '#ffffff' : '#c8a060'))
+    p.cards.forEach((card, i) => {
+      const on = i === p.focus
+      // White 4px border when focused (ticket C2).
+      card.setStrokeStyle(on ? 4 : 2, on ? 0xffffff : 0xc8902a)
+    })
+    p.cardRoots.forEach((cr, i) => cr.setScale(i === p.focus ? 1.05 : 1))
+    const focused = p.cardRoots[p.focus]
+    if (focused) {
+      p.highlight.setPosition(focused.x, focused.y)
+      p.highlight.setStrokeStyle(4, 0xffffff, 1)
+      p.highlight.setVisible(true)
+    }
   }
 
   private commitCharmPick(idx: 0 | 1) {
     const p = this.charmPick
-    if (!p || this.phase !== 'charm') return
+    console.log('[gacha-pick] commitCharmPick', { idx, phase: this.phase, hasPick: !!p })
+    if (!p || this.phase !== 'charm') {
+      console.warn('[gacha-pick] commit blocked', { phase: this.phase, hasPick: !!p })
+      return
+    }
     const charm = setActiveCharm((idx === 0 ? p.a : p.b).id)
+    p.autoTimer?.remove(false)
+    p.autoTimer = null
+    try {
+      p.root.destroy(true)
+    } catch {
+      /* ignore */
+    }
     this.charmPick = null
+    this.pendingConfirm = null
     rememberCharm(charm.id)
+    releaseMinigamePads(this.padsRoot)
+    this.padsRoot = mountMinigamePads(this, 'confirm')
     this.reveal(charm)
   }
 
@@ -655,10 +879,23 @@ export class GachaScene extends Phaser.Scene {
     const W = GAME_W
     const H = GAME_H
     const cy = H / 2 - 30
-    this.tweens.add({ targets: this.capsule, scale: { from: 1.6, to: 2.1 }, duration: 160, yoyo: true })
+    // Fresh reveal art — drop any prior pick/reveal leftovers first.
+    this.clearRevealArtifacts()
+    // Gold pick skips the capsule spin — create capsule here if missing.
+    if (!this.capsule && this.textures.exists('gacha-capsules')) {
+      this.capsule = this.add.sprite(W / 2, cy + 20, 'gacha-capsules', 0).setScale(1.6)
+    }
+    if (this.capsule) {
+      const finalFrame = Math.max(0, CHARMS.findIndex((c) => c.id === charm.id))
+      this.capsule.setFrame(finalFrame).setVisible(true).setPosition(W / 2, cy + 20)
+      this.tweens.add({ targets: this.capsule, scale: { from: 1.6, to: 2.1 }, duration: 160, yoyo: true })
+    }
 
-    if (this.textures.exists(charm.icon)) this.add.image(W / 2, cy - 48, charm.icon).setScale(1.3)
-    this.add
+    if (this.textures.exists(charm.icon)) {
+      const icon = this.add.image(W / 2, cy - 48, charm.icon).setScale(1.3)
+      this.revealFx.push(icon)
+    }
+    const name = this.add
       .text(W / 2, cy, charm.name, {
         fontFamily: FONT_TITLE,
         fontSize: '18px',
@@ -667,7 +904,7 @@ export class GachaScene extends Phaser.Scene {
         strokeThickness: 4,
       })
       .setOrigin(0.5)
-    this.add
+    const desc = this.add
       .text(W / 2, cy + 56, charm.desc, {
         fontFamily: FONT_UI,
         fontSize: '11px',
@@ -676,6 +913,7 @@ export class GachaScene extends Phaser.Scene {
         wordWrap: { width: W - 90 },
       })
       .setOrigin(0.5)
+    this.revealFx.push(name, desc)
 
     this.prompt.setText('撳一下開始').setAlpha(1).setY(H - 28).setVisible(true)
     this.tweens.add({ targets: this.prompt, alpha: 0.3, duration: 560, yoyo: true, repeat: -1 })
