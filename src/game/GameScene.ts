@@ -582,10 +582,10 @@ export class GameScene extends Phaser.Scene {
   private petLandUntil = 0
   private readonly petFootHalfW = 8
   /**
-   * fix-play-4 #4: Manus pupu frames leave opaque toes a few px below the visual
-   * foot contact — lift so sprite origin sits that much above support top.
+   * fix-play-4 #4: Support tops sit inside the grass crown art; lift so opaque toes
+   * rest on the visible surface (not in dirt). World px above supportTop.
    */
-  private readonly petFeetLift = 6
+  private readonly petFeetLift = 12
   /** Kinematic hop (friendWalk-style) — clears arcade ground collider fights. */
   private petLeap: {
     x0: number
@@ -8354,6 +8354,7 @@ export class GameScene extends Phaser.Scene {
       onComplete: () => {
         if (!pal.active) return
         pal.setAngle(0)
+        // No walk frames on friends-hd — sit as idle trail pose (never wave / never re-cage).
         playFriendPose(pal, id, 'sit')
         if (!this.followPals.some((f) => f.spr === pal || f.id === id)) {
           this.followPals.push({ spr: pal, id, stuckMs: 0, teleporting: false })
@@ -8365,7 +8366,7 @@ export class GameScene extends Phaser.Scene {
   /**
    * fix-play-4 #2/#3: rescued pals trail behind 噗噗 (28px then +24px each).
    * Terrain follow mirrors friendWalk; >200px / stuck 2s → fade + reappear at tail.
-   * Sheets face left by default → flipX when moving right.
+   * friends-hd sheets face right by default → flipX when moving / facing left.
    */
   private updateFollowFriends() {
     if (!this.followPals.length) return
@@ -8393,11 +8394,11 @@ export class GameScene extends Phaser.Scene {
       const moving = Math.abs(dx) > 3
       const dir = (Math.sign(dx) || -facing) as 1 | -1
 
-      // #3: face travel direction (art faces left → flip when going right).
-      if (moving) pal.setFlipX(dir > 0)
-      else pal.setFlipX(facing > 0)
+      // #3: face travel direction (art faces right → flip when going left).
+      if (moving) pal.setFlipX(dir < 0)
+      else pal.setFlipX(facing < 0)
 
-      // No walk frames on friends-hd — sit while moving/idle (never wave on trail).
+      // No walk frames — sit while moving/idle (never wave on trail).
       playFriendPose(pal, f.id, 'sit')
 
       if (!terrainEnabled()) {
@@ -8467,7 +8468,7 @@ export class GameScene extends Phaser.Scene {
                 (terrainEnabled() ? groundTopBelow(destX, (pet?.y ?? g.y) - 40, HALF) : null) ??
                 (pet?.y ?? g.y)
               pal.setPosition(destX, top).setAlpha(1)
-              pal.setFlipX(facing > 0)
+              pal.setFlipX(facing < 0)
               playFriendPose(pal, f.id, 'sit')
               f.teleporting = false
             },
@@ -8488,6 +8489,7 @@ export class GameScene extends Phaser.Scene {
     const HALF = 8
     const STEP_UP = 15
     const dir = (Math.sign(destX - pal.x) || 1) as 1 | -1
+    // friends-hd sheets face right by default → flip when walking left.
     pal.setFlipX(dir < 0)
     let feetY = pal.y
     let vy = 0

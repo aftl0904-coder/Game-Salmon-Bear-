@@ -1,54 +1,158 @@
 [
   {
-    "kind": "shot",
-    "id": "01-mobile-party-tutorial",
-    "size": 15338
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
   },
   {
-    "kind": "after-party-tap",
+    "kind": "shot",
+    "id": "20-mobile-playfield",
+    "size": 1832533
+  },
+  {
+    "kind": "party-probe",
+    "uiVisible": false,
+    "uiInput": false,
+    "hasParty": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽",
+      "操作（畫面掣）",
+      "▶ 開始",
+      "略過"
+    ]
+  },
+  {
+    "kind": "shot",
+    "id": "21-mobile-party-tutorial",
+    "size": 223680
+  },
+  {
+    "kind": "after-party",
+    "partyGone": true,
     "hasHowto": true,
-    "hasPartyStart": true,
     "sample": [
       "咖啡媽媽：舉旗大賽！",
+      "第 1 段",
       "舉旗大賽・圖解",
       "▶ 開始"
     ],
-    "uiVisible": true
+    "ok": true
   },
   {
     "kind": "shot",
-    "id": "02-mobile-after-party-start",
-    "size": 15338
+    "id": "22-mobile-flag-howto",
+    "size": 303415
+  },
+  {
+    "kind": "after-howto",
+    "howtoGone": true,
+    "hasSeg": true,
+    "sample": [
+      "咖啡媽媽：舉旗大賽！",
+      "第 1 段"
+    ],
+    "ok": true
   },
   {
     "kind": "shot",
-    "id": "03-mobile-flag-play-or-howto",
-    "size": 15338
+    "id": "23-mobile-flag-play",
+    "size": 2414167
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "shot",
+    "id": "24-desktop-party",
+    "size": 75907
+  },
+  {
+    "kind": "shot",
+    "id": "25-desktop-howto",
+    "size": 124302
   },
   {
     "kind": "desktop-keys",
     "partyGone": true,
-    "sample": []
+    "howtoGone": true,
+    "ok": true
   },
   {
     "kind": "shot",
-    "id": "04-desktop-after-space",
-    "size": 5875
+    "id": "26-desktop-flag-play",
+    "size": 1069688
   },
   {
-    "kind": "follow-spawn",
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
+  },
+  {
+    "kind": "follow-right",
     "n": 2,
-    "boyX": 380
+    "flips": [
+      {
+        "id": "huihui",
+        "flipX": true,
+        "x": 549.2
+      },
+      {
+        "id": "shiba",
+        "flipX": true,
+        "x": 525.2
+      }
+    ],
+    "boyX": 620,
+    "petX": 584
   },
   {
     "kind": "shot",
-    "id": "05-friends-follow-right",
-    "size": 5875
+    "id": "27-friends-follow-right",
+    "size": 772471
+  },
+  {
+    "kind": "follow-left",
+    "flips": [
+      {
+        "id": "huihui",
+        "flipX": true,
+        "x": 405.3
+      },
+      {
+        "id": "shiba",
+        "flipX": true,
+        "x": 429.3
+      }
+    ],
+    "boyX": 326
   },
   {
     "kind": "shot",
-    "id": "06-friends-follow-left",
-    "size": 5875
+    "id": "28-friends-follow-left",
+    "size": 767838
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 1,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
   },
   {
     "kind": "pupu-feet",
@@ -56,12 +160,24 @@
     "petY": 279,
     "boyY": 285,
     "lift": 6,
-    "dy": -6
+    "dy": -6,
+    "petTex": "anim-pupu",
+    "boyTex": "anim-lunbo",
+    "ok": true
   },
   {
     "kind": "shot",
-    "id": "07-pupu-feet-s1",
-    "size": 5860
+    "id": "29-pupu-feet-s1",
+    "size": 761301
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 3,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
   },
   {
     "kind": "pupu-feet",
@@ -69,12 +185,24 @@
     "petY": 279,
     "boyY": 285,
     "lift": 6,
-    "dy": -6
+    "dy": -6,
+    "petTex": "anim-pupu",
+    "boyTex": "anim-lunbo",
+    "ok": true
   },
   {
     "kind": "shot",
-    "id": "07-pupu-feet-s3",
-    "size": 5875
+    "id": "29-pupu-feet-s3",
+    "size": 615709
+  },
+  {
+    "kind": "boot-meta",
+    "stage": 5,
+    "boyTex": "anim-lunbo",
+    "petTex": "anim-pupu",
+    "boyVis": true,
+    "petVis": true,
+    "story": false
   },
   {
     "kind": "pupu-feet",
@@ -82,11 +210,14 @@
     "petY": 279,
     "boyY": 285,
     "lift": 6,
-    "dy": -6
+    "dy": -6,
+    "petTex": "anim-pupu",
+    "boyTex": "anim-lunbo",
+    "ok": true
   },
   {
     "kind": "shot",
-    "id": "07-pupu-feet-s5",
-    "size": 5875
+    "id": "29-pupu-feet-s5",
+    "size": 782509
   }
 ]
