@@ -1,0 +1,170 @@
+[
+  {
+    "kind": "probe",
+    "label": "01-desktop-loading",
+    "phase": "rest",
+    "headCount": 14,
+    "stamp": "v2026-12-12 08:43（HK）· local",
+    "friends": [
+      {
+        "id": "huihui",
+        "size": 72,
+        "file": "/art/friends-hd/huihui.png"
+      },
+      {
+        "id": "guard",
+        "size": 72,
+        "file": "/art/friends-hd/guard.png"
+      },
+      {
+        "id": "denim",
+        "size": 72,
+        "file": "/art/friends-hd/denim.png"
+      },
+      {
+        "id": "brownie",
+        "size": 72,
+        "file": "/art/friends-hd/brownie.png"
+      },
+      {
+        "id": "snowcat",
+        "size": 72,
+        "file": "/art/friends-hd/snowcat.png"
+      },
+      {
+        "id": "shiba",
+        "size": 72,
+        "file": "/art/friends-hd/shiba.png"
+      },
+      {
+        "id": "ginger",
+        "size": 72,
+        "file": "/art/friends-hd/ginger.png"
+      },
+      {
+        "id": "fleecy",
+        "size": 72,
+        "file": "/art/friends-hd/fleecy.png"
+      },
+      {
+        "id": "gnome",
+        "size": 72,
+        "file": "/art/friends-hd/gnome.png"
+      },
+      {
+        "id": "tigercub",
+        "size": 72,
+        "file": "/art/friends-hd/tigercub.png"
+      },
+      {
+        "id": "kuro",
+        "size": 72,
+        "file": "/art/friends-hd/kuro.png"
+      }
+    ],
+    "cast": [
+      {
+        "id": "lunbo",
+        "size": 96
+      },
+      {
+        "id": "kibobo",
+        "size": 96
+      },
+      {
+        "id": "pupu",
+        "size": 96
+      }
+    ],
+    "noLoadingHeads": true
+  },
+  {
+    "kind": "shot",
+    "id": "01-desktop-loading",
+    "size": 192625
+  },
+  {
+    "kind": "probe",
+    "label": "02-mobile-loading",
+    "phase": "rest",
+    "headCount": 14,
+    "stamp": "v2026-12-12 08:43（HK）· local",
+    "friends": [
+      {
+        "id": "huihui",
+        "size": 72,
+        "file": "/art/friends-hd/huihui.png"
+      },
+      {
+        "id": "guard",
+        "size": 72,
+        "file": "/art/friends-hd/guard.png"
+      },
+      {
+        "id": "denim",
+        "size": 72,
+        "file": "/art/friends-hd/denim.png"
+      },
+      {
+        "id": "brownie",
+        "size": 72,
+        "file": "/art/friends-hd/brownie.png"
+      },
+      {
+        "id": "snowcat",
+        "size": 72,
+        "file": "/art/friends-hd/snowcat.png"
+      },
+      {
+        "id": "shiba",
+        "size": 72,
+        "file": "/art/friends-hd/shiba.png"
+      },
+      {
+        "id": "ginger",
+        "size": 72,
+        "file": "/art/friends-hd/ginger.png"
+      },
+      {
+        "id": "fleecy",
+        "size": 72,
+        "file": "/art/friends-hd/fleecy.png"
+      },
+      {
+        "id": "gnome",
+        "size": 72,
+        "file": "/art/friends-hd/gnome.png"
+      },
+      {
+        "id": "tigercub",
+        "size": 72,
+        "file": "/art/friends-hd/tigercub.png"
+      },
+      {
+        "id": "kuro",
+        "size": 72,
+        "file": "/art/friends-hd/kuro.png"
+      }
+    ],
+    "cast": [
+      {
+        "id": "lunbo",
+        "size": 96
+      },
+      {
+        "id": "kibobo",
+        "size": 96
+      },
+      {
+        "id": "pupu",
+        "size": 96
+      }
+    ],
+    "noLoadingHeads": true
+  },
+  {
+    "kind": "shot",
+    "id": "02-mobile-loading",
+    "size": 719164
+  }
+]

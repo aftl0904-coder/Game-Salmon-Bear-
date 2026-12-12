@@ -187,16 +187,17 @@ export class BootScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setDepth(30)
 
+    // loading-layout-1: stamp clear of cast / badges (was bottom-right on 琪寶寶).
     this.stampLabel = buildStampLabel()
     this.add
-      .text(width - 6, height - 6, this.stampLabel, {
+      .text(8, 68, this.stampLabel, {
         fontFamily: FONT_UI,
-        fontSize: '12px',
+        fontSize: '11px',
         color: '#ffffff',
         stroke: '#1a1008',
         strokeThickness: 3,
       })
-      .setOrigin(1, 1)
+      .setOrigin(0, 0)
       .setDepth(40)
   }
 
@@ -273,12 +274,12 @@ export class BootScene extends Phaser.Scene {
 
   private buildHeadPile() {
     const specs = allLoadingHeadSpecs()
-    for (const s of specs) bakeQHead(this, s.src, s.out, s.size, s.crop)
+    for (const s of specs) bakeQHead(this, s.src, s.out, s.size, s.crop, s.poseFrame ?? 1)
 
     this.headsRoot = this.add.container(0, 0).setDepth(10)
     this.heads = []
 
-    // F2: poster fill — cast large centre-bottom, friends around edges, no overlap.
+    // loading-layout-1: dual-arc 72px badges + equal cast row (噗噗 centre).
     const layout = layoutLoadingPoster(specs)
     layout.forEach((p, i) => {
       const s = specs.find((x) => x.id === p.id)
@@ -294,7 +295,8 @@ export class BootScene extends Phaser.Scene {
       this.heads.push({
         img,
         baseY: p.y,
-        amp: 2 + (i % 3),
+        // Gentle bob — keep arcs from colliding when animating.
+        amp: isCast ? 2 : 1.2,
         phase: i * 0.7,
         speed: 2.2 + (i % 4) * 0.35,
       })
@@ -306,6 +308,8 @@ export class BootScene extends Phaser.Scene {
       name: s.name,
       file: s.url,
       size: s.size,
+      crop: s.crop,
+      poseFrame: s.poseFrame ?? null,
     }))
 
     this.events.emit('heads-ready')
