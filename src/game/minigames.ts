@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { GAME_W, GAME_H } from './display'
 import { DEPTH } from './engine/depth'
-import { FONT_UI } from './ui/fonts'
+import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import { markHd } from './heroAnims'
 import { SFX } from './audio'
 import { TouchInput, isPhonePlay } from './touchInput'
@@ -427,7 +427,8 @@ export function pourGame(
 ): Mini<RoundResult> {
   const ui = frame(scene, opts?.title ?? '夾餅叔叔：倒啱啱滿')
   const touch = isTouchDevice()
-  ui.hint.setText(touch ? '撳住「撳住」倒漿，到線放手' : '撳住空白鍵／Z 倒漿，到線放手')
+  // fix-play-7: clear hold/release copy (synced with minigame-controls.json).
+  ui.hint.setText(touch ? '撳住＝倒漿　放手＝停' : '撳住空白／Z＝倒漿　放手＝停')
   const cx = GAME_W / 2
   const cy = GAME_H / 2 + 28
   const W = 150
@@ -469,7 +470,7 @@ export function pourGame(
     110,
     0,
   )
-  const medalBadge = mgSprite(scene, 'mg-medal-pour', '/art/minigames/medal-pour.png', GAME_W - 52, 86, 36, 36).setAlpha(0.9)
+  const medalBadge = mgSprite(scene, 'mg-medal-pour', '/art/minigames/medal-pour.png', GAME_W - 52, 120, 36, 36).setAlpha(0.9)
   const label = scene.add.text(cx, cy - 92, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   const lineHint = scene.add
     .text(cx + W / 2 + 8, cy - H / 2 + 4, '◀ 倒到呢條線', {
@@ -480,7 +481,19 @@ export function pourGame(
       strokeThickness: 3,
     })
     .setOrigin(0, 0.5)
-  ui.root.add([g, iron, jugSpr, doneSpr, uncle, medalBadge, label, lineHint])
+  // fix-play-7: arrow pointing at hold pad (top-right on phone).
+  const padHintX = GAME_W - 58
+  const padHintY = touch ? 72 : GAME_H - 46
+  const holdHint = scene.add
+    .text(padHintX - 70, padHintY, touch ? '👉 撳住' : '空白／Z', {
+      fontFamily: FONT_UI,
+      fontSize: '13px',
+      color: '#ffe08a',
+      stroke: '#1a1008',
+      strokeThickness: 3,
+    })
+    .setOrigin(1, 0.5)
+  ui.root.add([g, iron, jugSpr, doneSpr, uncle, medalBadge, label, lineHint, holdHint])
 
   const SEG_TOL = [0.15, 0.1, 0.07] as const
   const SEG_FLOW = [1.0, 1.3, 1.6] as const
@@ -580,7 +593,13 @@ export function pourGame(
       }
       return
     }
-    const down = scene.input.activePointer.isDown || TouchInput.isDown('attack') || TouchInput.isDown('jump') || keyDown
+    // fix-play-7: phone only counts the「撳住」pad / attack (not whole-screen pointer on mould).
+    const down = touch
+      ? TouchInput.isDown('attack') || keyDown
+      : scene.input.activePointer.isDown ||
+        TouchInput.isDown('attack') ||
+        TouchInput.isDown('jump') ||
+        keyDown
     if (down && !held) held = true
     if (!down && held) {
       held = false
@@ -1035,14 +1054,17 @@ const FLAG_LABEL: Record<FlagCmd, string> = {
 
 const FLAG_CMDS: FlagCmd[] = ['raise-red', 'lower-red', 'raise-blue', 'lower-blue', 'trap-red', 'trap-blue']
 
-/** Reaction window for round `r` (1-based); 3 segments × 4 cmds — 1200 / 900 / 700. */
+/** Reaction window for round `r` (1-based); fix-play-7: +1000ms → 2200 / 1900 / 1700. */
 export function flagWindowMs(round: number): number {
   const seg = Math.min(3, Math.ceil(Math.max(1, round) / 4))
-  return [1200, 900, 700][seg - 1] ?? 700
+  return [2200, 1900, 1700][seg - 1] ?? 1700
 }
 
-const FLAG_GAP_MS = [500, 420, 360] as const
+/** Inter-round prep; fix-play-7: +2000ms. */
+const FLAG_GAP_MS = [2500, 2420, 2360] as const
 const FLAG_FAKE_RATE = [0.1, 0.25, 0.4] as const
+/** fix-play-7: pre-match countdown digit hold. */
+const FLAG_COUNTDOWN_MS = 700
 
 type FlagPlayer = {
   red: boolean
@@ -1165,7 +1187,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   let windowStart = 0
   let settle = 0
   let gapWait = 0
-  let phase: 'howto' | 'play' | 'settle' | 'gap' | 'end' = 'howto'
+  let phase: 'howto' | 'countdown' | 'play' | 'settle' | 'gap' | 'end' = 'howto'
   let refRed = false
   let refBlue = false
   const res: RoundResult = { good: 0, total: rounds }
@@ -1177,9 +1199,10 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
 
   // art-wire-4 sizes: fit under timer (y≈52); pads at bottom must not cover feet.
   const PLAYER_Y = 268
-  const REF_Y = 168
-  const PLAYER_H = twoP ? 118 : 132
-  const REF_H = 96
+  const REF_Y = 148
+  // fix-play-7: mama / lunbo ×1.25; keep clear of pads (bottom) and cmd text (top).
+  const PLAYER_H = Math.round((twoP ? 118 : 132) * 1.25)
+  const REF_H = Math.round(96 * 1.25)
   const p1Mood: { v: 'none' | 'ok' | 'bad' } = { v: 'none' }
   const p2Mood: { v: 'none' | 'ok' | 'bad' } = { v: 'none' }
   const mamaSpr = addMgSheetSprite(
@@ -1447,9 +1470,20 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   const setFlag = (pl: FlagPlayer, which: 'red' | 'blue', up: boolean) => {
     if (phase !== 'play' || finished) return
     pl.pressed = true
+    // Clear settle mood so flag pose stays independent (fix-play-7).
+    if (pl === p1) p1Mood.v = 'none'
+    if (pl === p2) p2Mood.v = 'none'
     if (which === 'red') pl.red = up
     else pl.blue = up
     SFX.blip(up ? (which === 'red' ? 640 : 520) : which === 'red' ? 360 : 300)
+    console.log(
+      '[flag]',
+      pl.tag,
+      which,
+      up ? 'up' : 'down',
+      `red=${pl.red}`,
+      `blue=${pl.blue}`,
+    )
     drawScene()
   }
 
@@ -1558,10 +1592,49 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
       freezeGamePointer(250)
       console.log('[mg] start', source)
       howtoRoot.destroy(true)
-      phase = 'gap'
-      gapWait = 200
+      // fix-play-7: big 3-2-1-開始 countdown before first round.
+      phase = 'countdown'
+      runFlagCountdown()
       refreshHud()
     }
+
+  const runFlagCountdown = () => {
+    const steps = ['3', '2', '1', '開始！'] as const
+    let i = 0
+    const show = () => {
+      if (finished) return
+      const label = steps[i]!
+      const tx = scene.add
+        .text(cx, GAME_H / 2 - 20, label, {
+          fontFamily: FONT_TITLE,
+          fontSize: '56px',
+          color: '#ffe08a',
+          stroke: '#2a1408',
+          strokeThickness: 8,
+        })
+        .setOrigin(0.5)
+        .setScrollFactor(0)
+        .setDepth(DEPTH.UI + 500)
+      ui.root.add(tx)
+      SFX.blip(i < 3 ? 480 + i * 40 : 720)
+      scene.tweens.add({
+        targets: tx,
+        alpha: 0,
+        scale: 1.2,
+        duration: FLAG_COUNTDOWN_MS,
+        onComplete: () => {
+          tx.destroy()
+          i++
+          if (i < steps.length) show()
+          else {
+            phase = 'gap'
+            gapWait = 200
+          }
+        },
+      })
+    }
+    show()
+  }
     const skipHowto = (source = 'howto-btn-skip') => {
       if (howtoGone) return
       howtoGone = true
@@ -1722,8 +1795,11 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   const pollPads = () => {
     if (phase !== 'play') return
     const p = connectedPads()[0] ?? null
-    const up = padDir(p, false) < -0.5 || TouchInput.isDown('up')
-    const down = padDir(p, false) > 0.5 || TouchInput.isDown('down')
+    // fix-play-7: on phone, only dedicated 紅／藍 pads drive flags (not TouchInput ↑↓,
+    // which used to yank every flag down when any pad was pressed).
+    const useTouchDirs = !touch
+    const up = padDir(p, false) < -0.5 || (useTouchDirs && TouchInput.isDown('up'))
+    const down = padDir(p, false) > 0.5 || (useTouchDirs && TouchInput.isDown('down'))
     const y = btn(p, 3) // Y
     const a = btn(p, 0) // A
     if (up && !prevPad.up) setFlag(p1, 'red', true)
@@ -1753,7 +1829,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
 
   const tick = () => {
     if (finished) return
-    if (phase === 'howto') return
+    if (phase === 'howto' || phase === 'countdown') return
     if (phase === 'settle') {
       settle -= scene.game.loop.delta
       if (settle <= 0) {
@@ -1826,9 +1902,16 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
 
   refreshHud()
 
-  return {
+  const api = {
     done,
-    destroy,
+    destroy: () => {
+      try {
+        delete (window as unknown as { __SAKE_FLAG__?: unknown }).__SAKE_FLAG__
+      } catch {
+        /* */
+      }
+      destroy()
+    },
     debug: () => ({
       round,
       score: p1.score,
@@ -1849,7 +1932,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
         // QA may call forceCmd before kickHowto — dismiss gate first.
         kickHowtoFn?.()
       }
-      if (phase === 'howto' || phase === 'end') return
+      if (phase === 'howto' || phase === 'countdown' || phase === 'end') return
       if (phase === 'gap' || phase === 'settle' || phase === 'play') {
         gapWait = 0
         beginRound()
@@ -1862,6 +1945,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
       p1.red = r
       p1.blue = b
       p1.pressed = false
+      console.log('[flag]', 'setFlags', `red=${r}`, `blue=${b}`)
       drawScene()
     },
     qaPress: (which: 'red' | 'blue') => {
@@ -1870,6 +1954,8 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     },
     endWindow: () => land(),
   }
+  ;(window as unknown as { __SAKE_FLAG__: typeof api }).__SAKE_FLAG__ = api
+  return api
 }
 
 // ── 記貨單（第 7 關・Boss 前攤檔）────────────────────────────────────────

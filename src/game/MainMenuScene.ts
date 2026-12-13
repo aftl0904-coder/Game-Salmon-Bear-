@@ -103,6 +103,7 @@ export class MainMenuScene extends Phaser.Scene {
     this.buildStagePicker(width)
     this.buildContinentPicker(width)
     this.buildEndingEntry()
+    this.buildPracticeEntry()
     this.wireInput()
     mountTouchControls(this)
     mountMuteButton(this, 14, 8)
@@ -310,6 +311,33 @@ export class MainMenuScene extends Phaser.Scene {
     this.scene.start('ending-c2')
   }
 
+  /** fix-play-7: 「小遊戲練習」 entry. */
+  private buildPracticeEntry() {
+    const x = GAME_W - 96
+    const bg = this.add
+      .rectangle(x, 143, 158, 28, 0x2a4a28, 0.94)
+      .setStrokeStyle(2, 0x8ad070)
+      .setInteractive({ useHandCursor: true })
+      .on('pointerdown', () => this.openPractice())
+    this.add
+      .text(x, 143, '小遊戲練習 [P]', {
+        fontFamily: FONT_UI,
+        fontSize: '11px',
+        color: '#d8ffc0',
+        stroke: '#1a0e06',
+        strokeThickness: 2,
+      })
+      .setOrigin(0.5)
+    void bg
+  }
+
+  private openPractice() {
+    if (this.starting || this.startDialog || this.time.now < this.inputReadyAt) return
+    this.starting = true
+    unlockAudio()
+    this.scene.start('practice')
+  }
+
   private buildBackdrop(width: number, height: number) {
     if (!this.textures.exists('story-cover')) {
       this.add.rectangle(width / 2, height / 2, width, height, 0x2a3a18)
@@ -498,6 +526,7 @@ export class MainMenuScene extends Phaser.Scene {
       ['keydown-ONE', () => this.chooseContinent(1)],
       ['keydown-TWO', () => this.chooseContinent(6)],
       ['keydown-R', () => this.openEnding()],
+      ['keydown-P', () => this.openPractice()],
       ['keydown-ENTER', onStart],
       ['keydown-SPACE', onStart],
       ['keydown-F', onStart],

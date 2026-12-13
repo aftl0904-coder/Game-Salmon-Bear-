@@ -69,7 +69,8 @@ export const QUIZ_TIMING = {
   rivalSpreadQ1: 800,
   rivalSpreadHard: 1200,
   rivalSpreadNormal: 1000,
-  answerPlayer: 5800,
+  /** fix-play-7: +1000ms answer window. */
+  answerPlayer: 6800,
   answerHardExtra: 3000,
   answerRival: 1600,
   confirmDebounceMs: 200,
@@ -293,25 +294,34 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   const quizBg = addMgBg(scene, QUIZ_ART.bg.key, QUIZ_ART.bg.url, 0)
   root.add(quizBg)
 
-  // Question panel left; host stands to its right (not under the box).
-  const panelX = 40
-  const panelY = 64
-  const panelW = 380
-  const panelH = 100
+  // fix-play-7: centred dark panel (ui2/panel-dark or 0.75 dim); stays on-screen.
+  const panelW = Math.min(420, GAME_W - 48)
+  const panelH = 110
+  const panelX = Math.round((GAME_W - panelW) / 2)
+  const panelY = 58
   const panel = scene.add.graphics()
-  panel.fillStyle(0x0a1218, 0.55).fillRoundedRect(panelX, panelY, panelW, panelH, 8)
-  panel.lineStyle(2, 0x6a90a8, 0.55).strokeRoundedRect(panelX, panelY, panelW, panelH, 8)
-  root.add(panel)
+  if (scene.textures.exists('ui2-panel-dark')) {
+    const plate = scene.add
+      .image(GAME_W / 2, panelY + panelH / 2, 'ui2-panel-dark')
+      .setDisplaySize(panelW + 8, panelH + 8)
+      .setAlpha(0.95)
+    root.add(plate)
+  } else {
+    panel.fillStyle(0x0a0c12, 0.75).fillRoundedRect(panelX, panelY, panelW, panelH, 10)
+    panel.lineStyle(2, 0x6a90a8, 0.65).strokeRoundedRect(panelX, panelY, panelW, panelH, 10)
+    root.add(panel)
+  }
 
+  // Host sits under the centred panel (fix-play-7 panel layout).
   const hostSpr = addMgSheetSprite(
     scene,
     QUIZ_ART.host.key,
     QUIZ_ART.host.url,
     QUIZ_ART.host.fw,
     QUIZ_ART.host.fh,
-    panelX + panelW + 78,
-    panelY + panelH + 8,
-    118,
+    GAME_W - 56,
+    panelY + panelH + 70,
+    100,
     0,
   )
   // Judges along the bottom strip (visible under choices).
@@ -365,10 +375,11 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   const progress = scene.add
     .text(GAME_W / 2, 48, '', { fontFamily: FONT_UI, fontSize: '14px', color: '#9ec8e0' })
     .setOrigin(0.5)
+  // fix-play-7: question ≥14px, answers ≥13px; wrap inside panel.
   const prompt = scene.add
     .text(panelX + panelW / 2, panelY + 12, '', {
       fontFamily: FONT_UI,
-      fontSize: '16px',
+      fontSize: '15px',
       color: '#fff6e0',
       align: 'center',
       wordWrap: { width: panelW - 28 },
@@ -400,7 +411,13 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     const bg = scene.add.rectangle(GAME_W / 2, y, choiceW, choiceH, 0x243848, 0.92).setStrokeStyle(2, 0x6a90a8)
     const hit = scene.add.rectangle(GAME_W / 2, y, choiceW, choiceHit, 0x000000, 0.001)
     const tx = scene.add
-      .text(GAME_W / 2, y, '', { fontFamily: FONT_UI, fontSize: '15px', color: '#f0f6ff' })
+      .text(GAME_W / 2, y, '', {
+        fontFamily: FONT_UI,
+        fontSize: '14px',
+        color: '#f0f6ff',
+        wordWrap: { width: choiceW - 24 },
+        align: 'center',
+      })
       .setOrigin(0.5)
     const c = scene.add.container(0, 0, [bg, hit, tx])
     hit.setInteractive({ useHandCursor: true })

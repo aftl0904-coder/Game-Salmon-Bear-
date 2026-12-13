@@ -1,0 +1,336 @@
+/**
+ * fix-play-7: 「小遊戲練習」— list all 23 minigames; play with tutorial; no coins/save/progress.
+ */
+import Phaser from 'phaser'
+import { GAME_W, GAME_H } from './display'
+import { FONT_TITLE, FONT_UI } from './ui/fonts'
+import { SFX, unlockAudio } from './audio'
+import { TouchInput } from './touchInput'
+import { mountTouchControls } from './TouchControls'
+import { allMinigameControlEntries, type MinigameControlEntry } from './minigameControls'
+import { mountMinigamePads, padLayoutFor, releaseMinigamePads } from './minigamePads'
+import {
+  showTutorial,
+  flagRace,
+  pourGame,
+  tiltGame,
+  timingGame,
+  memoryGame,
+  clawGame,
+  shakeHoney,
+} from './minigames'
+import { goldfishQuiz } from './membershipQuiz'
+import { lanternPickGame, sashimiCutGame, recipeMatchGame } from './stallMinigamesV2'
+import {
+  bikeClimbGame,
+  umbrellaGame,
+  kiteGame,
+  ferryGame,
+  memoryPicsGame,
+  stealthGame,
+  photoGame,
+} from './transitMinigames'
+
+type MiniDone = { done: Promise<unknown>; destroy: () => void }
+
+export class PracticeScene extends Phaser.Scene {
+  private entries: readonly MinigameControlEntry[] = []
+  private cursor = 0
+  private listTexts: Phaser.GameObjects.Text[] = []
+  private playing = false
+  private scroll = 0
+  private readonly visibleRows = 9
+  private activeMini: MiniDone | null = null
+  private abortPlay: (() => void) | null = null
+  private chrome: Phaser.GameObjects.Text[] = []
+
+  constructor() {
+    super('practice')
+  }
+
+  create() {
+    this.playing = false
+    this.activeMini = null
+    this.abortPlay = null
+    this.cursor = 0
+    this.scroll = 0
+    this.entries = allMinigameControlEntries()
+    unlockAudio()
+    this.cameras.main.setBackgroundColor('#1a1210')
+    this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x1a1210, 1)
+
+    const title = this.add
+      .text(GAME_W / 2, 22, '小遊戲練習', {
+        fontFamily: FONT_TITLE,
+        fontSize: '22px',
+        color: '#ffe08a',
+        stroke: '#2a1408',
+        strokeThickness: 4,
+      })
+      .setOrigin(0.5)
+    const sub = this.add
+      .text(GAME_W / 2, 44, '練習唔影響金幣／存檔／進度　↑↓ 揀　攻擊／空白 開始　Esc 返主選單', {
+        fontFamily: FONT_UI,
+        fontSize: '11px',
+        color: '#c8b090',
+      })
+      .setOrigin(0.5)
+    this.chrome = [title, sub]
+
+    this.listTexts = []
+    for (let i = 0; i < this.visibleRows; i++) {
+      const tx = this.add
+        .text(48, 68 + i * 28, '', {
+          fontFamily: FONT_UI,
+          fontSize: '14px',
+          color: '#fff6e0',
+          stroke: '#1a1008',
+          strokeThickness: 3,
+        })
+        .setOrigin(0, 0.5)
+        .setInteractive({ useHandCursor: true })
+      tx.on('pointerdown', () => {
+        if (this.playing) return
+        const idx = this.scroll + i
+        if (idx < 0 || idx >= this.entries.length) return
+        this.cursor = idx
+        this.refreshList()
+        void this.launchSelected()
+      })
+      this.listTexts.push(tx)
+    }
+
+    const foot = this.add
+      .text(GAME_W - 12, GAME_H - 10, 'Esc／略過＝返主選單', {
+        fontFamily: FONT_UI,
+        fontSize: '11px',
+        color: '#a09080',
+      })
+      .setOrigin(1, 1)
+    this.chrome.push(foot)
+
+    mountTouchControls(this)
+    this.refreshList()
+
+    this.input.keyboard?.on('keydown-ESC', this.goMenu, this)
+    this.input.keyboard?.on('keydown', this.onKey, this)
+    this.events.once('shutdown', () => {
+      this.input.keyboard?.off('keydown-ESC', this.goMenu, this)
+      this.input.keyboard?.off('keydown', this.onKey, this)
+    })
+  }
+
+  private onKey = (e: KeyboardEvent) => {
+    if (this.playing || e.repeat) return
+    if (e.code === 'ArrowUp' || e.code === 'KeyW') this.move(-1)
+    else if (e.code === 'ArrowDown' || e.code === 'KeyS') this.move(1)
+    else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ') {
+      void this.launchSelected()
+    }
+  }
+
+  update() {
+    if (this.playing) return
+    if (TouchInput.justPressed('up')) this.move(-1)
+    if (TouchInput.justPressed('down')) this.move(1)
+    if (
+      TouchInput.justPressed('attack') ||
+      TouchInput.justPressed('jump') ||
+      TouchInput.justPressed('start')
+    ) {
+      void this.launchSelected()
+    }
+    if (TouchInput.justPressed('special')) this.goMenu()
+  }
+
+  private move(dir: number) {
+    this.cursor = Phaser.Math.Clamp(this.cursor + dir, 0, this.entries.length - 1)
+    if (this.cursor < this.scroll) this.scroll = this.cursor
+    if (this.cursor >= this.scroll + this.visibleRows) this.scroll = this.cursor - this.visibleRows + 1
+    SFX.blip(dir < 0 ? 520 : 480)
+    this.refreshList()
+  }
+
+  private refreshList() {
+    for (let i = 0; i < this.visibleRows; i++) {
+      const idx = this.scroll + i
+      const e = this.entries[idx]
+      const tx = this.listTexts[i]!
+      if (!e) {
+        tx.setText('')
+        continue
+      }
+      const sel = idx === this.cursor
+      tx.setText(`${sel ? '▶ ' : '  '}${idx + 1}. ${e.name}`)
+      tx.setColor(sel ? '#ffe08a' : '#fff6e0')
+    }
+  }
+
+  private goMenu = () => {
+    if (this.playing) {
+      this.stopActiveMini()
+      return
+    }
+    this.scene.start('menu')
+  }
+
+  private stopActiveMini() {
+    try {
+      this.activeMini?.destroy()
+    } catch {
+      /* */
+    }
+    this.activeMini = null
+    this.abortPlay?.()
+    this.abortPlay = null
+    releaseMinigamePads(null)
+    this.playing = false
+    // Hard reset list UI so leftover mini graphics vanish.
+    this.scene.restart()
+  }
+
+  private async launchSelected() {
+    if (this.playing) return
+    const entry = this.entries[this.cursor]
+    if (!entry) return
+    this.playing = true
+    this.setChromeVisible(false)
+    unlockAudio()
+    SFX.blip(640)
+
+    const pages = [
+      {
+        title: entry.name,
+        lines: [entry.howTo, ...entry.actions.map((a) => `${a.action}：${a.phone}／${a.keyboard}`)],
+        tip: '練習模式：唔影響金幣同進度',
+      },
+    ]
+    const choice = await showTutorial(this, entry.id, pages)
+    if (!this.scene.isActive()) return
+    if (choice === 'skip') {
+      this.playing = false
+      this.setChromeVisible(true)
+      this.refreshList()
+      return
+    }
+
+    const pads = mountMinigamePads(this, padLayoutFor(entry.id), {
+      confirmLabel: entry.id.includes('pour')
+        ? '撳住'
+        : entry.id.includes('sashimi')
+          ? '落刀'
+          : undefined,
+      ...(entry.id === 'stall-pour' ? { confirmX: GAME_W - 58, confirmY: 72 } : {}),
+    })
+
+    let mini: MiniDone | null = null
+    try {
+      mini = this.makeMini(entry.id)
+    } catch (err) {
+      console.warn('[practice] launch failed', entry.id, err)
+    }
+    if (!mini) {
+      releaseMinigamePads(pads)
+      this.add
+        .text(GAME_W / 2, GAME_H / 2, '呢個暫時練唔到', {
+          fontFamily: FONT_UI,
+          fontSize: '16px',
+          color: '#ffb0a0',
+        })
+        .setOrigin(0.5)
+        .setDepth(9000)
+      this.time.delayedCall(900, () => {
+        this.playing = false
+        this.children.list
+          .filter((c) => (c as Phaser.GameObjects.Text).text === '呢個暫時練唔到')
+          .forEach((c) => c.destroy())
+        this.refreshList()
+      })
+      return
+    }
+
+    this.activeMini = mini
+    let aborted = false
+    this.abortPlay = () => {
+      aborted = true
+    }
+    await Promise.race([
+      mini.done.catch(() => null),
+      new Promise<null>((resolve) => {
+        const check = () => {
+          if (aborted || !this.scene.isActive()) resolve(null)
+          else this.time.delayedCall(120, check)
+        }
+        check()
+      }),
+    ])
+    releaseMinigamePads(pads)
+    try {
+      mini.destroy()
+    } catch {
+      /* */
+    }
+    this.activeMini = null
+    this.abortPlay = null
+    if (!this.scene.isActive() || aborted) return
+    this.playing = false
+    this.setChromeVisible(true)
+    this.refreshList()
+  }
+
+  private setChromeVisible(v: boolean) {
+    for (const tx of this.listTexts) tx.setVisible(v)
+    for (const c of this.chrome) c.setVisible(v)
+  }
+
+  private makeMini(id: string): MiniDone | null {
+    // Practice: never write coins/save — callers discard results.
+    switch (id) {
+      case 'stall-flag':
+        return flagRace(this)
+      case 'stall-pour':
+        return pourGame(this)
+      case 'stall-tilt':
+        return tiltGame(this)
+      case 'stall-timing':
+        return timingGame(this, '練習・睇火候', '出爐')
+      case 'stall-memory':
+        return memoryGame(this)
+      case 'stall-goldfish':
+      case 'transit-coffee-tray':
+        return goldfishQuiz(this, { title: id === 'transit-coffee-tray' ? '電視搶答・練習' : undefined })
+      case 'stall-claw':
+      case 'claw':
+        return clawGame(this)
+      case 'stall-shake':
+        return shakeHoney(this)
+      case 'stall-lantern':
+        return lanternPickGame(this)
+      case 'stall-sashimi':
+        return sashimiCutGame(this)
+      case 'stall-recipe':
+        return recipeMatchGame(this)
+      case 'transit-bike-climb':
+        return bikeClimbGame(this)
+      case 'transit-umbrella':
+        return umbrellaGame(this)
+      case 'transit-kite':
+        return kiteGame(this)
+      case 'transit-ferry':
+        return ferryGame(this)
+      case 'transit-memory-pics':
+        return memoryPicsGame(this)
+      case 'transit-stealth':
+        return stealthGame(this)
+      case 'transit-photo':
+        return photoGame(this)
+      case 'bike-cage-chase':
+      case 'bike-ride':
+      case 'gacha':
+        // Heavy scene-bound minis — stub short practice loop via timing as fallback.
+        return timingGame(this, `${id}・簡練`, '撳')
+      default:
+        return null
+    }
+  }
+}

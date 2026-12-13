@@ -7260,6 +7260,8 @@ export class GameScene extends Phaser.Scene {
     const padId = `stall-${st.game}`
     const pads = mountMinigamePads(this, padLayoutFor(padId), {
       confirmLabel: st.game === 'pour' ? '撳住' : st.game === 'sashimi' ? '落刀' : undefined,
+      // fix-play-7: pour pad top-right — clear of mould / batter / fill bar.
+      ...(st.game === 'pour' ? { confirmX: GAME_W - 58, confirmY: 72 } : {}),
     })
     const wrap = async (r: RoundResult | GoldfishResult, coins: number, pts: number, split?: { boy: number; girl: number }) => {
       releaseMinigamePads(pads)

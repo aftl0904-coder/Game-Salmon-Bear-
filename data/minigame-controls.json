@@ -106,14 +106,14 @@
       "actions": [
         {
           "action": "倒漿",
-          "phone": "右下「撳住」",
-          "keyboard": "空白／Z",
-          "gamepad": "A",
+          "phone": "右上「撳住」（撳住＝倒漿，放手＝停）",
+          "keyboard": "空白／Z（撳住＝倒漿，放手＝停）",
+          "gamepad": "A（撳住＝倒漿，放手＝停）",
           "hold": true
         }
       ],
       "twoPlayer": null,
-      "howTo": "倒漿到線就停",
+      "howTo": "撳住＝倒漿，放手＝停；倒漿到線就停",
       "demoHint": "confirm",
       "demoArt": "idle"
     },

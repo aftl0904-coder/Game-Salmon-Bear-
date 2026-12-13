@@ -1,0 +1,203 @@
+[
+  {
+    "kind": "boot",
+    "scenes": [
+      "menu"
+    ]
+  },
+  {
+    "kind": "shot",
+    "id": "01-menu",
+    "size": 1682789
+  },
+  {
+    "kind": "shot",
+    "id": "02-practice-list",
+    "size": 180344
+  },
+  {
+    "kind": "open-flag",
+    "flagOpen": {
+      "ok": true,
+      "idx": 1,
+      "name": "舉旗大賽"
+    }
+  },
+  {
+    "kind": "console",
+    "text": "[mg] start party-key-Space"
+  },
+  {
+    "kind": "console",
+    "text": "[mg] start flagRace-howto-mount"
+  },
+  {
+    "kind": "shot",
+    "id": "03-flag-countdown-or-play",
+    "size": 266645
+  },
+  {
+    "kind": "console",
+    "text": "[mg] start howto-kickHowto"
+  },
+  {
+    "kind": "console",
+    "text": "[flag] setFlags red=true blue=false"
+  },
+  {
+    "kind": "console",
+    "text": "[flag] setFlags red=false blue=false"
+  },
+  {
+    "kind": "console",
+    "text": "[flag] setFlags red=false blue=true"
+  },
+  {
+    "kind": "console",
+    "text": "[flag] setFlags red=false blue=false"
+  },
+  {
+    "kind": "console",
+    "text": "[flag] setFlags red=false blue=true"
+  },
+  {
+    "kind": "console",
+    "text": "[flag] setFlags red=true blue=true"
+  },
+  {
+    "kind": "console",
+    "text": "[flag] setFlags red=false blue=true"
+  },
+  {
+    "kind": "console",
+    "text": "[flag] setFlags red=false blue=false"
+  },
+  {
+    "kind": "console",
+    "text": "[flag] 你 red up red=true blue=false"
+  },
+  {
+    "kind": "console",
+    "text": "[flag] 你 blue up red=true blue=true"
+  },
+  {
+    "kind": "flag-log",
+    "flagLog": {
+      "ok": true,
+      "out": [
+        {
+          "name": "red-up",
+          "red": true,
+          "blue": false,
+          "phase": "play"
+        },
+        {
+          "name": "red-down",
+          "red": false,
+          "blue": false,
+          "phase": "play"
+        },
+        {
+          "name": "blue-up",
+          "red": false,
+          "blue": true,
+          "phase": "play"
+        },
+        {
+          "name": "blue-down",
+          "red": false,
+          "blue": false,
+          "phase": "play"
+        },
+        {
+          "name": "red-up-keep-blue",
+          "red": true,
+          "blue": true,
+          "phase": "play"
+        },
+        {
+          "name": "red-down-keep-blue",
+          "red": false,
+          "blue": true,
+          "phase": "play"
+        },
+        {
+          "name": "qaPress-red",
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-red",
+          "red": true,
+          "blue": false,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        },
+        {
+          "name": "qaPress-blue",
+          "round": 1,
+          "score": 0,
+          "cmd": "raise-red",
+          "red": true,
+          "blue": true,
+          "trap": false,
+          "windowMs": 4000,
+          "phase": "play",
+          "pressed": true
+        }
+      ]
+    }
+  },
+  {
+    "kind": "shot",
+    "id": "04-flag-after-toggles",
+    "size": 2172084
+  },
+  {
+    "kind": "flag-independent",
+    "ok": true
+  },
+  {
+    "kind": "open-pour",
+    "pourOpen": {
+      "ok": true,
+      "idx": 3,
+      "name": "倒雞蛋仔漿"
+    }
+  },
+  {
+    "kind": "console",
+    "text": "[mg] start party-key-Space"
+  },
+  {
+    "kind": "shot",
+    "id": "05-pour-hold-hint",
+    "size": 275486
+  },
+  {
+    "kind": "pour-playing",
+    "pourOk": true,
+    "playing": true
+  },
+  {
+    "kind": "open-quiz",
+    "quizOpen": {
+      "ok": true,
+      "idx": 11,
+      "name": "會員搶答"
+    }
+  },
+  {
+    "kind": "console",
+    "text": "[mg] start party-key-Space"
+  },
+  {
+    "kind": "shot",
+    "id": "06-goldfish-panel",
+    "size": 1613586
+  },
+  {
+    "kind": "quiz-playing",
+    "playing": true
+  }
+]
