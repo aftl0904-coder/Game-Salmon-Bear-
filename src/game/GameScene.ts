@@ -188,6 +188,7 @@ import { WarriorKing, type KingHooks } from './enemies/Stage1Boss'
 import { Stage2World } from './stage2World'
 import {
   setTerrain,
+  appendTerrainSolid,
   groundTopBelow,
   pitDeathY,
   solidTopAt,
@@ -274,7 +275,7 @@ import {
   type LaneId,
 } from './engine'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
-import { PLAYER } from './config/playerData'
+import { PLAYER, jumpGravity } from './config/playerData'
 import { CAMERA, tutorialSign } from './config/gameData'
 import { assertIntegerScale, isDebugQuery, isHitboxQuery } from './assertIntegerScale'
 import { addGroundShadow, addContactShadowBand, type GroundShadow } from './shadow'
@@ -2537,6 +2538,8 @@ export class GameScene extends Phaser.Scene {
         this.notifyMethodBlock(pe, 'armour', pe.x + face * 14, pe.y - 30, face < 0)
         return false
       }
+      // fix-play-6 P2: back hit lands — restart 1000ms turn delay.
+      pe.markBackHit?.(now)
     }
     // 龍蝦兵 / 盾兵 / 文件櫃 / 大廈保安 front · 跳跳籠 grounded · 攤主 hiding · 鏡影假身.
     const guarded = pe as unknown as {
@@ -4605,10 +4608,11 @@ export class GameScene extends Phaser.Scene {
         repeat: -1,
       })
       // Corridor décor props (T5b / art-wire-6).
-      placeArtOrProp('cart', 'c2-prop-cart', 1020, f, 36, DEPTH.PROP + 1)
+      // fix-play-6 P7: skip c2-prop-cart — Manus maps it to aw6-bin and would exceed trash budget.
       placeArtOrProp('wayfind', 'c2-prop-sign', 1200, f, 48, DEPTH.PROP + 1)
       placeArtOrProp('rail', 'c2-prop-barrier', 1550, f, 28, DEPTH.PROP + 1, 1, { w: 64, h: 36 })
-      placeArtOrProp('plant', 'c2-prop-plant', 880, f, 36, DEPTH.PROP + 1, 1, { w: 32, h: 48 })
+      // fix-play-6 P5: plant between shops, ≥12px from door fronts (880 was too close to 930).
+      placeArtOrProp('plant', 'c2-prop-plant', 845, f, 36, DEPTH.PROP + 1, 1, { w: 32, h: 48 })
       // Floor-button room door — Manus/c2 lift-door art (no program grey rectangle).
       {
         const doorKey = this.textures.exists('aw5-lift-door')
@@ -4633,21 +4637,35 @@ export class GameScene extends Phaser.Scene {
       // Door tip only via tickFloorDoor prompt when near — no permanent stacked labels.
     }
     // C2 / art-wire-6 mall clutter — Manus décor replaces low-res bench/plant/bin/rail.
+    // fix-play-6 P5: keep décor ≥12px clear of shop fronts; P7: ≤4 trash, ≥640px apart.
     {
+      const shopXs = [610, 760, 930, 1100, 1290, 1480, 1620, 1760, 2090, 2380, 2740, 3020]
+      const shopHalf = 36
+      const clearOfShops = (x: number, halfW: number) =>
+        shopXs.every((sx) => Math.abs(x - sx) - shopHalf - halfW >= 12)
       const clutter: Array<{ key: string; x: number; label?: string; dw?: number; dh?: number }> = [
         { key: 'c2-prop-plant', x: 280, dw: 36, dh: 52 },
-        { key: 'c2-prop-bench', x: 520, dw: 56, dh: 28 },
-        { key: 'c2-prop-trash', x: 680, dw: 40, dh: 48 },
-        { key: 'c2-prop-barrier', x: 1520, dw: 64, dh: 36 },
-        // art-wire-6 APPEND #1/#4: escalator bay 1860–1980 clear; plant well past upper deck.
-        { key: 'c2-prop-plant', x: 2280, dw: 36, dh: 52 },
-        { key: 'c2-prop-bench', x: 2680, dw: 56, dh: 28 },
+        { key: 'c2-prop-bench', x: 420, dw: 56, dh: 28 },
+        // P7 trash slots (≤4, ≥640px), clear of shop fronts: 200 / 1920 / 3200 / 4480
+        { key: 'c2-prop-trash', x: 200, dw: 40, dh: 48 },
+        { key: 'c2-prop-plant', x: 845, dw: 36, dh: 52 },
+        { key: 'c2-prop-barrier', x: 1560, dw: 64, dh: 36 },
+        { key: 'c2-prop-trash', x: 1920, dw: 40, dh: 48 },
+        { key: 'c2-prop-plant', x: 2230, dw: 36, dh: 52 },
+        { key: 'c2-prop-bench', x: 2550, dw: 56, dh: 28 },
         { key: 'c2-prop-sign', x: 3400 },
-        { key: 'c2-prop-trash', x: 3800, dw: 40, dh: 48 },
+        { key: 'c2-prop-trash', x: 3200, dw: 40, dh: 48 },
         { key: 'c2-prop-barrier', x: 4300, dw: 64, dh: 36 },
-        { key: 'c2-prop-lightbox', x: 4480 },
+        { key: 'c2-prop-trash', x: 4480, dw: 40, dh: 48 },
+        { key: 'c2-prop-lightbox', x: 4700 },
+        // Fill gaps between shops (not in front of doors).
+        { key: 'c2-prop-plant', x: 1015, dw: 36, dh: 52 },
+        { key: 'c2-prop-plant', x: 1390, dw: 36, dh: 52 },
+        { key: 'c2-prop-bench', x: 1690, dw: 56, dh: 28 },
       ]
       for (const c of clutter) {
+        const half = (c.dw ?? 40) / 2
+        if (!clearOfShops(c.x, half)) continue
         const key = aw6MallPropKey(this, c.key)
         if (!this.textures.exists(key)) continue
         const img = this.add.image(c.x, f + 2, key).setOrigin(0.5, 1).setDepth(DEPTH.PROP)
@@ -4667,23 +4685,20 @@ export class GameScene extends Phaser.Scene {
         }
       }
     }
-    // C · half-finished shopfronts; T5b / art-wire-6: Manus rail + bin when present.
+    // C · half-finished shopfronts; T5b / art-wire-6: Manus rail (no door-front bins — P7).
     const sg = this.add.graphics().setDepth(DEPTH.PROP - 2)
     ;[2090, 2380, 2740, 3020].forEach((x, i) => {
       prop(shops[i % 3]!, x, DEPTH.PROP - 3, 0x7f8088)
+      // Rail on the outer/side edge, not blocking the doorway (≥12px).
+      const railX = x - 48
       if (this.textures.exists(AW6.railing.key)) {
         this.add
-          .image(x - 10, f, AW6.railing.key)
+          .image(railX, f, AW6.railing.key)
           .setOrigin(0.5, 1)
           .setDisplaySize(64, 36 + (i % 2) * 8)
           .setDepth(DEPTH.PROP + 1)
       } else {
-        placeMallProp(this, 'rail', x - 10, f, 36 + (i % 2) * 8, DEPTH.PROP + 1)
-      }
-      if (this.textures.exists(AW6.bin.key)) {
-        this.add.image(x + 40, f, AW6.bin.key).setOrigin(0.5, 1).setDisplaySize(40, 48).setDepth(DEPTH.PROP + 1)
-      } else {
-        placeMallProp(this, 'bin', x + 40, f, 32, DEPTH.PROP + 1)
+        placeMallProp(this, 'rail', railX, f, 36 + (i % 2) * 8, DEPTH.PROP + 1)
       }
     })
     for (const d of ST.debris ?? []) {
@@ -6587,7 +6602,7 @@ export class GameScene extends Phaser.Scene {
         g.fillStyle(colors.hole, 1).fillRect(p.x0, floor, pitW, pitH)
       }
       // B6 / D1: hazard stripes on lip only (keep metal floor readable in the pit well).
-      if (this.mall || this.exhibit || this.lab || this.vault || this.rainTower) {
+      if (this.mall || this.exhibit || this.lab || this.vault || this.rainTower || this.depot || this.tower) {
         if (!hasPitArt) {
           const redGlow = this.add.graphics().setDepth(DEPTH.GROUND + 2.2)
           for (let i = 0; i < 6; i++) {
@@ -6602,16 +6617,33 @@ export class GameScene extends Phaser.Scene {
           stripe.fillStyle(even ? 0xf2c230 : 0x2a2a2a, 1).fillRect(p.x0, floor + y, band, band)
           stripe.fillStyle(even ? 0x2a2a2a : 0xf2c230, 1).fillRect(p.x1 - band, floor + y, band, band)
         }
-      } else if (!hasPitArt) {
-        g.fillStyle(colors.edge, 1).fillRect(p.x0, floor, 2, pitH).fillRect(p.x1 - 2, floor, 2, pitH)
+      } else {
+        // fix-play-6 P4: continent-1 natural pit lips (wood/stone) — strong contrast vs grass top.
+        const lip = this.add.graphics().setDepth(DEPTH.GROUND + 3)
+        const band = 8
+        const woodA = this.tree ? 0x5a3a1a : this.market ? 0x4a5568 : 0x6b4423
+        const woodB = this.tree ? 0xc4a06a : this.market ? 0xb8c0d0 : 0xd2b48c
+        // Vertical well darkening (top → bottom).
+        for (let i = 0; i < 8; i++) {
+          lip.fillStyle(colors.hole, 0.55 + i * 0.05)
+          lip.fillRect(p.x0 + band, floor + i * 10, Math.max(4, pitW - band * 2), 12)
+        }
+        for (let y = 0; y < Math.min(pitH, 56); y += band) {
+          const even = Math.floor(y / band) % 2 === 0
+          lip.fillStyle(even ? woodA : woodB, 1).fillRect(p.x0, floor + y, band, band)
+          lip.fillStyle(even ? woodB : woodA, 1).fillRect(p.x1 - band, floor + y, band, band)
+        }
+        // Cap posts at the mouth (read as stakes / stone blocks).
+        lip.fillStyle(woodA, 1).fillRect(p.x0 - 2, floor - 10, band + 4, 12)
+        lip.fillStyle(woodB, 1).fillRect(p.x1 - band - 2, floor - 10, band + 4, 12)
       }
     }
-    // Paint above ground-surface tints, but below real steps, planks, props and darkness.
+    // fix-play-6 P6: one top-edge colour + thickness per continent; pit lips stay different.
     const groundEdge = this.add.graphics().setDepth(DEPTH.GROUND + 4.5)
+    const edgeH = this.mall || this.exhibit || this.lab || this.vault || this.rainTower ? 2 : 3
     groundEdge.fillStyle(colors.top, 1)
     for (const span of groundVisualSpans(0, WORLD_W, pits)) {
-      // B6: mall walkable lip is a 2px light edge (#f4eee4).
-      groundEdge.fillRect(span.x0, floor, span.x1 - span.x0, this.mall ? 2 : 2)
+      groundEdge.fillRect(span.x0, floor, span.x1 - span.x0, edgeH)
     }
     for (const st of ST.steps) {
       const top = floor - st.h
@@ -8154,12 +8186,45 @@ export class GameScene extends Phaser.Scene {
   }
 
 
+  /**
+   * fix-play-6 P1: after cutscene (tap-through / auto / skip) restore hero physics.
+   * C1 previously left allowGravity=false with blocked.down=false → jump yanked back to lane Y.
+   */
+  private resumeHeroesAfterIntro() {
+    try {
+      this.physics?.resume?.()
+    } catch {
+      /* */
+    }
+    // Ensure world gravity is armed (cutscene/pause paths must not leave g=0).
+    try {
+      if (this.physics?.world) this.physics.world.gravity.y = jumpGravity()
+    } catch {
+      /* */
+    }
+    for (const h of [this.boy, this.girl]) {
+      if (!h?.body) continue
+      if (typeof (h as { resumeAfterIntro?: () => void }).resumeAfterIntro === 'function') {
+        ;(h as { resumeAfterIntro: () => void }).resumeAfterIntro()
+      } else {
+        h.snapToLane(h.lane, h.x)
+      }
+    }
+    this.resetPauseKeys()
+  }
+
   /** Play the selected stage's story before enabling gameplay. */
   private showIntro() {
     // Guard: QA scene restarts can race before Arcade bodies exist.
     if (this.boy?.body) this.boy.setVelocity(0, 0)
     if (this.girl?.body) this.girl.setVelocity(0, 0)
     if (this.pet?.body) this.pet.setVelocity(0, 0)
+    // fix-play-6 P1: freeze arcade while the intro owns the screen (resume in onDone).
+    try {
+      this.physics?.pause?.()
+    } catch {
+      /* */
+    }
 
     // s9-4: S9_OPEN (coffee pour + stage card), then play.
     if (this.vault) {
@@ -8173,8 +8238,8 @@ export class GameScene extends Phaser.Scene {
         this.started = true
         this.startedAt = this.time.now
         this.pauseReadyAt = this.time.now + 1200
-        this.resetPauseKeys()
         this.storyIntro = null
+        this.resumeHeroesAfterIntro()
         floatText(this, this.boy.x + 120, LANE_FLOOR_Y - 120, '閘門閃燈就快落——打紅掣可長開！', '#dff6ff', { size: 12, rise: 10, dur: 3200 })
         this.emitScore(
           this.mode === '1p'
@@ -8199,8 +8264,8 @@ export class GameScene extends Phaser.Scene {
         this.started = true
         this.startedAt = this.time.now
         this.pauseReadyAt = this.time.now + 1200
-        this.resetPauseKeys()
         this.storyIntro = null
+        this.resumeHeroesAfterIntro()
         floatText(this, this.boy.x + 120, LANE_FLOOR_Y - 120, '水位升高會拖慢腳步——升降機入面打兩波！', '#c8e8ff', {
           size: 12,
           rise: 10,
@@ -8229,8 +8294,8 @@ export class GameScene extends Phaser.Scene {
         this.started = true
         this.startedAt = this.time.now
         this.pauseReadyAt = this.time.now + 1200
-        this.resetPauseKeys()
         this.storyIntro = null
+        this.resumeHeroesAfterIntro()
         floatText(this, this.boy.x + 120, LANE_FLOOR_Y - 120, '假蜜管道會噴——打爛閥門就停！', '#dff6ff', { size: 12, rise: 10, dur: 3200 })
         this.emitScore(
           this.mode === '1p'
@@ -8250,8 +8315,8 @@ export class GameScene extends Phaser.Scene {
       this.started = true
       this.startedAt = this.time.now
       this.pauseReadyAt = this.time.now + 1200
-      this.resetPauseKeys()
       this.storyIntro = null
+      this.resumeHeroesAfterIntro()
       this.emitScore(
         this.mode === '1p'
           ? '單人：ＡＤ左右　Ｓ蹲　Ｇ跳　Ｆ攻　Ｔ絕招　Ｈ切換｜Enter暫停'
@@ -8283,8 +8348,8 @@ export class GameScene extends Phaser.Scene {
         this.started = true
         this.startedAt = this.time.now
         this.pauseReadyAt = this.time.now + 1200
-        this.resetPauseKeys()
         this.storyIntro = null
+        this.resumeHeroesAfterIntro()
         this.emitScore(
           this.mode === '1p'
             ? '單人：ＡＤ左右　Ｓ蹲　Ｇ跳　Ｆ攻　Ｔ絕招　Ｈ切換｜Enter暫停'
@@ -11349,11 +11414,65 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  private queenReveal(b: NonNullable<Stage1['boss']>) {
+  /**
+   * fix-play-6 P3: queen arena — two stepped ledges on each side
+   * (≈40px then ≈80px high, ≈64px wide) so a jump from the upper ledge reaches her.
+   */
+  private placeQueenArenaLedges(arenaX0: number, arenaX1: number) {
+    const floor = LANE_FLOOR_Y
+    const W = 64
+    const tiers = [
+      { h: 40, inset: 8 },
+      { h: 80, inset: 8 + 20 },
+    ] as const
+    const sides: Array<'L' | 'R'> = ['L', 'R']
+    const tex =
+      this.tree && this.textures.exists('s2-bark-ground')
+        ? 's2-bark-ground'
+        : this.textures.exists('tile-ground-top')
+          ? 'tile-ground-top'
+          : 'til-grass'
+    for (const side of sides) {
+      for (const t of tiers) {
+        const x0 = side === 'L' ? arenaX0 + t.inset : arenaX1 - t.inset - W
+        const top = floor - t.h
+        appendTerrainSolid({ x0, x1: x0 + W, top, oneWay: true, kind: 'platform' })
+        if (this.textures.exists(tex)) {
+          const body = this.add.tileSprite(x0, top, W, t.h + 8, tex).setOrigin(0, 0).setDepth(DEPTH.SHADOW + 4)
+          enablePixelSprite(body as unknown as Phaser.GameObjects.Image)
+        } else {
+          const g = this.add.graphics().setDepth(DEPTH.SHADOW + 4)
+          g.fillStyle(0x6a5030, 1).fillRect(x0, top, W, t.h + 8)
+          g.fillStyle(0xd8b575, 1).fillRect(x0, top, W, 3)
+        }
+      }
+    }
+  }
+
+  /** fix-play-6 P3 QA: plant arena ledges without waiting for the B2 cutscene. */
+  placeQueenArenaLedgesForQa(arenaX0: number, arenaX1: number) {
+    this.placeQueenArenaLedges(arenaX0, arenaX1)
+  }
+
+  /** fix-play-6 P3 QA: spawn 蜜冠女王蜂 immediately (skip B2 cutscene). */
+  queenRevealForQa(b: NonNullable<Stage1['boss']>) {
+    this.queenReveal(b, { skipCutscene: true })
+  }
+
+  /** fix-play-6 P3 QA: force a mini-bee swarm for evidence shots. */
+  spawnMiniBeesForQa(x: number, y: number, dir: 1 | -1, n = 3) {
+    for (let i = 0; i < n; i++) {
+      this.s2Hooks().spawnMiniBee?.(x + i * 18 * dir, y - i * 8, dir)
+    }
+  }
+
+  private queenReveal(b: NonNullable<Stage1['boss']>, opts?: { skipCutscene?: boolean }) {
     if (this.ended) return
     const reveal = () => {
       this.storyIntro = null
       if (this.ended) return
+      // Avoid double-spawn if QA + natural path both fire.
+      if (this.queen && this.queen.active) return
       this.physics.resume()
       if (this.scene.get('UIScene')) this.scene.setVisible(true, 'UIScene')
       this.resetPauseKeys()
@@ -11382,6 +11501,8 @@ export class GameScene extends Phaser.Scene {
           : this.market
             ? new MirrorOwl(this, b.arenaX1 - 150, b.arenaX0, b.arenaX1, this.s2Hooks(), this.owlHooks())
             : new QueenBee(this, b.arenaX1 - 150, b.arenaX0, b.arenaX1, this.s2Hooks())
+      // fix-play-6 P3: queen arena stepped ledges (only for 蜜冠女王蜂).
+      if (q instanceof QueenBee) this.placeQueenArenaLedges(b.arenaX0, b.arenaX1)
       q.onDefeated = () =>
         this.rainTower
           ? this.leonDefeated()
@@ -11409,10 +11530,23 @@ export class GameScene extends Phaser.Scene {
         this.spawnSushi(b.arenaX0 + 40, LANE_FLOOR_Y, this.stageNo === 1 ? 'salmon' : 'deluxe')
       }
     }
-    if (this.depot || this.mall || this.lab || this.vault || this.rainTower || this.stageNo === 1) {
+    if (
+      opts?.skipCutscene ||
+      this.depot ||
+      this.mall ||
+      this.lab ||
+      this.vault ||
+      this.rainTower ||
+      this.stageNo === 1
+    ) {
       // No dedicated reveal cutscene for 泥鬃 / 武者王 / scrubber — boss card already told the story.
       // Do NOT park on storyIntro while waiting: update() returns early when storyIntro is set,
       // which freezes enemy ticks if the delay ever races. Brief wait uses a non-blocking timer.
+      // skipCutscene: QA / forced reveal for 蜜冠女王蜂 without B2.
+      if (opts?.skipCutscene) {
+        reveal()
+        return
+      }
       this.time.delayedCall(260, () => {
         if (!this.ended) reveal()
       })

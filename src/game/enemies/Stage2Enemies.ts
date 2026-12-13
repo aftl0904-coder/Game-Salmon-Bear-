@@ -317,12 +317,17 @@ export class MiniBee extends AnimEnemy {
     return this.active && this.fsm !== 'DEAD' && this.contactCd <= 0
   }
 
-  tick(dt: number, _ctx: Ctx) {
+  tick(dt: number, ctx: Ctx) {
     if (!this.active || this.fsm === 'DEAD') return
     this.contactCd = Math.max(0, this.contactCd - dt)
     this.ttl -= dt
-    this.setVelocityX(this.dir * 120)
+    // fix-play-6 P3: dive toward the hero so ground + ledges both get hit / can hit back.
+    const tgt = this.target(ctx)
+    const wantY = tgt.y - 18
+    this.baseY += (wantY - this.baseY) * Math.min(1, (dt / 1000) * 2.4)
+    this.setVelocityX(this.dir * 130)
     this.y = this.baseY + Math.sin(this.scene.time.now / 120 + this.x) * 3
+    this.face(this.dir)
     if (this.ttl <= 0) {
       // Never destroy mid-iteration of the enemies group.
       this.setActive(false).setVisible(false)
@@ -395,17 +400,23 @@ export class QueenBee extends AnimEnemy {
   qphase: QPhase = 1
   private act: 'intro' | 'hover' | 'summon' | 'land' | 'eggs' | 'rise' | 'spray' | 'weak' | 'defeat' = 'intro'
   private t = 0
-  private dirX: 1 | -1 = -1
   private hoverY = 0
   arenaX0 = 0
   arenaX1 = 0
+  /** fix-play-6 P3: perch Xs on the upper (≈80px) arena ledges. */
+  private perchL = 0
+  private perchR = 0
+  private perchSide: 'L' | 'R' = 'R'
+  private perchHoldMs = 0
   private eggsLaid = 0
   private lastHitAt = 0
   onDefeated?: () => void
 
   constructor(scene: Phaser.Scene, x: number, arenaX0: number, arenaX1: number, hooks: Stage2Hooks) {
-    // Hovers above shot height: ground shots pass under her, jump to hit (or wait for her to land).
-    super(scene, x, hooks.floorY() - 56, 'queen', hooks, 'hover')
+    // fix-play-6 P3: hover at height reachable by a jump from the upper (80px) ledge.
+    const floor = hooks.floorY()
+    const hoverY = floor - 80 - 36
+    super(scene, x, hoverY, 'queen', hooks, 'hover')
     this.flying = true
     this.disableGroundCollision()
     this.boss = true
@@ -414,7 +425,11 @@ export class QueenBee extends AnimEnemy {
     this.hurtMs = 160
     this.arenaX0 = arenaX0
     this.arenaX1 = arenaX1
-    this.hoverY = this.y
+    this.hoverY = hoverY
+    this.perchL = arenaX0 + 48
+    this.perchR = arenaX1 - 48
+    this.perchSide = 'R'
+    this.perchHoldMs = Phaser.Math.Between(2000, 3000)
     this.bodyBox(70, 84)
     // Combat FSM so HURT→ATTACK recovery never hits the off-screen ATTACK guard.
     this.setFsm('ATTACK')
@@ -492,35 +507,48 @@ export class QueenBee extends AnimEnemy {
         if (this.t > 1400) go('hover')
         break
       case 'hover': {
+        // fix-play-6 P3: fly between left/right upper ledges; hold 2–3s each side.
         this.anim('hover')
-        const sp = this.qphase === 1 ? 70 : 90
-        let nx = this.x + this.dirX * sp * (dt / 1000)
-        if (nx < this.arenaX0 + 90) this.dirX = 1
-        if (nx > this.arenaX1 - 90) this.dirX = -1
-        nx = this.x + this.dirX * sp * (dt / 1000)
-        place(nx, this.hoverY + Math.sin(now / 300) * 6)
+        const targetX = this.perchSide === 'L' ? this.perchL : this.perchR
+        const sp = this.qphase === 1 ? 90 : 110
+        const dx = targetX - this.x
+        if (Math.abs(dx) > 4) {
+          const step = Math.sign(dx) * Math.min(Math.abs(dx), sp * (dt / 1000))
+          place(this.x + step, this.hoverY + Math.sin(now / 300) * 4)
+          this.face(dx)
+          break
+        }
+        place(targetX, this.hoverY + Math.sin(now / 300) * 4)
         this.face(tgt.x - this.x)
-        const wait = this.qphase === 1 ? 2600 : 2000
-        if (this.t > wait) {
-          if (this.qphase === 1) go('summon')
-          else if (this.qphase === 2) go('land')
-          else go(Math.random() < 0.6 ? 'spray' : 'summon')
+        if (this.t > this.perchHoldMs) {
+          // Switch perch, or weave in an attack beat.
+          if (this.qphase === 1 && Math.random() < 0.55) go('summon')
+          else if (this.qphase === 2 && Math.random() < 0.45) go('land')
+          else if (this.qphase === 3 && Math.random() < 0.5) go(Math.random() < 0.55 ? 'spray' : 'summon')
+          else {
+            this.perchSide = this.perchSide === 'L' ? 'R' : 'L'
+            this.perchHoldMs = Phaser.Math.Between(2000, 3000)
+            this.t = 0
+          }
         }
         break
       }
       case 'summon':
         this.anim('summon')
         if (this.t > 500 && this.t - dt <= 500) {
-          // A line of three bees across the arena at hero height (jump) or head height (crouch).
+          // fix-play-6 P3: bees dive toward the hero (MiniBee homes on Y).
           const fromRight = tgt.x < this.x
           const sx = fromRight ? this.arenaX1 + 10 : this.arenaX0 - 10
-          const high = Math.random() < 0.5
-          const y = high ? floor - 46 : floor - 16
+          const y = tgt.y - 20
           for (let i = 0; i < 3; i++) {
             this.scene.time.delayedCall(i * 260, () => this.s2.spawnMiniBee?.(sx, y, fromRight ? -1 : 1))
           }
         }
-        if (this.t > 1300) go('hover')
+        if (this.t > 1300) {
+          this.perchSide = this.perchSide === 'L' ? 'R' : 'L'
+          this.perchHoldMs = Phaser.Math.Between(2000, 3000)
+          go('hover')
+        }
         break
       case 'land':
         this.anim('land')

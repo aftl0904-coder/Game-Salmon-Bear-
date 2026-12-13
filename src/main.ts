@@ -23,6 +23,7 @@ import { CANVAS_W, CANVAS_H, phaserConfig } from './game/display'
 import { installHd } from './game/hd'
 import { installFit } from './game/fitCanvas'
 import { jumpGravity } from './game/config/playerData'
+import { TouchInput } from './game/touchInput'
 
 const root = document.querySelector<HTMLDivElement>('#game-root')!
 
@@ -68,6 +69,8 @@ function bootGame() {
   ;(window as unknown as { __SAKE_GAME__: Phaser.Game }).__SAKE_GAME__ = game
   installGamepadBridge(game)
   installFullscreen()
+  // Test hook (bots): clear sticky virtual-pad after CDP taps.
+  ;(window as unknown as { __SAKE_TOUCH__: typeof TouchInput }).__SAKE_TOUCH__ = TouchInput
   // Test hook (bots): read the live collision terrain.
   ;(window as unknown as { __SAKE_TERRAIN__: unknown }).__SAKE_TERRAIN__ = { terrainSolids, terrainPits, supportTopAt }
   void import('./game/audio').then((m) => {

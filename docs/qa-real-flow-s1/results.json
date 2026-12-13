@@ -7,32 +7,32 @@
   {
     "kind": "shot",
     "id": "r1-cutscene-8",
-    "size": 726737
+    "size": 725824
   },
   {
     "kind": "shot",
     "id": "r1-cutscene-16",
-    "size": 1169013
+    "size": 1167987
   },
   {
     "kind": "shot",
     "id": "r1-cutscene-24",
-    "size": 1209896
+    "size": 1210364
   },
   {
     "kind": "shot",
     "id": "r1-cutscene-32",
-    "size": 2037794
+    "size": 2037751
   },
   {
     "kind": "shot",
     "id": "r1-cutscene-40",
-    "size": 2050923
+    "size": 2050882
   },
   {
     "kind": "shot",
     "id": "r1-cutscene-48",
-    "size": 1840196
+    "size": 1838191
   },
   {
     "kind": "cutscene-done",
@@ -41,85 +41,112 @@
     "boyX": 220
   },
   {
+    "kind": "gravity-enter",
+    "tag": "r1",
+    "ok": true,
+    "allowGravity": true,
+    "blockedDown": true,
+    "y": 285,
+    "x": 220,
+    "ms": 14
+  },
+  {
+    "kind": "gravity-jump",
+    "tag": "r1",
+    "ok": true,
+    "y0": 285,
+    "peak": 212,
+    "rise": 73,
+    "landed": true,
+    "last": {
+      "y": 285,
+      "allowG": true,
+      "bd": true,
+      "lj": false,
+      "vy": 0
+    },
+    "ms": 841
+  },
+  {
     "kind": "pupu-idle",
     "tag": "r1",
     "maxDy": 0,
     "samples": [
       {
-        "boyX": 402,
-        "petX": 350,
+        "boyX": 390,
+        "petX": 338,
         "petY": 285,
         "ground": 285,
         "dy": 0,
         "vx": 0
       },
       {
-        "boyX": 402,
-        "petX": 350,
+        "boyX": 390,
+        "petX": 338,
         "petY": 285,
         "ground": 285,
         "dy": 0,
         "vx": 0
       },
       {
-        "boyX": 402,
-        "petX": 350,
+        "boyX": 390,
+        "petX": 338,
         "petY": 285,
         "ground": 285,
         "dy": 0,
         "vx": 0
       },
       {
-        "boyX": 402,
-        "petX": 350,
+        "boyX": 390,
+        "petX": 338,
         "petY": 285,
         "ground": 285,
         "dy": 0,
         "vx": 0
       },
       {
-        "boyX": 402,
-        "petX": 350,
+        "boyX": 390,
+        "petX": 338,
         "petY": 285,
         "ground": 285,
         "dy": 0,
         "vx": 0
       },
       {
-        "boyX": 402,
-        "petX": 350,
+        "boyX": 390,
+        "petX": 338,
         "petY": 285,
         "ground": 285,
         "dy": 0,
         "vx": 0
       },
       {
-        "boyX": 402,
-        "petX": 350,
+        "boyX": 390,
+        "petX": 338,
         "petY": 285,
         "ground": 285,
         "dy": 0,
         "vx": 0
       },
       {
-        "boyX": 402,
-        "petX": 350,
+        "boyX": 390,
+        "petX": 338,
         "petY": 285,
         "ground": 285,
         "dy": 0,
         "vx": 0
       },
       {
-        "boyX": 402,
-        "petX": 350,
+        "boyX": 390,
+        "petX": 338,
         "petY": 285,
         "ground": 285,
         "dy": 0,
         "vx": 0
       },
       {
-        "boyX": 402,
-        "petX": 350,
+        "boyX": 390,
+        "petX": 338,
         "petY": 285,
         "ground": 285,
         "dy": 0,
@@ -131,42 +158,47 @@
   {
     "kind": "shot",
     "id": "r1-pupu-idle",
-    "size": 1826789
+    "size": 1816368
   },
   {
     "kind": "shot",
-    "id": "r1-walk-464",
-    "size": 1824329
+    "id": "r1-walk-457",
+    "size": 1816851
   },
   {
     "kind": "shot",
-    "id": "r1-walk-593",
-    "size": 1825072
+    "id": "r1-walk-581",
+    "size": 1811420
   },
   {
     "kind": "shot",
-    "id": "r1-walk-752",
-    "size": 1838177
+    "id": "r1-walk-742",
+    "size": 1834996
   },
   {
     "kind": "shot",
-    "id": "r1-walk-899",
-    "size": 1839754
+    "id": "r1-walk-887",
+    "size": 1814111
   },
   {
     "kind": "shot",
-    "id": "r1-walk-1058",
-    "size": 1773828
+    "id": "r1-walk-1010",
+    "size": 1818659
   },
   {
     "kind": "shot",
-    "id": "r1-walk-1263",
-    "size": 260611
+    "id": "r1-walk-1167",
+    "size": 1824108
+  },
+  {
+    "kind": "shot",
+    "id": "r1-walk-1333",
+    "size": 246622
   },
   {
     "kind": "reached-stall",
     "tag": "r1",
-    "boyX": 1348,
+    "boyX": 1349,
     "coffeeDone": true,
     "hasIntro": true,
     "hasStart": true,
@@ -176,38 +208,38 @@
   {
     "kind": "shot",
     "id": "r1-party-tap-0",
-    "size": 313810
+    "size": 314309
   },
   {
     "kind": "shot",
     "id": "r1-howto-tap-1",
-    "size": 1036308
+    "size": 1036836
   },
   {
     "kind": "flag-ready",
     "tag": "r1",
-    "i": 3,
-    "phase": "settle"
+    "i": 2,
+    "phase": "play"
   },
   {
     "kind": "shot",
     "id": "r1-flag-red-up",
-    "size": 2435788
+    "size": 2451056
   },
   {
     "kind": "shot",
     "id": "r1-flag-red-down",
-    "size": 2428812
+    "size": 2451904
   },
   {
     "kind": "shot",
     "id": "r1-flag-blue-up",
-    "size": 2428275
+    "size": 2455575
   },
   {
     "kind": "shot",
     "id": "r1-flag-blue-down",
-    "size": 2416809
+    "size": 2436843
   },
   {
     "kind": "flag-pads",
@@ -259,575 +291,6 @@
   {
     "kind": "run",
     "tag": "r1",
-    "ok": true,
-    "pupuMaxDy": 0,
-    "flagOk": true,
-    "flagMapped": [
-      {
-        "name": "red-up",
-        "ok": true
-      },
-      {
-        "name": "red-down",
-        "ok": true
-      },
-      {
-        "name": "blue-up",
-        "ok": true
-      },
-      {
-        "name": "blue-down",
-        "ok": true
-      }
-    ]
-  },
-  {
-    "kind": "shot",
-    "id": "r2-boot",
-    "size": 1895581
-  },
-  {
-    "kind": "shot",
-    "id": "r2-cutscene-8",
-    "size": 726737
-  },
-  {
-    "kind": "shot",
-    "id": "r2-cutscene-16",
-    "size": 1169103
-  },
-  {
-    "kind": "shot",
-    "id": "r2-cutscene-24",
-    "size": 1217916
-  },
-  {
-    "kind": "shot",
-    "id": "r2-cutscene-32",
-    "size": 2037802
-  },
-  {
-    "kind": "shot",
-    "id": "r2-cutscene-40",
-    "size": 2050901
-  },
-  {
-    "kind": "shot",
-    "id": "r2-cutscene-48",
-    "size": 1841581
-  },
-  {
-    "kind": "cutscene-done",
-    "tag": "r2",
-    "taps": 48,
-    "boyX": 220
-  },
-  {
-    "kind": "pupu-idle",
-    "tag": "r2",
-    "maxDy": 0,
-    "samples": [
-      {
-        "boyX": 388,
-        "petX": 329,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 388,
-        "petX": 329,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 388,
-        "petX": 329,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 388,
-        "petX": 329,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 388,
-        "petX": 329,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 388,
-        "petX": 329,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 388,
-        "petX": 329,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 388,
-        "petX": 329,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 388,
-        "petX": 329,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 388,
-        "petX": 329,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      }
-    ],
-    "ok": true
-  },
-  {
-    "kind": "shot",
-    "id": "r2-pupu-idle",
-    "size": 1824082
-  },
-  {
-    "kind": "shot",
-    "id": "r2-walk-450",
-    "size": 1824805
-  },
-  {
-    "kind": "shot",
-    "id": "r2-walk-583",
-    "size": 1827287
-  },
-  {
-    "kind": "shot",
-    "id": "r2-walk-739",
-    "size": 1844756
-  },
-  {
-    "kind": "shot",
-    "id": "r2-walk-911",
-    "size": 1834239
-  },
-  {
-    "kind": "shot",
-    "id": "r2-walk-1084",
-    "size": 1840260
-  },
-  {
-    "kind": "shot",
-    "id": "r2-walk-1238",
-    "size": 261055
-  },
-  {
-    "kind": "reached-stall",
-    "tag": "r2",
-    "boyX": 1355,
-    "coffeeDone": true,
-    "hasIntro": true,
-    "hasStart": true,
-    "hasHowto": true,
-    "hasFlag": true
-  },
-  {
-    "kind": "shot",
-    "id": "r2-party-tap-0",
-    "size": 314269
-  },
-  {
-    "kind": "shot",
-    "id": "r2-howto-tap-1",
-    "size": 1036917
-  },
-  {
-    "kind": "flag-ready",
-    "tag": "r2",
-    "i": 2,
-    "phase": "play"
-  },
-  {
-    "kind": "shot",
-    "id": "r2-flag-red-up",
-    "size": 2427358
-  },
-  {
-    "kind": "shot",
-    "id": "r2-flag-red-down",
-    "size": 2431557
-  },
-  {
-    "kind": "shot",
-    "id": "r2-flag-blue-up",
-    "size": 2430714
-  },
-  {
-    "kind": "shot",
-    "id": "r2-flag-blue-down",
-    "size": 2415907
-  },
-  {
-    "kind": "flag-pads",
-    "tag": "r2",
-    "mapped": [
-      {
-        "name": "red-up",
-        "ok": true,
-        "flagOk": true,
-        "attempt": 0,
-        "red": true,
-        "blue": false,
-        "phase": "play"
-      },
-      {
-        "name": "red-down",
-        "ok": true,
-        "flagOk": true,
-        "flipped": true,
-        "spriteChanged": true,
-        "attempt": 0,
-        "red": false,
-        "blue": false,
-        "phase": "play"
-      },
-      {
-        "name": "blue-up",
-        "ok": true,
-        "flagOk": true,
-        "attempt": 0,
-        "red": false,
-        "blue": true,
-        "phase": "play"
-      },
-      {
-        "name": "blue-down",
-        "ok": true,
-        "flagOk": true,
-        "flipped": true,
-        "spriteChanged": true,
-        "attempt": 0,
-        "red": false,
-        "blue": false,
-        "phase": "play"
-      }
-    ],
-    "ok": true
-  },
-  {
-    "kind": "run",
-    "tag": "r2",
-    "ok": true,
-    "pupuMaxDy": 0,
-    "flagOk": true,
-    "flagMapped": [
-      {
-        "name": "red-up",
-        "ok": true
-      },
-      {
-        "name": "red-down",
-        "ok": true
-      },
-      {
-        "name": "blue-up",
-        "ok": true
-      },
-      {
-        "name": "blue-down",
-        "ok": true
-      }
-    ]
-  },
-  {
-    "kind": "shot",
-    "id": "r3-boot",
-    "size": 1895581
-  },
-  {
-    "kind": "shot",
-    "id": "r3-cutscene-8",
-    "size": 726737
-  },
-  {
-    "kind": "shot",
-    "id": "r3-cutscene-16",
-    "size": 1169055
-  },
-  {
-    "kind": "shot",
-    "id": "r3-cutscene-24",
-    "size": 1209588
-  },
-  {
-    "kind": "shot",
-    "id": "r3-cutscene-32",
-    "size": 2037767
-  },
-  {
-    "kind": "shot",
-    "id": "r3-cutscene-40",
-    "size": 2050895
-  },
-  {
-    "kind": "shot",
-    "id": "r3-cutscene-48",
-    "size": 1842988
-  },
-  {
-    "kind": "cutscene-done",
-    "tag": "r3",
-    "taps": 48,
-    "boyX": 220
-  },
-  {
-    "kind": "pupu-idle",
-    "tag": "r3",
-    "maxDy": 0,
-    "samples": [
-      {
-        "boyX": 402,
-        "petX": 350,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 402,
-        "petX": 350,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 402,
-        "petX": 350,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 402,
-        "petX": 350,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 402,
-        "petX": 350,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 402,
-        "petX": 350,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 402,
-        "petX": 350,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 402,
-        "petX": 350,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 402,
-        "petX": 350,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      },
-      {
-        "boyX": 402,
-        "petX": 350,
-        "petY": 285,
-        "ground": 285,
-        "dy": 0,
-        "vx": 0
-      }
-    ],
-    "ok": true
-  },
-  {
-    "kind": "shot",
-    "id": "r3-pupu-idle",
-    "size": 1828683
-  },
-  {
-    "kind": "shot",
-    "id": "r3-walk-471",
-    "size": 1828025
-  },
-  {
-    "kind": "shot",
-    "id": "r3-walk-604",
-    "size": 1822914
-  },
-  {
-    "kind": "shot",
-    "id": "r3-walk-758",
-    "size": 1838749
-  },
-  {
-    "kind": "shot",
-    "id": "r3-walk-916",
-    "size": 1836424
-  },
-  {
-    "kind": "shot",
-    "id": "r3-walk-1061",
-    "size": 1845420
-  },
-  {
-    "kind": "shot",
-    "id": "r3-walk-1215",
-    "size": 1844464
-  },
-  {
-    "kind": "shot",
-    "id": "r3-walk-1176",
-    "size": 1837044
-  },
-  {
-    "kind": "reached-stall",
-    "tag": "r3",
-    "boyX": 1353,
-    "coffeeDone": true,
-    "hasIntro": true,
-    "hasStart": true,
-    "hasHowto": true,
-    "hasFlag": true
-  },
-  {
-    "kind": "shot",
-    "id": "r3-party-tap-0",
-    "size": 314533
-  },
-  {
-    "kind": "shot",
-    "id": "r3-howto-tap-1",
-    "size": 1036995
-  },
-  {
-    "kind": "flag-ready",
-    "tag": "r3",
-    "i": 2,
-    "phase": "play"
-  },
-  {
-    "kind": "shot",
-    "id": "r3-flag-red-up",
-    "size": 2428718
-  },
-  {
-    "kind": "shot",
-    "id": "r3-flag-red-down",
-    "size": 2429467
-  },
-  {
-    "kind": "shot",
-    "id": "r3-flag-blue-up",
-    "size": 2436061
-  },
-  {
-    "kind": "shot",
-    "id": "r3-flag-blue-down",
-    "size": 2420164
-  },
-  {
-    "kind": "flag-pads",
-    "tag": "r3",
-    "mapped": [
-      {
-        "name": "red-up",
-        "ok": true,
-        "flagOk": true,
-        "attempt": 0,
-        "red": true,
-        "blue": false,
-        "phase": "play"
-      },
-      {
-        "name": "red-down",
-        "ok": true,
-        "flagOk": true,
-        "flipped": true,
-        "spriteChanged": true,
-        "attempt": 0,
-        "red": false,
-        "blue": false,
-        "phase": "play"
-      },
-      {
-        "name": "blue-up",
-        "ok": true,
-        "flagOk": true,
-        "attempt": 0,
-        "red": false,
-        "blue": true,
-        "phase": "play"
-      },
-      {
-        "name": "blue-down",
-        "ok": true,
-        "flagOk": true,
-        "flipped": true,
-        "spriteChanged": true,
-        "attempt": 0,
-        "red": false,
-        "blue": false,
-        "phase": "play"
-      }
-    ],
-    "ok": true
-  },
-  {
-    "kind": "run",
-    "tag": "r3",
     "ok": true,
     "pupuMaxDy": 0,
     "flagOk": true,
@@ -852,27 +315,13 @@
   },
   {
     "kind": "real-flow-s1-summary",
-    "reps": 3,
-    "passed": 3,
+    "reps": 1,
+    "passed": 1,
     "ok": true,
     "pupuMaxDy": [
-      0,
-      0,
       0
     ],
     "flagResults": [
-      [
-        true,
-        true,
-        true,
-        true
-      ],
-      [
-        true,
-        true,
-        true,
-        true
-      ],
       [
         true,
         true,

@@ -18,7 +18,7 @@ const ART = '/opt/cursor/artifacts/real-flow-s1'
 fs.mkdirSync(OUT, { recursive: true })
 fs.mkdirSync(ART, { recursive: true })
 
-const REPS = 3
+const REPS = Math.max(1, Number(process.env.REPS) || 3)
 const VP = { width: 844, height: 390 }
 const DSF = 3
 const PIXEL = devices['Pixel 7']
@@ -556,6 +556,95 @@ async function oneRun(rep) {
       return { ok: false }
     }
     await page.evaluate(() => window.__QA_NO_HURT__?.())
+
+    // fix-play-6 P1: within 1s of entering play, gravity armed + feet planted.
+    await page.waitForTimeout(200)
+    const gravT0 = Date.now()
+    let gravOk = false
+    let gravSnap = null
+    while (Date.now() - gravT0 < 1000) {
+      gravSnap = await page.evaluate(() => {
+        const s = window.__SAKE_GAME__.scene.getScene('play')
+        const b = s.boy
+        const body = b?.body
+        return {
+          allowGravity: !!body?.allowGravity,
+          blockedDown: !!body?.blocked?.down,
+          y: +(b?.y ?? 0).toFixed(2),
+          x: +(b?.x ?? 0).toFixed(2),
+        }
+      })
+      if (gravSnap.allowGravity && gravSnap.blockedDown) {
+        gravOk = true
+        break
+      }
+      await page.waitForTimeout(50)
+    }
+    push({ kind: 'gravity-enter', tag, ok: gravOk, ...gravSnap, ms: Date.now() - gravT0 })
+    if (!gravOk) {
+      push({ kind: 'run', tag, ok: false, reason: 'gravity-enter', gravSnap })
+      await shot(page, `${tag}-gravity-fail`)
+      return { ok: false }
+    }
+
+    // Jump at x≈300: tap jump → peak then land within 0.8s (full hold ~93px needs >1s).
+    await page.evaluate(() => {
+      const s = window.__SAKE_GAME__.scene.getScene('play')
+      const b = s.boy
+      if (!b?.body) return
+      b.snapToLane?.(b.lane ?? 0, 300)
+      b.hp = Math.max(b.hp ?? 1, 99)
+    })
+    await page.waitForTimeout(120)
+    const y0 = await page.evaluate(() => window.__SAKE_GAME__.scene.getScene('play').boy.y)
+    await touchTap(page, cdp, 640 - 58, 360 - 46) // jump pad
+    // CDP touchEnd can miss Phaser pad pointerup — clear sticky jump so tap-cut applies (~37px).
+    await page.evaluate(() => {
+      window.__SAKE_TOUCH__?.set?.('jump', false)
+    })
+    await page.waitForTimeout(16)
+    let peak = y0
+    let landed = false
+    let last = null
+    const j0 = Date.now()
+    while (Date.now() - j0 < 900) {
+      const st = await page.evaluate(() => {
+        const b = window.__SAKE_GAME__.scene.getScene('play').boy
+        return {
+          y: b.y,
+          allowG: !!b.body?.allowGravity,
+          bd: !!b.body?.blocked?.down,
+          lj: !!b.laneJumping,
+          vy: b.body?.velocity?.y ?? 0,
+        }
+      })
+      last = st
+      if (st.y < peak) peak = st.y
+      if (Date.now() - j0 > 100 && st.bd && !st.lj && Math.abs(st.y - y0) < 8) {
+        landed = true
+        break
+      }
+      await page.waitForTimeout(40)
+    }
+    const jumpRise = y0 - peak
+    // characters.json: tap 37 / full 93 — accept either once gravity returns to ground.
+    const jumpOk = landed && jumpRise >= 24 && jumpRise <= 100
+    push({
+      kind: 'gravity-jump',
+      tag,
+      ok: jumpOk,
+      y0: +y0.toFixed(2),
+      peak: +peak.toFixed(2),
+      rise: +jumpRise.toFixed(2),
+      landed,
+      last,
+      ms: Date.now() - j0,
+    })
+    if (!jumpOk) {
+      push({ kind: 'run', tag, ok: false, reason: 'gravity-jump' })
+      await shot(page, `${tag}-jump-fail`)
+      return { ok: false }
+    }
 
     const pupu = await samplePupuIdle(page, cdp, tag)
     const stall = await walkToCoffee(page, cdp, tag)
