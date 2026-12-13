@@ -1,0 +1,770 @@
+[
+  {
+    "kind": "probe",
+    "label": "desktop",
+    "probe": {
+      "phase": "rest",
+      "headCount": 14,
+      "honey": {
+        "hasPot": true,
+        "hasBees": true,
+        "displayProgress": 0.00782930845580668,
+        "targetProgress": 0.12,
+        "potBottomY": 203,
+        "fullRevealed": false
+      },
+      "litDelta": [
+        {
+          "id": "lunbo",
+          "before": 147.3794300111993,
+          "after": 149.67751735722248,
+          "pct": 0.015592999279808246
+        },
+        {
+          "id": "pupu",
+          "before": 156.54495666666688,
+          "after": 158.32492888888936,
+          "pct": 0.011370358139435944
+        },
+        {
+          "id": "kibobo",
+          "before": 106.8847711386698,
+          "after": 110.36864712514068,
+          "pct": 0.032594690051316835
+        },
+        {
+          "id": "huihui",
+          "before": 167.10417592592586,
+          "after": 168.774700617284,
+          "pct": 0.009996905715262624
+        },
+        {
+          "id": "guard",
+          "before": 48.53543209876545,
+          "after": 52.85591666666663,
+          "pct": 0.0890171238016253
+        },
+        {
+          "id": "denim",
+          "before": 179.94219135802473,
+          "after": 181.29087962962976,
+          "pct": 0.0074951197461055104
+        },
+        {
+          "id": "brownie",
+          "before": 122.13755864197535,
+          "after": 124.64101234567889,
+          "pct": 0.02049700134454115
+        },
+        {
+          "id": "snowcat",
+          "before": 226.48069753086497,
+          "after": 226.58814814814858,
+          "pct": 0.0004744360930315502
+        },
+        {
+          "id": "shiba",
+          "before": 171.5790524691356,
+          "after": 173.3741172839505,
+          "pct": 0.010462027788257026
+        },
+        {
+          "id": "ginger",
+          "before": 136.25972530864215,
+          "after": 138.57550617283954,
+          "pct": 0.016995343700803106
+        },
+        {
+          "id": "fleecy",
+          "before": 176.7384228395059,
+          "after": 178.15087345678978,
+          "pct": 0.007991757505760503
+        },
+        {
+          "id": "gnome",
+          "before": 139.82870061728394,
+          "after": 142.20782098765423,
+          "pct": 0.017014535355527785
+        },
+        {
+          "id": "tigercub",
+          "before": 102.7602993827161,
+          "after": 105.81077469135805,
+          "pct": 0.029685348592464578
+        },
+        {
+          "id": "kuro",
+          "before": 31.427320987654326,
+          "after": 34.499003086419734,
+          "pct": 0.0977392282330417
+        }
+      ]
+    }
+  },
+  {
+    "kind": "luminance",
+    "label": "desktop",
+    "result": "PASS",
+    "over": [],
+    "sample": [
+      {
+        "id": "lunbo",
+        "before": 147.3794300111993,
+        "after": 149.67751735722248,
+        "pct": 0.015592999279808246
+      },
+      {
+        "id": "pupu",
+        "before": 156.54495666666688,
+        "after": 158.32492888888936,
+        "pct": 0.011370358139435944
+      },
+      {
+        "id": "kibobo",
+        "before": 106.8847711386698,
+        "after": 110.36864712514068,
+        "pct": 0.032594690051316835
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-p20",
+    "size": 1088652
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-p20",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-p60",
+    "size": 1088859
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-p60",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-p95",
+    "size": 1092069
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-p95",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-p100",
+    "size": 1089570
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-p100",
+    "fullRevealed": true,
+    "expectFull": true
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-bee-00",
+    "size": 1091182
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-bee-01",
+    "size": 1090721
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-bee-02",
+    "size": 1090139
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-bee-03",
+    "size": 1093388
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-bee-04",
+    "size": 1092824
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-bee-05",
+    "size": 1088696
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-bee-06",
+    "size": 1088918
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-bee-07",
+    "size": 1089221
+  },
+  {
+    "kind": "probe",
+    "label": "phone",
+    "probe": {
+      "phase": "rest",
+      "headCount": 14,
+      "honey": {
+        "hasPot": true,
+        "hasBees": true,
+        "displayProgress": 0.007832673526076701,
+        "targetProgress": 0.12,
+        "potBottomY": 203,
+        "fullRevealed": false
+      },
+      "litDelta": [
+        {
+          "id": "lunbo",
+          "before": 147.3794300111993,
+          "after": 149.67751735722248,
+          "pct": 0.015592999279808246
+        },
+        {
+          "id": "pupu",
+          "before": 156.54495666666688,
+          "after": 158.32492888888936,
+          "pct": 0.011370358139435944
+        },
+        {
+          "id": "kibobo",
+          "before": 106.8847711386698,
+          "after": 110.36864712514068,
+          "pct": 0.032594690051316835
+        },
+        {
+          "id": "huihui",
+          "before": 167.10417592592586,
+          "after": 168.774700617284,
+          "pct": 0.009996905715262624
+        },
+        {
+          "id": "guard",
+          "before": 48.53543209876545,
+          "after": 52.85591666666663,
+          "pct": 0.0890171238016253
+        },
+        {
+          "id": "denim",
+          "before": 179.94219135802473,
+          "after": 181.29087962962976,
+          "pct": 0.0074951197461055104
+        },
+        {
+          "id": "brownie",
+          "before": 122.13755864197535,
+          "after": 124.64101234567889,
+          "pct": 0.02049700134454115
+        },
+        {
+          "id": "snowcat",
+          "before": 226.48069753086497,
+          "after": 226.58814814814858,
+          "pct": 0.0004744360930315502
+        },
+        {
+          "id": "shiba",
+          "before": 171.5790524691356,
+          "after": 173.3741172839505,
+          "pct": 0.010462027788257026
+        },
+        {
+          "id": "ginger",
+          "before": 136.25972530864215,
+          "after": 138.57550617283954,
+          "pct": 0.016995343700803106
+        },
+        {
+          "id": "fleecy",
+          "before": 176.7384228395059,
+          "after": 178.15087345678978,
+          "pct": 0.007991757505760503
+        },
+        {
+          "id": "gnome",
+          "before": 139.82870061728394,
+          "after": 142.20782098765423,
+          "pct": 0.017014535355527785
+        },
+        {
+          "id": "tigercub",
+          "before": 102.7602993827161,
+          "after": 105.81077469135805,
+          "pct": 0.029685348592464578
+        },
+        {
+          "id": "kuro",
+          "before": 31.427320987654326,
+          "after": 34.499003086419734,
+          "pct": 0.0977392282330417
+        }
+      ]
+    }
+  },
+  {
+    "kind": "luminance",
+    "label": "phone",
+    "result": "PASS",
+    "over": [],
+    "sample": [
+      {
+        "id": "lunbo",
+        "before": 147.3794300111993,
+        "after": 149.67751735722248,
+        "pct": 0.015592999279808246
+      },
+      {
+        "id": "pupu",
+        "before": 156.54495666666688,
+        "after": 158.32492888888936,
+        "pct": 0.011370358139435944
+      },
+      {
+        "id": "kibobo",
+        "before": 106.8847711386698,
+        "after": 110.36864712514068,
+        "pct": 0.032594690051316835
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "id": "phone-p20",
+    "size": 446168
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-p20",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "phone-p60",
+    "size": 446949
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-p60",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "phone-p95",
+    "size": 446289
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-p95",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "phone-p100",
+    "size": 445002
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-p100",
+    "fullRevealed": true,
+    "expectFull": true
+  },
+  {
+    "kind": "shot",
+    "id": "phone-bee-00",
+    "size": 445165
+  },
+  {
+    "kind": "shot",
+    "id": "phone-bee-01",
+    "size": 446931
+  },
+  {
+    "kind": "shot",
+    "id": "phone-bee-02",
+    "size": 447579
+  },
+  {
+    "kind": "shot",
+    "id": "phone-bee-03",
+    "size": 446289
+  },
+  {
+    "kind": "shot",
+    "id": "phone-bee-04",
+    "size": 446627
+  },
+  {
+    "kind": "shot",
+    "id": "phone-bee-05",
+    "size": 447119
+  },
+  {
+    "kind": "shot",
+    "id": "phone-bee-06",
+    "size": 446361
+  },
+  {
+    "kind": "shot",
+    "id": "phone-bee-07",
+    "size": 445996
+  },
+  {
+    "kind": "probe",
+    "label": "desktop-before",
+    "probe": {
+      "phase": "rest",
+      "headCount": 14,
+      "honey": {
+        "hasPot": true,
+        "hasBees": true,
+        "displayProgress": 0.007832673526076701,
+        "targetProgress": 0.12,
+        "potBottomY": 203,
+        "fullRevealed": false
+      },
+      "litDelta": [
+        {
+          "id": "lunbo",
+          "before": 147.3794300111993,
+          "after": 147.3794300111993,
+          "pct": 0
+        },
+        {
+          "id": "pupu",
+          "before": 156.54495666666688,
+          "after": 156.54495666666688,
+          "pct": 0
+        },
+        {
+          "id": "kibobo",
+          "before": 106.8847711386698,
+          "after": 106.8847711386698,
+          "pct": 0
+        },
+        {
+          "id": "huihui",
+          "before": 167.10417592592586,
+          "after": 167.10417592592586,
+          "pct": 0
+        },
+        {
+          "id": "guard",
+          "before": 48.53543209876545,
+          "after": 48.53543209876545,
+          "pct": 0
+        },
+        {
+          "id": "denim",
+          "before": 179.94219135802473,
+          "after": 179.94219135802473,
+          "pct": 0
+        },
+        {
+          "id": "brownie",
+          "before": 122.13755864197535,
+          "after": 122.13755864197535,
+          "pct": 0
+        },
+        {
+          "id": "snowcat",
+          "before": 226.48069753086497,
+          "after": 226.48069753086497,
+          "pct": 0
+        },
+        {
+          "id": "shiba",
+          "before": 171.5790524691356,
+          "after": 171.5790524691356,
+          "pct": 0
+        },
+        {
+          "id": "ginger",
+          "before": 136.25972530864215,
+          "after": 136.25972530864215,
+          "pct": 0
+        },
+        {
+          "id": "fleecy",
+          "before": 176.7384228395059,
+          "after": 176.7384228395059,
+          "pct": 0
+        },
+        {
+          "id": "gnome",
+          "before": 139.82870061728394,
+          "after": 139.82870061728394,
+          "pct": 0
+        },
+        {
+          "id": "tigercub",
+          "before": 102.7602993827161,
+          "after": 102.7602993827161,
+          "pct": 0
+        },
+        {
+          "id": "kuro",
+          "before": 31.427320987654326,
+          "after": 31.427320987654326,
+          "pct": 0
+        }
+      ]
+    }
+  },
+  {
+    "kind": "luminance",
+    "label": "desktop-before",
+    "result": "PASS",
+    "over": [],
+    "sample": [
+      {
+        "id": "lunbo",
+        "before": 147.3794300111993,
+        "after": 147.3794300111993,
+        "pct": 0
+      },
+      {
+        "id": "pupu",
+        "before": 156.54495666666688,
+        "after": 156.54495666666688,
+        "pct": 0
+      },
+      {
+        "id": "kibobo",
+        "before": 106.8847711386698,
+        "after": 106.8847711386698,
+        "pct": 0
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-before-p20",
+    "size": 1075026
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-before-p20",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-before-p60",
+    "size": 1076470
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-before-p60",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-before-p95",
+    "size": 1078379
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-before-p95",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-before-p100",
+    "size": 1074834
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-before-p100",
+    "fullRevealed": true,
+    "expectFull": true
+  },
+  {
+    "kind": "probe",
+    "label": "phone-before",
+    "probe": {
+      "phase": "rest",
+      "headCount": 14,
+      "honey": {
+        "hasPot": true,
+        "hasBees": true,
+        "displayProgress": 0.00782930845580668,
+        "targetProgress": 0.12,
+        "potBottomY": 203,
+        "fullRevealed": false
+      },
+      "litDelta": [
+        {
+          "id": "lunbo",
+          "before": 147.3794300111993,
+          "after": 147.3794300111993,
+          "pct": 0
+        },
+        {
+          "id": "pupu",
+          "before": 156.54495666666688,
+          "after": 156.54495666666688,
+          "pct": 0
+        },
+        {
+          "id": "kibobo",
+          "before": 106.8847711386698,
+          "after": 106.8847711386698,
+          "pct": 0
+        },
+        {
+          "id": "huihui",
+          "before": 167.10417592592586,
+          "after": 167.10417592592586,
+          "pct": 0
+        },
+        {
+          "id": "guard",
+          "before": 48.53543209876545,
+          "after": 48.53543209876545,
+          "pct": 0
+        },
+        {
+          "id": "denim",
+          "before": 179.94219135802473,
+          "after": 179.94219135802473,
+          "pct": 0
+        },
+        {
+          "id": "brownie",
+          "before": 122.13755864197535,
+          "after": 122.13755864197535,
+          "pct": 0
+        },
+        {
+          "id": "snowcat",
+          "before": 226.48069753086497,
+          "after": 226.48069753086497,
+          "pct": 0
+        },
+        {
+          "id": "shiba",
+          "before": 171.5790524691356,
+          "after": 171.5790524691356,
+          "pct": 0
+        },
+        {
+          "id": "ginger",
+          "before": 136.25972530864215,
+          "after": 136.25972530864215,
+          "pct": 0
+        },
+        {
+          "id": "fleecy",
+          "before": 176.7384228395059,
+          "after": 176.7384228395059,
+          "pct": 0
+        },
+        {
+          "id": "gnome",
+          "before": 139.82870061728394,
+          "after": 139.82870061728394,
+          "pct": 0
+        },
+        {
+          "id": "tigercub",
+          "before": 102.7602993827161,
+          "after": 102.7602993827161,
+          "pct": 0
+        },
+        {
+          "id": "kuro",
+          "before": 31.427320987654326,
+          "after": 31.427320987654326,
+          "pct": 0
+        }
+      ]
+    }
+  },
+  {
+    "kind": "luminance",
+    "label": "phone-before",
+    "result": "PASS",
+    "over": [],
+    "sample": [
+      {
+        "id": "lunbo",
+        "before": 147.3794300111993,
+        "after": 147.3794300111993,
+        "pct": 0
+      },
+      {
+        "id": "pupu",
+        "before": 156.54495666666688,
+        "after": 156.54495666666688,
+        "pct": 0
+      },
+      {
+        "id": "kibobo",
+        "before": 106.8847711386698,
+        "after": 106.8847711386698,
+        "pct": 0
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "id": "phone-before-p20",
+    "size": 438553
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-before-p20",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "phone-before-p60",
+    "size": 440587
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-before-p60",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "phone-before-p95",
+    "size": 438390
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-before-p95",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "phone-before-p100",
+    "size": 441914
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-before-p100",
+    "fullRevealed": true,
+    "expectFull": true
+  }
+]

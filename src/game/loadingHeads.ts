@@ -107,7 +107,6 @@ export const LOADING_FRIENDS: ReadonlyArray<LoadingHeadSpec> = (Object.keys(FRIE
 export const LOADING_BOOT_IMAGES: ReadonlyArray<{ key: string; url: string }> = [
   ...LOADING_CAST.map((c) => ({ key: c.src, url: c.url })),
   ...LOADING_FRIENDS.map((f) => ({ key: f.src, url: f.url })),
-  { key: 'load-jar', url: '/art/items/jar-real.png' },
 ]
 
 function alphaBBox(
