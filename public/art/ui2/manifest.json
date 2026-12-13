@@ -1,0 +1,126 @@
+{
+ "logo-text(jpg)": [
+  1024,
+  576
+ ],
+ "logo-blank": [
+  1006,
+  887
+ ],
+ "panel-light": [
+  964,
+  537
+ ],
+ "panel-dark": [
+  964,
+  537
+ ],
+ "btn-normal": [
+  824,
+  191
+ ],
+ "btn-selected": [
+  824,
+  191
+ ],
+ "btn-pressed": [
+  824,
+  191
+ ],
+ "menu-cursor-2f": [
+  602,
+  222
+ ],
+ "title-plaque": [
+  994,
+  181
+ ],
+ "portrait-frame": [
+  466,
+  466
+ ],
+ "hp-frame": [
+  996,
+  119
+ ],
+ "hp-fill": [
+  830,
+  45
+ ],
+ "stamina-frame": [
+  1024,
+  129
+ ],
+ "stamina-fill": [
+  862,
+  60
+ ],
+ "special-frame": [
+  952,
+  127
+ ],
+ "special-fill": [
+  826,
+  72
+ ],
+ "icon-life-full": [
+  162,
+  166
+ ],
+ "icon-life-empty": [
+  161,
+  166
+ ],
+ "icon-coin": [
+  153,
+  162
+ ],
+ "icon-pause": [
+  156,
+  162
+ ],
+ "icon-sound": [
+  156,
+  162
+ ],
+ "stage-plaque": [
+  995,
+  110
+ ],
+ "progress-rail": [
+  1000,
+  67
+ ],
+ "progress-bear": [
+  86,
+  81
+ ],
+ "progress-pot": [
+  79,
+  83
+ ],
+ "touch-round-normal": [
+  139,
+  143
+ ],
+ "touch-round-pressed": [
+  140,
+  143
+ ],
+ "touch-round-disabled": [
+  139,
+  143
+ ],
+ "touch-square-normal": [
+  139,
+  143
+ ],
+ "touch-square-pressed": [
+  140,
+  143
+ ],
+ "touch-square-disabled": [
+  139,
+  143
+ ]
+}
