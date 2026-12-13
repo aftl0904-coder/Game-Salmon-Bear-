@@ -34,25 +34,39 @@ type PadHit = {
  * Never tear down / rebuild hit areas (that broke hold-jump after #219).
  */
 export function setPhoneCombatPadsVisible(fromScene: Phaser.Scene, visible: boolean) {
-  const ui = fromScene.scene.get('UIScene') as Phaser.Scene | undefined
-  if (!ui?.sys?.settings || ui.sys.settings.status === Phaser.Scenes.SHUTDOWN) return
-  let root =
-    (ui.children.getByName('touch-controls') as Phaser.GameObjects.Container | null) ?? null
-  if (!root) {
-    root =
-      (ui.children.list.find((c) => c.name === 'touch-controls') as
-        | Phaser.GameObjects.Container
-        | undefined) ?? null
+  // Hide combat pads on UIScene *and* the caller (PracticeScene mounts its own).
+  const seen = new Set<Phaser.Scene>()
+  const scenes: Phaser.Scene[] = []
+  const push = (s: Phaser.Scene | undefined | null) => {
+    if (!s || seen.has(s)) return
+    if (!s.sys?.settings || s.sys.settings.status === Phaser.Scenes.SHUTDOWN) return
+    seen.add(s)
+    scenes.push(s)
   }
-  if (!root) return
-  root.setVisible(visible)
-  root.setActive(visible)
-  if (!visible) {
-    root.setAlpha(0)
-    TouchInput.clearAll()
-  } else {
-    root.setAlpha(ALPHA)
+  push(fromScene.scene.get('UIScene') as Phaser.Scene | undefined)
+  push(fromScene)
+  try {
+    for (const s of fromScene.game.scene.getScenes(true)) push(s)
+  } catch {
+    /* */
   }
+  let any = false
+  for (const sc of scenes) {
+    let root =
+      (sc.children.getByName('touch-controls') as Phaser.GameObjects.Container | null) ?? null
+    if (!root) {
+      root =
+        (sc.children.list.find((c) => c.name === 'touch-controls') as
+          | Phaser.GameObjects.Container
+          | undefined) ?? null
+    }
+    if (!root) continue
+    any = true
+    root.setVisible(visible)
+    root.setActive(visible)
+    root.setAlpha(visible ? ALPHA : 0)
+  }
+  if (!visible && any) TouchInput.clearAll()
 }
 
 export function mountTouchControls(scene: Phaser.Scene): Phaser.GameObjects.Container | null {

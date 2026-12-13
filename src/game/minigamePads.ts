@@ -34,7 +34,13 @@ const RELEASE_KEY = 'releaseMinigamePads'
 export function mountMinigamePads(
   scene: Phaser.Scene,
   layout: PadLayout = 'dir4-confirm',
-  opts?: { force?: boolean; confirmLabel?: string },
+  opts?: {
+    force?: boolean
+    confirmLabel?: string
+    /** Override confirm pad position (fix-play-7 pour: keep clear of mould). */
+    confirmX?: number
+    confirmY?: number
+  },
 ): Phaser.GameObjects.Container | null {
   if (!opts?.force && !isPhonePlay()) return null
 
@@ -81,8 +87,8 @@ export function mountMinigamePads(
 
   const lx = 64
   const ly = GAME_H - 48
-  const rx = GAME_W - 58
-  const ry = GAME_H - 46
+  const rx = opts?.confirmX ?? GAME_W - 58
+  const ry = opts?.confirmY ?? GAME_H - 46
   const confirmLabel = opts?.confirmLabel ?? '確定'
 
   const leftRight = () => {

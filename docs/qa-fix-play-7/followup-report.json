@@ -1,0 +1,114 @@
+[
+  {
+    "kind": "shot",
+    "id": "02-practice-list",
+    "size": 162461
+  },
+  {
+    "kind": "shot",
+    "id": "02b-practice-list-end",
+    "size": 157688
+  },
+  {
+    "kind": "list-pads",
+    "listAudit": {
+      "combat": [],
+      "mini": [],
+      "sample": [
+        "↑",
+        "↓"
+      ]
+    }
+  },
+  {
+    "kind": "open-flag",
+    "flagOpen": {
+      "ok": true,
+      "idx": 1,
+      "name": "舉旗大賽",
+      "total": 23
+    }
+  },
+  {
+    "kind": "shot",
+    "id": "04-flag-after-toggles",
+    "size": 2170114
+  },
+  {
+    "kind": "flag-pads",
+    "audit": {
+      "combat": [],
+      "mini": [
+        "紅旗放低",
+        "紅▲",
+        "紅▼",
+        "藍▲",
+        "藍▼"
+      ],
+      "sample": [
+        "紅旗放低",
+        "紅▲",
+        "紅▼",
+        "藍▲",
+        "藍▼",
+        "你",
+        "Ⅱ"
+      ]
+    }
+  },
+  {
+    "kind": "open-pour",
+    "pourOpen": {
+      "ok": true,
+      "idx": 3,
+      "name": "倒雞蛋仔漿",
+      "total": 23
+    }
+  },
+  {
+    "kind": "shot",
+    "id": "05-pour-hold-hint",
+    "size": 263229
+  },
+  {
+    "kind": "pour-pads",
+    "audit": {
+      "combat": [],
+      "mini": [
+        "撳住"
+      ],
+      "sample": [
+        "撳住",
+        "Ⅱ"
+      ]
+    }
+  },
+  {
+    "kind": "open-quiz",
+    "quizOpen": {
+      "ok": true,
+      "idx": 11,
+      "name": "會員搶答",
+      "total": 23
+    }
+  },
+  {
+    "kind": "shot",
+    "id": "06-goldfish-panel",
+    "size": 1781421
+  },
+  {
+    "kind": "quiz-pads",
+    "audit": {
+      "combat": [],
+      "mini": [
+        "搶"
+      ],
+      "sample": [
+        "幣 0",
+        "搶",
+        "Ⅱ"
+      ]
+    }
+  }
+]

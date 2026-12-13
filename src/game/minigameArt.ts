@@ -28,10 +28,9 @@ export function flagMamaFrame(red: boolean, blue: boolean, shouting: boolean): n
   return shouting ? 1 : 0
 }
 
-/** Player frames: 雙低 / 紅起藍低 / 紅低藍起 / 雙起 / 開心 / 尷尬 */
-export function flagPlayerFrame(red: boolean, blue: boolean, mood: 'none' | 'ok' | 'bad' = 'none'): number {
-  if (mood === 'ok') return 4
-  if (mood === 'bad') return 5
+/** Player frames: 雙低 / 紅起藍低 / 紅低藍起 / 雙起 / 開心 / 尷尬.
+ * fix-play-7: never let mood frames hide independent flag state. */
+export function flagPlayerFrame(red: boolean, blue: boolean, _mood: 'none' | 'ok' | 'bad' = 'none'): number {
   if (red && blue) return 3
   if (red) return 1
   if (blue) return 2

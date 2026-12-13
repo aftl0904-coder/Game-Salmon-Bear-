@@ -41,12 +41,15 @@ export const CHARGE_MUL = 4.58
 export const CHARGE_DIST = 160
 export const WARN_MS = 800
 export const REST_MS = 1000
-/** E2 hop aim */
-export const HOP_CROUCH_MS = 800
-export const HOP_REST_MS = 900
+/** E2 hop aim — fix-play-7: interval ×0.8 (jump more often); hop tween slower (move ×0.5). */
+export const HOP_CROUCH_MS = 640
+export const HOP_REST_MS = 720
 const HOP_AIM_JITTER = 16
 const HOP_MELEE_DIST = 60
 const HOP_ARC = 78
+/** fix-play-7: hop travel duration ×2 → horizontal move speed ×0.5. */
+const HOP_DUR_MELEE = 560
+const HOP_DUR_AIM = 840
 /** E1 shield turn — Alan fix-play-3: 2s window to hit the back. */
 export const SHIELD_TURN_DELAY_MS = 2000
 const SHIELD_TURN_ANIM_MS = 250
@@ -275,7 +278,7 @@ export class HopCage extends HoneyZombie {
       const hop = this.scene.tweens.add({
         targets: this,
         x: toX,
-        duration: melee ? 280 : 420,
+        duration: melee ? HOP_DUR_MELEE : HOP_DUR_AIM,
         ease: 'Sine.easeInOut',
         onUpdate: (tw) => {
           if (!this.active) return

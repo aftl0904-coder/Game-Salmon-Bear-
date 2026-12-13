@@ -51,6 +51,8 @@ export type EncounterHooks = {
 }
 
 const STUCK_MS = 8000
+/** fix-play-7: if arena lock lasts this long while a hero still lives, force-clear. */
+const ARENA_LOCK_MAX_MS = 45000
 const WAVE_GAP_MS = 1000
 const BANG_MS = 800
 const SOLO_EXTRA_MS = 1000
@@ -70,11 +72,19 @@ export class EncounterController {
   private bang?: Phaser.GameObjects.Text
   private stuckSince = new Map<object, number>()
   private entered = false
+  /** ms since beginLock (fix-play-7 45s safety). */
+  private lockElapsed = 0
+  private forceCleared = false
 
   constructor(def: EncounterDef, roster: EncounterEnemyDef[], hooks: EncounterHooks) {
     this.def = def
     this.roster = roster
     this.hooks = hooks
+  }
+
+  /** Debug / PR note: ST-06 Encounter-1 lock window. */
+  get lockBounds(): { x0: number; x1: number } {
+    return { x0: this.def.x0, x1: this.def.x1 }
   }
 
   /** X values claimed by this encounter (skip normal s2Pending unlock). */
@@ -103,6 +113,8 @@ export class EncounterController {
     this.timer = 0
     this.stuckSince.clear()
     this.entered = false
+    this.lockElapsed = 0
+    this.forceCleared = false
   }
 
   update(dt: number) {
@@ -124,6 +136,25 @@ export class EncounterController {
           const body = h.body as Phaser.Physics.Arcade.Body | null
           if (body) body.velocity.x = 0
         }
+      }
+      // fix-play-7: 45s softlock escape while any hero still alive.
+      this.lockElapsed += dt
+      if (
+        !this.forceCleared &&
+        this.lockElapsed >= ARENA_LOCK_MAX_MS &&
+        this.hooks.heroes().some((h) => h.alive)
+      ) {
+        this.forceCleared = true
+        floatText(
+          this.hooks.scene,
+          this.hooks.scene.cameras.main.scrollX + GAME_W / 2,
+          this.hooks.floorY() - 140,
+          '自動解鎖',
+          '#ffe08a',
+          { size: 18, dur: 1200 },
+        )
+        this.finishClear()
+        return
       }
     }
 
@@ -187,6 +218,11 @@ export class EncounterController {
   private beginLock() {
     if (this.entered) return
     this.entered = true
+    this.lockElapsed = 0
+    this.forceCleared = false
+    // ST-06 Encounter-1: camera bounds [x0,x1] (e.g. 2400–3100). Wave2 s7hop
+    // (跳籠) is airOnly while grounded — if players never mid-air-hit, lock never
+    // cleared via waveCleared(); 45s safety above force-unlocks.
     this.hooks.setCameraBounds(this.def.x0, this.def.x1)
     this.waveIdx = 0
     this.spawnWave(0)

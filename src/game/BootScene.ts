@@ -380,6 +380,10 @@ export class BootScene extends Phaser.Scene {
   private queueRestAssets() {
     // Cel coin (salmon emblem) — overrides procedural paint after registers.
     this.load.image('coin-cel', '/art/coin.png')
+    // ui-kit-1: Manus UI chrome (menu buttons / panels).
+    for (const name of ['btn-normal', 'btn-selected', 'btn-pressed', 'panel-dark', 'panel-light'] as const) {
+      this.load.image(`ui2-${name}`, `/art/ui2/${name}.png`)
+    }
     // Pixel wallpaper (640×360 ≤64c)
     this.load.image('bg-wallpaper', '/art/bg-wallpaper-px.png')
     this.load.image('bg-sky-wallpaper', '/art/bg-sky-wallpaper.jpg')
