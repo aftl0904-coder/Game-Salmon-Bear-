@@ -17,8 +17,8 @@ import { FONT_UI } from './ui/fonts'
  * HUD overlay — two-row layout; hearts show all slots; 滿 only when MP full.
  */
 export class UIScene extends Phaser.Scene {
-  private hpFillL: Phaser.GameObjects.Rectangle | null = null
-  private hpFillR: Phaser.GameObjects.Rectangle | null = null
+  private hpFillL: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image | null = null
+  private hpFillR: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image | null = null
   private hpGhostL: Phaser.GameObjects.Rectangle | null = null
   private hpGhostR: Phaser.GameObjects.Rectangle | null = null
   private hpBarWL = 1
@@ -31,7 +31,7 @@ export class UIScene extends Phaser.Scene {
   private toastUntil = 0
   private lastInfo = ''
   private honeyShown = -1
-  private mpBar!: Phaser.GameObjects.Rectangle
+  private mpBar!: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image
   private mpText!: Phaser.GameObjects.Text
   private mpMaxW = 62
   private maxHp = 6
@@ -103,7 +103,10 @@ export class UIScene extends Phaser.Scene {
         const n = Math.max(0, Math.min(this.maxHp, Math.round(hp)))
         this.freezeHp = true
         this.targetHpL = this.dispHpL = n
-        if (this.hpFillL) this.hpFillL.width = Math.max(0, this.hpBarWL * (n / this.maxHp))
+        if (this.hpFillL) {
+          if (this.hud?.setHpPctL) this.hud.setHpPctL(n / this.maxHp)
+          else if ('width' in this.hpFillL) this.hpFillL.width = Math.max(0, this.hpBarWL * (n / this.maxHp))
+        }
       }
     }
 
@@ -191,25 +194,43 @@ export class UIScene extends Phaser.Scene {
       // HP gauge: one continuous bar, fill = % of current max (incl. gear bonus hearts).
       // No number shown — just the fill, with a brighter red warning flash under 25%.
       const pctL = this.maxHp > 0 ? Phaser.Math.Clamp(this.dispHpL / this.maxHp, 0, 1) : 0
-      this.hpFillL.width = Math.max(0, this.hpBarWL * pctL)
-      this.hpFillL.fillColor = pctL < 0.25 ? 0xff5a4a : 0xe8384a
-      if (this.hpGhostL?.scene) this.hpGhostL.width = this.hpFillL.width
+      if (this.hud?.setHpPctL) this.hud.setHpPctL(pctL)
+      else if (this.hpFillL && 'width' in this.hpFillL) {
+        this.hpFillL.width = Math.max(0, this.hpBarWL * pctL)
+        if (this.hpFillL instanceof Phaser.GameObjects.Rectangle) {
+          this.hpFillL.fillColor = pctL < 0.25 ? 0xff5a4a : 0xe8384a
+        }
+      }
+      if (this.hpGhostL?.scene && this.hpFillL && 'width' in this.hpFillL) this.hpGhostL.width = this.hpFillL.width
       if (this.hpFillR && this.hpFillR.scene) {
         const pctR = this.maxHp > 0 ? Phaser.Math.Clamp(this.dispHpR / this.maxHp, 0, 1) : 0
-        this.hpFillR.width = Math.max(0, this.hpBarWR * pctR)
-        this.hpFillR.fillColor = pctR < 0.25 ? 0xff5a4a : 0xe8384a
-        if (this.hpGhostR?.scene) this.hpGhostR.width = this.hpFillR.width
+        if (this.hud?.setHpPctR) this.hud.setHpPctR(pctR)
+        else if ('width' in this.hpFillR) {
+          this.hpFillR.width = Math.max(0, this.hpBarWR * pctR)
+          if (this.hpFillR instanceof Phaser.GameObjects.Rectangle) {
+            this.hpFillR.fillColor = pctR < 0.25 ? 0xff5a4a : 0xe8384a
+          }
+        }
+        if (this.hpGhostR?.scene && 'width' in this.hpFillR) this.hpGhostR.width = this.hpFillR.width
       }
     }
     this.dispMp += (this.targetMp - this.dispMp) * Math.min(1, (dt / 1000) * 10)
-    // 耐力 bars: blue when ready, red while winded.
-    for (const [bar, v] of [[this.hud?.stamL, this.stamL], [this.hud?.stamR, this.stamR]] as const) {
-      if (!bar || !bar.scene) continue
+    // 耐力 bars
+    if (this.hud?.setStamPctL) this.hud.setStamPctL(this.stamL)
+    else if (this.hud?.stamL?.scene && 'width' in this.hud.stamL) {
+      const bar = this.hud.stamL
       const full = bar.getData('w0') as number | undefined
       const w0 = full ?? bar.width
       if (full === undefined) bar.setData('w0', w0)
-      bar.width = Math.max(0, w0 * Phaser.Math.Clamp(v, 0, 1))
-      bar.fillColor = v < 0.2 ? 0xff6a5a : v < 0.5 ? 0xffc040 : 0x6ad0ff
+      bar.width = Math.max(0, w0 * Phaser.Math.Clamp(this.stamL, 0, 1))
+    }
+    if (this.hud?.setStamPctR) this.hud.setStamPctR(this.stamR)
+    else if (this.hud?.stamR?.scene && 'width' in this.hud.stamR) {
+      const bar = this.hud.stamR
+      const full = bar.getData('w0') as number | undefined
+      const w0 = full ?? bar.width
+      if (full === undefined) bar.setData('w0', w0)
+      bar.width = Math.max(0, w0 * Phaser.Math.Clamp(this.stamR, 0, 1))
     }
     for (const [bar, w, v] of [
       [this.hud?.comboL, this.hud?.comboWL ?? 0, this.comboL],
@@ -220,9 +241,12 @@ export class UIScene extends Phaser.Scene {
       const full = v >= 1
       bar.fillColor = full ? (Math.floor(this.time.now / 110) % 2 ? 0xb8d4ff : 0x3a78ff) : 0x3a78ff
     }
-    if (this.mpBar) {
+    if (this.hud?.setMpPct) this.hud.setMpPct(this.dispMp)
+    else if (this.mpBar && 'width' in this.mpBar) {
       this.mpBar.width = Math.max(0, this.dispMp * this.mpMaxW)
-      this.mpBar.fillColor = this.dispMp > 0.55 ? 0x3ec8ff : 0x2a7098
+      if (this.mpBar instanceof Phaser.GameObjects.Rectangle) {
+        this.mpBar.fillColor = this.dispMp > 0.55 ? 0x3ec8ff : 0x2a7098
+      }
     }
     if (this.hud && this.toastUntil && this.time.now > this.toastUntil) {
       this.toastUntil = 0
@@ -280,26 +304,40 @@ export class UIScene extends Phaser.Scene {
       this.targetHpL = this.dispHpL = p.toHp
     }
     this.maxHp = Math.max(this.maxHp, p.maxHp)
-    fill.width = fromW
-    ghost.width = toW
-    ghost.setAlpha(0.9)
-    this.tweens.killTweensOf(fill)
-    this.tweens.add({
-      targets: fill,
-      width: toW,
-      duration: p.duration,
-      ease: 'Cubic.out',
-      onComplete: () => {
-        if (!fill.scene) return
-        const base = toW / barW < 0.25 ? 0xff5a4a : 0xe8384a
-        fill.fillColor = 0xfff0c0
-        this.time.delayedCall(90, () => {
+    const setPct = p.role === 'girl' ? this.hud?.setHpPctR : this.hud?.setHpPctL
+    if (setPct) {
+      setPct(p.fromHp / p.maxHp)
+      this.tweens.addCounter({
+        from: p.fromHp / p.maxHp,
+        to: p.toHp / p.maxHp,
+        duration: p.duration,
+        ease: 'Cubic.out',
+        onUpdate: (tw) => setPct(tw.getValue() ?? p.toHp / p.maxHp),
+      })
+      return
+    }
+    if (fill instanceof Phaser.GameObjects.Rectangle) {
+      fill.width = fromW
+      ghost.width = toW
+      ghost.setAlpha(0.9)
+      this.tweens.killTweensOf(fill)
+      this.tweens.add({
+        targets: fill,
+        width: toW,
+        duration: p.duration,
+        ease: 'Cubic.out',
+        onComplete: () => {
           if (!fill.scene) return
-          fill.fillColor = base
-        })
-        this.tweens.add({ targets: ghost, alpha: 0.35, duration: 160 })
-      },
-    })
+          const base = toW / barW < 0.25 ? 0xff5a4a : 0xe8384a
+          fill.fillColor = 0xfff0c0
+          this.time.delayedCall(90, () => {
+            if (!fill.scene) return
+            fill.fillColor = base
+          })
+          this.tweens.add({ targets: ghost, alpha: 0.35, duration: 160 })
+        },
+      })
+    }
   }
 
   private onScore(p: GameEventMap['SCORE_UPDATED']) {

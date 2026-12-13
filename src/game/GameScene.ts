@@ -6492,8 +6492,9 @@ export class GameScene extends Phaser.Scene {
     this.goal.setImmovable(true).setScale(PROP_DISPLAY_SCALE).setDepth(DEPTH.BREAKABLE)
     enablePixelSprite(this.goal)
     ;(this.goal.body as Phaser.Physics.Arcade.Body).allowGravity = false
+    // ui-kit-1 J: keep place plaque ≥8px clear of top-right pause pad (~GAME_W-28, y≈48).
     this.add
-      .text(WORLD_W - 140, GROUND_Y - 226, '樹頂・蜂巢', {
+      .text(WORLD_W - 200, GROUND_Y - 226, '樹頂・蜂巢', {
         fontFamily: FONT_UI,
         fontSize: '14px',
         color: '#2a1a10',
@@ -6823,21 +6824,22 @@ export class GameScene extends Phaser.Scene {
     this.levelTipLabels = []
     for (const s of ST.signs ?? []) {
       const top = groundTopBelow(s.x, LANE_FLOOR_Y - 60, 6) ?? LANE_FLOOR_Y
+      // ui-kit-1 J: lift tips above phone「蹲」pad band (~GAME_H-96); no wrap-clip tofu.
+      const tipY = Math.min(top - 36, LANE_FLOOR_Y - 100)
       const label = this.add
-        .text(s.x, top - 36, s.text, {
+        .text(s.x, tipY, s.text, {
           fontFamily: FONT_UI,
           fontSize: '10px',
           color: '#fff8d0',
           backgroundColor: '#2a1e14',
           padding: { x: 4, y: 3 },
           align: 'center',
-          // Wide enough for one line so「先打。」isn't a clipped wrap fragment.
-          wordWrap: { width: 200, useAdvancedWrap: true },
+          wordWrap: { width: 220, useAdvancedWrap: true },
         })
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.SIGN)
       label.setData('tipAnchorX', s.x)
-      label.setData('tipTop', top - 36)
+      label.setData('tipTop', tipY)
       const w = label.width
       let x = s.x
       let originX = 0.5
@@ -6849,7 +6851,7 @@ export class GameScene extends Phaser.Scene {
         originX = 1
         x = WORLD_W - EDGE
       }
-      label.setOrigin(originX, 1).setPosition(x, top - 36)
+      label.setOrigin(originX, 1).setPosition(x, tipY)
       this.levelTipLabels.push(label)
       if (this.textures.exists('deco-sign-post')) {
         const post = this.add.image(x, top + 2, 'deco-sign-post').setOrigin(0.5, 1).setDepth(DEPTH.PROP - 2)
@@ -8683,7 +8685,8 @@ export class GameScene extends Phaser.Scene {
     this.followPals.forEach((f, i) => {
       if (f.teleporting) return
       const pal = f.spr
-      const behind = 28 + i * 24
+      // ui-kit-1 K: ≥24px between pals; first trail gap 36 so rescued bears don't stack.
+      const behind = 36 + i * 32
       const destX = anchorX - facing * behind
       const dx = destX - pal.x
       const moving = Math.abs(dx) > 3
@@ -11258,7 +11261,7 @@ export class GameScene extends Phaser.Scene {
     SFX.powerUp()
     playSong('stage1')
     this.cameras.main.flash(200, 255, 230, 150)
-    floatText(this, this.cameras.main.scrollX + GAME_W / 2, 90, '伏兵退散！去蜂巢樹！', '#ffe08a', { size: 18, dur: 2500 })
+    // ui-kit-1 J: one central tip only — banner via emitScore (no duplicate float).
     this.emitScore('武者王倒下！去蜂巢樹拎第一罐真蜂蜜')
   }
 

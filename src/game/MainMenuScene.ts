@@ -21,7 +21,6 @@ function pickableStages(): number[] {
   return stages
 }
 function pickable(): number { return Math.max(...pickableStages()) }
-import { mountTouchControls } from './TouchControls'
 import { TouchInput } from './touchInput'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import { buildStampLabel } from './version'
@@ -115,7 +114,7 @@ export class MainMenuScene extends Phaser.Scene {
     this.buildEndingEntry()
     this.buildPracticeEntry()
     this.wireInput()
-    mountTouchControls(this)
+    // ui-kit-1 G: no combat / pause pads on main menu (options stay pointer-tappable).
     mountMuteButton(this, 14, 8)
     // ui-kit-1: version stamp bottom-left, clear of mode plaques + phone d-pad.
     this.add
@@ -453,6 +452,14 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   private buildTitle(width: number) {
+    if (this.textures.exists('ui2-title-plaque')) {
+      this.add
+        .image(width / 2, 34, 'ui2-title-plaque')
+        .setDisplaySize(280, 48)
+        .setOrigin(0.5)
+        .setDepth(19)
+      this.textures.get('ui2-title-plaque').setFilter(Phaser.Textures.FilterMode.NEAREST)
+    }
     this.add
       .text(width / 2 + 2, 30 + 2, '鮭鮭熊', { fontFamily: FONT_TITLE, fontSize: '34px', color: '#5a1808' })
       .setOrigin(0.5)

@@ -2,7 +2,7 @@ import { c3Enabled } from './c2Gate'
 import { RENDER_SCALE } from './display'
 import Phaser from 'phaser'
 import { playSong, SFX, unlockAudio } from './audio'
-import { TouchInput } from './touchInput'
+import { TouchInput, isPhonePlay } from './touchInput'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import meta from '../../data/anim/map-bike.json'
 import { markHd } from './heroAnims'
@@ -15,8 +15,9 @@ import { getRun, puffAway, iconFor, needsStartChoice, restartWarning, resumeMain
 import { mountTouchControls } from './TouchControls'
 
 const VERSES = versesRaw as unknown as Record<string, { text: string; ref: string }>
-/** How long the verse stays up before the trip starts on its own (any confirm key skips it). */
-const VERSE_HOLD_MS = 2600
+/** How long the verse stays up before the trip starts on its own (any confirm key skips it).
+ *  ui-kit-1 H: +2000ms vs prior 2600. */
+const VERSE_HOLD_MS = 4600
 
 /**
  * SNES world map between stages. The party walks the dotted road from one place to the
@@ -176,15 +177,23 @@ export class MapScene extends Phaser.Scene {
     banner.add([this.bannerBg, this.bannerLabel])
     this.drawBannerBg()
     this.hint = this.add
-      .text(632, 8, '', { fontFamily: FONT_UI, fontSize: '18px', color: '#e8d8b0', backgroundColor: '#00000088', padding: { x: 4, y: 2 } })
+      .text(632, 8, '', {
+        fontFamily: FONT_UI,
+        fontSize: isPhonePlay() ? '16px' : '18px',
+        color: '#e8d8b0',
+        backgroundColor: '#00000088',
+        padding: { x: 8, y: 4 },
+      })
       .setOrigin(1, 0)
       .setScrollFactor(0)
+      .setInteractive({ useHandCursor: true })
+    this.hint.on('pointerdown', () => this.skip())
 
     this.verseBg = this.add.graphics()
     this.verseText = this.add
       .text(0, 0, '', {
         fontFamily: FONT_UI,
-        fontSize: '20px',
+        fontSize: '17px',
         color: '#fff2d0',
         align: 'center',
         lineSpacing: 4,
@@ -264,10 +273,11 @@ export class MapScene extends Phaser.Scene {
     const v = VERSES[String(to)]
     if (v) {
       const body = wrapVerse(v.text, 22)
+      // ui-kit-1 H: verse −15% size; ref scales with body (no clip).
       const verseText = this.add
         .text(320, 100, `${body}\n— ${v.ref}`, {
           fontFamily: FONT_UI,
-          fontSize: '20px',
+          fontSize: '17px',
           color: '#fff2d0',
           align: 'center',
           lineSpacing: 4,
@@ -283,10 +293,19 @@ export class MapScene extends Phaser.Scene {
       .text(320, 252, stageTitle(to), { fontFamily: FONT_TITLE, fontSize: '32px', color: '#ffd76a', stroke: '#3a1408', strokeThickness: 5 })
       .setOrigin(0.5)
       .setScrollFactor(0)
+    // Phone: tappable「略過」clear of pause corner; desktop keeps keyboard hint.
     this.hint = this.add
-      .text(632, 8, 'A／Enter 繼續', { fontFamily: FONT_UI, fontSize: '18px', color: '#e8d8b0', backgroundColor: '#00000088', padding: { x: 4, y: 2 } })
+      .text(632, 8, isPhonePlay() ? '略過' : 'A／Enter 繼續', {
+        fontFamily: FONT_UI,
+        fontSize: isPhonePlay() ? '16px' : '18px',
+        color: '#e8d8b0',
+        backgroundColor: '#00000088',
+        padding: { x: 8, y: 4 },
+      })
       .setOrigin(1, 0)
       .setScrollFactor(0)
+      .setInteractive({ useHandCursor: true })
+    this.hint.on('pointerdown', () => this.skip())
 
     let done = false
     const go = () => {
@@ -327,13 +346,13 @@ export class MapScene extends Phaser.Scene {
       return
     }
     this.showVerse(to)
-    this.hint.setText('A／Enter 繼續')
+    this.hint.setText(isPhonePlay() ? '略過' : 'A／Enter 繼續')
     let done = false
     const go = () => {
       if (done) return
       done = true
       this.verseGo = null
-      this.hint.setText('A／Enter 略過')
+      this.hint.setText(isPhonePlay() ? '略過' : 'A／Enter 略過')
       this.beginTravel(to)
     }
     this.verseGo = go
@@ -349,6 +368,8 @@ export class MapScene extends Phaser.Scene {
     const body = wrapVerse(v.text, 24)
     this.verseText.setScale(1)
     this.verseText.setText(`${body}\n— ${v.ref}`)
+    // ui-kit-1 H: −15% vs prior 20px body (ref rides along).
+    this.verseText.setFontSize('17px')
     if (this.verseText.width > 560) this.verseText.setScale(560 / this.verseText.width)
     const w = Math.max(240, Math.min(560, this.verseText.displayWidth + 28))
     const h = this.verseText.displayHeight + 16

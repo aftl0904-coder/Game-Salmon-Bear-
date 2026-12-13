@@ -5,9 +5,21 @@ import { GAME_H, GAME_W } from './engine/constants'
 import { FONT_UI } from './ui/fonts'
 import { hitTestGame, pointerToGame } from './fitCanvas'
 
-const ALPHA = 0.55
+const ALPHA = 0.72
+/** ui-kit-1: shrink combat pads to 85% of prior size. */
+const SCALE = 0.85
+const EDGE = 8
+const MIN_HIT = 40
 
-type PadSpec = { btn: TouchBtn; x: number; y: number; label: string; w?: number; h?: number }
+type PadSpec = {
+  btn: TouchBtn
+  x: number
+  y: number
+  label: string
+  w: number
+  h: number
+  round: boolean
+}
 type PadHit = {
   btn: TouchBtn
   x: number
@@ -18,23 +30,9 @@ type PadHit = {
 }
 
 /**
- * Landscape phone HUD — stage 1 single-lane:
- * Left: ← → + 蹲；Right: 跳 / 攻 / 絕.
- * Pads sit in bottom corners so they don't cover mid-screen hero.
- *
- * fix-play-5: hit-test via live CSS→GAME_W×GAME_H (pointerToGame), NOT Phaser
- * setInteractive. UIScene HD camera midPoint can desync from CSS letterbox and
- * miss every pad; DOM mapping stays correct without touching ScaleManager /
- * displaySize / refresh / disableInteractive.
- */
-
-/**
- * Hide / show UIScene combat pads (←→蹲／攻跳換絕) while a minigame owns the screen.
- * pads-hide: minigames mount their own pads; restore when they finish.
- * Never tear down / rebuild hit areas (that broke hold-jump after #219).
+ * Hide / show UIScene combat pads while a minigame owns the screen.
  */
 export function setPhoneCombatPadsVisible(fromScene: Phaser.Scene, visible: boolean) {
-  // Hide combat pads on UIScene *and* the caller (PracticeScene mounts its own).
   const seen = new Set<Phaser.Scene>()
   const scenes: Phaser.Scene[] = []
   const push = (s: Phaser.Scene | undefined | null) => {
@@ -69,10 +67,19 @@ export function setPhoneCombatPadsVisible(fromScene: Phaser.Scene, visible: bool
   if (!visible && any) TouchInput.clearAll()
 }
 
+/** Clamp pad center so visual+hit stay ≥EDGE from screen edges. */
+function clampPad(x: number, y: number, w: number, h: number) {
+  const hw = Math.max(w, MIN_HIT) / 2
+  const hh = Math.max(h, MIN_HIT) / 2
+  return {
+    x: Phaser.Math.Clamp(x, EDGE + hw, GAME_W - EDGE - hw),
+    y: Phaser.Math.Clamp(y, EDGE + hh, GAME_H - EDGE - hh),
+  }
+}
+
 export function mountTouchControls(scene: Phaser.Scene): Phaser.GameObjects.Container | null {
   if (!isPhonePlay()) return null
 
-  // Above transit/minigame frames (UI+260) so phone pads stay tappable (fix-play-1).
   const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 400)
   root.setName('touch-controls')
   root.setAlpha(ALPHA)
@@ -81,17 +88,26 @@ export function mountTouchControls(scene: Phaser.Scene): Phaser.GameObjects.Cont
   const held = new Map<TouchBtn, boolean>()
 
   const mkBtn = (spec: PadSpec) => {
-    const bw = spec.w ?? 52
-    const bh = spec.h ?? 52
-    const bg = scene.add
-      .rectangle(spec.x, spec.y, bw, bh, 0x1a1420, 0.85)
-      .setStrokeStyle(2, 0xffe08a, 0.9)
-      .setScrollFactor(0)
-    // Visual only — no Phaser interactive (fix-play-5).
+    const bw = Math.max(MIN_HIT, Math.round(spec.w * SCALE))
+    const bh = Math.max(MIN_HIT, Math.round(spec.h * SCALE))
+    const pos = clampPad(spec.x, spec.y, bw, bh)
+    const round = spec.round
+    const nKey = round ? 'ui2-touch-round-normal' : 'ui2-touch-square-normal'
+    const pKey = round ? 'ui2-touch-round-pressed' : 'ui2-touch-square-pressed'
+    let bg: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle
+    if (scene.textures.exists(nKey)) {
+      bg = scene.add.image(pos.x, pos.y, nKey).setDisplaySize(bw, bh).setScrollFactor(0)
+      scene.textures.get(nKey).setFilter(Phaser.Textures.FilterMode.NEAREST)
+    } else {
+      bg = scene.add
+        .rectangle(pos.x, pos.y, bw, bh, 0x1a1420, 0.85)
+        .setStrokeStyle(2, 0xffe08a, 0.9)
+        .setScrollFactor(0)
+    }
     const tx = scene.add
-      .text(spec.x, spec.y, spec.label, {
+      .text(pos.x, pos.y, spec.label, {
         fontFamily: FONT_UI,
-        fontSize: '13px',
+        fontSize: '12px',
         color: '#fff4d0',
         stroke: '#2a1810',
         strokeThickness: 3,
@@ -105,34 +121,59 @@ export function mountTouchControls(scene: Phaser.Scene): Phaser.GameObjects.Cont
         if (held.get(spec.btn)) {
           held.set(spec.btn, false)
           TouchInput.set(spec.btn, false)
-          bg.setFillStyle(0x1a1420, 0.85)
+          if (bg instanceof Phaser.GameObjects.Image && scene.textures.exists(nKey)) bg.setTexture(nKey)
+          else if (bg instanceof Phaser.GameObjects.Rectangle) bg.setFillStyle(0x1a1420, 0.85)
         }
         return
       }
       held.set(spec.btn, down)
       TouchInput.set(spec.btn, down)
-      bg.setFillStyle(down ? 0xe07a4f : 0x1a1420, 0.85)
+      if (bg instanceof Phaser.GameObjects.Image) {
+        const key = down && scene.textures.exists(pKey) ? pKey : nKey
+        if (scene.textures.exists(key)) bg.setTexture(key)
+      } else {
+        bg.setFillStyle(down ? 0xe07a4f : 0x1a1420, 0.85)
+      }
     }
-    hits.push({ btn: spec.btn, x: spec.x, y: spec.y, w: bw, h: bh, setDown })
+    hits.push({ btn: spec.btn, x: pos.x, y: pos.y, w: bw, h: bh, setDown })
   }
 
+  // Prior layout × 0.85, then clamp to EDGE.
   const lx = 56
   const ly = GAME_H - 42
-  mkBtn({ btn: 'left', x: lx - 50, y: ly, label: '←', w: 52, h: 48 })
-  mkBtn({ btn: 'right', x: lx + 50, y: ly, label: '→', w: 52, h: 48 })
-  mkBtn({ btn: 'crouch', x: lx, y: ly - 54, label: '蹲', w: 54, h: 48 })
+  mkBtn({ btn: 'left', x: lx - 50, y: ly, label: '←', w: 52, h: 48, round: true })
+  mkBtn({ btn: 'right', x: lx + 50, y: ly, label: '→', w: 52, h: 48, round: true })
+  mkBtn({ btn: 'crouch', x: lx, y: ly - 54, label: '蹲', w: 54, h: 48, round: false })
 
   const rx = GAME_W - 58
   const ry = GAME_H - 46
-  mkBtn({ btn: 'jump', x: rx, y: ry, label: '跳', w: 56, h: 56 })
-  mkBtn({ btn: 'attack', x: rx - 60, y: ry - 6, label: '攻', w: 52, h: 52 })
-  mkBtn({ btn: 'special', x: rx, y: ry - 64, label: '絕', w: 50, h: 48 })
-  mkBtn({ btn: 'weaponSwitch', x: rx - 60, y: ry - 64, label: '換', w: 50, h: 48 })
-  mkBtn({ btn: 'start', x: GAME_W - 36, y: 56, label: 'Ⅱ', w: 48, h: 48 })
+  mkBtn({ btn: 'jump', x: rx, y: ry, label: '跳', w: 56, h: 56, round: true })
+  mkBtn({ btn: 'attack', x: rx - 60, y: ry - 6, label: '攻', w: 52, h: 52, round: true })
+  mkBtn({ btn: 'special', x: rx, y: ry - 64, label: '絕', w: 50, h: 48, round: false })
+  mkBtn({ btn: 'weaponSwitch', x: rx - 60, y: ry - 64, label: '換', w: 50, h: 48, round: false })
+  // Pause — top-right, clear of stage plaque / place labels.
+  mkBtn({ btn: 'start', x: GAME_W - 28, y: 48, label: '', w: 48, h: 48, round: false })
+  // Swap last pad label with pause icon if available.
+  const pauseHit = hits[hits.length - 1]!
+  const pauseKids = root.list.slice(-2)
+  const pauseBg = pauseKids[0]
+  const pauseTx = pauseKids[1]
+  if (pauseTx && 'setText' in pauseTx) {
+    if (scene.textures.exists('ui2-icon-pause')) {
+      ;(pauseTx as Phaser.GameObjects.Text).setVisible(false)
+      const ic = scene.add
+        .image(pauseHit.x, pauseHit.y, 'ui2-icon-pause')
+        .setDisplaySize(28, 28)
+        .setScrollFactor(0)
+      scene.textures.get('ui2-icon-pause').setFilter(Phaser.Textures.FilterMode.NEAREST)
+      root.add(ic)
+    } else {
+      ;(pauseTx as Phaser.GameObjects.Text).setText('Ⅱ')
+    }
+  }
+  void pauseBg
 
   const canvas = scene.game.canvas
-  // Multi-touch: → + 跳 must stay held together (hold-jump / pit clears).
-  // Single `active` pad (pre–fix-play-5 regression) released → when 跳 went down.
   const byPointer = new Map<string, PadHit>()
   const pressCount = new Map<TouchBtn, number>()
 
@@ -204,7 +245,6 @@ export function mountTouchControls(scene: Phaser.Scene): Phaser.GameObjects.Cont
     }
   }
 
-  // Mouse / pen only — touch already handled above (avoid double press on hybrid).
   const onPointerDown = (ev: PointerEvent) => {
     if (!root.active || !root.visible) return
     if (ev.pointerType === 'touch') return

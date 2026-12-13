@@ -380,10 +380,45 @@ export class BootScene extends Phaser.Scene {
   private queueRestAssets() {
     // Cel coin (salmon emblem) — overrides procedural paint after registers.
     this.load.image('coin-cel', '/art/coin.png')
-    // ui-kit-1: Manus UI chrome (menu buttons / panels).
-    for (const name of ['btn-normal', 'btn-selected', 'btn-pressed', 'panel-dark', 'panel-light'] as const) {
+    // ui-kit-1: full Manus UI chrome (panels / HUD / touch / logos).
+    for (const name of [
+      'btn-normal',
+      'btn-selected',
+      'btn-pressed',
+      'panel-dark',
+      'panel-light',
+      'title-plaque',
+      'stage-plaque',
+      'portrait-frame',
+      'hp-frame',
+      'hp-fill',
+      'stamina-frame',
+      'stamina-fill',
+      'special-frame',
+      'special-fill',
+      'icon-life-full',
+      'icon-life-empty',
+      'icon-coin',
+      'icon-pause',
+      'icon-sound',
+      'progress-rail',
+      'progress-bear',
+      'progress-pot',
+      'touch-round-normal',
+      'touch-round-pressed',
+      'touch-round-disabled',
+      'touch-square-normal',
+      'touch-square-pressed',
+      'touch-square-disabled',
+    ] as const) {
       this.load.image(`ui2-${name}`, `/art/ui2/${name}.png`)
     }
+    this.load.image('ui2-logo-text', '/art/ui2/logo-text.jpg')
+    // menu-cursor-2f: 602×222 → two 301×222 frames.
+    this.load.spritesheet('ui2-menu-cursor', '/art/ui2/menu-cursor-2f.png', {
+      frameWidth: 301,
+      frameHeight: 222,
+    })
     // Pixel wallpaper (640×360 ≤64c)
     this.load.image('bg-wallpaper', '/art/bg-wallpaper-px.png')
     this.load.image('bg-sky-wallpaper', '/art/bg-sky-wallpaper.jpg')
@@ -531,6 +566,10 @@ export class BootScene extends Phaser.Scene {
     }
     createFxAnims(this)
     this.applyCelCoinTexture()
+    // ui-kit-1: nearest filter on all ui2 chrome (pixel art).
+    for (const key of this.textures.getTextureKeys()) {
+      if (key.startsWith('ui2-')) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+    }
     // art-wire-6: jars + coin-spin after FX/cel so Manus sheets win.
     bindArtProps6Pickups(this)
     this.bakeCastTextures()
