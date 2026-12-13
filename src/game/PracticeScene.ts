@@ -1,12 +1,14 @@
 /**
  * fix-play-7: 「小遊戲練習」— list all 23 minigames; play with tutorial; no coins/save/progress.
+ * Follow-up: no combat pads on list; scrollable list (↑↓ / swipe / on-screen arrows).
  */
 import Phaser from 'phaser'
 import { GAME_W, GAME_H } from './display'
+import { DEPTH } from './engine/depth'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import { SFX, unlockAudio } from './audio'
 import { TouchInput } from './touchInput'
-import { mountTouchControls } from './TouchControls'
+import { setPhoneCombatPadsVisible } from './TouchControls'
 import { allMinigameControlEntries, type MinigameControlEntry } from './minigameControls'
 import { mountMinigamePads, padLayoutFor, releaseMinigamePads } from './minigamePads'
 import {
@@ -42,7 +44,9 @@ export class PracticeScene extends Phaser.Scene {
   private readonly visibleRows = 9
   private activeMini: MiniDone | null = null
   private abortPlay: (() => void) | null = null
-  private chrome: Phaser.GameObjects.Text[] = []
+  private chrome: Phaser.GameObjects.GameObject[] = []
+  private dragY0 = 0
+  private dragScroll0 = 0
 
   constructor() {
     super('practice')
@@ -59,6 +63,9 @@ export class PracticeScene extends Phaser.Scene {
     this.cameras.main.setBackgroundColor('#1a1210')
     this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x1a1210, 1)
 
+    // fix-play-7 follow-up: list must NOT show combat pads (←→攻跳換絕蹲).
+    setPhoneCombatPadsVisible(this, false)
+
     const title = this.add
       .text(GAME_W / 2, 22, '小遊戲練習', {
         fontFamily: FONT_TITLE,
@@ -69,7 +76,7 @@ export class PracticeScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
     const sub = this.add
-      .text(GAME_W / 2, 44, '練習唔影響金幣／存檔／進度　↑↓ 揀　攻擊／空白 開始　Esc 返主選單', {
+      .text(GAME_W / 2, 44, '練習唔影響金幣／存檔／進度　↑↓／滑動 揀　空白 開始　Esc 返', {
         fontFamily: FONT_UI,
         fontSize: '11px',
         color: '#c8b090',
@@ -94,14 +101,61 @@ export class PracticeScene extends Phaser.Scene {
         const idx = this.scroll + i
         if (idx < 0 || idx >= this.entries.length) return
         this.cursor = idx
+        this.ensureCursorVisible()
         this.refreshList()
         void this.launchSelected()
       })
       this.listTexts.push(tx)
     }
 
+    // Scroll hit zone + drag
+    const listZone = this.add
+      .zone(GAME_W / 2, 68 + ((this.visibleRows - 1) * 28) / 2, GAME_W - 100, this.visibleRows * 28)
+      .setInteractive()
+    listZone.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      this.dragY0 = p.y
+      this.dragScroll0 = this.scroll
+    })
+    listZone.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (this.playing || !p.isDown) return
+      const dy = p.y - this.dragY0
+      if (Math.abs(dy) < 12) return
+      const row = Math.round(-dy / 28)
+      const maxScroll = Math.max(0, this.entries.length - this.visibleRows)
+      this.scroll = Phaser.Math.Clamp(this.dragScroll0 + row, 0, maxScroll)
+      if (this.cursor < this.scroll) this.cursor = this.scroll
+      if (this.cursor >= this.scroll + this.visibleRows) this.cursor = this.scroll + this.visibleRows - 1
+      this.refreshList()
+    })
+    this.chrome.push(listZone)
+
+    // On-screen ↑↓ for phone (not combat pads)
+    const mkArrow = (y: number, label: string, dir: number) => {
+      const bg = this.add
+        .rectangle(GAME_W - 36, y, 48, 44, 0x1a1420, 0.92)
+        .setStrokeStyle(2, 0xffe08a)
+        .setInteractive({ useHandCursor: true })
+        .setDepth(DEPTH.UI + 50)
+      const tx = this.add
+        .text(GAME_W - 36, y, label, {
+          fontFamily: FONT_UI,
+          fontSize: '16px',
+          color: '#ffe08a',
+          stroke: '#1a1008',
+          strokeThickness: 3,
+        })
+        .setOrigin(0.5)
+        .setDepth(DEPTH.UI + 51)
+      bg.on('pointerdown', () => {
+        if (!this.playing) this.move(dir)
+      })
+      this.chrome.push(bg, tx)
+    }
+    mkArrow(100, '↑', -1)
+    mkArrow(156, '↓', 1)
+
     const foot = this.add
-      .text(GAME_W - 12, GAME_H - 10, 'Esc／略過＝返主選單', {
+      .text(GAME_W - 12, GAME_H - 10, `共 ${this.entries.length} 個　Esc＝返主選單`, {
         fontFamily: FONT_UI,
         fontSize: '11px',
         color: '#a09080',
@@ -109,7 +163,6 @@ export class PracticeScene extends Phaser.Scene {
       .setOrigin(1, 1)
     this.chrome.push(foot)
 
-    mountTouchControls(this)
     this.refreshList()
 
     this.input.keyboard?.on('keydown-ESC', this.goMenu, this)
@@ -122,22 +175,27 @@ export class PracticeScene extends Phaser.Scene {
 
   private onKey = (e: KeyboardEvent) => {
     if (this.playing || e.repeat) return
-    if (e.code === 'ArrowUp' || e.code === 'KeyW') this.move(-1)
-    else if (e.code === 'ArrowDown' || e.code === 'KeyS') this.move(1)
-    else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ') {
+    if (e.code === 'ArrowUp' || e.code === 'KeyW' || e.code === 'PageUp') this.move(-1)
+    else if (e.code === 'ArrowDown' || e.code === 'KeyS' || e.code === 'PageDown') this.move(1)
+    else if (e.code === 'Home') {
+      this.cursor = 0
+      this.ensureCursorVisible()
+      this.refreshList()
+    } else if (e.code === 'End') {
+      this.cursor = this.entries.length - 1
+      this.ensureCursorVisible()
+      this.refreshList()
+    } else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ') {
       void this.launchSelected()
     }
   }
 
   update() {
     if (this.playing) return
+    // Only use TouchInput if something else set it — we don't mount combat pads.
     if (TouchInput.justPressed('up')) this.move(-1)
     if (TouchInput.justPressed('down')) this.move(1)
-    if (
-      TouchInput.justPressed('attack') ||
-      TouchInput.justPressed('jump') ||
-      TouchInput.justPressed('start')
-    ) {
+    if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump') || TouchInput.justPressed('start')) {
       void this.launchSelected()
     }
     if (TouchInput.justPressed('special')) this.goMenu()
@@ -145,10 +203,16 @@ export class PracticeScene extends Phaser.Scene {
 
   private move(dir: number) {
     this.cursor = Phaser.Math.Clamp(this.cursor + dir, 0, this.entries.length - 1)
-    if (this.cursor < this.scroll) this.scroll = this.cursor
-    if (this.cursor >= this.scroll + this.visibleRows) this.scroll = this.cursor - this.visibleRows + 1
+    this.ensureCursorVisible()
     SFX.blip(dir < 0 ? 520 : 480)
     this.refreshList()
+  }
+
+  private ensureCursorVisible() {
+    if (this.cursor < this.scroll) this.scroll = this.cursor
+    if (this.cursor >= this.scroll + this.visibleRows) this.scroll = this.cursor - this.visibleRows + 1
+    const maxScroll = Math.max(0, this.entries.length - this.visibleRows)
+    this.scroll = Phaser.Math.Clamp(this.scroll, 0, maxScroll)
   }
 
   private refreshList() {
@@ -184,8 +248,8 @@ export class PracticeScene extends Phaser.Scene {
     this.abortPlay?.()
     this.abortPlay = null
     releaseMinigamePads(null)
+    setPhoneCombatPadsVisible(this, false)
     this.playing = false
-    // Hard reset list UI so leftover mini graphics vanish.
     this.scene.restart()
   }
 
@@ -195,6 +259,8 @@ export class PracticeScene extends Phaser.Scene {
     if (!entry) return
     this.playing = true
     this.setChromeVisible(false)
+    for (const tx of this.listTexts) tx.setVisible(false)
+    setPhoneCombatPadsVisible(this, false)
     unlockAudio()
     SFX.blip(640)
 
@@ -210,6 +276,8 @@ export class PracticeScene extends Phaser.Scene {
     if (choice === 'skip') {
       this.playing = false
       this.setChromeVisible(true)
+      for (const tx of this.listTexts) tx.setVisible(true)
+      setPhoneCombatPadsVisible(this, false)
       this.refreshList()
       return
     }
@@ -220,8 +288,9 @@ export class PracticeScene extends Phaser.Scene {
         : entry.id.includes('sashimi')
           ? '落刀'
           : undefined,
-      ...(entry.id === 'stall-pour' ? { confirmX: GAME_W - 58, confirmY: 72 } : {}),
+      ...(entry.id === 'stall-pour' ? { confirmX: GAME_W - 58, confirmY: GAME_H - 46 } : {}),
     })
+    setPhoneCombatPadsVisible(this, false)
 
     let mini: MiniDone | null = null
     try {
@@ -241,6 +310,9 @@ export class PracticeScene extends Phaser.Scene {
         .setDepth(9000)
       this.time.delayedCall(900, () => {
         this.playing = false
+        this.setChromeVisible(true)
+        for (const tx of this.listTexts) tx.setVisible(true)
+        setPhoneCombatPadsVisible(this, false)
         this.children.list
           .filter((c) => (c as Phaser.GameObjects.Text).text === '呢個暫時練唔到')
           .forEach((c) => c.destroy())
@@ -275,12 +347,16 @@ export class PracticeScene extends Phaser.Scene {
     if (!this.scene.isActive() || aborted) return
     this.playing = false
     this.setChromeVisible(true)
+    for (const tx of this.listTexts) tx.setVisible(true)
+    setPhoneCombatPadsVisible(this, false)
     this.refreshList()
   }
 
   private setChromeVisible(v: boolean) {
-    for (const tx of this.listTexts) tx.setVisible(v)
-    for (const c of this.chrome) c.setVisible(v)
+    for (const c of this.chrome) {
+      const any = c as { setVisible?: (vis: boolean) => unknown }
+      any.setVisible?.(v)
+    }
   }
 
   private makeMini(id: string): MiniDone | null {
@@ -327,7 +403,6 @@ export class PracticeScene extends Phaser.Scene {
       case 'bike-cage-chase':
       case 'bike-ride':
       case 'gacha':
-        // Heavy scene-bound minis — stub short practice loop via timing as fallback.
         return timingGame(this, `${id}・簡練`, '撳')
       default:
         return null

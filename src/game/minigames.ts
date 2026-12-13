@@ -62,7 +62,7 @@ function frame(scene: Phaser.Scene, title: string, dim = 0.72) {
   const barBg = scene.add.rectangle(GAME_W / 2, GAME_H - 72, 220, 10, 0x2a1a10).setStrokeStyle(2, 0xc8902a)
   const bar = scene.add.rectangle(GAME_W / 2 - 108, GAME_H - 72, 0, 6, 0xffc040).setOrigin(0, 0.5)
   root.add([t, hint, barBg, bar])
-  return { root, title: t, hint, bar }
+  return { root, title: t, hint, bar, barBg }
 }
 
 function ensureMgTex(scene: Phaser.Scene, key: string, url: string) {
@@ -427,12 +427,20 @@ export function pourGame(
 ): Mini<RoundResult> {
   const ui = frame(scene, opts?.title ?? '夾餅叔叔：倒啱啱滿')
   const touch = isTouchDevice()
-  // fix-play-7: clear hold/release copy (synced with minigame-controls.json).
-  ui.hint.setText(touch ? '撳住＝倒漿　放手＝停' : '撳住空白／Z＝倒漿　放手＝停')
+  // fix-play-7 follow-up: raise mould; tip under mould as its own line; hold pad BR.
   const cx = GAME_W / 2
-  const cy = GAME_H / 2 + 28
+  const cy = 118
   const W = 150
   const H = 54
+  // Iron displayH=140 → bottom ≈ cy+56+70. Tip ≥8px under that; pad at GAME_H-46.
+  const tipY = Math.min(cy + 56 + 70 + 16, GAME_H - 78)
+  ui.hint.setText(touch ? '撳住＝倒漿　放手＝停' : '撳住空白／Z＝倒漿　放手＝停')
+  ui.hint.setPosition(cx, tipY)
+  ui.hint.setFontSize('13px')
+  ui.hint.setDepth(DEPTH.UI + 270)
+  // Fill % bar stays near the mould target line (not on the tip).
+  ui.barBg.setY(cy - H / 2 - 14)
+  ui.bar.setY(cy - H / 2 - 14)
   const liquid = opts?.liquid ?? 0xe8c060
   // art-wire-4：Manus 雞蛋仔模／漿樽／叔叔；缺圖時仍用程式畫。
   const g = scene.add.graphics()
@@ -481,11 +489,11 @@ export function pourGame(
       strokeThickness: 3,
     })
     .setOrigin(0, 0.5)
-  // fix-play-7: arrow pointing at hold pad (top-right on phone).
+  // fix-play-7 follow-up: hold pad bottom-right (after combat pads hidden); ≥8px from pause / mould / bar.
   const padHintX = GAME_W - 58
-  const padHintY = touch ? 72 : GAME_H - 46
+  const padHintY = GAME_H - 46
   const holdHint = scene.add
-    .text(padHintX - 70, padHintY, touch ? '👉 撳住' : '空白／Z', {
+    .text(padHintX - 72, padHintY, touch ? '👉 撳住' : '空白／Z', {
       fontFamily: FONT_UI,
       fontSize: '13px',
       color: '#ffe08a',

@@ -1,0 +1,322 @@
+[
+  {
+    "kind": "boot",
+    "mode": "1p",
+    "boyX": 220,
+    "boyY": 285,
+    "allowGravity": false,
+    "tex": "anim-lunbo",
+    "girl": false,
+    "encCount": 1
+  },
+  {
+    "kind": "past-enc",
+    "tag": "1p",
+    "boyX": 3086,
+    "phase": "soloExtra",
+    "forceCleared": false,
+    "lockElapsed": 2950,
+    "allowGravity": false
+  },
+  {
+    "kind": "past-enc",
+    "tag": "1p",
+    "boyX": 3086,
+    "phase": "wave",
+    "forceCleared": false,
+    "lockElapsed": 3550,
+    "allowGravity": false
+  },
+  {
+    "kind": "past-enc",
+    "tag": "1p",
+    "boyX": 3086,
+    "phase": "cleared",
+    "forceCleared": false,
+    "lockElapsed": 3600,
+    "allowGravity": false
+  },
+  {
+    "kind": "past-enc",
+    "tag": "1p",
+    "boyX": 4500,
+    "phase": "done",
+    "forceCleared": false,
+    "lockElapsed": 3600,
+    "allowGravity": false
+  },
+  {
+    "kind": "past-enc",
+    "tag": "1p",
+    "boyX": 5000,
+    "phase": "done",
+    "forceCleared": false,
+    "lockElapsed": 3600,
+    "allowGravity": false
+  },
+  {
+    "kind": "summary",
+    "tag": "1p",
+    "ok": true,
+    "passedEnc": true,
+    "reachedBoss": true,
+    "forceClearSeen": false,
+    "lockElapsed": 3600,
+    "end": {
+      "boyX": 5000,
+      "girlX": null,
+      "allowGravity": false,
+      "encPhase": "done",
+      "forceCleared": false,
+      "lockElapsed": 3600,
+      "worldW": null,
+      "alive": true
+    },
+    "ms": 12468,
+    "samples": [
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3600,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3600,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3600,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3600,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3600,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3600,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3600,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3600,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      }
+    ]
+  },
+  {
+    "kind": "boot",
+    "mode": "2p",
+    "boyX": 220,
+    "boyY": 285,
+    "allowGravity": false,
+    "tex": "anim-lunbo",
+    "girl": true,
+    "encCount": 1
+  },
+  {
+    "kind": "past-enc",
+    "tag": "2p",
+    "boyX": 3086,
+    "phase": "wave",
+    "forceCleared": false,
+    "lockElapsed": 2950,
+    "allowGravity": false
+  },
+  {
+    "kind": "past-enc",
+    "tag": "2p",
+    "boyX": 3086,
+    "phase": "cleared",
+    "forceCleared": false,
+    "lockElapsed": 3000,
+    "allowGravity": false
+  },
+  {
+    "kind": "past-enc",
+    "tag": "2p",
+    "boyX": 4200,
+    "phase": "done",
+    "forceCleared": false,
+    "lockElapsed": 3000,
+    "allowGravity": false
+  },
+  {
+    "kind": "past-enc",
+    "tag": "2p",
+    "boyX": 4500,
+    "phase": "done",
+    "forceCleared": false,
+    "lockElapsed": 3000,
+    "allowGravity": false
+  },
+  {
+    "kind": "past-enc",
+    "tag": "2p",
+    "boyX": 5000,
+    "phase": "done",
+    "forceCleared": false,
+    "lockElapsed": 3000,
+    "allowGravity": false
+  },
+  {
+    "kind": "summary",
+    "tag": "2p",
+    "ok": true,
+    "passedEnc": true,
+    "reachedBoss": true,
+    "forceClearSeen": false,
+    "lockElapsed": 3000,
+    "end": {
+      "boyX": 5000,
+      "girlX": 5000,
+      "allowGravity": false,
+      "encPhase": "done",
+      "forceCleared": false,
+      "lockElapsed": 3000,
+      "worldW": null,
+      "alive": true
+    },
+    "ms": 12570,
+    "samples": [
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3000,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3000,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3000,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3000,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3000,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3000,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3000,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      },
+      {
+        "boyX": 5000,
+        "allowGravity": false,
+        "encPhase": "done",
+        "forceCleared": false,
+        "lockElapsed": 3000,
+        "camX0": 2400,
+        "camX1": 3100,
+        "alive": true
+      }
+    ]
+  },
+  {
+    "kind": "all",
+    "ok": true,
+    "r1": true,
+    "r2": true
+  }
+]
