@@ -56,6 +56,9 @@ export class PatrolEnemy extends Enemy {
   staggerUntil = 0
   /** 機械豬: armour is open (full damage from the front) until this time. */
   vulnerableUntil = 0
+  /** fix-play-6 P2: elephant must wait ≥1000ms before turning to face a hero behind it. */
+  faceHoldUntil = 0
+  private pendingFace: 1 | -1 | 0 = 0
   /** Cooldown before next lane-step decision (per-enemy, staggered). */
   laneSwitchCd = 0
   /** Lane we're smoothly walking toward (may differ from committed `lane`). */
@@ -280,6 +283,10 @@ export class PatrolEnemy extends Enemy {
         this.setVelocityX(vx)
         this.patrolDir = dir
         this.setFlipX(dir < 0) // always face the hero, even while backing off
+      } else if (this.species === 'elephant') {
+        // fix-play-6 P2: chase X toward hero, but delay facing turn ≥1000ms when behind.
+        this.setVelocityX(arrive ? dir * spd * 0.45 * xMul : dir * spd * xMul)
+        this.applyElephantFace(dir, this.scene.time.now)
       } else {
         this.setVelocityX(arrive ? dir * spd * 0.45 * xMul : dir * spd * xMul)
         this.patrolDir = dir
@@ -354,6 +361,40 @@ export class PatrolEnemy extends Enemy {
     const vx = (this.body as Phaser.Physics.Arcade.Body | null)?.velocity.x ?? 0
     if (Math.abs(vx) > 6) this.setFlipX(vx < 0)
     else this.setFlipX(this.patrolDir < 0)
+  }
+
+  /** Current face as +1 (right) / -1 (left). */
+  faceDir(): 1 | -1 {
+    return this.flipX ? -1 : 1
+  }
+
+  /** fix-play-6 P2: after a back hit, restart the 1000ms turn delay. */
+  markBackHit(now: number) {
+    if (this.species !== 'elephant') return
+    this.faceHoldUntil = now + 1000
+    this.pendingFace = 0
+  }
+
+  private applyElephantFace(wantDir: 1 | -1, now: number) {
+    const cur = this.faceDir()
+    if (wantDir === cur) {
+      this.pendingFace = 0
+      this.patrolDir = cur
+      return
+    }
+    // Hero is behind — hold current face until timer elapses.
+    if (this.pendingFace !== wantDir) {
+      this.pendingFace = wantDir
+      this.faceHoldUntil = Math.max(this.faceHoldUntil, now + 1000)
+    }
+    if (now < this.faceHoldUntil) {
+      this.patrolDir = cur
+      this.setFlipX(cur < 0)
+      return
+    }
+    this.patrolDir = wantDir
+    this.setFlipX(wantDir < 0)
+    this.pendingFace = 0
   }
 
   private beginWindup(ms: number) {
@@ -438,8 +479,11 @@ export class PatrolEnemy extends Enemy {
       // Telegraph: plant feet and face the hero.
       this.setTint(0xff3333)
       this.setVelocityX(0)
-      this.patrolDir = dir
-      this.setFlipX(dir < 0)
+      if (this.species === 'elephant') this.applyElephantFace(dir, now)
+      else {
+        this.patrolDir = dir
+        this.setFlipX(dir < 0)
+      }
       this.applyPose()
       this.syncWeapon()
       if (this.windup <= 0) {

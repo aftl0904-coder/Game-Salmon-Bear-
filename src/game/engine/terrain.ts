@@ -47,6 +47,13 @@ export function clearTerrain() {
   enabled = false
 }
 
+/** Append a solid at runtime (boss arena ledges, etc.). */
+export function appendTerrainSolid(s: Solid) {
+  solids.push(s)
+  solids.sort((a, b) => a.x0 - b.x0)
+  enabled = true
+}
+
 export function terrainEnabled() {
   return enabled
 }

@@ -507,7 +507,7 @@
     },
     {
       "id": "stall-claw",
-      "name": "舊機夾公仔",
+      "name": "舊機夾公仔（關卡）",
       "medalId": "claw",
       "actions": [
         {

@@ -55,12 +55,13 @@ export type CoffeeResult = { stirred: number }
 function frame(scene: Phaser.Scene, title: string, dim = 0.72) {
   const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 260)
   root.add(scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, dim).setOrigin(0).setInteractive())
+  // fix-play-6 P8a: title above progress bar so the bar never covers the title text.
   const t = scene.add
-    .text(GAME_W / 2, 76, title, { fontFamily: FONT_UI, fontSize: '18px', color: '#ffe08a', stroke: '#2a1408', strokeThickness: 4 })
+    .text(GAME_W / 2, 28, title, { fontFamily: FONT_UI, fontSize: '18px', color: '#ffe08a', stroke: '#2a1408', strokeThickness: 4 })
     .setOrigin(0.5)
   const hint = scene.add.text(GAME_W / 2, GAME_H - 46, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#f0dcb0', align: 'center' }).setOrigin(0.5)
-  const barBg = scene.add.rectangle(GAME_W / 2, GAME_H - 72, 220, 10, 0x2a1a10).setStrokeStyle(2, 0xc8902a)
-  const bar = scene.add.rectangle(GAME_W / 2 - 108, GAME_H - 72, 0, 6, 0xffc040).setOrigin(0, 0.5)
+  const barBg = scene.add.rectangle(GAME_W / 2, 52, 220, 10, 0x2a1a10).setStrokeStyle(2, 0xc8902a)
+  const bar = scene.add.rectangle(GAME_W / 2 - 108, 52, 0, 6, 0xffc040).setOrigin(0, 0.5)
   root.add([t, hint, barBg, bar])
   return { root, title: t, hint, bar, barBg }
 }
@@ -438,9 +439,10 @@ export function pourGame(
   ui.hint.setPosition(cx, tipY)
   ui.hint.setFontSize('13px')
   ui.hint.setDepth(DEPTH.UI + 270)
-  // Fill % bar stays near the mould target line (not on the tip).
-  ui.barBg.setY(cy - H / 2 - 14)
-  ui.bar.setY(cy - H / 2 - 14)
+  // fix-play-6 P8a: keep frame title at y=28; put fill bar under title (not over it),
+  // then pourGame keeps a second read near the mould via `label` only.
+  ui.barBg.setY(52)
+  ui.bar.setY(52)
   const liquid = opts?.liquid ?? 0xe8c060
   // art-wire-4：Manus 雞蛋仔模／漿樽／叔叔；缺圖時仍用程式畫。
   const g = scene.add.graphics()
@@ -479,7 +481,8 @@ export function pourGame(
     0,
   )
   const medalBadge = mgSprite(scene, 'mg-medal-pour', '/art/minigames/medal-pour.png', GAME_W - 52, 120, 36, 36).setAlpha(0.9)
-  const label = scene.add.text(cx, cy - 92, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
+  // Below title (28) + bar (52); clear of title glyphs.
+  const label = scene.add.text(cx, 68, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   const lineHint = scene.add
     .text(cx + W / 2 + 8, cy - H / 2 + 4, '◀ 倒到呢條線', {
       fontFamily: FONT_UI,

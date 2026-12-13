@@ -1,0 +1,590 @@
+[
+  {
+    "kind": "p2-elephant",
+    "ok": true,
+    "face0": 1,
+    "faces": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "changedEarly": false,
+    "holdAfterBackHit": 1000.0000000000018,
+    "samples": [
+      {
+        "t": 0,
+        "face": 1,
+        "hold": 17156.4
+      },
+      {
+        "t": 50,
+        "face": 1,
+        "hold": 17156.4
+      },
+      {
+        "t": 100,
+        "face": 1,
+        "hold": 17156.4
+      },
+      {
+        "t": 150,
+        "face": 1,
+        "hold": 17156.4
+      },
+      {
+        "t": 200,
+        "face": 1,
+        "hold": 17156.4
+      },
+      {
+        "t": 250,
+        "face": 1,
+        "hold": 17156.4
+      }
+    ]
+  },
+  {
+    "kind": "shot",
+    "id": "p4-pit-s1",
+    "size": 1893477
+  },
+  {
+    "kind": "shot",
+    "id": "p4-pit-s2",
+    "size": 2844110
+  },
+  {
+    "kind": "shot",
+    "id": "p4-pit-s3",
+    "size": 2203238
+  },
+  {
+    "kind": "shot",
+    "id": "p5p7-mall-x700",
+    "size": 2725740
+  },
+  {
+    "kind": "shot",
+    "id": "p5p7-mall-x1600",
+    "size": 313741
+  },
+  {
+    "kind": "shot",
+    "id": "p5p7-mall-x2400",
+    "size": 301180
+  },
+  {
+    "kind": "shot",
+    "id": "p5p7-mall-x3200",
+    "size": 301439
+  },
+  {
+    "kind": "shot",
+    "id": "p5p7-mall-x4000",
+    "size": 296063
+  },
+  {
+    "kind": "shot",
+    "id": "p5p7-mall-x4480",
+    "size": 298239
+  },
+  {
+    "kind": "p7-trash",
+    "ok": true,
+    "count": 4,
+    "xs": [
+      200,
+      1920,
+      3200,
+      4480
+    ],
+    "minGap": 1280
+  },
+  {
+    "kind": "shot",
+    "id": "p6-mall-ground-1",
+    "size": 301305
+  },
+  {
+    "kind": "shot",
+    "id": "p6-mall-ground-2",
+    "size": 301851
+  },
+  {
+    "kind": "shot",
+    "id": "p6-s1-ground-1",
+    "size": 1892575
+  },
+  {
+    "kind": "shot",
+    "id": "p6-s1-ground-2",
+    "size": 1877454
+  },
+  {
+    "kind": "p3-queen-boot",
+    "ok": true,
+    "x": 3650,
+    "y": 165,
+    "hp": 36,
+    "bossKind": "M_"
+  },
+  {
+    "kind": "shot",
+    "id": "p3-queen-arena-left",
+    "size": 354076
+  },
+  {
+    "kind": "shot",
+    "id": "p3-queen-arena-right",
+    "size": 351568
+  },
+  {
+    "kind": "p3-queen-pos-a",
+    "ok": true,
+    "x": 3208,
+    "y": 169,
+    "side": "L",
+    "perchL": 3208,
+    "perchR": 3752
+  },
+  {
+    "kind": "shot",
+    "id": "p3-queen-side-a",
+    "size": 360545
+  },
+  {
+    "kind": "p3-queen-pos-b",
+    "ok": true,
+    "a": {
+      "x": 3208,
+      "y": 169,
+      "side": "L",
+      "perchL": 3208,
+      "perchR": 3752
+    },
+    "b": {
+      "x": 3752,
+      "y": 169,
+      "side": "R",
+      "perchL": 3208,
+      "perchR": 3752
+    }
+  },
+  {
+    "kind": "shot",
+    "id": "p3-queen-side-b",
+    "size": 354999
+  },
+  {
+    "kind": "shot",
+    "id": "p3-queen-bees",
+    "size": 362015
+  },
+  {
+    "kind": "p3-queen-win",
+    "ok": true,
+    "hitCount": 36,
+    "hits": [
+      {
+        "done": false,
+        "before": 36,
+        "after": 35,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 35,
+        "after": 34,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 34,
+        "after": 33,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 33,
+        "after": 32,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 32,
+        "after": 31,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 31,
+        "after": 30,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 30,
+        "after": 29,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 29,
+        "after": 28,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 28,
+        "after": 27,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 27,
+        "after": 26,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 26,
+        "after": 25,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 25,
+        "after": 24,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 24,
+        "after": 23,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 23,
+        "after": 22,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 22,
+        "after": 21,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 21,
+        "after": 20,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 20,
+        "after": 19,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 19,
+        "after": 18,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 18,
+        "after": 17,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 17,
+        "after": 16,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 16,
+        "after": 15,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 15,
+        "after": 14,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 14,
+        "after": 13,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 13,
+        "after": 12,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 12,
+        "after": 11,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 11,
+        "after": 10,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 10,
+        "after": 9,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 9,
+        "after": 8,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 8,
+        "after": 7,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 7,
+        "after": 6,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 6,
+        "after": 5,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 5,
+        "after": 4,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 4,
+        "after": 3,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 3,
+        "after": 2,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 2,
+        "after": 1,
+        "killed": false,
+        "act": "hover",
+        "x": 3752,
+        "y": 169
+      },
+      {
+        "done": false,
+        "before": 1,
+        "after": 0,
+        "killed": true,
+        "act": "defeat",
+        "x": 3752,
+        "y": 169
+      }
+    ],
+    "win": {
+      "hp": 0,
+      "act": "defeat",
+      "active": true,
+      "defeated": true
+    }
+  },
+  {
+    "kind": "shot",
+    "id": "p3-queen-defeated",
+    "size": 349879
+  },
+  {
+    "kind": "p8-claw-names",
+    "total": 23,
+    "claws": [
+      {
+        "id": "claw",
+        "name": "舊機夾公仔"
+      },
+      {
+        "id": "stall-claw",
+        "name": "舊機夾公仔（關卡）"
+      }
+    ],
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "id": "p8-practice-list",
+    "size": 194524
+  },
+  {
+    "kind": "p8-pour-launch",
+    "ok": true,
+    "idx": 3,
+    "name": "倒雞蛋仔漿"
+  },
+  {
+    "kind": "p8-pour-title",
+    "ok": true,
+    "playing": true,
+    "title": "夾餅叔叔：倒啱啱滿",
+    "sample": [
+      "夾餅叔叔：倒啱啱滿",
+      "撳住＝倒漿　放手＝停",
+      "第 2 ／ 3 底　　0%",
+      "◀ 倒到呢條線",
+      "👉 撳住",
+      "撳住",
+      "Ⅱ"
+    ]
+  },
+  {
+    "kind": "shot",
+    "id": "p8-pour-title",
+    "size": 329131
+  }
+]

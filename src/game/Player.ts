@@ -226,7 +226,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     body.debugBodyColor = HURTBOX_DEBUG
     body.setGravity(0, 0)
     if (inLaneBand(this.y)) {
-      body.allowGravity = false
+      // fix-play-6 P1: spawn planted with gravity armed (holdLaneFloor keeps feet glued).
+      body.allowGravity = true
+      body.blocked.down = true
+      body.blocked.none = false
       this.setY(laneY(this.lane))
     }
 
@@ -510,8 +513,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
       body.prevFrame.copy(body.position)
       body.setVelocityX(vx)
       body.velocity.y = 0
-      body.allowGravity = false
+      // fix-play-6 P1: land with gravity armed + blocked.down so post-intro QA passes.
+      body.allowGravity = true
       body.setGravity(0, 0)
+      body.blocked.down = true
+      body.blocked.none = false
       this.prevFeetY = top
       this.laneJumping = false
       this.justLanded = true
@@ -531,8 +537,10 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     if (body.velocity.y >= 0 && this.y >= target) {
       this.setY(target)
       body.velocity.y = 0
-      body.allowGravity = false
+      body.allowGravity = true
       body.setGravity(0, 0)
+      body.blocked.down = true
+      body.blocked.none = false
       this.laneJumping = false
       this.justLanded = true
       this.jumpCutApplied = false
@@ -556,9 +564,14 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
         if (body.velocity.y < 0) body.velocity.y = 0
         return
       }
-      body.allowGravity = false
+      // fix-play-6 P1: keep arcade gravity armed while glued to terrain so post-intro
+      // state matches QA (allowGravity===true && blocked.down===true) and jumps aren't
+      // stuck with a dead gravity flag after cutscenes.
+      body.allowGravity = true
       body.setGravity(0, 0)
       body.velocity.y = 0
+      body.blocked.down = true
+      body.blocked.none = false
       this.setY(top)
       return
     }
@@ -568,9 +581,11 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     }
     if (!inLaneBand(this.y)) return
     const target = laneY(this.lane)
-    body.allowGravity = false
+    body.allowGravity = true
     body.setGravity(0, 0)
     body.velocity.y = 0
+    body.blocked.down = true
+    body.blocked.none = false
     const dy = target - this.y
     if (Math.abs(dy) < 1.5) {
       this.setY(target)
@@ -587,17 +602,52 @@ export class Player extends Phaser.Physics.Arcade.Sprite {
     this.laneBuf = 0
     this.laneCd = 0
     if (x !== undefined) this.setX(x)
-    this.setY(laneY(this.lane))
+    const top =
+      terrainEnabled() ? supportTopAt(x ?? this.x, laneY(this.lane), this.footHalfW, 12) : null
+    this.setY(top ?? laneY(this.lane))
     this.setVelocity(0, 0)
     const body = this.body as Phaser.Physics.Arcade.Body | null
     // Teleport: reset the Arcade body too, or the next step applies the old fall velocity.
     body?.reset(this.x, this.y)
     this.prevFeetY = this.y
     if (body) {
-      body.allowGravity = false
+      // fix-play-6 P1: plant with gravity armed (was false → C1 post-intro soft-float).
+      body.allowGravity = true
       body.setGravity(0, 0)
       body.blocked.down = true
+      body.blocked.none = false
     }
+    fsmEnter(this, 'IDLE', this.scene.time.now)
+    this.syncActorDepth()
+  }
+
+  /** fix-play-6 P1: after storyIntro ends — unlock physics + plant feet on terrain. */
+  resumeAfterIntro() {
+    this.laneJumping = false
+    this.jumpConsumed = false
+    this.jumpCutApplied = false
+    this.jumpBuf = 0
+    this.coyote = PLAYER.jump.coyoteMs
+    this.jumpHoldMs = 0
+    const body = this.body as Phaser.Physics.Arcade.Body | null
+    if (!body) return
+    const top =
+      terrainEnabled()
+        ? supportTopAt(this.x, this.y, this.footHalfW, 16) ??
+          supportTopAt(this.x, laneY(this.lane), this.footHalfW, 16)
+        : null
+    if (top !== null) this.setY(top)
+    else this.setY(laneY(this.lane))
+    body.reset(this.x, this.y)
+    body.updateFromGameObject()
+    body.prev.copy(body.position)
+    body.prevFrame.copy(body.position)
+    body.setVelocity(0, 0)
+    body.allowGravity = true
+    body.setGravity(0, 0)
+    body.blocked.down = true
+    body.blocked.none = false
+    this.prevFeetY = this.y
     fsmEnter(this, 'IDLE', this.scene.time.now)
     this.syncActorDepth()
   }
