@@ -38,8 +38,13 @@ const CAST_BOX: Record<CastId, { x: number; y: number; w: number; h: number }> =
   bear: { x: 390, y: 136, w: 108, h: 188 },
 }
 
-const PLAQUE_W = 134
-const PLAQUE_H = 20
+/** ui-kit-1: unselected cast tint / alpha (噗噗 never dims). */
+const CAST_DIM_TINT = 0x555555
+const CAST_DIM_ALPHA = 0.7
+const CAST_DIM_MS = 150
+
+const PLAQUE_W = 148
+const PLAQUE_H = 28
 
 /**
  * Character select over the cover illustration: the chosen heroes stay lit,
@@ -48,7 +53,11 @@ const PLAQUE_H = 20
 export class MainMenuScene extends Phaser.Scene {
   private cursor = 0
   private choices: MenuChoice[] = []
-  private plaques: { g: Phaser.GameObjects.Graphics; label: Phaser.GameObjects.Text; x: number }[] = []
+  private plaques: {
+    bg: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle
+    label: Phaser.GameObjects.Text
+    x: number
+  }[] = []
   private shade: Partial<Record<CastId, Phaser.GameObjects.Image>> = {}
   private info!: Phaser.GameObjects.Text
   private arrows: Phaser.GameObjects.Text[] = []
@@ -90,8 +99,9 @@ export class MainMenuScene extends Phaser.Scene {
     this.startDialog = null
     this.code = []
 
+    // lit: selected heroes; 噗噗 (bear) always stays lit (ui-kit-1).
     this.choices = [
-      { mode: '1p', solo: 'boy', text: '單人・倫寶', info: '倫寶：遠距離射三文魚子　食金鮭升級散射', lit: ['boy'] },
+      { mode: '1p', solo: 'boy', text: '單人・倫寶', info: '倫寶：遠距離射三文魚子　食金鮭升級散射', lit: ['boy', 'bear'] },
       { mode: '1p', solo: 'girl', text: '單人・琪寶寶', info: '琪寶寶：近身劍擊三連斬　背上扇可以乘風', lit: ['girl', 'bear'] },
       { mode: '2p', text: '雙人合作', info: '兩個人一齊玩：倫寶（WASD）＋琪寶寶（方向鍵）', lit: ['boy', 'girl', 'bear'] },
     ]
@@ -107,15 +117,17 @@ export class MainMenuScene extends Phaser.Scene {
     this.wireInput()
     mountTouchControls(this)
     mountMuteButton(this, 14, 8)
+    // ui-kit-1: version stamp bottom-left, clear of mode plaques + phone d-pad.
     this.add
-      .text(width - 6, height - 6, buildStampLabel(), {
+      .text(8, height - 118, buildStampLabel(), {
         fontFamily: FONT_UI,
-        fontSize: '12px',
+        fontSize: '11px',
         color: '#ffffff',
         stroke: '#1a1008',
         strokeThickness: 3,
       })
-      .setOrigin(1, 1)
+      .setOrigin(0, 1)
+      .setDepth(30)
     this.refresh(true)
   }
 
@@ -345,9 +357,17 @@ export class MainMenuScene extends Phaser.Scene {
     }
     this.add.image(width / 2, height / 2, 'story-cover')
     for (const id of Object.keys(CAST_BOX) as CastId[]) {
+      // 噗噗 never dims — skip shade bake.
+      if (id === 'bear') continue
       const key = `menu-shade-${id}`
       this.bakeShade(key, CAST_BOX[id])
-      if (this.textures.exists(key)) this.shade[id] = this.add.image(width / 2, height / 2, key).setAlpha(0)
+      if (this.textures.exists(key)) {
+        this.shade[id] = this.add
+          .image(width / 2, height / 2, key)
+          .setAlpha(0)
+          .setTint(CAST_DIM_TINT)
+          .setDepth(5)
+      }
     }
     // Dark band top (logo) and bottom (plaques) so text stays readable.
     const g = this.add.graphics()
@@ -373,9 +393,12 @@ export class MainMenuScene extends Phaser.Scene {
     }
   }
 
-  /** A full-screen copy of the cover, darkened and desaturated, kept only inside one hero's feathered box. */
+  /**
+   * Full-screen cover copy, darkened to ~tint 0x555555, feathered to one hero box.
+   * Pixel bake (no CSS filter) so Canvas/WebGL both show the dim.
+   */
   private bakeShade(key: string, box: { x: number; y: number; w: number; h: number }) {
-    if (this.textures.exists(key)) return
+    if (this.textures.exists(key)) this.textures.remove(key)
     const src = this.textures.get('story-cover').getSourceImage() as HTMLImageElement | HTMLCanvasElement
     const W = GAME_W * STORY_RES
     const H = GAME_H * STORY_RES
@@ -383,18 +406,47 @@ export class MainMenuScene extends Phaser.Scene {
     c.width = W
     c.height = H
     const ctx = c.getContext('2d')!
-    ctx.filter = 'grayscale(0.7) brightness(0.45)'
+    ctx.imageSmoothingEnabled = false
     ctx.drawImage(src, 0, 0, W, H)
-    ctx.filter = 'none'
+    const img = ctx.getImageData(0, 0, W, H)
+    const d = img.data
+    // Mix toward 0x555555 (~0.45 brightness grey) so unselected cast reads dim.
+    for (let i = 0; i < d.length; i += 4) {
+      const r = d[i]!
+      const g = d[i + 1]!
+      const b = d[i + 2]!
+      const lum = 0.299 * r + 0.587 * g + 0.114 * b
+      const grey = lum * 0.42
+      d[i] = Math.round(grey * 0.55 + 0x55 * 0.45)
+      d[i + 1] = Math.round(grey * 0.55 + 0x55 * 0.45)
+      d[i + 2] = Math.round(grey * 0.55 + 0x55 * 0.45)
+    }
+    ctx.putImageData(img, 0, 0)
+    // Soft elliptical mask (hard fill → blur → destination-in).
+    const hard = document.createElement('canvas')
+    hard.width = W
+    hard.height = H
+    const hc = hard.getContext('2d')!
+    hc.fillStyle = '#fff'
+    hc.beginPath()
+    hc.ellipse(
+      (box.x + box.w / 2) * STORY_RES,
+      (box.y + box.h / 2) * STORY_RES,
+      (box.w / 2 + 6) * STORY_RES,
+      (box.h / 2 + 14) * STORY_RES,
+      0,
+      0,
+      Math.PI * 2,
+    )
+    hc.fill()
     const m = document.createElement('canvas')
     m.width = W
     m.height = H
     const mc = m.getContext('2d')!
-    mc.filter = `blur(${5 * STORY_RES}px)`
-    mc.fillStyle = '#fff'
-    mc.beginPath()
-    mc.ellipse((box.x + box.w / 2) * STORY_RES, (box.y + box.h / 2) * STORY_RES, (box.w / 2) * STORY_RES, (box.h / 2 + 10) * STORY_RES, 0, 0, Math.PI * 2)
-    mc.fill()
+    mc.imageSmoothingEnabled = true
+    mc.filter = `blur(${4 * STORY_RES}px)`
+    mc.drawImage(hard, 0, 0)
+    mc.filter = 'none'
     ctx.globalCompositeOperation = 'destination-in'
     ctx.drawImage(m, 0, 0)
     markHd(this.textures.addCanvas(key, c)!, STORY_RES)
@@ -423,15 +475,33 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   private buildPlaques(width: number, height: number) {
-    const y = height - 26
-    const gap = 172
+    const y = height - 28
+    const gap = 178
+    const hasSel = this.textures.exists('ui2-btn-selected')
+    const hasNorm = this.textures.exists('ui2-btn-normal')
     this.choices.forEach((c, i) => {
       const x = width / 2 + (i - 1) * gap
-      const g = this.add.graphics()
+      const bg = hasNorm
+        ? this.add
+            .image(x, y, 'ui2-btn-normal')
+            .setDisplaySize(PLAQUE_W, PLAQUE_H)
+            .setDepth(20)
+        : this.add
+            .rectangle(x, y, PLAQUE_W, PLAQUE_H, 0x4a2a14, 1)
+            .setStrokeStyle(2, 0xc8902a)
+            .setDepth(20)
+      void hasSel
       const label = this.add
-        .text(x, y, c.text, { fontFamily: FONT_UI, fontSize: '12px', color: '#fff', stroke: '#1a0e06', strokeThickness: 2 })
+        .text(x, y, c.text, {
+          fontFamily: FONT_UI,
+          fontSize: '12px',
+          color: '#fff',
+          stroke: '#1a0e06',
+          strokeThickness: 2,
+        })
         .setOrigin(0.5)
-      const hit = this.add.zone(x, y, PLAQUE_W, PLAQUE_H + 6).setInteractive({ useHandCursor: true })
+        .setDepth(21)
+      const hit = this.add.zone(x, y, PLAQUE_W, PLAQUE_H + 6).setInteractive({ useHandCursor: true }).setDepth(22)
       hit.on('pointerover', () => {
         if (this.cursor !== i) {
           this.cursor = i
@@ -444,23 +514,34 @@ export class MainMenuScene extends Phaser.Scene {
         this.refresh()
         this.confirmStart()
       })
-      this.plaques.push({ g, label, x })
+      this.plaques.push({ bg, label, x })
     })
     // Bouncing arrows either side of the chosen plaque (children of a box that follows the cursor).
-    this.arrowBox = this.add.container(0, y)
+    this.arrowBox = this.add.container(0, y).setDepth(23)
     for (const dir of [-1, 1]) {
       // Alan: arrow sat right on top of the plaque text — pushed out further (10 → 17px).
       const a = this.add
-        .text(dir * (PLAQUE_W / 2 + 17), 0, dir < 0 ? '▶' : '◀', { fontFamily: FONT_UI, fontSize: '11px', color: '#ffd76a', stroke: '#1a0e06', strokeThickness: 2 })
+        .text(dir * (PLAQUE_W / 2 + 17), 0, dir < 0 ? '▶' : '◀', {
+          fontFamily: FONT_UI,
+          fontSize: '11px',
+          color: '#ffd76a',
+          stroke: '#1a0e06',
+          strokeThickness: 2,
+        })
         .setOrigin(0.5)
       this.arrowBox.add(a)
       this.tweens.add({ targets: a, x: `+=${-dir * 3}`, duration: 380, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
       this.arrows.push(a)
     }
     this.add
-      .text(width / 2, height - 6, '←→ 揀　Enter／F／手掣 A 開始', { fontFamily: FONT_UI, fontSize: '9px', color: '#e8d8b0' })
+      .text(width / 2, height - 6, '←→ 揀　Enter／F／手掣 A 開始', {
+        fontFamily: FONT_UI,
+        fontSize: '9px',
+        color: '#e8d8b0',
+      })
       .setOrigin(0.5, 1)
       .setAlpha(0.8)
+      .setDepth(20)
   }
 
   private buildScores(width: number) {
@@ -485,20 +566,25 @@ export class MainMenuScene extends Phaser.Scene {
   private drawPlaque(i: number, on: boolean) {
     const p = this.plaques[i]
     if (!p) return
-    const { g, x } = p
-    const y = GAME_H - 26
-    const x0 = x - PLAQUE_W / 2
-    const y0 = y - PLAQUE_H / 2
-    g.clear()
-    g.fillStyle(0x000000, 0.35).fillRect(x0 + 2, y0 + 2, PLAQUE_W, PLAQUE_H)
-    g.fillStyle(on ? 0xc8902a : 0x5a4020, 1).fillRect(x0 - 1, y0 - 1, PLAQUE_W + 2, PLAQUE_H + 2)
-    g.fillStyle(on ? 0x4a2a14 : 0x241810, 1).fillRect(x0, y0, PLAQUE_W, PLAQUE_H)
-    g.fillStyle(on ? 0x7a4a24 : 0x34241a, 1).fillRect(x0, y0, PLAQUE_W, 3)
-    if (on) {
-      g.fillStyle(0xffe08a, 1)
-      for (const cx of [x0 + 3, x0 + PLAQUE_W - 5]) g.fillRect(cx, y0 + PLAQUE_H / 2 - 1, 2, 2)
+    const { bg } = p
+    // ui-kit-1: selected → btn-selected; unselected → btn-normal @ alpha 0.6.
+    if (bg instanceof Phaser.GameObjects.Image) {
+      const key = on
+        ? this.textures.exists('ui2-btn-selected')
+          ? 'ui2-btn-selected'
+          : 'ui2-btn-normal'
+        : this.textures.exists('ui2-btn-normal')
+          ? 'ui2-btn-normal'
+          : 'ui2-btn-selected'
+      if (this.textures.exists(key)) bg.setTexture(key).setDisplaySize(PLAQUE_W, PLAQUE_H)
+      bg.setAlpha(on ? 1 : 0.6)
+    } else if (bg instanceof Phaser.GameObjects.Rectangle) {
+      bg.setFillStyle(on ? 0x4a2a14 : 0x241810, on ? 1 : 0.6)
+      bg.setStrokeStyle(2, on ? 0xffe08a : 0x5a4020)
+      bg.setAlpha(on ? 1 : 0.6)
     }
     p.label.setColor(on ? '#ffe9a8' : '#9a8a78')
+    p.label.setAlpha(on ? 1 : 0.6)
   }
 
   private move(d: number) {
@@ -557,13 +643,16 @@ export class MainMenuScene extends Phaser.Scene {
       this.tweens.add({ targets: p.label, scale: { from: 1.15, to: 1 }, duration: 160, ease: 'Back.out' })
     }
     this.info.setText(choice.info)
+    // ui-kit-1: dim unselected cast (tint 0x555555 @ alpha 0.7); 噗噗 has no shade.
     for (const id of Object.keys(CAST_BOX) as CastId[]) {
       const img = this.shade[id]
       if (!img) continue
-      const alpha = choice.lit.includes(id) ? 0 : 1
+      const dim = !choice.lit.includes(id)
+      const alpha = dim ? CAST_DIM_ALPHA : 0
+      img.setTint(CAST_DIM_TINT)
       this.tweens.killTweensOf(img)
       if (instant) img.setAlpha(alpha)
-      else this.tweens.add({ targets: img, alpha, duration: 220, ease: 'Sine.out' })
+      else this.tweens.add({ targets: img, alpha, duration: CAST_DIM_MS, ease: 'Sine.out' })
     }
   }
 
