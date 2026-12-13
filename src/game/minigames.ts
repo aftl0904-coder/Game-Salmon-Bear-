@@ -109,6 +109,7 @@ function mgSprite(
  * Start／略過. Legacy Page[] call sites keep working via briefFromPages.
  */
 export function showTutorial(scene: Phaser.Scene, id: string, pages: Page[]): Promise<'play' | 'skip'> {
+  // controls-3p-1: briefFromPages reads data/minigame-controls.json; TUTORIAL_CONTROLS is a facade.
   const extras = TUTORIAL_CONTROLS[id] ?? {}
   const brief = briefFromPages(id, pages, extras)
   if (extras.howTo) brief.howTo = extras.howTo
@@ -2393,6 +2394,15 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
       depth = Phaser.Math.Clamp(depth + ((dnOn ? 1 : 0) - (upOn ? 1 : 0)) * (dt / 900), 0.15, 0.95)
       clawY = CLAW_RAIL_Y + 8 + depth * 18
       if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump')) drop()
+      // controls-3p-1: 2P 第二手掣 B＝落爪
+      if (twoP) {
+        const p2 = p2Pad()
+        const b2 = btn(p2, 1)
+        if (b2 && !prevP2Drop) drop()
+        prevP2Drop = b2
+      } else {
+        prevP2Drop = false
+      }
       if (left <= 0) {
         segWins[seg - 1] = segCaught > 0
         if (seg >= 3) return finish()
@@ -2427,9 +2437,11 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
     drawClaw()
     labelText()
   }
+  let prevP2Drop = false
   const onKeyDown = (e: KeyboardEvent) => {
     keys.add(e.code)
-    if (['Space', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code) && !e.repeat) drop()
+    // controls-3p-1: Z／Space／J 落爪；2P 亦可用 Period
+    if (['Space', 'KeyF', 'KeyJ', 'KeyK', 'KeyZ', 'Period'].includes(e.code) && !e.repeat) drop()
   }
   const onKeyUp = (e: KeyboardEvent) => keys.delete(e.code)
   scene.input.keyboard?.on('keydown', onKeyDown)

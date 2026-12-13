@@ -1,54 +1,66 @@
-# 小遊戲操作總表（controls-audit）
+# 小遊戲操作總表（controls-3p-1）
 
-來源：`data/minigame-medals.json`（20 格）＋ `TUTORIAL_CONTROLS`／`padLayoutFor`／各 mini 實作。  
-手機畫面以 landscape phone-play 為準；戰鬥掣（←→蹲／攻跳換絕）喺小遊戲期間必須隱藏（pads-hide）。
+> 本檔由 `scripts/gen-controls-doc.mjs` 由 `data/minigame-controls.json` 生成。唔好手改；改 JSON 再跑：
+> `node scripts/gen-controls-doc.mjs`
 
-**一致欄**：教學頁 glyph 同實際鍵位／手機掣是否一致（Y＝一致／N＝已修／—＝教學自帶圖解）。
+controls-3p-1：小遊戲三平台操作唯一來源。id = showTutorial() 字串。手掣用語：十字／左棍、A、B、X、Y、Start（Xbox）。紅旗＝畫面左邊。
 
-| # | id | 名 | 電腦鍵 | 手掣 | 手機畫面掣（位置＋樣子） | padLayout | 教學一致 |
-|---|----|----|--------|------|---------------------------|-----------|----------|
-| 0 | gacha | 扭蛋 | Space／Enter／Z＝停 | A | 轉盤：右下 96×96「停！」（`tap1`）；金級揀卡：←→＋確定（`pick2`，各≥64） | tap1／pick2 | Y |
-| 1 | flag | 舉旗大賽 | 紅 W／S；藍 I／K（2P：1P 同上、2P ↑↓＋O／L） | 十字↑↓＝紅；Y／A＝藍 | **own**：左下紅▲▼、右下藍▲▼（2P：左簇 1P、右簇 2P）；金色描邊色塊 ≥64×48 | own | Y |
-| 2 | bike-climb | 單車上斜 | Z／J 踩（2P：→／.） | A（2P：B） | 右下「連撳」＋「跳」；左下 ←→ | mash | Y |
-| 3 | pour | 倒雞蛋仔漿 | 空白／Z **撳住**倒 | A | 右下「撳住」（hold）；無跳 | confirm | Y |
-| 4 | umbrella | 撐傘送熊下山 | A／← 左；D／→ 右 | ← → | 左下十字＋右下「確定」 | dir4-confirm | Y |
-| 5 | lantern | 夜市揀燈籠 | ←→ 揀；Z 打著 | 十字；A | 左下 ←→；右下「確定」 | lr-confirm | Y |
-| 6 | kite | 放風箏過海 | W／↑ 上；S／↓ 下 | ↑ ↓ | 左下十字＋右下「確定」 | dir4-confirm | Y |
-| 7 | tilt | 斜板滾波 | WASD 傾斜 | 左棍／十字 | 左下十字＋右下「確定」 | dir4-confirm | Y |
-| 8 | ferry | 渡海小輪 | ← → 移；Z 跳 | ← →；A | 左下十字＋右下「確定」 | dir4-confirm | Y |
-| 9 | sashimi | 切刺身 | Space／Enter 落刀 | A | 右下「落刀」／「確定」；無連撳／跳 | confirm | Y |
-| 10 | memory-pics | 砌回憶 | ←→↑↓ 揀；Z 翻 | 十字；A | 左下十字＋右下「確定」 | dir4-confirm | Y |
-| 11 | goldfish | 會員搶答 | Z 搶；↑↓＋Z 揀 | A；↑↓＋A | **own**：右側紅圓「搶」（2P：右 P1／左 P2）；中央 A–D 選項列（≥44 高） | own | Y |
-| 12 | cage-chase | 追籠車 | W／S 換線；Z 踩 | ↑↓；A | 右下「連撳」＋「跳」；左下 ←→ | mash | Y |
-| 13 | memory | 記住每個籠 | ←→↑↓ 揀；Z 確定 | 十字；A | 左下十字＋右下「確定」 | dir4-confirm | Y |
-| 14 | stealth | 避燈潛入 | WASD 郁；Z 匿 | 十字；A | 左下十字＋右下「確定」 | dir4-confirm | Y |
-| 15 | recipe | 配方配對 | ←→ 揀；Z 放入 | ←→；A | 左下 ←→；右下「確定」 | lr-confirm | Y |
-| 16 | coffee-tray | 電視搶答 | Z 搶；↑↓＋Z 揀（2P：P2 .） | A／↑↓（2P：B） | **own**：同會員搶答（TV 皮）；紅圓＋A–D | own | Y |
-| 17 | claw | 舊機夾公仔 | ←→ 左右；Z 落爪（2P：↑↓ 前後、. 落） | ←→；A（2P：↑↓；B） | 左下 ←→；右下「確定」 | lr-confirm | Y |
-| 18 | photo | 合照 | WASD 移鏡；Z 影 | 十字；A | 左下十字＋右下「確定」 | dir4-confirm | Y |
-| 19 | shake | 搖蜜糖 | ←→（或 Space）跟拍 | ←→ | 左下 ←→（無連撳／跳） | lr | Y |
+三平台：📱手機畫面掣／⌨️鍵盤／🎮手掣（Xbox：十字／左棍、A、B、X、Y、Start）。唔涵蓋滑鼠。
 
-## hotfix-gacha-pick #1 變更（相對上一版）
+| # | id | 名 | 動作 | 📱手機 | ⌨️鍵盤 | 🎮手掣 | hold | 2P |
+|---|----|----|------|--------|--------|--------|------|----|
+| 0 | `gacha` | 扭蛋 | 轉盤停 | 右下「停！」 | Space／Enter／Z | A |  | — |
+|  |  |  | 揀金卡 | ←→＋確定 | ←→＋Z | 十字＋A |  |  |
+| 1 | `stall-flag` | 舉旗大賽 | 紅旗舉／放 | 左下 紅▲▼ | W／S | 十字 ↑↓ |  | 1P紅／藍:左簇 紅藍▲▼/W／S・I／K/十字／Y／A<br>2P紅／藍:右簇 紅藍▲▼/↑↓・O／L/十字／Y／A |
+|  |  |  | 藍旗舉／放 | 右下 藍▲▼ | I／K | Y／A |  |  |
+| 2 | `transit-bike-climb` | 單車上斜 | 踩踏 | 右下「連撳」 | Z／J | A |  | 2P踩踏:右下「連撳」/→／./B |
+|  |  |  | 左右 | 左下 ←→ | ←→ | 十字 ←→ |  |  |
+| 3 | `stall-pour` | 倒雞蛋仔漿 | 倒漿 | 右下「撳住」 | 空白／Z | A | Y | — |
+| 4 | `transit-umbrella` | 撐傘送熊下山 | 左移 | 左下 ← | A／← | 十字 ← |  | — |
+|  |  |  | 右移 | 左下 → | D／→ | 十字 → |  |  |
+| 5 | `stall-lantern` | 夜市揀燈籠 | 揀燈 | 左下 ←→ | ←→ | 十字 ←→ |  | — |
+|  |  |  | 打著 | 右下「確定」 | Z | A |  |  |
+| 6 | `transit-kite` | 放風箏過海 | 上 | 左下 ↑ | W／↑ | 十字 ↑ |  | — |
+|  |  |  | 下 | 左下 ↓ | S／↓ | 十字 ↓ |  |  |
+| 7 | `stall-tilt` | 斜板滾波 | 傾斜 | 左下 ←↑↓→ | WASD | 左棍／十字 |  | — |
+| 8 | `transit-ferry` | 渡海小輪 | 左移 | 左下 ← | ← | 十字 ← |  | — |
+|  |  |  | 右移 | 左下 → | → | 十字 → |  |  |
+|  |  |  | 跳 | 右下「確定」 | Z | A |  |  |
+| 9 | `stall-sashimi` | 切刺身 | 落刀 | 右下「落刀」 | Space／Enter | A |  | — |
+| 10 | `transit-memory-pics` | 砌回憶 | 揀牌 | 左下 ←↑↓→ | ←→↑↓ | 十字 |  | — |
+|  |  |  | 翻牌 | 右下「確定」 | Z | A |  |  |
+| 11 | `stall-goldfish` | 會員搶答 | 搶答 | 右側紅圓「搶」 | Z | A |  | P1搶:右紅掣/Z/A<br>P2搶:左紅掣/Shift／./B |
+|  |  |  | 揀答案 | 中央 A–D | ↑↓＋Z | 十字＋A |  |  |
+| 12 | `bike-cage-chase` | 追籠車 | 換線 | 左下 ↑↓ | W／S | 十字 ↑↓ |  | — |
+|  |  |  | 踩踏 | 右下「連撳」 | Z | A |  |  |
+| 13 | `stall-memory` | 記住每個籠 | 揀籠 | 左下 ←↑↓→ | ←→↑↓ | 十字 |  | — |
+|  |  |  | 確定 | 右下「確定」 | Z | A |  |  |
+| 14 | `transit-stealth` | 避燈潛入 | 移動 | 左下 ←↑↓→ | WASD | 十字 |  | — |
+|  |  |  | 匿藏 | 右下「確定」 | Z | A |  |  |
+| 15 | `stall-recipe` | 配方配對 | 揀符號 | 左下 ←→ | ←→ | 十字 ←→ |  | — |
+|  |  |  | 放入 | 右下「確定」 | Z | A |  |  |
+| 16 | `transit-coffee-tray` | 電視搶答 | 搶答 | 右側紅圓「搶」 | Z | A |  | P1搶:右紅掣/Z/A<br>P2搶:左紅掣/Shift／./B |
+|  |  |  | 揀答案 | 中央 A–D | ↑↓＋Z | 十字＋A |  |  |
+| 17 | `claw` | 舊機夾公仔 | 左右 | 左下 ←→ | ←→ | 十字 ←→ |  | 前後:左下 ↑↓/↑↓/十字 ↑↓<br>2P落爪:右下「確定」/./B |
+|  |  |  | 落爪 | 右下「確定」 | Z | A |  |  |
+| 18 | `stall-claw` | 舊機夾公仔 | 左右 | 左下 ←→ | ←→ | 十字 ←→ |  | — |
+|  |  |  | 落爪 | 右下「確定」 | Z | A |  |  |
+| 19 | `transit-photo` | 合照 | 移鏡 | 左下 ←↑↓→ | WASD | 十字 |  | — |
+|  |  |  | 影相 | 右下「確定」 | Z | A |  |  |
+| 20 | `stall-shake` | 搖蜜糖 | 左拍 | 左下 ← | A／← | 十字 ← |  | — |
+|  |  |  | 右拍 | 左下 → | D／→ | 十字 → |  |  |
+| 21 | `stall-timing` | 睇火候 | 撳落 | 右下「確定」 | Space／Enter | A |  | — |
+| 22 | `bike-ride` | 踩單車 | 跳 | 右下「跳」 | 空白／W | A |  | — |
+|  |  |  | 踩 | 右下「連撳」 | Z／J | B |  |  |
 
-| id | 改動 |
-|----|------|
-| **gacha** | 教學 howTo→「轉盤轉緊時，對準目標撳停」；glyph→停！／Space／Enter／Z／A；demo 轉盤＋目標區停；`mash`→`tap1`（96×96「停！」）；金級揀卡用 `pick2` |
-| **pour** | 教學 touch「連撳」→「撳住」；padLayout `mash`→`confirm`（標籤撳住） |
-| **sashimi** | padLayout `mash`→`confirm`（落刀）；鍵標 Space／Enter |
-| **timing**（stall） | padLayout `mash`→`confirm`；鍵標 Space／Enter |
-| **shake** | 教學改 ←→；padLayout `mash`→`lr` |
+## 教學頁規則
 
-## 共用手機規則
+- 資料來源：`data/minigame-controls.json`（`minigameTutorial.ts` 讀取）
+- 三欄：📱手機｜⌨️鍵盤｜🎮手掣；目前平台金邊＋排最左
+- 平台偵測：touch＋`pointer:coarse`＝手機；`navigator.getGamepads` 有嘢＝手掣；其餘＝鍵盤
+- 開始＝A／略過＝B（手掣）；扭蛋停＝A；揀卡＝十字＋A；搶答＝十字揀＋A
 
-| 項目 | 規格 |
-|------|------|
-| 最小掣面積 | ≥ **44×44 px**（邏輯座標 640×360） |
-| 重疊 | 相鄰掣中心距 ≥ (半寬₁＋半寬₂)，唔准重疊 hitbox |
-| pads-hide | `mountMinigamePads`／flag／quiz 期間 UIScene `touch-controls`（蹲攻跳換絕）`visible=false`、`alpha=0` |
-| Start「Ⅱ」 | 右上角 ≈ (604, 56)，48×48；暫停／略過流 |
-| 教學 ▶開始／略過 | 底列各 128×48 |
-| 扭蛋「停！」 | 右下 ≈ (576, 304)，**96×96**（`tap1`） |
+## 生成資訊
 
-## 驗收（手機 touch-only）
-
-見 `docs/qa-controls-audit/RESULTS.md`：每個 slot 1P＋2P，教學→開始→遊玩→評級，**唔注入鍵盤事件**（只准 `touchscreen.tap`／pointer）。
+- games: **23**
+- generated: 2026-12-13T04:40:39.793Z

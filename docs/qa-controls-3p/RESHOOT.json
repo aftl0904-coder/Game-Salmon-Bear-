@@ -1,0 +1,847 @@
+{
+  "ticket": "controls-3p-1-accept-fix",
+  "base": "http://127.0.0.1:48294/",
+  "games": [
+    "gacha",
+    "stall-flag",
+    "transit-bike-climb",
+    "stall-pour",
+    "transit-umbrella",
+    "stall-lantern",
+    "transit-kite",
+    "stall-tilt",
+    "transit-ferry",
+    "stall-sashimi",
+    "transit-memory-pics",
+    "stall-goldfish",
+    "bike-cage-chase",
+    "stall-memory",
+    "transit-stealth",
+    "stall-recipe",
+    "transit-coffee-tray",
+    "claw",
+    "stall-claw",
+    "transit-photo",
+    "stall-shake",
+    "stall-timing",
+    "bike-ride"
+  ],
+  "results": [
+    {
+      "id": "gacha",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-gacha__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-gacha.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "停！",
+          "tLeft": 436,
+          "tRight": 464,
+          "left": 418,
+          "right": 482,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-flag",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-flag__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-stall-flag.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "紅▲▼",
+          "tLeft": 110,
+          "tRight": 146,
+          "left": 100,
+          "right": 156,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-bike-climb",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-bike-climb__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-transit-bike-climb.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "「連撳」",
+          "tLeft": 386,
+          "tRight": 434,
+          "left": 376,
+          "right": 444,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-pour",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-pour__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-stall-pour.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "「撳住」",
+          "tLeft": 386,
+          "tRight": 434,
+          "left": 376,
+          "right": 444,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-umbrella",
+      "face": "phone",
+      "status": "AUTO",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-umbrella__phone.png"
+    },
+    {
+      "id": "stall-lantern",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-lantern__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-stall-lantern.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←→",
+          "tLeft": 398,
+          "tRight": 422,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-kite",
+      "face": "phone",
+      "status": "AUTO",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-kite__phone.png"
+    },
+    {
+      "id": "stall-tilt",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-tilt__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-stall-tilt.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←↑↓→",
+          "tLeft": 104,
+          "tRight": 152,
+          "left": 94,
+          "right": 162,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-ferry",
+      "face": "phone",
+      "status": "AUTO",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-ferry__phone.png"
+    },
+    {
+      "id": "stall-sashimi",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-sashimi__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-stall-sashimi.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "「落刀」",
+          "tLeft": 386,
+          "tRight": 434,
+          "left": 376,
+          "right": 444,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-memory-pics",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-memory-pics__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-transit-memory-pics.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←↑↓→",
+          "tLeft": 386,
+          "tRight": 434,
+          "left": 376,
+          "right": 444,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-goldfish",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-goldfish__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-stall-goldfish.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "紅圓「搶」",
+          "tLeft": 380,
+          "tRight": 440,
+          "left": 370,
+          "right": 450,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "bike-cage-chase",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-bike-cage-chase__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-bike-cage-chase.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "↑↓",
+          "tLeft": 398,
+          "tRight": 422,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-memory",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-memory__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-stall-memory.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←↑↓→",
+          "tLeft": 386,
+          "tRight": 434,
+          "left": 376,
+          "right": 444,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-stealth",
+      "face": "phone",
+      "status": "AUTO",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-stealth__phone.png"
+    },
+    {
+      "id": "stall-recipe",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-recipe__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-stall-recipe.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←→",
+          "tLeft": 398,
+          "tRight": 422,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-coffee-tray",
+      "face": "phone",
+      "status": "AUTO",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-coffee-tray__phone.png"
+    },
+    {
+      "id": "claw",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-claw__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-claw.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←→",
+          "tLeft": 398,
+          "tRight": 422,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-claw",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-claw__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-stall-claw.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←→",
+          "tLeft": 398,
+          "tRight": 422,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-photo",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-photo__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-transit-photo.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←↑↓→",
+          "tLeft": 386,
+          "tRight": 434,
+          "left": 376,
+          "right": 444,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-shake",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-shake__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-stall-shake.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←",
+          "tLeft": 122,
+          "tRight": 134,
+          "left": 100,
+          "right": 156,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-timing",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-timing__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-stall-timing.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "「確定」",
+          "tLeft": 386,
+          "tRight": 434,
+          "left": 376,
+          "right": 444,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "bike-ride",
+      "face": "phone",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-bike-ride__phone.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-phone-bike-ride.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "「跳」",
+          "tLeft": 392,
+          "tRight": 428,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "gacha",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-gacha__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-gacha.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "Space",
+          "tLeft": 432,
+          "tRight": 468,
+          "left": 418,
+          "right": 482,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-flag",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-flag__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-stall-flag.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "W／S",
+          "tLeft": 113.5,
+          "tRight": 142.5,
+          "left": 100,
+          "right": 156,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-bike-climb",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-bike-climb__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-transit-bike-climb.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "Z／J",
+          "tLeft": 397.5,
+          "tRight": 422.5,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-pour",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-pour__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-stall-pour.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "空白／Z",
+          "tLeft": 388.5,
+          "tRight": 431.5,
+          "left": 378.5,
+          "right": 441.5,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-umbrella",
+      "face": "desktop",
+      "status": "AUTO",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-umbrella__desktop.png"
+    },
+    {
+      "id": "stall-lantern",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-lantern__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-stall-lantern.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←→",
+          "tLeft": 398,
+          "tRight": 422,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-kite",
+      "face": "desktop",
+      "status": "AUTO",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-kite__desktop.png"
+    },
+    {
+      "id": "stall-tilt",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-tilt__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-stall-tilt.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "WASD",
+          "tLeft": 112.5,
+          "tRight": 143.5,
+          "left": 100,
+          "right": 156,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-ferry",
+      "face": "desktop",
+      "status": "AUTO",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-ferry__desktop.png"
+    },
+    {
+      "id": "stall-sashimi",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-sashimi__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-stall-sashimi.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "Space／Enter",
+          "tLeft": 374,
+          "tRight": 446,
+          "left": 364,
+          "right": 456,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-memory-pics",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-memory-pics__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-transit-memory-pics.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←→↑↓",
+          "tLeft": 386,
+          "tRight": 434,
+          "left": 376,
+          "right": 444,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-goldfish",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-goldfish__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-stall-goldfish.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "Z",
+          "tLeft": 406.5,
+          "tRight": 413.5,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "bike-cage-chase",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-bike-cage-chase__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-bike-cage-chase.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "W／S",
+          "tLeft": 395.5,
+          "tRight": 424.5,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-memory",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-memory__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-stall-memory.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←→↑↓",
+          "tLeft": 386,
+          "tRight": 434,
+          "left": 376,
+          "right": 444,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-stealth",
+      "face": "desktop",
+      "status": "AUTO",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-stealth__desktop.png"
+    },
+    {
+      "id": "stall-recipe",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-recipe__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-stall-recipe.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←→",
+          "tLeft": 398,
+          "tRight": 422,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-coffee-tray",
+      "face": "desktop",
+      "status": "AUTO",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-coffee-tray__desktop.png"
+    },
+    {
+      "id": "claw",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-claw__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-claw.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←→",
+          "tLeft": 398,
+          "tRight": 422,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-claw",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-claw__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-stall-claw.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "←→",
+          "tLeft": 398,
+          "tRight": 422,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "transit-photo",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-photo__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-transit-photo.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "WASD",
+          "tLeft": 394.5,
+          "tRight": 425.5,
+          "left": 382,
+          "right": 438,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-shake",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-shake__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-stall-shake.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "A／←",
+          "tLeft": 112,
+          "tRight": 144,
+          "left": 100,
+          "right": 156,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "stall-timing",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-timing__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-stall-timing.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "Space／Enter",
+          "tLeft": 374,
+          "tRight": 446,
+          "left": 364,
+          "right": 456,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    },
+    {
+      "id": "bike-ride",
+      "face": "desktop",
+      "status": "PASS",
+      "shot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-bike-ride__desktop.png",
+      "alias": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-desktop-bike-ride.png",
+      "layout": {
+        "opGap": 11.5,
+        "opOk": true,
+        "chipOk": true,
+        "chipDetail": {
+          "text": "空白／W",
+          "tLeft": 387,
+          "tRight": 433,
+          "left": 377,
+          "right": 443,
+          "chipOk": true
+        },
+        "hasStart": true
+      }
+    }
+  ]
+}
