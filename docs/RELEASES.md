@@ -8,3 +8,4 @@
 - 2026-12-09 上線：盾兵弱點修正、圖集手機按掣、攻略第7關
 - 2026-12-12 上線：過場精簡、電視搶答、小遊戲操作／手機掣、教學頁換圖、第4/6/7關場景、自動過場新圖、劇情插圖第9–10關
 - 2026-12-12 22:10 Release: hotfix-gacha #216, loading-layout-1 #217, bgm-chip-1 #218, fix-play-4 #219
+- 2026-12-13 19:23 Release: fix-play-5 #220 (revert #219 + cutscene freeze, touch pads, flag sides, Pupu ground), controls-3p-1 #221
