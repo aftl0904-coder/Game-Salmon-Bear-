@@ -51,17 +51,28 @@ async function freezeAt(page, pct) {
       window.__SAKE_LOADING_HOLD__ = null
     }
     L.snapProgress(p)
-    // Re-snap a few frames later in case rest loader keeps moving.
-    const hold = setInterval(() => {
-      try {
-        L.snapProgress(p)
-      } catch {
-        clearInterval(hold)
-      }
-    }, 50)
-    window.__SAKE_LOADING_HOLD__ = hold
+    // Re-snap below 100% so loader can't overwrite; at 100% only once (reveal anim).
+    if (p < 1) {
+      const hold = setInterval(() => {
+        try {
+          L.snapProgress(p)
+        } catch {
+          clearInterval(hold)
+        }
+      }, 50)
+      window.__SAKE_LOADING_HOLD__ = hold
+    }
   }, pct)
-  await page.waitForTimeout(400)
+  if (pct >= 1) {
+    await page.waitForFunction(
+      () => window.__SAKE_LOADING__?.honey?.fullRevealed === true || !window.__SAKE_LOADING__?.honey?.hasPot,
+      null,
+      { timeout: 5000 },
+    )
+    await page.waitForTimeout(200)
+  } else {
+    await page.waitForTimeout(400)
+  }
   const shown = await page.evaluate(() => window.__SAKE_LOADING__?.pct)
   if (shown !== Math.round(pct * 100)) {
     console.log(JSON.stringify({ kind: 'freeze-warn', want: Math.round(pct * 100), shown }))
@@ -106,10 +117,17 @@ async function captureSuite(label, viewport, query = '') {
     sample: (probe.litDelta || []).slice(0, 3),
   })
 
-  for (const pct of [0.2, 0.6, 0.95]) {
+  for (const pct of [0.2, 0.6, 0.95, 1.0]) {
     await freezeAt(page, pct)
     const tag = `${label}-p${Math.round(pct * 100)}`
     await shot(page, tag)
+    const honey = await page.evaluate(() => window.__SAKE_LOADING__?.honey ?? null)
+    push({
+      kind: 'pot-state',
+      label: tag,
+      fullRevealed: honey?.fullRevealed ?? null,
+      expectFull: pct >= 1,
+    })
   }
 
   // Extra hold frames for bee motion strip (after mode only).

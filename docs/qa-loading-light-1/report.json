@@ -10,7 +10,8 @@
         "hasBees": true,
         "displayProgress": 0.00782930845580668,
         "targetProgress": 0.12,
-        "potBottomY": 203
+        "potBottomY": 203,
+        "fullRevealed": false
       },
       "litDelta": [
         {
@@ -129,57 +130,86 @@
   {
     "kind": "shot",
     "id": "desktop-p20",
-    "size": 1064020
+    "size": 1088652
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-p20",
+    "fullRevealed": false,
+    "expectFull": false
   },
   {
     "kind": "shot",
     "id": "desktop-p60",
-    "size": 1070079
+    "size": 1088859
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-p60",
+    "fullRevealed": false,
+    "expectFull": false
   },
   {
     "kind": "shot",
     "id": "desktop-p95",
-    "size": 1068977
+    "size": 1092069
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-p95",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-p100",
+    "size": 1089570
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-p100",
+    "fullRevealed": true,
+    "expectFull": true
   },
   {
     "kind": "shot",
     "id": "desktop-bee-00",
-    "size": 1057941
+    "size": 1091182
   },
   {
     "kind": "shot",
     "id": "desktop-bee-01",
-    "size": 1067895
+    "size": 1090721
   },
   {
     "kind": "shot",
     "id": "desktop-bee-02",
-    "size": 1064287
+    "size": 1090139
   },
   {
     "kind": "shot",
     "id": "desktop-bee-03",
-    "size": 1069742
+    "size": 1093388
   },
   {
     "kind": "shot",
     "id": "desktop-bee-04",
-    "size": 1064258
+    "size": 1092824
   },
   {
     "kind": "shot",
     "id": "desktop-bee-05",
-    "size": 1063641
+    "size": 1088696
   },
   {
     "kind": "shot",
     "id": "desktop-bee-06",
-    "size": 1065030
+    "size": 1088918
   },
   {
     "kind": "shot",
     "id": "desktop-bee-07",
-    "size": 1064254
+    "size": 1089221
   },
   {
     "kind": "probe",
@@ -192,7 +222,8 @@
         "hasBees": true,
         "displayProgress": 0.007832673526076701,
         "targetProgress": 0.12,
-        "potBottomY": 203
+        "potBottomY": 203,
+        "fullRevealed": false
       },
       "litDelta": [
         {
@@ -311,57 +342,86 @@
   {
     "kind": "shot",
     "id": "phone-p20",
-    "size": 435898
+    "size": 446168
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-p20",
+    "fullRevealed": false,
+    "expectFull": false
   },
   {
     "kind": "shot",
     "id": "phone-p60",
-    "size": 434257
+    "size": 446949
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-p60",
+    "fullRevealed": false,
+    "expectFull": false
   },
   {
     "kind": "shot",
     "id": "phone-p95",
-    "size": 435121
+    "size": 446289
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-p95",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "phone-p100",
+    "size": 445002
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-p100",
+    "fullRevealed": true,
+    "expectFull": true
   },
   {
     "kind": "shot",
     "id": "phone-bee-00",
-    "size": 435719
+    "size": 445165
   },
   {
     "kind": "shot",
     "id": "phone-bee-01",
-    "size": 433827
+    "size": 446931
   },
   {
     "kind": "shot",
     "id": "phone-bee-02",
-    "size": 434945
+    "size": 447579
   },
   {
     "kind": "shot",
     "id": "phone-bee-03",
-    "size": 435698
+    "size": 446289
   },
   {
     "kind": "shot",
     "id": "phone-bee-04",
-    "size": 437245
+    "size": 446627
   },
   {
     "kind": "shot",
     "id": "phone-bee-05",
-    "size": 435588
+    "size": 447119
   },
   {
     "kind": "shot",
     "id": "phone-bee-06",
-    "size": 436779
+    "size": 446361
   },
   {
     "kind": "shot",
     "id": "phone-bee-07",
-    "size": 435492
+    "size": 445996
   },
   {
     "kind": "probe",
@@ -372,9 +432,10 @@
       "honey": {
         "hasPot": true,
         "hasBees": true,
-        "displayProgress": 0.007825943284583041,
+        "displayProgress": 0.007832673526076701,
         "targetProgress": 0.12,
-        "potBottomY": 203
+        "potBottomY": 203,
+        "fullRevealed": false
       },
       "litDelta": [
         {
@@ -493,17 +554,46 @@
   {
     "kind": "shot",
     "id": "desktop-before-p20",
-    "size": 1053268
+    "size": 1075026
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-before-p20",
+    "fullRevealed": false,
+    "expectFull": false
   },
   {
     "kind": "shot",
     "id": "desktop-before-p60",
-    "size": 1052282
+    "size": 1076470
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-before-p60",
+    "fullRevealed": false,
+    "expectFull": false
   },
   {
     "kind": "shot",
     "id": "desktop-before-p95",
-    "size": 1053445
+    "size": 1078379
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-before-p95",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "desktop-before-p100",
+    "size": 1074834
+  },
+  {
+    "kind": "pot-state",
+    "label": "desktop-before-p100",
+    "fullRevealed": true,
+    "expectFull": true
   },
   {
     "kind": "probe",
@@ -514,9 +604,10 @@
       "honey": {
         "hasPot": true,
         "hasBees": true,
-        "displayProgress": 0.007860734281064872,
+        "displayProgress": 0.00782930845580668,
         "targetProgress": 0.12,
-        "potBottomY": 203
+        "potBottomY": 203,
+        "fullRevealed": false
       },
       "litDelta": [
         {
@@ -635,16 +726,45 @@
   {
     "kind": "shot",
     "id": "phone-before-p20",
-    "size": 427894
+    "size": 438553
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-before-p20",
+    "fullRevealed": false,
+    "expectFull": false
   },
   {
     "kind": "shot",
     "id": "phone-before-p60",
-    "size": 427653
+    "size": 440587
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-before-p60",
+    "fullRevealed": false,
+    "expectFull": false
   },
   {
     "kind": "shot",
     "id": "phone-before-p95",
-    "size": 427089
+    "size": 438390
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-before-p95",
+    "fullRevealed": false,
+    "expectFull": false
+  },
+  {
+    "kind": "shot",
+    "id": "phone-before-p100",
+    "size": 441914
+  },
+  {
+    "kind": "pot-state",
+    "label": "phone-before-p100",
+    "fullRevealed": true,
+    "expectFull": true
   }
 ]

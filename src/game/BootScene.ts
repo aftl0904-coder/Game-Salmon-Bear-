@@ -59,6 +59,8 @@ import {
   buildLoadingHoney,
   setHoneyProgress,
   updateLoadingHoney,
+  revealFullPot,
+  showEmptyPot,
   type LoadingHoney,
 } from './loadingHoney'
 
@@ -86,7 +88,7 @@ type HeadBob = {
 export class BootScene extends Phaser.Scene {
   private forestBg: Phaser.GameObjects.Image | null = null
   private forestBaseScale = 1
-  private vignette: Phaser.GameObjects.Graphics | null = null
+  private vignette: Phaser.GameObjects.Image | null = null
   private honey: LoadingHoney | null = null
   private progressText!: Phaser.GameObjects.Text
   private heads: HeadBob[] = []
@@ -230,17 +232,29 @@ export class BootScene extends Phaser.Scene {
       .setScale(cover)
       .setDepth(0)
 
-    // Soft vignette between bg and heads (edge α ≤ 0.25; centre clear).
-    const g = this.add.graphics().setDepth(5)
-    const steps = 10
-    for (let i = 0; i < steps; i++) {
-      const t = (i + 1) / steps
-      const a = 0.25 * t * t
-      const inset = (1 - t) * Math.min(width, height) * 0.42
-      g.lineStyle(Math.max(2, Math.min(width, height) * 0.045), 0x0a0810, a)
-      g.strokeRect(inset, inset * 0.6, width - inset * 2, height - inset * 1.2)
+    // Soft vignette: single radial-gradient texture (no strokeRect banding).
+    const vKey = 'load-vignette-radial'
+    if (!this.textures.exists(vKey)) {
+      const c = document.createElement('canvas')
+      c.width = width
+      c.height = height
+      const ctx = c.getContext('2d')!
+      const g = ctx.createRadialGradient(
+        width / 2,
+        height / 2,
+        Math.min(width, height) * 0.22,
+        width / 2,
+        height / 2,
+        Math.hypot(width, height) * 0.55,
+      )
+      g.addColorStop(0, 'rgba(10,8,16,0)')
+      g.addColorStop(0.55, 'rgba(10,8,16,0)')
+      g.addColorStop(1, 'rgba(10,8,16,0.25)')
+      ctx.fillStyle = g
+      ctx.fillRect(0, 0, width, height)
+      this.textures.addCanvas(vKey, c)
     }
-    this.vignette = g
+    this.vignette = this.add.image(cx, cy, vKey).setOrigin(0.5, 0.5).setDepth(5)
   }
 
   private setProgress(p: number) {
@@ -530,7 +544,18 @@ export class BootScene extends Phaser.Scene {
       coinsStart: 5,
     })
 
-    // Finish anim only — no artificial load padding. Cap at +0.8s.
+    // 100%: empty→full crossfade, hold 0.4s, then finish jump/fade.
+    const afterReveal = () => {
+      this.time.delayedCall(400, () => this.playFinishTransition())
+    }
+    if (this.honey?.hasPot) {
+      void revealFullPot(this, this.honey).then(afterReveal)
+    } else {
+      afterReveal()
+    }
+  }
+
+  private playFinishTransition() {
     const jumpMs = HEAD_JUMP_MS
     const fadeMs = Math.min(HEAD_FADE_MS, FINISH_ANIM_MAX_MS - jumpMs)
     for (const h of this.heads) {
@@ -594,23 +619,30 @@ export class BootScene extends Phaser.Scene {
             displayProgress: this.honey.displayProgress,
             targetProgress: this.honey.targetProgress,
             potBottomY: this.honey.potBottomY,
+            fullRevealed: this.honey.fullRevealed,
           }
         : null,
       /** QA: freeze honey bar / label at a given 0–1 progress (loading-light-1). */
       setProgress: (p: number) => this.setProgress(p),
-      /** QA: snap eased fill immediately (screenshots). Locks out loader updates. */
+      /** QA: snap progress; &lt;100% empty pot, 100% reveal full. */
       snapProgress: (p: number) => {
         this.progressHold = Phaser.Math.Clamp(p, 0, 1)
         this.setProgress(this.progressHold)
         if (this.honey) {
           setHoneyProgress(this.honey, this.progressHold)
           this.honey.displayProgress = this.progressHold
+          if (this.progressHold >= 1) {
+            void revealFullPot(this, this.honey)
+          } else {
+            showEmptyPot(this.honey)
+          }
           updateLoadingHoney(this, this.honey, 1, 0)
         }
       },
       clearProgressHold: () => {
         this.progressHold = null
       },
+      revealFullPot: () => (this.honey ? revealFullPot(this, this.honey) : Promise.resolve()),
     }
   }
 
