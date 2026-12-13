@@ -4348,6 +4348,8 @@ export class GameScene extends Phaser.Scene {
       const img = o as Phaser.GameObjects.Image
       const key = img?.texture?.key
       if (!key) return false
+      // Intentional placeholders (e.g. cutscene portrait slot before its first setTexture).
+      if (key === '__DEFAULT' || img.getData?.('noSweep')) return false
       if (key === '__MISSING' || key === '__MISSING__') return true
       // Failed loads sometimes keep the intended key but render the 32×32 slash frame.
       try {
