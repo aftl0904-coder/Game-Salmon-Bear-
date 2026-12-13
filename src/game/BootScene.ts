@@ -53,10 +53,17 @@ import {
   LOADING_CLEAR,
   FRIEND_BADGE_D,
 } from './loadingHeads'
+import { makeLitTexture, textureCentreLuminance } from './litSprite'
+import {
+  LOADING_HONEY_ART,
+  buildLoadingHoney,
+  setHoneyProgress,
+  updateLoadingHoney,
+  type LoadingHoney,
+} from './loadingHoney'
 
 const HD_PROP_RES = 2
 
-const RAY_COLORS = [0xffd76a, 0xff9ec4, 0x8fd3ff, 0xb9f27c] as const
 const FINISH_ANIM_MAX_MS = 800
 const HEAD_JUMP_MS = 300
 const HEAD_FADE_MS = 400
@@ -65,23 +72,28 @@ const BOOT_WEIGHT = 0.12
 
 type HeadBob = {
   img: Phaser.GameObjects.Image
+  /** Drop shadow (same silhouette, tinted) — follows bob. */
+  shadow: Phaser.GameObjects.Image
+  baseX: number
   baseY: number
+  shadowOff: number
   amp: number
   phase: number
   speed: number
 }
 
-/** Boot — fancy loading (sunburst + Q-heads + honey jar), then bake + studio. */
+/** Boot — forest bg + Q-heads + honey pot / bees, then bake + studio. */
 export class BootScene extends Phaser.Scene {
-  private sunburst!: Phaser.GameObjects.Container
-  private honeyFill!: Phaser.GameObjects.Rectangle
-  private honeyMaskGfx!: Phaser.GameObjects.Graphics
-  private jarH = 56
-  private jarW = 40
+  private forestBg: Phaser.GameObjects.Image | null = null
+  private forestBaseScale = 1
+  private vignette: Phaser.GameObjects.Graphics | null = null
+  private honey: LoadingHoney | null = null
   private progressText!: Phaser.GameObjects.Text
   private heads: HeadBob[] = []
   private headsRoot: Phaser.GameObjects.Container | null = null
   private loadProgress = 0
+  /** When set, setProgress ignores incoming loader values (QA freeze). */
+  private progressHold: number | null = null
   private phase: 'boot' | 'rest' | 'finish' | 'done' = 'boot'
   private finishing = false
   private stampLabel = ''
@@ -102,6 +114,13 @@ export class BootScene extends Phaser.Scene {
 
   create() {
     this.phase = 'rest'
+    // Boot pack ready — forest bg (C) + pot/bees (B) if textures exist.
+    this.applyForestBackground()
+    const cx = GAME_W / 2
+    this.honey = buildLoadingHoney(this, cx, 148)
+    if (this.honey.hasPot) {
+      this.progressText?.setY(Math.round(this.honey.potBottomY + 14))
+    }
     this.buildHeadPile()
     this.publishLoadingHook()
     this.queueRestAssets()
@@ -113,13 +132,24 @@ export class BootScene extends Phaser.Scene {
     this.load.start()
   }
 
-  update(t: number, _dt: number) {
-    // Absolute clock → steady 6°/sec even when frame dt jitters under load.
-    if (this.sunburst) this.sunburst.angle = (t / 1000) * 6
+  update(t: number, dt: number) {
     const now = t / 1000
-    for (const h of this.heads) {
-      h.img.y = h.baseY + Math.sin(now * h.speed + h.phase) * h.amp
+    const dtSec = Math.min(0.05, (dt || 16) / 1000)
+    // loading-light-1 C: very slow Ken Burns 60s 1.00 → 1.04 → 1.00
+    if (this.forestBg) {
+      const cycle = 60
+      const u = (now % cycle) / cycle
+      const wave = u < 0.5 ? u * 2 : (1 - u) * 2
+      const s = this.forestBaseScale * (1 + 0.04 * wave)
+      this.forestBg.setScale(s)
     }
+    for (const h of this.heads) {
+      const y = h.baseY + Math.sin(now * h.speed + h.phase) * h.amp
+      h.img.y = y
+      h.shadow.y = y + h.shadowOff
+      h.shadow.x = h.baseX + h.shadowOff
+    }
+    if (this.honey) updateLoadingHoney(this, this.honey, dtSec, now)
     this.publishLoadingHook()
   }
 
@@ -129,38 +159,17 @@ export class BootScene extends Phaser.Scene {
     const width = GAME_W
     const height = GAME_H
     const cx = width / 2
-    const cy = Math.round(height * 0.38)
 
-    this.sunburst = this.add.container(cx, cy)
-    const rays = this.add.graphics()
-    const R = Math.hypot(width, height)
-    const wedge = (Math.PI * 2) / 12
-    for (let i = 0; i < 12; i++) {
-      const a0 = i * wedge - Math.PI / 2
-      const a1 = a0 + wedge
-      rays.fillStyle(RAY_COLORS[i % RAY_COLORS.length], 1)
-      rays.beginPath()
-      rays.moveTo(0, 0)
-      rays.lineTo(Math.cos(a0) * R, Math.sin(a0) * R)
-      rays.lineTo(Math.cos(a1) * R, Math.sin(a1) * R)
-      rays.closePath()
-      rays.fillPath()
-    }
-    this.sunburst.add(rays)
-    // Soft centre wash so heads read clearly.
-    const wash = this.add.graphics()
-    wash.fillStyle(0xfff6d8, 0.35)
-    wash.fillCircle(0, 0, 90)
-    this.sunburst.add(wash)
-    this.sunburst.setDepth(0)
+    // Placeholder until boot pack brings forest art (no sunburst — C).
+    this.add.rectangle(cx, height / 2, width, height, 0x1a1020).setDepth(0)
 
     this.add
       .text(cx, 28, '鮭鮭熊', {
         fontFamily: FONT_TITLE,
         fontSize: '28px',
         color: '#ffe08a',
-        stroke: '#3a2010',
-        strokeThickness: 5,
+        stroke: '#2a1810',
+        strokeThickness: 2,
       })
       .setOrigin(0.5)
       .setDepth(20)
@@ -171,16 +180,14 @@ export class BootScene extends Phaser.Scene {
         fontSize: '11px',
         color: '#fff6e0',
         stroke: '#2a1810',
-        strokeThickness: 3,
+        strokeThickness: 2,
       })
       .setOrigin(0.5)
       .setDepth(20)
 
-    // fix-loading-1：蜜糖樽＋進度條喺畫面中上；三個主角頭喺底，垂直空隙 ≥60px、唔重疊。
-    // Jar centre 148 → bottom ≈183；進度字 196；cast 頭頂 ≥281（134px @ y≥348）。
-    this.buildHoneyJar(cx, 148)
+    // Progress label — Y adjusted in create() once pot art is known (below pot, clear of heads).
     this.progressText = this.add
-      .text(cx, 196, '載入中… 0%', {
+      .text(cx, 218, '載入中… 0%', {
         fontFamily: FONT_UI,
         fontSize: '16px',
         color: '#fff8e8',
@@ -204,74 +211,44 @@ export class BootScene extends Phaser.Scene {
       .setDepth(40)
   }
 
-  private buildHoneyJar(cx: number, cy: number) {
-    this.jarW = 56
-    this.jarH = 70
-    const jarX = cx
-    const jarY = cy
-    const pad = 5
-    const innerW = this.jarW - pad * 2
-    const innerH = this.jarH - pad * 2 - 4
-    const fillBottom = jarY + this.jarH / 2 - pad
+  /** Cover-fit forest plate + soft vignette (loading-light-1 C). */
+  private applyForestBackground() {
+    if (!this.textures.exists('load-bg-forest')) return
+    const width = GAME_W
+    const height = GAME_H
+    const cx = width / 2
+    const cy = height / 2
+    const fr = this.textures.get('load-bg-forest').get()
+    const tw = Math.max(1, fr.width | 0)
+    const th = Math.max(1, fr.height | 0)
+    // Cover: scale so both axes fill; centre crop — no letterbox on phone/desktop.
+    const cover = Math.max(width / tw, height / th)
+    this.forestBaseScale = cover
+    this.forestBg = this.add
+      .image(cx, cy, 'load-bg-forest')
+      .setOrigin(0.5, 0.5)
+      .setScale(cover)
+      .setDepth(0)
 
-    // Glass jar back (empty).
-    const body = this.add.graphics().setDepth(25)
-    body.fillStyle(0xfff6d0, 0.22)
-    body.fillRoundedRect(jarX - this.jarW / 2, jarY - this.jarH / 2, this.jarW, this.jarH, 10)
-    body.lineStyle(3, 0xe0b86a, 1)
-    body.strokeRoundedRect(jarX - this.jarW / 2, jarY - this.jarH / 2, this.jarW, this.jarH, 10)
-    // Lid
-    body.fillStyle(0xc48a28, 1)
-    body.fillRoundedRect(jarX - this.jarW / 2 - 5, jarY - this.jarH / 2 - 10, this.jarW + 10, 14, 4)
-    body.lineStyle(2, 0x5a3810, 1)
-    body.strokeRoundedRect(jarX - this.jarW / 2 - 5, jarY - this.jarH / 2 - 10, this.jarW + 10, 14, 4)
-
-    // Honey fill grows upward from the jar floor.
-    this.honeyFill = this.add
-      .rectangle(jarX, fillBottom, innerW, 2, 0xf0a820)
-      .setOrigin(0.5, 1)
-      .setDepth(26)
-    // Highlight stripe on honey surface (redrawn via height only; stripe is a child feel via second rect).
-    const honeyTop = this.add
-      .rectangle(jarX, fillBottom - 1, innerW, 3, 0xffe08a)
-      .setOrigin(0.5, 1)
-      .setDepth(27)
-    ;(this as unknown as { honeyTop: Phaser.GameObjects.Rectangle }).honeyTop = honeyTop
-
-    this.honeyMaskGfx = this.add.graphics().setVisible(false)
-    this.honeyMaskGfx.fillStyle(0xffffff, 1)
-    this.honeyMaskGfx.fillRoundedRect(
-      jarX - this.jarW / 2 + pad,
-      jarY - this.jarH / 2 + pad + 4,
-      innerW,
-      innerH,
-      8,
-    )
-    const mask = this.honeyMaskGfx.createGeometryMask()
-    this.honeyFill.setMask(mask)
-    honeyTop.setMask(mask)
-
-    this.events.once('heads-ready', () => {
-      if (!this.textures.exists('load-jar')) return
-      this.add
-        .image(jarX + this.jarW / 2 + 20, jarY, 'load-jar')
-        .setDisplaySize(24, 28)
-        .setDepth(28)
-    })
+    // Soft vignette between bg and heads (edge α ≤ 0.25; centre clear).
+    const g = this.add.graphics().setDepth(5)
+    const steps = 10
+    for (let i = 0; i < steps; i++) {
+      const t = (i + 1) / steps
+      const a = 0.25 * t * t
+      const inset = (1 - t) * Math.min(width, height) * 0.42
+      g.lineStyle(Math.max(2, Math.min(width, height) * 0.045), 0x0a0810, a)
+      g.strokeRect(inset, inset * 0.6, width - inset * 2, height - inset * 1.2)
+    }
+    this.vignette = g
   }
 
   private setProgress(p: number) {
+    if (this.progressHold != null) p = this.progressHold
     this.loadProgress = Phaser.Math.Clamp(p, 0, 1)
     const pct = Math.round(this.loadProgress * 100)
     this.progressText?.setText(`載入中… ${pct}%`)
-    if (this.honeyFill) {
-      const pad = 5
-      const innerH = this.jarH - pad * 2 - 4
-      const h = Math.max(2, innerH * this.loadProgress)
-      this.honeyFill.height = h
-      const honeyTop = (this as unknown as { honeyTop?: Phaser.GameObjects.Rectangle }).honeyTop
-      if (honeyTop) honeyTop.y = this.honeyFill.y - h + 3
-    }
+    if (this.honey) setHoneyProgress(this.honey, this.loadProgress)
     this.publishLoadingHook()
   }
 
@@ -282,22 +259,58 @@ export class BootScene extends Phaser.Scene {
     this.headsRoot = this.add.container(0, 0).setDepth(10)
     this.heads = []
 
+    // loading-light-1: lit textures + drop shadows (left light / right-down shade).
+    // QA: ?nolit=1 skips bake/shadows for before/after comparison shots.
+    const noLit =
+      typeof location !== 'undefined' && new URLSearchParams(location.search).get('nolit') === '1'
+    const litDelta: Array<{ id: string; before: number | null; after: number | null; pct: number | null }> =
+      []
+
     // loading-layout-1: 60px side grids + equal cast row (噗噗 centre).
     const layout = layoutLoadingPoster(specs)
     layout.forEach((p, i) => {
       const s = specs.find((x) => x.id === p.id)
       if (!s || !this.textures.exists(s.out)) return
       const isCast = p.id === 'lunbo' || p.id === 'kibobo' || p.id === 'pupu'
+      const beforeLum = textureCentreLuminance(this, s.out)
+      const litKey = noLit ? s.out : makeLitTexture(this, s.out)
+      const afterLum = textureCentreLuminance(this, litKey)
+      const pct =
+        beforeLum != null && afterLum != null && beforeLum > 1
+          ? Math.abs(afterLum - beforeLum) / beforeLum
+          : null
+      litDelta.push({ id: s.id, before: beforeLum, after: afterLum, pct })
+
+      const shadowOff = isCast ? 6 : 4
+      const depthBase = isCast ? 40 + i : 10 + i
+      // Shadow behind character (same silhouette; whole circular badge casts a round shadow).
+      let shadow: Phaser.GameObjects.Image
+      if (noLit) {
+        shadow = this.add.image(p.x, p.y, s.out).setVisible(false).setAlpha(0)
+      } else {
+        shadow = this.add
+          .image(p.x + shadowOff, p.y + shadowOff, s.out)
+          .setOrigin(0.5, 0.5)
+          .setTint(0x1a0f2a)
+          .setAlpha(0.35)
+          .setDepth(depthBase - 1)
+          .setAngle(p.angle)
+        shadow.setDisplaySize(p.size, p.size)
+        this.headsRoot!.add(shadow)
+      }
       const img = this.add
-        .image(p.x, p.y, s.out)
+        .image(p.x, p.y, litKey)
         .setOrigin(0.5, 0.5)
-        .setDepth(isCast ? 40 + i : 10 + i)
+        .setDepth(depthBase)
         .setAngle(p.angle)
       img.setDisplaySize(p.size, p.size)
       this.headsRoot!.add(img)
       this.heads.push({
         img,
+        shadow,
+        baseX: p.x,
         baseY: p.y,
+        shadowOff: noLit ? 0 : shadowOff,
         // Friends ≤3px bob; cast gentle.
         amp: isCast ? 2 : FRIEND_BOB_AMP,
         phase: i * 0.7,
@@ -317,6 +330,7 @@ export class BootScene extends Phaser.Scene {
         poseFrame: s.poseFrame ?? null,
         x: p?.x ?? null,
         y: p?.y ?? null,
+        litKey: this.textures.exists(`${s.out}-lit`) ? `${s.out}-lit` : null,
       }
     })
     ;(window as unknown as { __SAKE_LOADING_LAYOUT__?: unknown }).__SAKE_LOADING_LAYOUT__ = {
@@ -325,6 +339,7 @@ export class BootScene extends Phaser.Scene {
       bobAmp: FRIEND_BOB_AMP,
       layout,
       stamp: { x: 6, y: 352, fontSize: 8 },
+      litDelta,
     }
 
     this.events.emit('heads-ready')
@@ -334,6 +349,16 @@ export class BootScene extends Phaser.Scene {
 
   private queueBootPack() {
     for (const { key, url } of LOADING_BOOT_IMAGES) {
+      this.load.image(key, url)
+    }
+    // Optional honey-pot / bee / flower art (loading-light-1 B). Missing files are ignored.
+    this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: { key?: string }) => {
+      const k = file?.key ?? ''
+      if (k.startsWith('load-pot') || k.startsWith('load-bee') || k.startsWith('load-flower') || k === 'load-sparkle') {
+        // Optional — continue without substitute art.
+      }
+    })
+    for (const { key, url } of LOADING_HONEY_ART) {
       this.load.image(key, url)
     }
   }
@@ -447,6 +472,15 @@ export class BootScene extends Phaser.Scene {
 
   private onAssetsReady() {
     if (this.finishing) return
+    // QA: ?holdLoading=1 keeps the poster up for screenshots / bee loops.
+    const holdLoading =
+      typeof location !== 'undefined' &&
+      new URLSearchParams(location.search).get('holdLoading') === '1'
+    if (holdLoading) {
+      this.phase = 'rest'
+      this.publishLoadingHook()
+      return
+    }
     this.finishing = true
     this.phase = 'finish'
     this.setProgress(1)
@@ -507,12 +541,20 @@ export class BootScene extends Phaser.Scene {
         yoyo: true,
         ease: 'Quad.out',
       })
+      this.tweens.add({
+        targets: h.shadow,
+        y: h.baseY + h.shadowOff - 18,
+        duration: jumpMs * 0.45,
+        yoyo: true,
+        ease: 'Quad.out',
+      })
     }
     this.time.delayedCall(jumpMs, () => {
       const fadeTargets = [
-        this.sunburst,
+        this.forestBg,
+        this.vignette,
         this.headsRoot,
-        this.honeyFill,
+        this.honey?.root,
         this.progressText,
       ].filter(Boolean) as Phaser.GameObjects.GameObject[]
       this.tweens.add({
@@ -539,10 +581,36 @@ export class BootScene extends Phaser.Scene {
       friendNames: allLoadingHeadSpecs()
         .filter((s) => !['lunbo', 'kibobo', 'pupu'].includes(s.id))
         .map((s) => s.name),
-      rayCount: 12,
+      rayCount: 0,
       stamp: this.stampLabel || buildStampLabel(),
-      sunburstAngle: this.sunburst?.angle ?? 0,
+      forest: this.forestBg
+        ? { scale: this.forestBg.scaleX, baseScale: this.forestBaseScale }
+        : null,
       layout: layoutHook ?? null,
+      honey: this.honey
+        ? {
+            hasPot: this.honey.hasPot,
+            hasBees: this.honey.hasBees,
+            displayProgress: this.honey.displayProgress,
+            targetProgress: this.honey.targetProgress,
+            potBottomY: this.honey.potBottomY,
+          }
+        : null,
+      /** QA: freeze honey bar / label at a given 0–1 progress (loading-light-1). */
+      setProgress: (p: number) => this.setProgress(p),
+      /** QA: snap eased fill immediately (screenshots). Locks out loader updates. */
+      snapProgress: (p: number) => {
+        this.progressHold = Phaser.Math.Clamp(p, 0, 1)
+        this.setProgress(this.progressHold)
+        if (this.honey) {
+          setHoneyProgress(this.honey, this.progressHold)
+          this.honey.displayProgress = this.progressHold
+          updateLoadingHoney(this, this.honey, 1, 0)
+        }
+      },
+      clearProgressHold: () => {
+        this.progressHold = null
+      },
     }
   }
 
