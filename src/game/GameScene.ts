@@ -3470,7 +3470,8 @@ export class GameScene extends Phaser.Scene {
     if (this.petTeleporting) return
 
     const dt = this.game.loop.delta
-    const body = pet.body as Phaser.Physics.Arcade.Body
+    const body = pet.body as Phaser.Physics.Arcade.Body | undefined
+    if (!body) return
     body.moves = false
     body.allowGravity = false
     body.setGravity(0, 0)

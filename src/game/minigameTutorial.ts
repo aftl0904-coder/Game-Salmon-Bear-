@@ -5,8 +5,13 @@ import { FONT_UI } from './ui/fonts'
 import { SFX } from './audio'
 import { TouchInput, isPhonePlay } from './touchInput'
 import { isTouchDevice } from './phone'
-import { p2Pad } from './gamepadBridge'
+import { connectedPads, p2Pad, btn as padBtn } from './gamepadBridge'
 import { bindGamePointer, freezeGamePointer, hitTestGame } from './fitCanvas'
+import {
+  allMinigameControlEntries,
+  getMinigameControls,
+  type ControlAction,
+} from './minigameControls'
 import {
   BIKE_ART,
   FLAG_ART,
@@ -19,15 +24,21 @@ import {
 
 export type Page = { title: string; lines: string[]; tip?: string }
 
+/** @deprecated controls-3p-1 — use ControlAction from minigameControls.json */
 export type ControlGlyph = {
-  /** Short action label, e.g. 紅旗 / 踩踏 */
   action: string
-  /** Keyboard key glyphs shown on desktop without pad */
   keys: string[]
-  /** Gamepad face/dpad glyphs */
   pad: string[]
-  /** On-screen pad label — same as TouchControls / minigamePads */
   touch: string
+}
+
+function actionsToGlyphs(actions: ControlAction[]): ControlGlyph[] {
+  return actions.map((a) => ({
+    action: a.action,
+    keys: [a.keyboard],
+    pad: [a.gamepad],
+    touch: a.phone,
+  }))
 }
 
 /** tutorial-art: Manus #204 demo pose family (no more ellipse dolls). */
@@ -100,9 +111,21 @@ function markSeen(id: string) {
 
 export type InputFace = 'keyboard' | 'gamepad' | 'touch'
 
-/** Pick control face for glyphs: phone → touch; else gamepad if connected; else keyboard. */
+/**
+ * controls-3p-1 platform detection:
+ * touch + pointer:coarse → phone; any connected gamepad → gamepad; else keyboard.
+ */
 export function detectInputFace(): InputFace {
-  if (isPhonePlay() || isTouchDevice()) return 'touch'
+  try {
+    const coarse =
+      typeof window !== 'undefined' &&
+      !!window.matchMedia?.('(pointer: coarse)')?.matches
+    if ((isPhonePlay() || isTouchDevice()) && coarse) return 'touch'
+    // Phone-play landscape without coarse still prefers touch pads.
+    if (isPhonePlay()) return 'touch'
+  } catch {
+    if (isPhonePlay() || isTouchDevice()) return 'touch'
+  }
   try {
     if (typeof navigator !== 'undefined' && navigator.getGamepads?.()?.some((g) => !!g)) return 'gamepad'
   } catch {
@@ -167,13 +190,42 @@ export function showPartyTutorial(
     .setOrigin(0.5)
   root.add([title, how])
 
-  // Control glyph row(s)
-  const faceLabel =
-    face === 'touch' ? '畫面掣' : face === 'gamepad' ? '手掣' : '鍵盤'
-  const ctrlY = 108
+  // controls-3p-1: three columns 📱｜⌨️｜🎮 — active platform gold + leftmost.
+  const ctrlY = 100
+  const colOrder: InputFace[] =
+    face === 'touch'
+      ? ['touch', 'keyboard', 'gamepad']
+      : face === 'gamepad'
+        ? ['gamepad', 'keyboard', 'touch']
+        : ['keyboard', 'touch', 'gamepad']
+  const colLabel: Record<InputFace, string> = {
+    touch: '📱手機',
+    keyboard: '⌨️鍵盤',
+    gamepad: '🎮手掣',
+  }
+  const actW = 92
+  const colW = 140
+  const colGap = 4
+  const tableW = actW + colGap + colW * 3 + colGap * 2
+  const tableLeft = (GAME_W - tableW) / 2
+  const actionRows =
+    mode === '2p' && brief.controls2p?.length
+      ? [
+          ...brief.controls.map((c) => ({ who: '1P', c })),
+          ...brief.controls2p.map((c) => ({ who: '2P', c })),
+        ]
+      : brief.controls.map((c) => ({ who: '', c }))
+  const rowH = 18
+  const headerY = ctrlY
+  const rowsTop = ctrlY + 16
+  // Clip each cell ≤20 chars; font ≥10px for 844×390 phone.
+  const clip20 = (s: string) => (s.length <= 20 ? s : s.slice(0, 20))
+  const cellFor = (c: ControlGlyph, f: InputFace) => clip20(glyphFor(c, f))
+  const colsX0 = tableLeft + actW + colGap
+
   root.add(
     scene.add
-      .text(GAME_W / 2, ctrlY - 14, `操作（${faceLabel}）`, {
+      .text(GAME_W / 2, ctrlY - 12, '操作', {
         fontFamily: FONT_UI,
         fontSize: '11px',
         color: '#8ad0ff',
@@ -181,47 +233,62 @@ export function showPartyTutorial(
       .setOrigin(0.5),
   )
 
-  const drawCtrlRow = (controls: ControlGlyph[], y: number, who: string) => {
-    const n = Math.max(1, controls.length)
-    const gap = Math.min(150, (GAME_W - 120) / n)
-    const startX = GAME_W / 2 - ((n - 1) * gap) / 2
-    if (who) {
-      root.add(
-        scene.add
-          .text(56, y, who, { fontFamily: FONT_UI, fontSize: '11px', color: '#c8b090' })
-          .setOrigin(0, 0.5),
-      )
-    }
-    controls.forEach((c, i) => {
-      const x = startX + i * gap
-      const box = scene.add
-        .rectangle(x, y, 72, 36, 0x2a1a10, 0.95)
-        .setStrokeStyle(2, 0xe0b86a)
-      const g = scene.add
-        .text(x, y - 6, glyphFor(c, face), {
-          fontFamily: FONT_UI,
-          fontSize: '14px',
-          color: '#ffe08a',
-        })
-        .setOrigin(0.5)
-      const a = scene.add
-        .text(x, y + 10, c.action, {
+  root.add(
+    scene.add
+      .text(tableLeft + actW / 2, headerY, '動作', {
+        fontFamily: FONT_UI,
+        fontSize: '10px',
+        color: '#8ad0ff',
+      })
+      .setOrigin(0.5),
+  )
+  colOrder.forEach((f, ci) => {
+    const x = colsX0 + ci * (colW + colGap) + colW / 2
+    const active = f === face
+    const head = scene.add
+      .rectangle(x, headerY, colW, 14, active ? 0x3a2a10 : 0x1a1420, 0.95)
+      .setStrokeStyle(active ? 2 : 1, active ? 0xffd76a : 0x5a4030)
+    const lab = scene.add
+      .text(x, headerY, colLabel[f], {
+        fontFamily: FONT_UI,
+        fontSize: '10px',
+        color: active ? '#ffe08a' : '#c8b090',
+      })
+      .setOrigin(0.5)
+    root.add([head, lab])
+  })
+
+  actionRows.slice(0, 4).forEach((row, ri) => {
+    const y = rowsTop + ri * rowH
+    const tag = row.who ? `${row.who}${row.c.action}` : row.c.action
+    root.add(
+      scene.add
+        .text(tableLeft + actW / 2, y, clip20(tag), {
           fontFamily: FONT_UI,
           fontSize: '10px',
           color: '#f0dcb0',
         })
+        .setOrigin(0.5),
+    )
+    colOrder.forEach((f, ci) => {
+      const x = colsX0 + ci * (colW + colGap) + colW / 2
+      const active = f === face
+      const box = scene.add
+        .rectangle(x, y, colW, rowH - 2, active ? 0x2a2010 : 0x181410, 0.92)
+        .setStrokeStyle(active ? 1.5 : 1, active ? 0xffd76a : 0x3a3028)
+      const tx = scene.add
+        .text(x, y, cellFor(row.c, f), {
+          fontFamily: FONT_UI,
+          fontSize: '10px',
+          color: active ? '#ffe08a' : '#d0c0a0',
+        })
         .setOrigin(0.5)
-      root.add([box, g, a])
+      root.add([box, tx])
     })
-  }
-
-  drawCtrlRow(brief.controls, ctrlY + 18, mode === '2p' ? '1P' : '')
-  if (mode === '2p' && brief.controls2p?.length) {
-    drawCtrlRow(brief.controls2p, ctrlY + 62, '2P')
-  }
+  })
 
   // Demo stage (auto 3.5–4.5s) — tutorial-art: Manus dolls, or gacha wheel stop demo.
-  const demoTop = mode === '2p' && brief.controls2p?.length ? 188 : 160
+  const demoTop = Math.min(188, rowsTop + Math.min(4, actionRows.length) * rowH + 10)
   const demoArea = scene.add.graphics()
   demoArea.fillStyle(0x0e1820, 1).fillRoundedRect(56, demoTop, GAME_W - 112, 96, 6)
   demoArea.lineStyle(2, 0x3a5040, 1).strokeRoundedRect(56, demoTop, GAME_W - 112, 96, 6)
@@ -449,7 +516,11 @@ export function showPartyTutorial(
       return false
     })
 
-    // Space／Z／J＝開始（入圖解）；Enter／Escape＝略過（跳過遊戲）。
+    // 鍵盤：Space／Z／J＝開始；Enter／Escape＝略過。
+    // 手掣：A＝開始；B＝略過（controls-3p-1）。
+    // 讀 raw pad（唔靠 TouchInput.justPressed）——GameScene.update 會食咗 jump edge。
+    let prevPadA = false
+    let prevPadB = false
     const onKey = (e: KeyboardEvent) => {
       if (gone || e.repeat) return
       if (e.code === 'Escape' || e.code === 'Enter') end('skip', `party-key-${e.code}`)
@@ -458,9 +529,13 @@ export function showPartyTutorial(
     }
     const inputTick = () => {
       if (gone) return
-      // Pads hidden — never map TouchInput start/menu → skip.
-      if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump'))
-        end('play', 'party-touch-attack')
+      const pad = connectedPads()[0] ?? null
+      const aNow = padBtn(pad, 0) || TouchInput.isDown('jump')
+      const bNow = padBtn(pad, 1) || TouchInput.isDown('attack')
+      if (aNow && !prevPadA) end('play', 'party-pad-A')
+      else if (bNow && !prevPadB) end('skip', 'party-pad-B')
+      prevPadA = aNow
+      prevPadB = bNow
     }
     scene.input.keyboard?.on('keydown', onKey)
     scene.events.on('update', demoTick)
@@ -474,230 +549,41 @@ export function briefFromPages(
   pages: Page[],
   extras?: Partial<TutorialBrief>,
 ): TutorialBrief {
-  const title = pages[0]?.title ?? '小遊戲'
-  const howRaw = (pages[0]?.lines?.[0] ?? pages[0]?.tip ?? '跟提示玩').replace(/[，。！？、]/g, '')
+  const fromJson = getMinigameControls(id)
+  const title = fromJson?.name ?? pages[0]?.title ?? '小遊戲'
+  const howRaw =
+    fromJson?.howTo ??
+    (pages[0]?.lines?.[0] ?? pages[0]?.tip ?? '跟提示玩').replace(/[，。！？、]/g, '')
   return {
     id,
     title,
     howTo: clipHowTo(howRaw),
-    controls: extras?.controls ?? [
+    controls: extras?.controls ?? (fromJson ? actionsToGlyphs(fromJson.actions) : [
       { action: '確定', keys: ['Z', 'J'], pad: ['A'], touch: '確定' },
       { action: '移動', keys: ['←→'], pad: ['十字'], touch: '← →' },
-    ],
-    controls2p: extras?.controls2p,
+    ]),
+    controls2p:
+      extras?.controls2p ??
+      (fromJson?.twoPlayer ? actionsToGlyphs(fromJson.twoPlayer) : undefined),
     pages,
-    demoHint: extras?.demoHint ?? 'confirm',
-    demoArt: extras?.demoArt ?? 'idle',
+    demoHint: extras?.demoHint ?? fromJson?.demoHint ?? 'confirm',
+    demoArt: extras?.demoArt ?? fromJson?.demoArt ?? 'idle',
   }
 }
 
-/** Catalog of device-aware controls for all 20 slots. */
-export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = {
-  gacha: {
-    howTo: '轉盤轉緊時，對準目標撳停',
-    controls: [{ action: '停！', keys: ['Space', 'Enter', 'Z'], pad: ['A'], touch: '停！' }],
-    demoHint: 'confirm',
-    demoArt: 'gacha',
-  },
-  'stall-flag': {
-    howTo: '跟指令舉紅或藍旗',
-    controls: [
-      { action: '紅旗舉／放', keys: ['W', 'S'], pad: ['↑', '↓'], touch: '紅▲▼' },
-      { action: '藍旗舉／放', keys: ['I', 'K'], pad: ['Y', 'A'], touch: '藍▲▼' },
-    ],
-    controls2p: [
-      { action: '1P紅／藍', keys: ['W/S', 'I/K'], pad: ['↑↓', 'Y/A'], touch: '左紅藍▲▼' },
-      { action: '2P紅／藍', keys: ['↑↓', 'O/L'], pad: ['十字', 'Y/A'], touch: '右紅藍▲▼' },
-    ],
-    demoHint: 'left',
-    demoArt: 'flag',
-  },
-  'transit-bike-climb': {
-    howTo: '連撳踩單車上斜',
-    controls: [{ action: '踩踏', keys: ['Z', 'J'], pad: ['A'], touch: '連撳' }],
-    controls2p: [{ action: '踩踏', keys: ['→', '.'], pad: ['B'], touch: '連撳' }],
-    demoHint: 'mash',
-    demoArt: 'bike',
-  },
-  'stall-pour': {
-    howTo: '倒漿到線就停',
-    controls: [{ action: '倒漿', keys: ['空白', 'Z'], pad: ['A'], touch: '撳住' }],
-    demoHint: 'confirm',
-    demoArt: 'idle',
-  },
-  'transit-umbrella': {
-    howTo: '左右走收雨點',
-    controls: [
-      { action: '左', keys: ['A', '←'], pad: ['←'], touch: '←' },
-      { action: '右', keys: ['D', '→'], pad: ['→'], touch: '→' },
-    ],
-    demoHint: 'left',
-    demoArt: 'idle',
-  },
-  'stall-lantern': {
-    howTo: '記住熄燈再打著',
-    controls: [
-      { action: '揀燈', keys: ['←→'], pad: ['十字'], touch: '← →' },
-      { action: '打著', keys: ['Z'], pad: ['A'], touch: '確定' },
-    ],
-    demoHint: 'confirm',
-    demoArt: 'idle',
-  },
-  'transit-kite': {
-    howTo: '控風箏躲雀仔',
-    controls: [
-      { action: '上', keys: ['W', '↑'], pad: ['↑'], touch: '↑' },
-      { action: '下', keys: ['S', '↓'], pad: ['↓'], touch: '↓' },
-    ],
-    demoHint: 'up',
-    demoArt: 'idle',
-  },
-  'stall-tilt': {
-    howTo: '傾斜入綠色窿',
-    controls: [{ action: '傾斜', keys: ['WASD'], pad: ['左棍'], touch: '←↑↓→' }],
-    demoHint: 'left',
-    demoArt: 'idle',
-  },
-  'transit-ferry': {
-    howTo: '撳掣過海避浪',
-    controls: [
-      { action: '左', keys: ['←'], pad: ['←'], touch: '←' },
-      { action: '右', keys: ['→'], pad: ['→'], touch: '→' },
-      { action: '跳', keys: ['Z'], pad: ['A'], touch: '確定' },
-    ],
-    demoHint: 'confirm',
-    demoArt: 'idle',
-  },
-  'stall-sashimi': {
-    howTo: '標記到中線落刀',
-    controls: [{ action: '落刀', keys: ['Space', 'Enter'], pad: ['A'], touch: '確定' }],
-    demoHint: 'confirm',
-    demoArt: 'idle',
-  },
-  'transit-memory-pics': {
-    howTo: '翻牌配對相同圖',
-    controls: [
-      { action: '揀', keys: ['←→↑↓'], pad: ['十字'], touch: '←↑↓→' },
-      { action: '翻', keys: ['Z'], pad: ['A'], touch: '確定' },
-    ],
-    demoHint: 'confirm',
-    demoArt: 'idle',
-  },
-  'stall-goldfish': {
-    howTo: '會員搶答：先撳先答',
-    controls: [
-      { action: '搶答', keys: ['Z'], pad: ['A'], touch: '紅掣' },
-      { action: '揀答案', keys: ['↑↓', 'Z'], pad: ['↑↓', 'A'], touch: '選項' },
-    ],
-    controls2p: [
-      { action: 'P1搶', keys: ['Z'], pad: ['A'], touch: '右紅掣' },
-      { action: 'P2搶', keys: ['.'], pad: ['B'], touch: '左紅掣' },
-    ],
-    demoHint: 'confirm',
-    demoArt: 'idle',
-  },
-  'bike-cage-chase': {
-    howTo: '踩單車換線追籠',
-    controls: [
-      { action: '換線', keys: ['W/S'], pad: ['↑↓'], touch: '↑ ↓' },
-      { action: '踩踏', keys: ['Z'], pad: ['A'], touch: '連撳' },
-    ],
-    demoHint: 'mash',
-    demoArt: 'bike',
-  },
-  'bike-ride': {
-    howTo: '踩單車跳過障礙',
-    controls: [
-      { action: '跳', keys: ['空白', 'W'], pad: ['A'], touch: '跳' },
-      { action: '踩', keys: ['Z', 'J'], pad: ['B'], touch: '連撳' },
-    ],
-    demoHint: 'mash',
-    demoArt: 'bike',
-  },
-  'stall-memory': {
-    howTo: '記籠入邊隻再配',
-    controls: [
-      { action: '揀', keys: ['←→↑↓'], pad: ['十字'], touch: '←↑↓→' },
-      { action: '確定', keys: ['Z'], pad: ['A'], touch: '確定' },
-    ],
-    demoHint: 'confirm',
-    demoArt: 'idle',
-  },
-  'transit-stealth': {
-    howTo: '躲探照燈偷過',
-    controls: [
-      { action: '郁', keys: ['WASD'], pad: ['十字'], touch: '←↑↓→' },
-      { action: '匿', keys: ['Z'], pad: ['A'], touch: '確定' },
-    ],
-    demoHint: 'left',
-    demoArt: 'idle',
-  },
-  'stall-recipe': {
-    howTo: '符號放入空位',
-    controls: [
-      { action: '揀', keys: ['←→'], pad: ['←→'], touch: '← →' },
-      { action: '放入', keys: ['Z'], pad: ['A'], touch: '確定' },
-    ],
-    demoHint: 'confirm',
-    demoArt: 'idle',
-  },
-  'transit-coffee-tray': {
-    howTo: '電視搶答：先撳先答',
-    controls: [
-      { action: '搶答', keys: ['Z'], pad: ['A'], touch: '紅掣' },
-      { action: '揀答案', keys: ['↑↓', 'Z'], pad: ['↑↓', 'A'], touch: '選項' },
-    ],
-    controls2p: [
-      { action: 'P1搶', keys: ['Z'], pad: ['A'], touch: '右紅掣' },
-      { action: 'P2搶', keys: ['.'], pad: ['B'], touch: '左紅掣' },
-    ],
-    demoHint: 'confirm',
-    demoArt: 'idle',
-  },
-  claw: {
-    howTo: '移爪落落夾公仔',
-    controls: [
-      { action: '左右', keys: ['←→'], pad: ['←→'], touch: '← →' },
-      { action: '落爪', keys: ['Z'], pad: ['A'], touch: '確定' },
-    ],
-    controls2p: [
-      { action: '前後', keys: ['↑↓'], pad: ['↑↓'], touch: '↑ ↓' },
-      { action: '落爪', keys: ['.'], pad: ['B'], touch: '確定' },
-    ],
-    demoHint: 'confirm',
-    demoArt: 'idle',
-  },
-  'transit-photo': {
-    howTo: '對準影相',
-    controls: [
-      { action: '移鏡', keys: ['WASD'], pad: ['十字'], touch: '←↑↓→' },
-      { action: '影', keys: ['Z'], pad: ['A'], touch: '確定' },
-    ],
-    demoHint: 'confirm',
-    demoArt: 'photo',
-  },
-  'stall-shake': {
-    howTo: '左右搖勻蜜糖',
-    controls: [
-      { action: '左拍', keys: ['A', '←'], pad: ['←'], touch: '←' },
-      { action: '右拍', keys: ['D', '→'], pad: ['→'], touch: '→' },
-    ],
-    demoHint: 'left',
-    demoArt: 'idle',
-  },
-  'stall-timing': {
-    howTo: '睇節奏撳落',
-    controls: [{ action: '撳', keys: ['Space', 'Enter'], pad: ['A'], touch: '確定' }],
-    demoHint: 'confirm',
-    demoArt: 'idle',
-  },
-  'stall-claw': {
-    howTo: '移爪落落夾公仔',
-    controls: [
-      { action: '左右', keys: ['←→'], pad: ['←→'], touch: '← →' },
-      { action: '落爪', keys: ['Z'], pad: ['A'], touch: '確定' },
-    ],
-    demoHint: 'confirm',
-    demoArt: 'idle',
-  },
-}
+/**
+ * controls-3p-1: facade over data/minigame-controls.json (no duplicated control rows).
+ */
+export const TUTORIAL_CONTROLS: Record<string, Partial<TutorialBrief>> = (() => {
+  const out: Record<string, Partial<TutorialBrief>> = {}
+  for (const g of allMinigameControlEntries()) {
+    out[g.id] = {
+      howTo: g.howTo,
+      controls: actionsToGlyphs(g.actions),
+      controls2p: g.twoPlayer ? actionsToGlyphs(g.twoPlayer) : undefined,
+      demoHint: g.demoHint,
+      demoArt: g.demoArt,
+    }
+  }
+  return out
+})()

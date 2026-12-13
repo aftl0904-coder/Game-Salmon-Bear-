@@ -1,0 +1,627 @@
+{
+  "note": "controls-3p-1：小遊戲三平台操作唯一來源。id = showTutorial() 字串。手掣用語：十字／左棍、A、B、X、Y、Start（Xbox）。紅旗＝畫面左邊。",
+  "games": [
+    {
+      "id": "gacha",
+      "name": "扭蛋",
+      "medalId": "gacha",
+      "actions": [
+        {
+          "action": "轉盤停",
+          "phone": "右下「停！」",
+          "keyboard": "Space／Enter／Z",
+          "gamepad": "A",
+          "hold": false
+        },
+        {
+          "action": "揀金卡",
+          "phone": "←→＋確定",
+          "keyboard": "←→＋Z",
+          "gamepad": "十字＋A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "轉盤轉緊時，對準目標撳停",
+      "demoHint": "confirm",
+      "demoArt": "gacha"
+    },
+    {
+      "id": "stall-flag",
+      "name": "舉旗大賽",
+      "medalId": "flag",
+      "actions": [
+        {
+          "action": "紅旗舉／放",
+          "phone": "左下 紅▲▼",
+          "keyboard": "W／S",
+          "gamepad": "十字 ↑↓",
+          "hold": false
+        },
+        {
+          "action": "藍旗舉／放",
+          "phone": "右下 藍▲▼",
+          "keyboard": "I／K",
+          "gamepad": "Y／A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": [
+        {
+          "action": "1P紅／藍",
+          "phone": "左簇 紅藍▲▼",
+          "keyboard": "W／S・I／K",
+          "gamepad": "十字／Y／A",
+          "hold": false
+        },
+        {
+          "action": "2P紅／藍",
+          "phone": "右簇 紅藍▲▼",
+          "keyboard": "↑↓・O／L",
+          "gamepad": "十字／Y／A",
+          "hold": false
+        }
+      ],
+      "howTo": "跟指令舉紅或藍旗",
+      "demoHint": "left",
+      "demoArt": "flag"
+    },
+    {
+      "id": "transit-bike-climb",
+      "name": "單車上斜",
+      "medalId": "bike-climb",
+      "actions": [
+        {
+          "action": "踩踏",
+          "phone": "右下「連撳」",
+          "keyboard": "Z／J",
+          "gamepad": "A",
+          "hold": false
+        },
+        {
+          "action": "左右",
+          "phone": "左下 ←→",
+          "keyboard": "←→",
+          "gamepad": "十字 ←→",
+          "hold": false
+        }
+      ],
+      "twoPlayer": [
+        {
+          "action": "2P踩踏",
+          "phone": "右下「連撳」",
+          "keyboard": "→／.",
+          "gamepad": "B",
+          "hold": false
+        }
+      ],
+      "howTo": "連撳踩單車上斜",
+      "demoHint": "mash",
+      "demoArt": "bike"
+    },
+    {
+      "id": "stall-pour",
+      "name": "倒雞蛋仔漿",
+      "medalId": "pour",
+      "actions": [
+        {
+          "action": "倒漿",
+          "phone": "右下「撳住」",
+          "keyboard": "空白／Z",
+          "gamepad": "A",
+          "hold": true
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "倒漿到線就停",
+      "demoHint": "confirm",
+      "demoArt": "idle"
+    },
+    {
+      "id": "transit-umbrella",
+      "name": "撐傘送熊下山",
+      "medalId": "umbrella",
+      "actions": [
+        {
+          "action": "左移",
+          "phone": "左下 ←",
+          "keyboard": "A／←",
+          "gamepad": "十字 ←",
+          "hold": false
+        },
+        {
+          "action": "右移",
+          "phone": "左下 →",
+          "keyboard": "D／→",
+          "gamepad": "十字 →",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "左右走收雨點",
+      "demoHint": "left",
+      "demoArt": "idle"
+    },
+    {
+      "id": "stall-lantern",
+      "name": "夜市揀燈籠",
+      "medalId": "lantern",
+      "actions": [
+        {
+          "action": "揀燈",
+          "phone": "左下 ←→",
+          "keyboard": "←→",
+          "gamepad": "十字 ←→",
+          "hold": false
+        },
+        {
+          "action": "打著",
+          "phone": "右下「確定」",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "記住熄燈再打著",
+      "demoHint": "confirm",
+      "demoArt": "idle"
+    },
+    {
+      "id": "transit-kite",
+      "name": "放風箏過海",
+      "medalId": "kite",
+      "actions": [
+        {
+          "action": "上",
+          "phone": "左下 ↑",
+          "keyboard": "W／↑",
+          "gamepad": "十字 ↑",
+          "hold": false
+        },
+        {
+          "action": "下",
+          "phone": "左下 ↓",
+          "keyboard": "S／↓",
+          "gamepad": "十字 ↓",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "控風箏躲雀仔",
+      "demoHint": "up",
+      "demoArt": "idle"
+    },
+    {
+      "id": "stall-tilt",
+      "name": "斜板滾波",
+      "medalId": "tilt",
+      "actions": [
+        {
+          "action": "傾斜",
+          "phone": "左下 ←↑↓→",
+          "keyboard": "WASD",
+          "gamepad": "左棍／十字",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "傾斜入綠色窿",
+      "demoHint": "left",
+      "demoArt": "idle"
+    },
+    {
+      "id": "transit-ferry",
+      "name": "渡海小輪",
+      "medalId": "ferry",
+      "actions": [
+        {
+          "action": "左移",
+          "phone": "左下 ←",
+          "keyboard": "←",
+          "gamepad": "十字 ←",
+          "hold": false
+        },
+        {
+          "action": "右移",
+          "phone": "左下 →",
+          "keyboard": "→",
+          "gamepad": "十字 →",
+          "hold": false
+        },
+        {
+          "action": "跳",
+          "phone": "右下「確定」",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "撳掣過海避浪",
+      "demoHint": "confirm",
+      "demoArt": "idle"
+    },
+    {
+      "id": "stall-sashimi",
+      "name": "切刺身",
+      "medalId": "sashimi",
+      "actions": [
+        {
+          "action": "落刀",
+          "phone": "右下「落刀」",
+          "keyboard": "Space／Enter",
+          "gamepad": "A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "標記到中線落刀",
+      "demoHint": "confirm",
+      "demoArt": "idle"
+    },
+    {
+      "id": "transit-memory-pics",
+      "name": "砌回憶",
+      "medalId": "memory-pics",
+      "actions": [
+        {
+          "action": "揀牌",
+          "phone": "左下 ←↑↓→",
+          "keyboard": "←→↑↓",
+          "gamepad": "十字",
+          "hold": false
+        },
+        {
+          "action": "翻牌",
+          "phone": "右下「確定」",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "翻牌配對相同圖",
+      "demoHint": "confirm",
+      "demoArt": "idle"
+    },
+    {
+      "id": "stall-goldfish",
+      "name": "會員搶答",
+      "medalId": "goldfish",
+      "actions": [
+        {
+          "action": "搶答",
+          "phone": "右側紅圓「搶」",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        },
+        {
+          "action": "揀答案",
+          "phone": "中央 A–D",
+          "keyboard": "↑↓＋Z",
+          "gamepad": "十字＋A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": [
+        {
+          "action": "P1搶",
+          "phone": "右紅掣",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        },
+        {
+          "action": "P2搶",
+          "phone": "左紅掣",
+          "keyboard": "Shift／.",
+          "gamepad": "B",
+          "hold": false
+        }
+      ],
+      "howTo": "會員搶答：先撳先答",
+      "demoHint": "confirm",
+      "demoArt": "idle"
+    },
+    {
+      "id": "bike-cage-chase",
+      "name": "追籠車",
+      "medalId": "cage-chase",
+      "actions": [
+        {
+          "action": "換線",
+          "phone": "左下 ↑↓",
+          "keyboard": "W／S",
+          "gamepad": "十字 ↑↓",
+          "hold": false
+        },
+        {
+          "action": "踩踏",
+          "phone": "右下「連撳」",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "踩單車換線追籠",
+      "demoHint": "mash",
+      "demoArt": "bike"
+    },
+    {
+      "id": "stall-memory",
+      "name": "記住每個籠",
+      "medalId": "memory",
+      "actions": [
+        {
+          "action": "揀籠",
+          "phone": "左下 ←↑↓→",
+          "keyboard": "←→↑↓",
+          "gamepad": "十字",
+          "hold": false
+        },
+        {
+          "action": "確定",
+          "phone": "右下「確定」",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "記籠入邊隻再配",
+      "demoHint": "confirm",
+      "demoArt": "idle"
+    },
+    {
+      "id": "transit-stealth",
+      "name": "避燈潛入",
+      "medalId": "stealth",
+      "actions": [
+        {
+          "action": "移動",
+          "phone": "左下 ←↑↓→",
+          "keyboard": "WASD",
+          "gamepad": "十字",
+          "hold": false
+        },
+        {
+          "action": "匿藏",
+          "phone": "右下「確定」",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "躲探照燈偷過",
+      "demoHint": "left",
+      "demoArt": "idle"
+    },
+    {
+      "id": "stall-recipe",
+      "name": "配方配對",
+      "medalId": "recipe",
+      "actions": [
+        {
+          "action": "揀符號",
+          "phone": "左下 ←→",
+          "keyboard": "←→",
+          "gamepad": "十字 ←→",
+          "hold": false
+        },
+        {
+          "action": "放入",
+          "phone": "右下「確定」",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "符號放入空位",
+      "demoHint": "confirm",
+      "demoArt": "idle"
+    },
+    {
+      "id": "transit-coffee-tray",
+      "name": "電視搶答",
+      "medalId": "coffee-tray",
+      "actions": [
+        {
+          "action": "搶答",
+          "phone": "右側紅圓「搶」",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        },
+        {
+          "action": "揀答案",
+          "phone": "中央 A–D",
+          "keyboard": "↑↓＋Z",
+          "gamepad": "十字＋A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": [
+        {
+          "action": "P1搶",
+          "phone": "右紅掣",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        },
+        {
+          "action": "P2搶",
+          "phone": "左紅掣",
+          "keyboard": "Shift／.",
+          "gamepad": "B",
+          "hold": false
+        }
+      ],
+      "howTo": "電視搶答：先撳先答",
+      "demoHint": "confirm",
+      "demoArt": "idle"
+    },
+    {
+      "id": "claw",
+      "name": "舊機夾公仔",
+      "medalId": "claw",
+      "actions": [
+        {
+          "action": "左右",
+          "phone": "左下 ←→",
+          "keyboard": "←→",
+          "gamepad": "十字 ←→",
+          "hold": false
+        },
+        {
+          "action": "落爪",
+          "phone": "右下「確定」",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": [
+        {
+          "action": "前後",
+          "phone": "左下 ↑↓",
+          "keyboard": "↑↓",
+          "gamepad": "十字 ↑↓",
+          "hold": false
+        },
+        {
+          "action": "2P落爪",
+          "phone": "右下「確定」",
+          "keyboard": ".",
+          "gamepad": "B",
+          "hold": false
+        }
+      ],
+      "howTo": "移爪落落夾公仔",
+      "demoHint": "confirm",
+      "demoArt": "idle"
+    },
+    {
+      "id": "stall-claw",
+      "name": "舊機夾公仔",
+      "medalId": "claw",
+      "actions": [
+        {
+          "action": "左右",
+          "phone": "左下 ←→",
+          "keyboard": "←→",
+          "gamepad": "十字 ←→",
+          "hold": false
+        },
+        {
+          "action": "落爪",
+          "phone": "右下「確定」",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "移爪落落夾公仔",
+      "demoHint": "confirm",
+      "demoArt": "idle"
+    },
+    {
+      "id": "transit-photo",
+      "name": "合照",
+      "medalId": "photo",
+      "actions": [
+        {
+          "action": "移鏡",
+          "phone": "左下 ←↑↓→",
+          "keyboard": "WASD",
+          "gamepad": "十字",
+          "hold": false
+        },
+        {
+          "action": "影相",
+          "phone": "右下「確定」",
+          "keyboard": "Z",
+          "gamepad": "A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "對準影相",
+      "demoHint": "confirm",
+      "demoArt": "photo"
+    },
+    {
+      "id": "stall-shake",
+      "name": "搖蜜糖",
+      "medalId": "shake",
+      "actions": [
+        {
+          "action": "左拍",
+          "phone": "左下 ←",
+          "keyboard": "A／←",
+          "gamepad": "十字 ←",
+          "hold": false
+        },
+        {
+          "action": "右拍",
+          "phone": "左下 →",
+          "keyboard": "D／→",
+          "gamepad": "十字 →",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "左右搖勻蜜糖",
+      "demoHint": "left",
+      "demoArt": "idle"
+    },
+    {
+      "id": "stall-timing",
+      "name": "睇火候",
+      "medalId": null,
+      "actions": [
+        {
+          "action": "撳落",
+          "phone": "右下「確定」",
+          "keyboard": "Space／Enter",
+          "gamepad": "A",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "睇節奏撳落",
+      "demoHint": "confirm",
+      "demoArt": "idle"
+    },
+    {
+      "id": "bike-ride",
+      "name": "踩單車",
+      "medalId": null,
+      "actions": [
+        {
+          "action": "跳",
+          "phone": "右下「跳」",
+          "keyboard": "空白／W",
+          "gamepad": "A",
+          "hold": false
+        },
+        {
+          "action": "踩",
+          "phone": "右下「連撳」",
+          "keyboard": "Z／J",
+          "gamepad": "B",
+          "hold": false
+        }
+      ],
+      "twoPlayer": null,
+      "howTo": "踩單車跳過障礙",
+      "demoHint": "mash",
+      "demoArt": "bike"
+    }
+  ]
+}

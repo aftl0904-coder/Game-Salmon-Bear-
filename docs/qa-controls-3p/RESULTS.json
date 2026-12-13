@@ -1,0 +1,1100 @@
+{
+  "ticket": "controls-3p-1",
+  "base": "http://127.0.0.1:48293/",
+  "games": [
+    "gacha",
+    "stall-flag",
+    "transit-bike-climb",
+    "stall-pour",
+    "transit-umbrella",
+    "stall-lantern",
+    "transit-kite",
+    "stall-tilt",
+    "transit-ferry",
+    "stall-sashimi",
+    "transit-memory-pics",
+    "stall-goldfish",
+    "bike-cage-chase",
+    "stall-memory",
+    "transit-stealth",
+    "stall-recipe",
+    "transit-coffee-tray",
+    "claw",
+    "stall-claw",
+    "transit-photo",
+    "stall-shake",
+    "stall-timing",
+    "bike-ride"
+  ],
+  "table": [
+    {
+      "id": "gacha",
+      "name": "扭蛋",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "stall-flag",
+      "name": "舉旗大賽",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "transit-bike-climb",
+      "name": "單車上斜",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "stall-pour",
+      "name": "倒雞蛋仔漿",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "transit-umbrella",
+      "name": "撐傘送熊下山",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "stall-lantern",
+      "name": "夜市揀燈籠",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "transit-kite",
+      "name": "放風箏過海",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "stall-tilt",
+      "name": "斜板滾波",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "transit-ferry",
+      "name": "渡海小輪",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "stall-sashimi",
+      "name": "切刺身",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "transit-memory-pics",
+      "name": "砌回憶",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "stall-goldfish",
+      "name": "會員搶答",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "bike-cage-chase",
+      "name": "追籠車",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "stall-memory",
+      "name": "記住每個籠",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "transit-stealth",
+      "name": "避燈潛入",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "stall-recipe",
+      "name": "配方配對",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "transit-coffee-tray",
+      "name": "電視搶答",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "claw",
+      "name": "舊機夾公仔",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "stall-claw",
+      "name": "舊機夾公仔",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "transit-photo",
+      "name": "合照",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "stall-shake",
+      "name": "搖蜜糖",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "stall-timing",
+      "name": "睇火候",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    },
+    {
+      "id": "bike-ride",
+      "name": "踩單車",
+      "phone": "PASS",
+      "keyboard": "PASS",
+      "gamepad": "PASS"
+    }
+  ],
+  "results": [
+    {
+      "kind": "platform-start",
+      "platform": "phone"
+    },
+    {
+      "id": "gacha",
+      "name": "扭蛋",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-gacha__phone.png",
+      "changed": true,
+      "actions": [
+        "轉盤停",
+        "揀金卡"
+      ]
+    },
+    {
+      "id": "stall-flag",
+      "name": "舉旗大賽",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-flag__phone.png",
+      "changed": true,
+      "actions": [
+        "紅旗舉／放",
+        "藍旗舉／放"
+      ]
+    },
+    {
+      "id": "transit-bike-climb",
+      "name": "單車上斜",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-bike-climb__phone.png",
+      "changed": true,
+      "actions": [
+        "踩踏",
+        "左右"
+      ]
+    },
+    {
+      "id": "stall-pour",
+      "name": "倒雞蛋仔漿",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-pour__phone.png",
+      "changed": true,
+      "actions": [
+        "倒漿"
+      ]
+    },
+    {
+      "id": "transit-umbrella",
+      "platform": "phone",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-umbrella",
+      "name": "撐傘送熊下山",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-umbrella__phone.png",
+      "changed": true,
+      "actions": [
+        "左移",
+        "右移"
+      ]
+    },
+    {
+      "id": "stall-lantern",
+      "name": "夜市揀燈籠",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-lantern__phone.png",
+      "changed": true,
+      "actions": [
+        "揀燈",
+        "打著"
+      ]
+    },
+    {
+      "id": "transit-kite",
+      "platform": "phone",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-kite",
+      "name": "放風箏過海",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-kite__phone.png",
+      "changed": true,
+      "actions": [
+        "上",
+        "下"
+      ]
+    },
+    {
+      "id": "stall-tilt",
+      "name": "斜板滾波",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-tilt__phone.png",
+      "changed": true,
+      "actions": [
+        "傾斜"
+      ]
+    },
+    {
+      "id": "transit-ferry",
+      "platform": "phone",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-ferry",
+      "name": "渡海小輪",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-ferry__phone.png",
+      "changed": true,
+      "actions": [
+        "左移",
+        "右移",
+        "跳"
+      ]
+    },
+    {
+      "id": "stall-sashimi",
+      "name": "切刺身",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-sashimi__phone.png",
+      "changed": true,
+      "actions": [
+        "落刀"
+      ]
+    },
+    {
+      "id": "transit-memory-pics",
+      "name": "砌回憶",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-memory-pics__phone.png",
+      "changed": true,
+      "actions": [
+        "揀牌",
+        "翻牌"
+      ]
+    },
+    {
+      "id": "stall-goldfish",
+      "name": "會員搶答",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-goldfish__phone.png",
+      "changed": true,
+      "actions": [
+        "搶答",
+        "揀答案"
+      ]
+    },
+    {
+      "id": "bike-cage-chase",
+      "name": "追籠車",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-bike-cage-chase__phone.png",
+      "changed": true,
+      "actions": [
+        "換線",
+        "踩踏"
+      ]
+    },
+    {
+      "id": "stall-memory",
+      "name": "記住每個籠",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-memory__phone.png",
+      "changed": true,
+      "actions": [
+        "揀籠",
+        "確定"
+      ]
+    },
+    {
+      "id": "transit-stealth",
+      "platform": "phone",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-stealth",
+      "name": "避燈潛入",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-stealth__phone.png",
+      "changed": true,
+      "actions": [
+        "移動",
+        "匿藏"
+      ]
+    },
+    {
+      "id": "stall-recipe",
+      "name": "配方配對",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-recipe__phone.png",
+      "changed": true,
+      "actions": [
+        "揀符號",
+        "放入"
+      ]
+    },
+    {
+      "id": "transit-coffee-tray",
+      "platform": "phone",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-coffee-tray",
+      "name": "電視搶答",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-coffee-tray__phone.png",
+      "changed": true,
+      "actions": [
+        "搶答",
+        "揀答案"
+      ]
+    },
+    {
+      "id": "claw",
+      "name": "舊機夾公仔",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-claw__phone.png",
+      "changed": true,
+      "actions": [
+        "左右",
+        "落爪"
+      ]
+    },
+    {
+      "id": "stall-claw",
+      "name": "舊機夾公仔",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-claw__phone.png",
+      "changed": true,
+      "actions": [
+        "左右",
+        "落爪"
+      ]
+    },
+    {
+      "id": "transit-photo",
+      "name": "合照",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-photo__phone.png",
+      "changed": true,
+      "actions": [
+        "移鏡",
+        "影相"
+      ]
+    },
+    {
+      "id": "stall-shake",
+      "name": "搖蜜糖",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-shake__phone.png",
+      "changed": true,
+      "actions": [
+        "左拍",
+        "右拍"
+      ]
+    },
+    {
+      "id": "stall-timing",
+      "name": "睇火候",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-timing__phone.png",
+      "changed": true,
+      "actions": [
+        "撳落"
+      ]
+    },
+    {
+      "id": "bike-ride",
+      "name": "踩單車",
+      "platform": "phone",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-bike-ride__phone.png",
+      "changed": true,
+      "actions": [
+        "跳",
+        "踩"
+      ]
+    },
+    {
+      "kind": "platform-start",
+      "platform": "keyboard"
+    },
+    {
+      "id": "gacha",
+      "name": "扭蛋",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-gacha__keyboard.png",
+      "changed": true,
+      "actions": [
+        "轉盤停",
+        "揀金卡"
+      ]
+    },
+    {
+      "id": "stall-flag",
+      "name": "舉旗大賽",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-flag__keyboard.png",
+      "changed": true,
+      "actions": [
+        "紅旗舉／放",
+        "藍旗舉／放"
+      ]
+    },
+    {
+      "id": "transit-bike-climb",
+      "name": "單車上斜",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-bike-climb__keyboard.png",
+      "changed": true,
+      "actions": [
+        "踩踏",
+        "左右"
+      ]
+    },
+    {
+      "id": "stall-pour",
+      "name": "倒雞蛋仔漿",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-pour__keyboard.png",
+      "changed": true,
+      "actions": [
+        "倒漿"
+      ]
+    },
+    {
+      "id": "transit-umbrella",
+      "platform": "keyboard",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-umbrella",
+      "name": "撐傘送熊下山",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-umbrella__keyboard.png",
+      "changed": true,
+      "actions": [
+        "左移",
+        "右移"
+      ]
+    },
+    {
+      "id": "stall-lantern",
+      "name": "夜市揀燈籠",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-lantern__keyboard.png",
+      "changed": true,
+      "actions": [
+        "揀燈",
+        "打著"
+      ]
+    },
+    {
+      "id": "transit-kite",
+      "platform": "keyboard",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-kite",
+      "name": "放風箏過海",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-kite__keyboard.png",
+      "changed": true,
+      "actions": [
+        "上",
+        "下"
+      ]
+    },
+    {
+      "id": "stall-tilt",
+      "name": "斜板滾波",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-tilt__keyboard.png",
+      "changed": true,
+      "actions": [
+        "傾斜"
+      ]
+    },
+    {
+      "id": "transit-ferry",
+      "platform": "keyboard",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-ferry",
+      "name": "渡海小輪",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-ferry__keyboard.png",
+      "changed": true,
+      "actions": [
+        "左移",
+        "右移",
+        "跳"
+      ]
+    },
+    {
+      "id": "stall-sashimi",
+      "name": "切刺身",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-sashimi__keyboard.png",
+      "changed": true,
+      "actions": [
+        "落刀"
+      ]
+    },
+    {
+      "id": "transit-memory-pics",
+      "name": "砌回憶",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-memory-pics__keyboard.png",
+      "changed": true,
+      "actions": [
+        "揀牌",
+        "翻牌"
+      ]
+    },
+    {
+      "id": "stall-goldfish",
+      "name": "會員搶答",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-goldfish__keyboard.png",
+      "changed": true,
+      "actions": [
+        "搶答",
+        "揀答案"
+      ]
+    },
+    {
+      "id": "bike-cage-chase",
+      "name": "追籠車",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-bike-cage-chase__keyboard.png",
+      "changed": true,
+      "actions": [
+        "換線",
+        "踩踏"
+      ]
+    },
+    {
+      "id": "stall-memory",
+      "name": "記住每個籠",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-memory__keyboard.png",
+      "changed": true,
+      "actions": [
+        "揀籠",
+        "確定"
+      ]
+    },
+    {
+      "id": "transit-stealth",
+      "platform": "keyboard",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-stealth",
+      "name": "避燈潛入",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-stealth__keyboard.png",
+      "changed": true,
+      "actions": [
+        "移動",
+        "匿藏"
+      ]
+    },
+    {
+      "id": "stall-recipe",
+      "name": "配方配對",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-recipe__keyboard.png",
+      "changed": true,
+      "actions": [
+        "揀符號",
+        "放入"
+      ]
+    },
+    {
+      "id": "transit-coffee-tray",
+      "platform": "keyboard",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-coffee-tray",
+      "name": "電視搶答",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-coffee-tray__keyboard.png",
+      "changed": true,
+      "actions": [
+        "搶答",
+        "揀答案"
+      ]
+    },
+    {
+      "id": "claw",
+      "name": "舊機夾公仔",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-claw__keyboard.png",
+      "changed": true,
+      "actions": [
+        "左右",
+        "落爪"
+      ]
+    },
+    {
+      "id": "stall-claw",
+      "name": "舊機夾公仔",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-claw__keyboard.png",
+      "changed": true,
+      "actions": [
+        "左右",
+        "落爪"
+      ]
+    },
+    {
+      "id": "transit-photo",
+      "name": "合照",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-photo__keyboard.png",
+      "changed": true,
+      "actions": [
+        "移鏡",
+        "影相"
+      ]
+    },
+    {
+      "id": "stall-shake",
+      "name": "搖蜜糖",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-shake__keyboard.png",
+      "changed": true,
+      "actions": [
+        "左拍",
+        "右拍"
+      ]
+    },
+    {
+      "id": "stall-timing",
+      "name": "睇火候",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-timing__keyboard.png",
+      "changed": true,
+      "actions": [
+        "撳落"
+      ]
+    },
+    {
+      "id": "bike-ride",
+      "name": "踩單車",
+      "platform": "keyboard",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-bike-ride__keyboard.png",
+      "changed": true,
+      "actions": [
+        "跳",
+        "踩"
+      ]
+    },
+    {
+      "kind": "platform-start",
+      "platform": "gamepad"
+    },
+    {
+      "id": "gacha",
+      "name": "扭蛋",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-gacha__gamepad.png",
+      "changed": true,
+      "actions": [
+        "轉盤停",
+        "揀金卡"
+      ]
+    },
+    {
+      "id": "stall-flag",
+      "name": "舉旗大賽",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-flag__gamepad.png",
+      "changed": true,
+      "actions": [
+        "紅旗舉／放",
+        "藍旗舉／放"
+      ]
+    },
+    {
+      "id": "transit-bike-climb",
+      "name": "單車上斜",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-bike-climb__gamepad.png",
+      "changed": true,
+      "actions": [
+        "踩踏",
+        "左右"
+      ]
+    },
+    {
+      "id": "stall-pour",
+      "name": "倒雞蛋仔漿",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-pour__gamepad.png",
+      "changed": true,
+      "actions": [
+        "倒漿"
+      ]
+    },
+    {
+      "id": "transit-umbrella",
+      "platform": "gamepad",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-umbrella",
+      "name": "撐傘送熊下山",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-umbrella__gamepad.png",
+      "changed": true,
+      "actions": [
+        "左移",
+        "右移"
+      ]
+    },
+    {
+      "id": "stall-lantern",
+      "name": "夜市揀燈籠",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-lantern__gamepad.png",
+      "changed": true,
+      "actions": [
+        "揀燈",
+        "打著"
+      ]
+    },
+    {
+      "id": "transit-kite",
+      "platform": "gamepad",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-kite",
+      "name": "放風箏過海",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-kite__gamepad.png",
+      "changed": true,
+      "actions": [
+        "上",
+        "下"
+      ]
+    },
+    {
+      "id": "stall-tilt",
+      "name": "斜板滾波",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-tilt__gamepad.png",
+      "changed": true,
+      "actions": [
+        "傾斜"
+      ]
+    },
+    {
+      "id": "transit-ferry",
+      "platform": "gamepad",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-ferry",
+      "name": "渡海小輪",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-ferry__gamepad.png",
+      "changed": true,
+      "actions": [
+        "左移",
+        "右移",
+        "跳"
+      ]
+    },
+    {
+      "id": "stall-sashimi",
+      "name": "切刺身",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-sashimi__gamepad.png",
+      "changed": true,
+      "actions": [
+        "落刀"
+      ]
+    },
+    {
+      "id": "transit-memory-pics",
+      "name": "砌回憶",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-memory-pics__gamepad.png",
+      "changed": true,
+      "actions": [
+        "揀牌",
+        "翻牌"
+      ]
+    },
+    {
+      "id": "stall-goldfish",
+      "name": "會員搶答",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-goldfish__gamepad.png",
+      "changed": true,
+      "actions": [
+        "搶答",
+        "揀答案"
+      ]
+    },
+    {
+      "id": "bike-cage-chase",
+      "name": "追籠車",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-bike-cage-chase__gamepad.png",
+      "changed": true,
+      "actions": [
+        "換線",
+        "踩踏"
+      ]
+    },
+    {
+      "id": "stall-memory",
+      "name": "記住每個籠",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-memory__gamepad.png",
+      "changed": true,
+      "actions": [
+        "揀籠",
+        "確定"
+      ]
+    },
+    {
+      "id": "transit-stealth",
+      "platform": "gamepad",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-stealth",
+      "name": "避燈潛入",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-stealth__gamepad.png",
+      "changed": true,
+      "actions": [
+        "移動",
+        "匿藏"
+      ]
+    },
+    {
+      "id": "stall-recipe",
+      "name": "配方配對",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-recipe__gamepad.png",
+      "changed": true,
+      "actions": [
+        "揀符號",
+        "放入"
+      ]
+    },
+    {
+      "id": "transit-coffee-tray",
+      "platform": "gamepad",
+      "note": "auto-transit (no party tutorial)"
+    },
+    {
+      "id": "transit-coffee-tray",
+      "name": "電視搶答",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/auto-transit-coffee-tray__gamepad.png",
+      "changed": true,
+      "actions": [
+        "搶答",
+        "揀答案"
+      ]
+    },
+    {
+      "id": "claw",
+      "name": "舊機夾公仔",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-claw__gamepad.png",
+      "changed": true,
+      "actions": [
+        "左右",
+        "落爪"
+      ]
+    },
+    {
+      "id": "stall-claw",
+      "name": "舊機夾公仔",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-claw__gamepad.png",
+      "changed": true,
+      "actions": [
+        "左右",
+        "落爪"
+      ]
+    },
+    {
+      "id": "transit-photo",
+      "name": "合照",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-transit-photo__gamepad.png",
+      "changed": true,
+      "actions": [
+        "移鏡",
+        "影相"
+      ]
+    },
+    {
+      "id": "stall-shake",
+      "name": "搖蜜糖",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-shake__gamepad.png",
+      "changed": true,
+      "actions": [
+        "左拍",
+        "右拍"
+      ]
+    },
+    {
+      "id": "stall-timing",
+      "name": "睇火候",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-stall-timing__gamepad.png",
+      "changed": true,
+      "actions": [
+        "撳落"
+      ]
+    },
+    {
+      "id": "bike-ride",
+      "name": "踩單車",
+      "platform": "gamepad",
+      "status": "PASS",
+      "tutShot": "/tmp/Game-Salmon-Bear-/docs/qa-controls-3p/shots/tut-bike-ride__gamepad.png",
+      "changed": true,
+      "actions": [
+        "跳",
+        "踩"
+      ]
+    }
+  ]
+}

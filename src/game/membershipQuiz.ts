@@ -4,6 +4,7 @@ import { DEPTH } from './engine/depth'
 import { FONT_UI, FONT_TITLE } from './ui/fonts'
 import { SFX } from './audio'
 import { TouchInput } from './touchInput'
+import { p2Pad, btn as padBtn } from './gamepadBridge'
 import type { Mini } from './minigames'
 import { gradeResult, showSegmentBanner, type MiniGrade } from './minigameFramework'
 import quizRaw from '../../data/quiz-mall.json'
@@ -576,8 +577,15 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
 
   const wallNow = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
 
+  // controls-3p-1: confirm = keyboard Space/Enter/J/Z OR pad A(jump)／B(attack)
   const confirmHeld = () =>
-    !!(keys[8]?.isDown || keys[9]?.isDown || keys[10]?.isDown || TouchInput.isDown('attack'))
+    !!(
+      keys[8]?.isDown ||
+      keys[9]?.isDown ||
+      keys[10]?.isDown ||
+      TouchInput.isDown('attack') ||
+      TouchInput.isDown('jump')
+    )
 
   const armConfirmGate = () => {
     if (confirmHeld()) {
@@ -872,8 +880,12 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
       return
     }
     if (phase === 'buzz') {
-      if (code === 'Enter' || code === 'Space' || code === 'KeyJ') tryBuzz('boy')
-      else if (twoP && (code === 'ShiftLeft' || code === 'ShiftRight')) tryBuzz('girl')
+      if (code === 'Enter' || code === 'Space' || code === 'KeyJ' || code === 'KeyZ') tryBuzz('boy')
+      else if (
+        twoP &&
+        (code === 'ShiftLeft' || code === 'ShiftRight' || code === 'Period')
+      )
+        tryBuzz('girl')
       return
     }
     if (phase === 'answer' && (answering === 'boy' || answering === 'girl') && !lockedChoices) {
@@ -881,13 +893,20 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
       if (code === 'ArrowUp' || code === 'KeyW') moveCursor(-1)
       else if (code === 'ArrowDown' || code === 'KeyS') moveCursor(1)
       else if (code in DIRECT) pickChoice(DIRECT[code]!)
-      else if (code === 'Enter' || code === 'Space' || code === 'KeyJ') confirmCursor()
+      else if (code === 'Enter' || code === 'Space' || code === 'KeyJ' || code === 'KeyZ')
+        confirmCursor()
     }
   }
 
   const onKeyUp = (ev: KeyboardEvent) => {
     if (killed) return
-    if (ev.code !== 'Enter' && ev.code !== 'Space' && ev.code !== 'KeyJ') return
+    if (
+      ev.code !== 'Enter' &&
+      ev.code !== 'Space' &&
+      ev.code !== 'KeyJ' &&
+      ev.code !== 'KeyZ'
+    )
+      return
     releaseConfirmGate()
   }
 
@@ -920,26 +939,38 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   }
 
   /** Poll TouchInput / gamepad edges (keyboard uses keydown). */
+  let prevP2B = false
   const onPad = () => {
     if (killed) return
     tickConfirmGate()
 
     const upNow = TouchInput.isDown('up')
     const downNow = TouchInput.isDown('down')
-    const attackNow = TouchInput.isDown('attack')
-    const attackEdge = TouchInput.justPressed('attack') || (attackNow && !prevConfirm)
+    // controls-3p-1: 搶答／確定＝A(jump)；B(attack) 亦保留（畫面紅掣／舊映射）
+    const confirmNow = TouchInput.isDown('attack') || TouchInput.isDown('jump')
+    const confirmEdge =
+      TouchInput.justPressed('attack') ||
+      TouchInput.justPressed('jump') ||
+      (confirmNow && !prevConfirm)
 
     if (phase === 'buzz') {
-      if (attackEdge) tryBuzz('boy')
+      if (confirmEdge) tryBuzz('boy')
+      // 2P：第二隻手掣 B＝琪搶答
+      if (twoP) {
+        const p2 = p2Pad()
+        const b2 = padBtn(p2, 1)
+        if (b2 && !prevP2B) tryBuzz('girl')
+        prevP2B = b2
+      }
     } else if (phase === 'answer' && (answering === 'boy' || answering === 'girl') && !lockedChoices) {
       if ((upNow && !prevUp) || TouchInput.justPressed('up')) moveCursor(-1)
       if ((downNow && !prevDown) || TouchInput.justPressed('down')) moveCursor(1)
-      if (attackEdge && canConfirmNow()) confirmCursor()
+      if (confirmEdge && canConfirmNow()) confirmCursor()
     }
 
     prevUp = upNow
     prevDown = downNow
-    prevConfirm = attackNow || confirmHeld()
+    prevConfirm = confirmNow || confirmHeld()
   }
 
   // Wall-clock interval — GameScene may freeze scene.time while storyIntro/minigames run.

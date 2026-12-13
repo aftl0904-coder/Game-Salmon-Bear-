@@ -18,6 +18,7 @@ const files = [
   'stage7.mjs',
   'stage8.mjs',
   'stages9-10.mjs',
+  'minigame-controls.mjs',
 ]
 let failed = 0
 for (const f of files) {

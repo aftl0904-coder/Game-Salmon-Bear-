@@ -304,7 +304,11 @@ export class GachaScene extends Phaser.Scene {
         console.log('[gacha-pick] pad →')
         this.setCharmFocus(1)
       }
-      if (this.time.now >= this.inputReadyAt && TouchInput.justPressed('attack')) {
+      // controls-3p-1: 揀卡＝十字左右＋A（jump）；B(attack) 亦確認
+      if (
+        this.time.now >= this.inputReadyAt &&
+        (TouchInput.justPressed('attack') || TouchInput.justPressed('jump'))
+      ) {
         console.log('[gacha-pick] pad 確定／A')
         this.commitCharmPick(this.charmPick.focus)
       }
