@@ -575,7 +575,6 @@ export class GameScene extends Phaser.Scene {
   /** pupu-ground-1: real jump / fall while following terrain. */
   private petJumping = false
   private petJumpHoldMs = 0
-  private petPrevFeetY = 0
   private petStuckMs = 0
   private petTeleporting = false
   /** art-wire-3: play pupu-land once after touchdown. */
@@ -825,7 +824,6 @@ export class GameScene extends Phaser.Scene {
     this.petJetting = false
     this.petJumping = false
     this.petJumpHoldMs = 0
-    this.petPrevFeetY = 0
     this.petStuckMs = 0
     this.petTeleporting = false
     this.petLandUntil = 0
@@ -1399,7 +1397,13 @@ export class GameScene extends Phaser.Scene {
       return
     }
 
-    if (this.storyIntro) return
+    // Tips / coffee tutorials / flag mini lock input via storyIntro, but 噗噗 must
+    // keep snapping to ground — otherwise she freezes mid-leap (QA idle dy ≫ 3).
+    if (this.storyIntro) {
+      this.updatePet()
+      this.syncFx()
+      return
+    }
 
     // palette-1: stage 10 rain→sunrise when lead crosses E (4560).
     tickStagePalette(this.palette, this, this.leadX(), dt)
@@ -1856,14 +1860,31 @@ export class GameScene extends Phaser.Scene {
       if (this.s6world?.onEscalator(h, 40)) return false
       return true
     })
+    // Snap pet X only — full XY snap + Arcade body postUpdate was re-applying
+    // body.y+frameH (=+39px offset) and undoing updatePet's ground glue (QA dy=39).
+    const pet = this.pet
+    const petY = pet?.y
     snapWorldActors({
       heroes,
-      pet: this.pet ?? undefined,
+      pet: undefined,
       enemies,
       shadows: [],
       shadowSources: [],
       extras: [this.sword].filter((o): o is Phaser.GameObjects.Image => !!o),
     })
+    if (pet && petY != null) {
+      const x = Math.round(pet.x)
+      pet.setPosition(x, petY)
+      const body = pet.body as Phaser.Physics.Arcade.Body | undefined
+      if (body) {
+        body.moves = false
+        body.allowGravity = false
+        body.setGravity(0, 0)
+        body.reset(x, petY)
+        body.updateFromGameObject()
+        body.setVelocity(0, 0)
+      }
+    }
   }
 
   /** Feet contact Y for ground-shadow (lane floor; jump lift fades the ellipse). */
@@ -3228,7 +3249,7 @@ export class GameScene extends Phaser.Scene {
     this.pupuToeInsets = insets
   }
 
-  /** World-px transparent pad under opaque toes for the current pupu frame. */
+  /** World-px transparent pad under opaque toes for the current pupu frame (debug / art). */
   private petToePad(): number {
     const pet = this.pet
     if (!pet || pet.texture.key !== animTex('pupu')) return 0
@@ -3238,22 +3259,51 @@ export class GameScene extends Phaser.Scene {
     return inset * Math.abs(pet.scaleY || 1)
   }
 
-  /** Opaque toe world Y (origin is frame bottom). */
-  private petFeetY(): number {
-    return (this.pet?.y ?? 0) - this.petToePad()
+  /**
+   * Physics place-pad. Must stay constant across anim frames — live toe insets
+   * yanked pet.y every tick and caused fall/leap twitch while idle (real-flow).
+   * Keep 0 so pet.y == solid top (same convention as heroes / QA 地面Y).
+   */
+  private petPlacePad(): number {
+    return 0
   }
 
-  /** QA / debug: opaque-toe feet Y (same as private petFeetY). */
+  /** Opaque toe / origin world Y for physics. */
+  private petFeetY(): number {
+    return (this.pet?.y ?? 0) - this.petPlacePad()
+  }
+
+  /** QA / debug: feet Y. */
   getPetFeetY(): number {
     return this.petFeetY()
   }
 
+  /** QA: transparent toe inset (px) for current pupu frame. */
+  getPetToePad(): number {
+    return this.petToePad()
+  }
+
   /**
-   * Place sprite so opaque toes sit on supportTop.
-   * pet.y (origin 1) = supportTop + toePad.
+   * QA: ground surface Y under pet (solid top). Matches Alan's
+   * |pet.y − 地面Y| ≤ 3 check — pet.y is snapped to this when grounded.
+   */
+  getPetGroundY(x?: number): number {
+    const px = x ?? this.pet?.x ?? 0
+    const feet = this.pet?.y ?? LANE_FLOOR_Y
+    if (terrainEnabled()) {
+      const top =
+        this.petSupportTopAt(px, feet, this.petFootHalfW, 24) ??
+        this.petGroundTopBelow(px, feet - 80, this.petFootHalfW)
+      if (top !== null) return top
+    }
+    return laneY(0)
+  }
+
+  /**
+   * Place sprite on supportTop. pet.y (origin 1) = supportTop (+ stable pad 0).
    */
   private petStandOn(supportTop: number): number {
-    return supportTop + this.petToePad()
+    return supportTop + this.petPlacePad()
   }
 
   /**
@@ -3337,7 +3387,6 @@ export class GameScene extends Phaser.Scene {
     this.petJumping = true
     this.petJumpHoldMs = 0
     this.petLandUntil = 0
-    this.petPrevFeetY = pet.y
     body.allowGravity = false
     body.setGravity(0, 0)
     body.setVelocity(0, 0)
@@ -3397,7 +3446,6 @@ export class GameScene extends Phaser.Scene {
         body.allowGravity = false
         body.setGravity(0, 0)
         body.setVelocity(0, 0)
-        this.petPrevFeetY = ty
         this.petJumping = false
         this.petJumpHoldMs = 0
         this.petLeap = null
@@ -3423,6 +3471,9 @@ export class GameScene extends Phaser.Scene {
 
     const dt = this.game.loop.delta
     const body = pet.body as Phaser.Physics.Arcade.Body
+    body.moves = false
+    body.allowGravity = false
+    body.setGravity(0, 0)
     const half = this.petFootHalfW
     const STEP_UP = 18
 
@@ -3479,6 +3530,31 @@ export class GameScene extends Phaser.Scene {
     let movedX = false
     let blocked = false
 
+    const ownerVx = Math.abs((g.body as Phaser.Physics.Arcade.Body | undefined)?.velocity.x ?? 0)
+    const ownerIdle = !ownerAirborne && ownerVx < 20
+
+    // Boy standing still → abort any hop and glue to solid (kills 290–342 twitch).
+    if (ownerIdle && terrainEnabled() && (this.petLeap || this.petJumping)) {
+      const rescue =
+        this.petGroundTopBelow(pet.x, pet.y - 120, half) ??
+        this.petSupportTopAt(pet.x, pet.y, half, 80) ??
+        this.petGroundTopBelow(followX, g.y - 40, half)
+      if (rescue !== null) {
+        const stand = this.petStandOn(rescue)
+        const gx = Math.abs(dx) <= 8 ? (Math.abs(dx) <= 2 ? followX : pet.x) : pet.x
+        pet.setPosition(gx, stand)
+        body.reset(gx, stand)
+        body.updateFromGameObject()
+        body.setVelocity(0, 0)
+        body.allowGravity = false
+        body.setGravity(0, 0)
+        this.petLeap = null
+        this.petJumping = false
+        this.petJumpHoldMs = 0
+        this.petStuckMs = Math.max(0, this.petStuckMs - dt * 2)
+      }
+    }
+
     // --- Airborne: kinematic hop onto next footing ---
     if (this.petLeap) {
       this.petJumpHoldMs += dt
@@ -3493,7 +3569,6 @@ export class GameScene extends Phaser.Scene {
       body.setVelocity(0, 0)
       body.allowGravity = false
       body.setGravity(0, 0)
-      this.petPrevFeetY = ly
       movedX = true
       if (p >= 1) {
         const land = this.petGroundY(leap.x1, leap.y1)
@@ -3503,7 +3578,6 @@ export class GameScene extends Phaser.Scene {
         this.petLeap = null
         this.petJumping = false
         this.petJumpHoldMs = 0
-        this.petPrevFeetY = land
         this.petLandUntil = this.time.now + 220
         if (pet.texture.key === animTex('pupu') && this.anims.exists('pupu-land')) {
           pet.anims.play('pupu-land')
@@ -3514,87 +3588,88 @@ export class GameScene extends Phaser.Scene {
       this.petJumpHoldMs += dt
       body.allowGravity = false
       body.setGravity(0, 0)
-      const fall = Math.min(220 * (dt / 1000), 14)
-      const nextY = pet.y + fall
-      if (Math.abs(dx) > 4) {
-        const step = Math.min(Math.abs(dx), (speed * dt) / 1000)
-        pet.setX(pet.x + Math.sign(dx) * step)
-        movedX = true
-      }
-      const prevFeet = (this.petPrevFeetY || pet.y) - this.petToePad()
-      const nextFeet = nextY - this.petToePad()
-      let top: number | null = null
-      if (terrainEnabled()) {
-        // Prefer solid under the opaque toes (incl. mud steps).
-        top = this.petGroundTopBelow(pet.x, Math.min(prevFeet, nextFeet) - 2, half)
-        if (top !== null && !(prevFeet <= top + 1 && nextFeet >= top - 0.5)) {
-          // Not crossed this frame — keep falling unless already on it.
-          if (!(nextFeet >= top - 3 && nextFeet <= top + 12)) top = null
-        }
-      } else {
-        top = laneY(g.lane)
-      }
-      if (top !== null && nextFeet >= top - 0.5) {
-        const stand = this.petStandOn(top)
+      const rescue =
+        terrainEnabled()
+          ? this.petGroundTopBelow(pet.x, pet.y - 100, half) ??
+            this.petSupportTopAt(pet.x, pet.y, half, 60)
+          : laneY(g.lane)
+      if (rescue !== null && pet.y >= rescue - 2) {
+        const stand = this.petStandOn(rescue)
         pet.setY(stand)
         body.reset(pet.x, stand)
         body.updateFromGameObject()
         body.setVelocity(0, 0)
         this.petJumping = false
+        this.petLeap = null
         this.petJumpHoldMs = 0
-        this.petPrevFeetY = stand
-        this.petLandUntil = this.time.now + 220
-        if (pet.texture.key === animTex('pupu') && this.anims.exists('pupu-land')) {
-          pet.anims.play('pupu-land')
-        }
+        this.petLandUntil = this.time.now + 120
       } else {
+        const fall = Math.min(220 * (dt / 1000), 14)
+        const nextY = pet.y + fall
+        if (Math.abs(dx) > 4) {
+          const step = Math.min(Math.abs(dx), (speed * dt) / 1000)
+          pet.setX(pet.x + Math.sign(dx) * step)
+          movedX = true
+        }
         pet.setY(nextY)
         body.y = nextY - body.height
-        this.petPrevFeetY = nextY
         if (pet.y > LANE_FLOOR_Y + 60) {
           blocked = true
           this.petStuckMs += dt * 3
         }
       }
     } else if (terrainEnabled()) {
-      // --- Grounded terrain follow (opaque toes on surface tops) ---
+      // --- Grounded terrain follow ---
       const feet = this.petFeetY()
       const support =
-        this.petSupportTopAt(pet.x, feet, half, 12) ??
-        (Math.abs(pet.y - this.petGroundY(pet.x, pet.y)) < 20
-          ? this.petGroundTopBelow(pet.x, feet + 4, half)
-          : null)
+        this.petSupportTopAt(pet.x, feet, half, 24) ??
+        this.petGroundTopBelow(pet.x, feet - 4, half) ??
+        this.petGroundTopBelow(pet.x, feet - 80, half)
 
-      if (support === null) {
-        // Walked off ledge → fall.
-        this.startPetJump(pet, body, dir || g.facing)
-        body.setVelocityY(Math.max(40, body.velocity.y))
-        this.petJumpHoldMs = 999
-      } else {
+      // Always snap Y onto support when we have one (idle or moving).
+      if (support !== null) {
         const stand = this.petStandOn(support)
         pet.setY(stand)
         body.allowGravity = false
         body.setGravity(0, 0)
-        body.velocity.y = 0
-        body.velocity.x = 0
-        this.petPrevFeetY = stand
+        body.setVelocity(0, 0)
+        this.petStuckMs = Math.max(0, this.petStuckMs - dt * 2)
 
-        if (Math.abs(dx) > 4) {
+        if (ownerIdle) {
+          // Idle glue: park beside owner, never auto-jump.
+          if (Math.abs(dx) <= 8) {
+            const gx = Math.abs(dx) <= 2 ? followX : pet.x
+            pet.setX(gx)
+          } else {
+            // Close the gap horizontally without leaping while boy stands.
+            const step = Math.min(Math.abs(dx), (speed * dt) / 1000)
+            const nx = pet.x + Math.sign(dx) * step
+            const lead = nx + dir * (half + 2)
+            const aheadTop =
+              this.petSupportTopAt(lead, stand, 1, 12) ??
+              this.petGroundTopBelow(lead, stand - 40, 1)
+            if (aheadTop !== null) {
+              pet.setX(nx)
+              pet.setY(this.petStandOn(aheadTop) ?? stand)
+              movedX = true
+            }
+            // else: wait — do not leap while owner idle
+          }
+          body.reset(pet.x, pet.y)
+          body.updateFromGameObject()
+        } else if (Math.abs(dx) > 4) {
           const step = Math.min(Math.abs(dx), (speed * dt) / 1000)
           const nx = pet.x + Math.sign(dx) * step
           const lead = nx + dir * (half + 2)
-          const feetNow = this.petFeetY()
-          // Prefer standing on low steps; auto-jump tall walls / pits.
+          const feetNow = stand
           const rise = stepUpTop(nx, feetNow, dir, half + 2, STEP_UP)
           const wall = wallClampX(nx, feetNow, dir, half + 2)
-          // Prefer groundTopBelow for pit detect — supportTopAt can miss thin gaps.
           const aheadTop =
             this.petSupportTopAt(lead, feetNow, 1, 12) ??
             this.petGroundTopBelow(lead, feetNow - 40, 1)
           const pitAhead = aheadTop === null
           const tallStep = wall !== null && rise === null
 
-          // Auto-jump pits / tall steps whenever following — never walk into a hole.
           if (tallStep || pitAhead) {
             if (rise !== null && this.petSupportTopAt(nx, rise, half, 4) !== null) {
               pet.setY(this.petStandOn(rise))
@@ -3610,6 +3685,8 @@ export class GameScene extends Phaser.Scene {
             }
           } else if (wall !== null && rise === null) {
             blocked = true
+            body.reset(pet.x, pet.y)
+            body.updateFromGameObject()
           } else if (rise !== null && this.petSupportTopAt(nx, rise, half, 4) !== null) {
             pet.setY(this.petStandOn(rise))
             pet.setX(nx)
@@ -3618,22 +3695,27 @@ export class GameScene extends Phaser.Scene {
             movedX = true
           } else {
             pet.setX(nx)
-            body.x = nx - body.halfWidth
             const top =
-              this.petSupportTopAt(pet.x, this.petFeetY(), half, 12) ??
-              this.petGroundTopBelow(pet.x, this.petFeetY() + 2, half)
-            if (top !== null) {
-              const sy = this.petStandOn(top)
-              pet.setY(sy)
-              body.y = sy - body.height
-            }
+              this.petSupportTopAt(nx, feetNow, half, 24) ??
+              this.petGroundTopBelow(nx, feetNow - 40, half)
+            if (top !== null) pet.setY(this.petStandOn(top))
+            body.reset(pet.x, pet.y)
+            body.updateFromGameObject()
             movedX = true
           }
+        } else {
+          body.reset(pet.x, pet.y)
+          body.updateFromGameObject()
         }
+      } else if (!ownerIdle) {
+        // True pit under feet while following — leap.
+        this.startPetJump(pet, body, dir || g.facing)
+        body.setVelocityY(Math.max(40, body.velocity.y))
+        this.petJumpHoldMs = 999
       }
 
       // Owner jumped a pit — leap with them if still grounded nearby.
-      if (!this.petJumping && ownerAirborne && Math.abs(g.x - pet.x) < 160) {
+      if (!ownerIdle && !this.petJumping && ownerAirborne && Math.abs(g.x - pet.x) < 160) {
         const ownerLead = g.x + g.facing * 12
         if (supportTopAt(ownerLead, g.y + 8, 1, 12) === null || Math.abs(g.y - pet.y) > 18) {
           this.startPetJump(pet, body, Math.sign(g.x - pet.x) || g.facing)
@@ -7674,12 +7756,14 @@ export class GameScene extends Phaser.Scene {
       .setVisible(true)
     this.pet.setCollideWorldBounds(false)
     const body = this.pet.body as Phaser.Physics.Arcade.Body
+    // Kinematic follow only — if moves=true, Arcade postUpdate rewrites sprite.y
+    // from body+frame (feet += offset ≈ +39) and fights terrain glue every frame.
+    body.moves = false
     body.allowGravity = false
     body.setGravity(0, 0)
     body.setVelocity(0, 0)
     this.petJumping = false
     this.petJumpHoldMs = 0
-    this.petPrevFeetY = feetY
     this.petStuckMs = 0
     this.petTeleporting = false
     this.petLeap = null

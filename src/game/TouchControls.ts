@@ -117,7 +117,10 @@ export function mountTouchControls(scene: Phaser.Scene): Phaser.GameObjects.Cont
   mkBtn({ btn: 'start', x: GAME_W - 36, y: 56, label: 'Ⅱ', w: 48, h: 48 })
 
   const canvas = scene.game.canvas
-  let active: PadHit | null = null
+  // Multi-touch: → + 跳 must stay held together (hold-jump / pit clears).
+  // Single `active` pad (pre–fix-play-5 regression) released → when 跳 went down.
+  const byPointer = new Map<string, PadHit>()
+  const pressCount = new Map<TouchBtn, number>()
 
   const hitAt = (gx: number, gy: number): PadHit | null => {
     if (!root.visible || !root.active) return null
@@ -127,46 +130,103 @@ export function mountTouchControls(scene: Phaser.Scene): Phaser.GameObjects.Cont
     return null
   }
 
-  const onDown = (ev: Event) => {
+  const clientToGame = (clientX: number, clientY: number) => {
+    const rect = canvas.getBoundingClientRect()
+    return {
+      x: ((clientX - rect.left) / Math.max(1, rect.width)) * GAME_W,
+      y: ((clientY - rect.top) / Math.max(1, rect.height)) * GAME_H,
+    }
+  }
+
+  const press = (h: PadHit, key: string) => {
+    if (byPointer.has(key)) return
+    byPointer.set(key, h)
+    const n = (pressCount.get(h.btn) ?? 0) + 1
+    pressCount.set(h.btn, n)
+    if (n === 1) h.setDown(true)
+  }
+
+  const release = (key: string) => {
+    const h = byPointer.get(key)
+    if (!h) return
+    byPointer.delete(key)
+    const n = Math.max(0, (pressCount.get(h.btn) ?? 1) - 1)
+    pressCount.set(h.btn, n)
+    if (n === 0) h.setDown(false)
+  }
+
+  const releaseAll = () => {
+    for (const key of [...byPointer.keys()]) release(key)
+    pressCount.clear()
+    TouchInput.clearAll()
+  }
+
+  const onTouchStart = (ev: TouchEvent) => {
     if (!root.active || !root.visible) return
+    let hit = false
+    for (let i = 0; i < ev.changedTouches.length; i++) {
+      const t = ev.changedTouches.item(i)
+      if (!t) continue
+      const { x, y } = clientToGame(t.clientX, t.clientY)
+      const h = hitAt(x, y)
+      if (!h) continue
+      hit = true
+      press(h, `t:${t.identifier}`)
+    }
+    if (hit) {
+      try {
+        ev.preventDefault()
+      } catch {
+        /* */
+      }
+    }
+  }
+
+  const onTouchEnd = (ev: TouchEvent) => {
+    for (let i = 0; i < ev.changedTouches.length; i++) {
+      const t = ev.changedTouches.item(i)
+      if (!t) continue
+      release(`t:${t.identifier}`)
+    }
+  }
+
+  // Mouse / pen only — touch already handled above (avoid double press on hybrid).
+  const onPointerDown = (ev: PointerEvent) => {
+    if (!root.active || !root.visible) return
+    if (ev.pointerType === 'touch') return
     const { x, y } = pointerToGame(scene, { x: 0, y: 0, event: ev }, GAME_W, GAME_H)
     const h = hitAt(x, y)
     if (!h) return
-    // Only claim the gesture when we actually hit a pad — never block cutscene / tutorials.
     try {
-      ev.preventDefault?.()
+      ev.preventDefault()
     } catch {
       /* */
     }
-    if (active && active !== h) active.setDown(false)
-    active = h
-    h.setDown(true)
+    press(h, `p:${ev.pointerId}`)
   }
 
-  const onUp = () => {
-    if (!active) return
-    active.setDown(false)
-    active = null
+  const onPointerUp = (ev: PointerEvent) => {
+    if (ev.pointerType === 'touch') return
+    release(`p:${ev.pointerId}`)
   }
 
-  canvas.addEventListener('pointerdown', onDown)
-  canvas.addEventListener('touchstart', onDown, { passive: false })
-  canvas.addEventListener('pointerup', onUp)
-  canvas.addEventListener('touchend', onUp)
-  canvas.addEventListener('touchcancel', onUp)
-  window.addEventListener('pointerup', onUp)
-  window.addEventListener('blur', onUp)
+  canvas.addEventListener('pointerdown', onPointerDown)
+  canvas.addEventListener('touchstart', onTouchStart, { passive: false })
+  canvas.addEventListener('pointerup', onPointerUp)
+  canvas.addEventListener('touchend', onTouchEnd)
+  canvas.addEventListener('touchcancel', onTouchEnd)
+  window.addEventListener('pointerup', onPointerUp)
+  window.addEventListener('blur', releaseAll)
 
   const detach = () => {
-    canvas.removeEventListener('pointerdown', onDown)
-    canvas.removeEventListener('touchstart', onDown)
-    canvas.removeEventListener('pointerup', onUp)
-    canvas.removeEventListener('touchend', onUp)
-    canvas.removeEventListener('touchcancel', onUp)
-    window.removeEventListener('pointerup', onUp)
-    window.removeEventListener('blur', onUp)
-    onUp()
-    TouchInput.clearAll()
+    canvas.removeEventListener('pointerdown', onPointerDown)
+    canvas.removeEventListener('touchstart', onTouchStart)
+    canvas.removeEventListener('pointerup', onPointerUp)
+    canvas.removeEventListener('touchend', onTouchEnd)
+    canvas.removeEventListener('touchcancel', onTouchEnd)
+    window.removeEventListener('pointerup', onPointerUp)
+    window.removeEventListener('blur', releaseAll)
+    releaseAll()
   }
 
   scene.events.once('shutdown', () => {
