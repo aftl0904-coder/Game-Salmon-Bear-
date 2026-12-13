@@ -173,7 +173,7 @@ export function showPartyTutorial(
   root.add(panel)
 
   const title = scene.add
-    .text(GAME_W / 2, 52, brief.title, {
+    .text(GAME_W / 2, 48, brief.title, {
       fontFamily: FONT_UI,
       fontSize: '18px',
       color: '#ffd76a',
@@ -182,16 +182,18 @@ export function showPartyTutorial(
     })
     .setOrigin(0.5)
   const how = scene.add
-    .text(GAME_W / 2, 78, clipHowTo(brief.howTo), {
+    .text(GAME_W / 2, 68, clipHowTo(brief.howTo), {
       fontFamily: FONT_UI,
-      fontSize: '15px',
+      fontSize: '14px',
       color: '#fff6e0',
     })
     .setOrigin(0.5)
   root.add([title, how])
 
   // controls-3p-1: three columns 📱｜⌨️｜🎮 — active platform gold + leftmost.
-  const ctrlY = 100
+  // 「操作」must sit ≥6px above the header row (no overlap with 📱／⌨️／🎮).
+  const opTitleY = 80
+  const headerY = 104 // ≥ opTitleY + 11/2 + 14/2 + 6
   const colOrder: InputFace[] =
     face === 'touch'
       ? ['touch', 'keyboard', 'gamepad']
@@ -216,8 +218,7 @@ export function showPartyTutorial(
         ]
       : brief.controls.map((c) => ({ who: '', c }))
   const rowH = 18
-  const headerY = ctrlY
-  const rowsTop = ctrlY + 16
+  const rowsTop = headerY + 16
   // Clip each cell ≤20 chars; font ≥10px for 844×390 phone.
   const clip20 = (s: string) => (s.length <= 20 ? s : s.slice(0, 20))
   const cellFor = (c: ControlGlyph, f: InputFace) => clip20(glyphFor(c, f))
@@ -225,7 +226,7 @@ export function showPartyTutorial(
 
   root.add(
     scene.add
-      .text(GAME_W / 2, ctrlY - 12, '操作', {
+      .text(GAME_W / 2, opTitleY, '操作', {
         fontFamily: FONT_UI,
         fontSize: '11px',
         color: '#8ad0ff',
@@ -310,36 +311,50 @@ export function showPartyTutorial(
     isGachaDemo ? 56 : dollH,
     0,
   )
+  // flag-redo: Manus sheets paint 紅 on art-right; flip so 紅＝畫面左（同 in-game flagRace）.
+  if (demoArt === 'flag') dollSpr.setFlipX(true)
   root.add(dollSpr)
 
   const hintTarget = brief.demoHint ?? 'confirm'
-  const hintX = isGachaDemo
+  let hintX = isGachaDemo
     ? GAME_W / 2 + 130
     : hintTarget === 'left' || hintTarget === 'up'
-      ? 110
+      ? 128
       : hintTarget === 'right' || hintTarget === 'down'
-        ? GAME_W - 110
+        ? GAME_W - 128
         : GAME_W / 2 + 90
   const hintY = demoTop + (isGachaDemo ? 58 : hintTarget === 'up' ? 28 : hintTarget === 'down' ? 78 : 58)
   const stopGlyph =
     face === 'touch' ? '停！' : face === 'gamepad' ? 'A' : 'Space'
-  const hintBtn = scene.add
-    .rectangle(hintX, hintY, isGachaDemo ? 64 : 56, isGachaDemo ? 40 : 36, 0x1a1420, 0.95)
-    .setStrokeStyle(2, 0xffe08a)
+  /** Compact chip label — strip 「左下／右下…」so long phone copy fits the demo box. */
+  const demoChipText = (() => {
+    if (isGachaDemo) return stopGlyph
+    const c0 = brief.controls[0]
+    const raw =
+      face === 'touch'
+        ? c0?.touch ?? '確定'
+        : face === 'gamepad'
+          ? c0?.pad[0] ?? 'A'
+          : c0?.keys[0] ?? 'Z'
+    return raw.replace(/^(左下|右下|左側|右側|左簇|右簇)\s*/u, '').trim() || raw
+  })()
   const hintLbl = scene.add
-    .text(
-      hintX,
-      hintY,
-      isGachaDemo
-        ? stopGlyph
-        : face === 'touch'
-          ? brief.controls[0]?.touch ?? '確定'
-          : face === 'gamepad'
-            ? brief.controls[0]?.pad[0] ?? 'A'
-            : brief.controls[0]?.keys[0] ?? 'Z',
-      { fontFamily: FONT_UI, fontSize: isGachaDemo ? '14px' : '12px', color: '#fff4d0' },
-    )
+    .text(hintX, hintY, demoChipText, {
+      fontFamily: FONT_UI,
+      fontSize: isGachaDemo ? '14px' : '12px',
+      color: '#fff4d0',
+    })
     .setOrigin(0.5)
+  const chipW = Math.max(isGachaDemo ? 64 : 56, Math.ceil(hintLbl.width) + 20)
+  const chipH = isGachaDemo ? 40 : 36
+  // Keep chip fully inside the demo frame (x=56…GAME_W-56).
+  const demoLeft = 56 + chipW / 2 + 4
+  const demoRight = GAME_W - 56 - chipW / 2 - 4
+  hintX = Phaser.Math.Clamp(hintX, demoLeft, demoRight)
+  hintLbl.setX(hintX)
+  const hintBtn = scene.add
+    .rectangle(hintX, hintY, chipW, chipH, 0x1a1420, 0.95)
+    .setStrokeStyle(2, 0xffe08a)
   const finger = scene.add
     .text(hintX, hintY - 28, '▼ 撳呢度', {
       fontFamily: FONT_UI,
