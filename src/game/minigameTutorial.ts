@@ -141,9 +141,7 @@ export function showPartyTutorial(
     .setOrigin(0)
     .setInteractive()
   // Swallow background taps so world / leftover pads never see them.
-  dim.on('pointerdown', (p: Phaser.Input.Pointer) => {
-    p.event?.preventDefault?.()
-  })
+  // Dim swallows Phaser hits only — no DOM preventDefault (fix-play-5).
   root.add(dim)
 
   const panel = scene.add.graphics()

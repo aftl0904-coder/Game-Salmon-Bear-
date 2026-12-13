@@ -3,6 +3,7 @@ import storyRaw from '../../data/story.json'
 import { DEPTH } from './engine/depth'
 import { GAME_W, GAME_H } from './engine/constants'
 import { TouchInput } from './touchInput'
+import { hitTestGame, pointerToGame } from './fitCanvas'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import { SFX, playSong, stopBgm, type SongId } from './audio'
 import { animTex, hasAnimSet, portraitTex, stillTex, type AnimSetId } from './heroAnims'
@@ -123,7 +124,7 @@ export function playCutscene(scene: Phaser.Scene, id: CutsceneId, onDone: () => 
   // ── Dialogue box ───────────────────────────────────────────────────────
   const box = scene.add.rectangle(8, BOX_Y, GAME_W - 16, GAME_H - BOX_Y - 8, 0x1a1210, 0.94).setOrigin(0).setStrokeStyle(2, 0xe0b86a)
   const frame = scene.add.rectangle(18, BOX_Y + 10, 76, 76, 0x2e2018, 1).setOrigin(0).setStrokeStyle(1, 0x8a6a40)
-  const portrait = scene.add.image(20, BOX_Y + 12, '__DEFAULT').setOrigin(0, 0).setVisible(false)
+  const portrait = scene.add.image(20, BOX_Y + 12, '__DEFAULT').setOrigin(0, 0).setVisible(false).setData('noSweep', true)
   // Alan: the opening/story dialogue text read too small — bumped 13/15px → 14/17px
   // (confirmed against a live render, not just the number) and nudged the body down a
   // touch so the taller line-height still clears the name row.
@@ -166,6 +167,9 @@ export function playCutscene(scene: Phaser.Scene, id: CutsceneId, onDone: () => 
   }
   kb?.on('keydown', onKey)
   // Phones: tap anywhere = next line; tap 「跳過」 = skip the scene.
+  // Phaser setInteractive / scene.input pointer coords break under CSS letterbox
+  // (Scale.NONE) on real Android Chrome — use live DOM→game mapping instead.
+  // Scoped to this cutscene only; never stopImmediatePropagation / never touch ScaleManager.
   skipHint.on('pointerdown', (_p: Phaser.Input.Pointer, _x: number, _y: number, ev: Phaser.Types.Input.EventData) => {
     ev?.stopPropagation?.()
     if (!dead) finish()
@@ -174,6 +178,19 @@ export function playCutscene(scene: Phaser.Scene, id: CutsceneId, onDone: () => 
     if (!dead) advanceFlag = true
   }
   scene.input.on('pointerdown', onTap)
+  const canvas = scene.game.canvas
+  const onDomCutscene = (ev: Event) => {
+    if (dead || mini) return
+    const { x, y } = pointerToGame(scene, { x: 0, y: 0, event: ev }, GAME_W, GAME_H)
+    // 「跳過 ▶▶」 top-right chip
+    if (hitTestGame(x, y, GAME_W - 40, 16, 56, 18)) {
+      finish()
+      return
+    }
+    advanceFlag = true
+  }
+  canvas.addEventListener('pointerdown', onDomCutscene)
+  canvas.addEventListener('touchstart', onDomCutscene, { passive: true })
   const poll = scene.time.addEvent({
     delay: 16,
     loop: true,
@@ -246,10 +263,19 @@ export function playCutscene(scene: Phaser.Scene, id: CutsceneId, onDone: () => 
     portrait.setVisible(false)
     const actorNow = actors.get(who)
     const pid = who === 'pupu' && actorNow && actorNow.grey > 0.5 ? 'pupu-hollow' : c.portrait
-    if (pid && scene.textures.exists(portraitTex(pid))) {
-      portrait.setTexture(portraitTex(pid), face).clearTint()
-      portrait.setVisible(true)
+    // Never let a portrait problem kill the whole cutscene loop (Alan 12-13: C1 froze here).
+    let hasPortrait = false
+    if (pid && portrait.scene && scene.textures.exists(portraitTex(pid))) {
+      try {
+        portrait.setTexture(portraitTex(pid), face).clearTint()
+        portrait.setVisible(true)
+        hasPortrait = true
+      } catch {
+        portrait.setVisible(false)
+      }
     }
+    // No art → no empty frame box.
+    frame.setVisible(!narr && hasPortrait)
     // Speaker bounce on stage.
     const a = actors.get(who)
     if (a) scene.tweens.add({ targets: a.img, y: FLOOR - 3, duration: 90, yoyo: true })
@@ -476,6 +502,12 @@ export function playCutscene(scene: Phaser.Scene, id: CutsceneId, onDone: () => 
     poll.remove(false)
     kb?.off('keydown', onKey)
     scene.input?.off('pointerdown', onTap)
+    try {
+      canvas.removeEventListener('pointerdown', onDomCutscene)
+      canvas.removeEventListener('touchstart', onDomCutscene)
+    } catch {
+      /* */
+    }
     if (holdUpdate) scene.events.off('update', holdUpdate)
     holdUpdate = null
     // During scene shutdown the containers may already be torn down — guard every list.

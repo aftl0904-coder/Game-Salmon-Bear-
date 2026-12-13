@@ -32,7 +32,13 @@ import {
   flagPlayerFrame,
   setSheetFrame,
 } from './minigameArt'
-import { bindGamePointer, freezeGamePointer, gamePointerFrozen, hitTestGame } from './fitCanvas'
+import {
+  bindGamePointer,
+  freezeGamePointer,
+  gamePointerFrozen,
+  hitTestGame,
+  pointerToGame,
+} from './fitCanvas'
 
 export type { Page }
 
@@ -1210,6 +1216,10 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
         0,
       )
     : null
+  // fix-play-5: Manus sheets paint red on screen-right; flip so 紅＝畫面左（同紅掣）.
+  mamaSpr.setFlipX(true)
+  p1Spr.setFlipX(true)
+  if (p2Spr) p2Spr.setFlipX(true)
   ui.root.add([mamaSpr, p1Spr])
   if (p2Spr) ui.root.add(p2Spr)
 
@@ -1447,9 +1457,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   const howtoRoot = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 560)
   {
     const dim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.94).setOrigin(0).setInteractive()
-    dim.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      p.event?.preventDefault?.()
-    })
+    // Dim swallows Phaser hits only — no DOM preventDefault (fix-play-5).
     howtoRoot.add(dim)
     const panel = scene.add.graphics()
     panel.fillStyle(0xc8902a, 1).fillRoundedRect(28, 24, GAME_W - 56, GAME_H - 48, 10)
@@ -1472,11 +1480,11 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     lg.fillStyle(0x2868e0, 1).fillTriangle(GAME_W - 90, 88, GAME_W - 90, 112, GAME_W - 58, 100)
     howtoRoot.add(lg)
     howtoRoot.add(
-      scene.add.text(110, 92, '紅旗＝左手', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffc0b0' }).setOrigin(0, 0.5),
+      scene.add.text(110, 92, '紅旗＝左邊', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffc0b0' }).setOrigin(0, 0.5),
     )
     howtoRoot.add(
       scene.add
-        .text(GAME_W - 110, 92, '藍旗＝右手', { fontFamily: FONT_UI, fontSize: '13px', color: '#b0c8ff' })
+        .text(GAME_W - 110, 92, '藍旗＝右邊', { fontFamily: FONT_UI, fontSize: '13px', color: '#b0c8ff' })
         .setOrigin(1, 0.5),
     )
     howtoRoot.add(
@@ -1603,9 +1611,11 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   }
 
   // ── mobile pads (large, bottom corners — clear of characters) ──
+  // fix-play-5: DOM CSS→game hit-test (same as combat pads) — no Phaser setInteractive.
   const padRoot = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 310)
   ui.root.add(padRoot)
-  const padBtns: { bg: Phaser.GameObjects.Rectangle; act: () => void }[] = []
+  const padBtns: { bg: Phaser.GameObjects.Rectangle; act: () => void; x: number; y: number; w: number; h: number; color: number }[] =
+    []
   const addPad = (
     x: number,
     y: number,
@@ -1622,7 +1632,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     const bg = scene.add
       .rectangle(x, y, w, h, color, 0.92)
       .setStrokeStyle(2, 0xfff0d0)
-      .setInteractive({ useHandCursor: false })
+      .setScrollFactor(0)
     const tx = scene.add
       .text(x, y, label, {
         fontFamily: FONT_UI,
@@ -1632,14 +1642,41 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
         strokeThickness: 4,
       })
       .setOrigin(0.5)
+      .setScrollFactor(0)
     padRoot.add([bg, tx])
-    bg.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      p.event?.preventDefault?.()
-      act()
-      bg.setFillStyle(0xffe080, 0.95)
-      scene.time.delayedCall(80, () => bg.setFillStyle(color, 0.92))
-    })
-    padBtns.push({ bg, act })
+    padBtns.push({ bg, act, x, y, w, h, color })
+  }
+  let flagPadDomLive = true
+  const onFlagPadDown = (ev: Event) => {
+    if (!flagPadDomLive || !touch || finished || phase === 'howto' || phase === 'end') return
+    const { x: gx, y: gy } = pointerToGame(scene, { x: 0, y: 0, event: ev }, GAME_W, GAME_H)
+    for (const p of padBtns) {
+      if (!hitTestGame(gx, gy, p.x, p.y, p.w / 2, p.h / 2)) continue
+      try {
+        ev.preventDefault?.()
+      } catch {
+        /* */
+      }
+      p.act()
+      p.bg.setFillStyle(0xffe080, 0.95)
+      setTimeout(() => {
+        try {
+          p.bg.setFillStyle(p.color, 0.92)
+        } catch {
+          /* */
+        }
+      }, 80)
+      return
+    }
+  }
+  if (touch) {
+    scene.game.canvas.addEventListener('pointerdown', onFlagPadDown)
+    scene.game.canvas.addEventListener('touchstart', onFlagPadDown, { passive: false })
+  }
+  const detachFlagPads = () => {
+    flagPadDomLive = false
+    scene.game.canvas.removeEventListener('pointerdown', onFlagPadDown)
+    scene.game.canvas.removeEventListener('touchstart', onFlagPadDown)
   }
   // Character feet ~y268; pads sit at very bottom so they don't cover bodies.
   if (touch) {
@@ -1750,6 +1787,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     phase = 'end'
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
+    detachFlagPads()
     setPhoneCombatPadsVisible(scene, true)
     try {
       howtoRoot.destroy(true)
@@ -1806,15 +1844,23 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     },
     forceCmd: (c: FlagCmd) => {
       forced = c
-      if (phase === 'howto') return
+      if (phase === 'howto') {
+        // QA may call forceCmd before kickHowto — dismiss gate first.
+        kickHowtoFn?.()
+      }
+      if (phase === 'howto' || phase === 'end') return
       if (phase === 'gap' || phase === 'settle' || phase === 'play') {
         gapWait = 0
         beginRound()
+        // Give QA / slow taps a full window after a forced command.
+        windowMs = Math.max(windowMs, 4000)
+        windowStart = scene.time.now
       }
     },
     setFlags: (r: boolean, b: boolean) => {
       p1.red = r
       p1.blue = b
+      p1.pressed = false
       drawScene()
     },
     qaPress: (which: 'red' | 'blue') => {
