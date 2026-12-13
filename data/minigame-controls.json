@@ -106,9 +106,9 @@
       "actions": [
         {
           "action": "倒漿",
-          "phone": "右上「撳住」（撳住＝倒漿，放手＝停）",
-          "keyboard": "空白／Z（撳住＝倒漿，放手＝停）",
-          "gamepad": "A（撳住＝倒漿，放手＝停）",
+          "phone": "右下撳住",
+          "keyboard": "空白／Z",
+          "gamepad": "A",
           "hold": true
         }
       ],

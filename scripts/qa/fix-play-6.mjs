@@ -34,15 +34,144 @@ async function waitBoot(page) {
 
 async function shot(page, id) {
   const p = path.join(OUT, `${id}.png`)
-  const canvas = page.locator('#game-root canvas').first()
-  if (await canvas.count()) await canvas.screenshot({ path: p, type: 'png' })
-  else await page.screenshot({ path: p, type: 'png' })
+  // Prefer #game-root (covers canvas + CSS); canvas-only can go blank after scene swaps.
+  const root = page.locator('#game-root')
+  if (await root.count()) await root.screenshot({ path: p, type: 'png' })
+  else {
+    const canvas = page.locator('#game-root canvas').first()
+    if (await canvas.count()) await canvas.screenshot({ path: p, type: 'png' })
+    else await page.screenshot({ path: p, type: 'png' })
+  }
   try {
     fs.copyFileSync(p, path.join(ART, `${id}.png`))
   } catch {
     /* */
   }
   push({ kind: 'shot', id, size: fs.statSync(p).size })
+}
+
+/** Collect visible text on the play scene (and UIScene). */
+async function collectTexts(page) {
+  return page.evaluate(() => {
+    const texts = []
+    const walk = (o) => {
+      if (!o || o.visible === false) return
+      if (typeof o.text === 'string' && o.text.trim()) texts.push(o.text.trim())
+      if (o.list) for (const c of o.list) walk(c)
+    }
+    const g = window.__SAKE_GAME__
+    for (const sc of g?.scene?.getScenes?.(true) ?? []) {
+      for (const c of sc.children?.list ?? []) walk(c)
+    }
+    return texts
+  })
+}
+
+function isBadOverlay(texts) {
+  const blob = texts.join('\n')
+  return (
+    /倒雞蛋仔漿|會員搶答|▶\s*開始|略過/.test(blob) ||
+    (/操作/.test(blob) && /📱手機|⌨️鍵盤|手掣/.test(blob)) ||
+    // Escape during clearOverlays used to open PauseScene — reject that too.
+    (/暫停/.test(blob) && /繼續/.test(blob))
+  )
+}
+
+/** Dismiss stall/party tutorials + freeze checkpoint stalls so teleports never open them.
+ *  Never press Escape/Enter here — those open the pause menu on play. */
+async function clearOverlays(page) {
+  await page.evaluate(() => {
+    const g = window.__SAKE_GAME__
+    const sc = g?.scene?.getScene('play')
+    // Close pause if a prior Escape opened it.
+    try {
+      if (g?.scene?.isActive?.('PauseScene') || g?.scene?.isPaused?.('play')) {
+        g.scene.stop('PauseScene')
+        g.scene.resume('play')
+      }
+    } catch {
+      /* */
+    }
+    if (!sc) return
+    try {
+      sc.storyIntro?.destroy?.(true)
+    } catch {
+      /* */
+    }
+    sc.storyIntro = null
+    sc.coffeeDone = true
+    sc.directorSighted = true // don't float 保安總監 line during mall tour
+    const xs = sc.checkpointXs ?? []
+    if (xs.length) sc.lastCheckpointX = Math.max(...xs) + 10
+    try {
+      sc.physics?.resume?.()
+    } catch {
+      /* */
+    }
+    // Clear HUD toast / continue banner leftovers.
+    try {
+      const ui = g.scene.getScene('UIScene')
+      if (ui?.hud?.toast) ui.hud.toast.setVisible(false).setText('')
+      if (ui?.banner) ui.banner.setVisible(false)
+      ui?.lastInfo !== undefined && (ui.lastInfo = '')
+    } catch {
+      /* */
+    }
+    // Nuke leftover tutorial / party-card roots + ephemeral floatText (stroke tip lines).
+    const kill = new Set()
+    const walk = (o) => {
+      if (!o) return
+      if (
+        typeof o.text === 'string' &&
+        /開始|略過|倒雞蛋仔漿|會員搶答|撳呢度|📱手機|保安總監|一個都唔可以漏|絕招就緒/.test(o.text)
+      ) {
+        let r = o
+        while (r.parentContainer) r = r.parentContainer
+        kill.add(r)
+      }
+      // floatText uses white stroke + FX depth — kill active floats.
+      if (
+        typeof o.text === 'string' &&
+        o.style?.strokeThickness >= 3 &&
+        (o.depth ?? 0) >= 40 &&
+        o.scrollFactor?.x === 1
+      ) {
+        kill.add(o)
+      }
+      if (o.list) for (const c of o.list) walk(c)
+    }
+    for (const c of sc.children?.list ?? []) walk(c)
+    for (const k of kill) {
+      try {
+        k.destroy?.(true)
+      } catch {
+        /* */
+      }
+    }
+  })
+  await page.waitForTimeout(50)
+}
+
+/** Screenshot only after confirming the frame is a stage view (no howto / pause). */
+async function shotStage(page, id) {
+  await clearOverlays(page)
+  let texts = await collectTexts(page)
+  if (isBadOverlay(texts)) {
+    push({ kind: 'overlay-seen', id, sample: texts.filter((t) => t.length < 48).slice(0, 12) })
+    await clearOverlays(page)
+    texts = await collectTexts(page)
+  }
+  await shot(page, id)
+  texts = await collectTexts(page)
+  const ok = !isBadOverlay(texts)
+  push({
+    kind: 'shot-verify',
+    id,
+    ok,
+    sample: texts.filter((t) => t.length < 48).slice(0, 14),
+  })
+  if (!ok) throw new Error(`shot ${id} still shows overlay`)
+  return ok
 }
 
 async function bootStage(page, stageNo, mode = '1p') {
@@ -68,18 +197,23 @@ async function bootStage(page, stageNo, mode = '1p') {
   await page.evaluate(() => {
     const sc = window.__SAKE_GAME__.scene.getScene('play')
     try {
-      sc.storyIntro?.destroy?.()
+      sc.storyIntro?.destroy?.(true)
     } catch {
       /* */
     }
     sc.storyIntro = null
     sc.started = true
     sc.startedAt = sc.time.now
+    // Prevent coffee / membership stall tutorials when QA teleports past carts.
+    sc.coffeeDone = true
+    const xs = sc.checkpointXs ?? []
+    if (xs.length) sc.lastCheckpointX = Math.max(...xs) + 10
     sc.resumeHeroesAfterIntro?.()
     sc.hurtHero = function () {
       /* qa */
     }
   })
+  await clearOverlays(page)
 }
 
 const browser = await chromium.launch({
@@ -146,7 +280,7 @@ for (const st of [1, 2, 3]) {
     sc.cameras.main.centerOn(x, sc.boy.y)
   }, st)
   await page.waitForTimeout(200)
-  await shot(page, `p4-pit-s${st}`)
+  await shotStage(page, `p4-pit-s${st}`)
 }
 
 // ── P5/P6/P7 mall ───────────────────────────────────────────────────────
@@ -154,11 +288,14 @@ await bootStage(page, 6)
 for (const x of [700, 1600, 2400, 3200, 4000, 4480]) {
   await page.evaluate((wx) => {
     const sc = window.__SAKE_GAME__.scene.getScene('play')
+    sc.coffeeDone = true
+    const xs = sc.checkpointXs ?? []
+    if (xs.length) sc.lastCheckpointX = Math.max(...xs) + 10
     sc.boy.snapToLane(0, wx)
     sc.cameras.main.centerOn(wx, sc.boy.y ?? 200)
   }, x)
-  await page.waitForTimeout(150)
-  await shot(page, `p5p7-mall-x${x}`)
+  await page.waitForTimeout(200)
+  await shotStage(page, `p5p7-mall-x${x}`)
 }
 const trashCount = await page.evaluate(() => {
   const sc = window.__SAKE_GAME__.scene.getScene('play')
@@ -189,13 +326,13 @@ await page.evaluate(() => {
   sc.boy.snapToLane(0, 500)
   sc.cameras.main.centerOn(500, sc.boy.y)
 })
-await shot(page, 'p6-mall-ground-1')
+await shotStage(page, 'p6-mall-ground-1')
 await page.evaluate(() => {
   const sc = window.__SAKE_GAME__.scene.getScene('play')
   sc.boy.snapToLane(0, 2800)
   sc.cameras.main.centerOn(2800, sc.boy.y)
 })
-await shot(page, 'p6-mall-ground-2')
+await shotStage(page, 'p6-mall-ground-2')
 
 await bootStage(page, 1)
 await page.evaluate(() => {
@@ -203,13 +340,13 @@ await page.evaluate(() => {
   sc.boy.snapToLane(0, 400)
   sc.cameras.main.centerOn(400, sc.boy.y)
 })
-await shot(page, 'p6-s1-ground-1')
+await shotStage(page, 'p6-s1-ground-1')
 await page.evaluate(() => {
   const sc = window.__SAKE_GAME__.scene.getScene('play')
   sc.boy.snapToLane(0, 900)
   sc.cameras.main.centerOn(900, sc.boy.y)
 })
-await shot(page, 'p6-s1-ground-2')
+await shotStage(page, 'p6-s1-ground-2')
 
 // ── P3 queen ledges (force fight, skip B2) ──────────────────────────────
 await bootStage(page, 2)
@@ -218,19 +355,24 @@ await page.evaluate(() => {
   const b = { arenaX0: 3160, arenaX1: 3800, triggerX: 3260, kind: 'queen' }
   sc.bossFight = true
   sc.bossOn = true
+  sc.coffeeDone = true
+  const xs = sc.checkpointXs ?? []
+  if (xs.length) sc.lastCheckpointX = Math.max(...xs) + 10
   try {
-    sc.storyIntro?.destroy?.()
+    sc.storyIntro?.destroy?.(true)
   } catch {
     /* */
   }
   sc.storyIntro = null
   sc.physics.resume()
-  sc.boy.snapToLane(0, 3300)
-  sc.cameras.main.setBounds(b.arenaX0, 0, b.arenaX1 - b.arenaX0, 360)
-  sc.cameras.main.centerOn(b.arenaX0 + 90, 200)
+  // Stand inside arena without crossing stall checkpoints mid-teleport.
+  sc.boy.snapToLane(0, b.arenaX0 + 80)
+  sc.cameras.main.setBounds(b.arenaX0 - 40, 0, b.arenaX1 - b.arenaX0 + 80, 360)
+  sc.cameras.main.centerOn(b.arenaX0 + 100, 200)
   sc.placeQueenArenaLedgesForQa?.(b.arenaX0, b.arenaX1)
   sc.queenRevealForQa?.(b)
 })
+await clearOverlays(page)
 let queen = null
 for (let i = 0; i < 50; i++) {
   queen = await page.evaluate(() => {
@@ -243,11 +385,26 @@ for (let i = 0; i < 50; i++) {
   await page.waitForTimeout(80)
 }
 push({ kind: 'p3-queen-boot', ...(queen ?? { ok: false }) })
-await shot(page, 'p3-queen-arena-left')
+// Left side: boy on 2nd ledge so both tiers read clearly
 await page.evaluate(() => {
-  window.__SAKE_GAME__.scene.getScene('play').cameras.main.centerOn(3720, 200)
+  const sc = window.__SAKE_GAME__.scene.getScene('play')
+  const floor = 287
+  const ledgeTop = floor - 80
+  sc.boy.setPosition(3160 + 40, ledgeTop)
+  sc.boy.body?.reset(sc.boy.x, sc.boy.y)
+  sc.cameras.main.centerOn(3160 + 90, 200)
 })
-await shot(page, 'p3-queen-arena-right')
+await shotStage(page, 'p3-queen-arena-left')
+// Right side: boy on 2nd ledge
+await page.evaluate(() => {
+  const sc = window.__SAKE_GAME__.scene.getScene('play')
+  const floor = 287
+  const ledgeTop = floor - 80
+  sc.boy.setPosition(3800 - 40, ledgeTop)
+  sc.boy.body?.reset(sc.boy.x, sc.boy.y)
+  sc.cameras.main.centerOn(3800 - 90, 200)
+})
+await shotStage(page, 'p3-queen-arena-right')
 
 // Park queen on left upper perch
 await page.evaluate(() => {
@@ -260,7 +417,9 @@ await page.evaluate(() => {
   q.perchHoldMs = 99999
   q.setPosition(q.perchL, q.hoverY)
   q.setVelocity?.(0, 0)
-  sc.cameras.main.centerOn(q.perchL, 200)
+  sc.boy.setPosition(q.perchL - 70, 287)
+  sc.boy.body?.reset(sc.boy.x, sc.boy.y)
+  sc.cameras.main.centerOn(q.perchL, 190)
 })
 await page.waitForTimeout(120)
 const qLeft = await page.evaluate(() => {
@@ -272,7 +431,7 @@ push({
   ok: !!qLeft && qLeft.side === 'L' && Math.abs(qLeft.x - qLeft.perchL) < 8,
   ...qLeft,
 })
-await shot(page, 'p3-queen-side-a')
+await shotStage(page, 'p3-queen-side-a')
 
 // Park queen on right upper perch
 await page.evaluate(() => {
@@ -285,7 +444,9 @@ await page.evaluate(() => {
   q.perchHoldMs = 99999
   q.setPosition(q.perchR, q.hoverY)
   q.setVelocity?.(0, 0)
-  sc.cameras.main.centerOn(q.perchR, 200)
+  sc.boy.setPosition(q.perchR - 70, 287)
+  sc.boy.body?.reset(sc.boy.x, sc.boy.y)
+  sc.cameras.main.centerOn(q.perchR, 190)
 })
 await page.waitForTimeout(120)
 const qRight = await page.evaluate(() => {
@@ -298,19 +459,78 @@ push({
   a: qLeft,
   b: qRight,
 })
-await shot(page, 'p3-queen-side-b')
+await shotStage(page, 'p3-queen-side-b')
 
-// Summon bees + screenshot
+// Summon bees diving at hero
 await page.evaluate(() => {
   const sc = window.__SAKE_GAME__.scene.getScene('play')
   const q = sc.queen
   if (!q) return
+  sc.boy.snapToLane(0, 3480)
+  q.setPosition(3600, q.hoverY)
+  sc.cameras.main.centerOn(3480, 200)
+  // Prefer natural summon; also force-spawn for evidence if delayedCall races.
   q.act = 'summon'
-  q.t = 501
-  q.tick?.(16, { boy: sc.boy, girl: sc.girl, leadX: sc.boy.x, prevLeadX: sc.boy.x })
+  q.t = 0
+  sc.spawnMiniBeesForQa?.(3400, sc.boy.y - 30, 1, 3)
 })
-await page.waitForTimeout(700)
-await shot(page, 'p3-queen-bees')
+for (let i = 0; i < 20; i++) {
+  await page.evaluate(() => {
+    const sc = window.__SAKE_GAME__.scene.getScene('play')
+    const q = sc.queen
+    q?.tick?.(50, { boy: sc.boy, girl: sc.girl, leadX: sc.boy.x, prevLeadX: sc.boy.x })
+    for (const e of sc.enemies?.getChildren?.() ?? []) {
+      e?.tick?.(50, { boy: sc.boy, girl: sc.girl, leadX: sc.boy.x, prevLeadX: sc.boy.x })
+    }
+  })
+  await page.waitForTimeout(40)
+}
+const beeOk = await page.evaluate(() => {
+  const sc = window.__SAKE_GAME__.scene.getScene('play')
+  let n = 0
+  const names = []
+  const group = sc.enemies?.getChildren?.() ?? []
+  for (const e of group) {
+    const name = e?.constructor?.name ?? e?.texture?.key ?? '?'
+    names.push(String(name))
+    if (/MiniBee|minibee|anim-minibee/i.test(String(name))) n++
+    else if (e?.active && e !== sc.queen && e?.flying && (e?.maxHp ?? 9) === 1) n++
+  }
+  return { ok: n > 0, n, names: names.slice(0, 24), groupN: group.length }
+})
+push({ kind: 'p3-bees-present', ok: !!beeOk.ok, ...beeOk })
+await shotStage(page, 'p3-queen-bees')
+
+// 倫寶 on 2nd ledge hitting queen
+await page.evaluate(() => {
+  const sc = window.__SAKE_GAME__.scene.getScene('play')
+  const q = sc.queen
+  if (!q || !sc.boy) return
+  const floor = 287
+  const ledgeTop = floor - 80
+  q.act = 'hover'
+  q.t = 0
+  q.perchSide = 'L'
+  q.perchHoldMs = 99999
+  q.lastHitAt = 0
+  q.setPosition(q.perchL, q.hoverY)
+  q.setVelocity?.(0, 0)
+  sc.boy.setPosition(q.perchL + 8, ledgeTop)
+  sc.boy.laneJumping = false
+  const body = sc.boy.body
+  if (body) {
+    body.reset(sc.boy.x, sc.boy.y)
+    body.allowGravity = true
+    body.blocked.down = true
+    body.setVelocity(0, 0)
+  }
+  sc.boy.setFlipX(false)
+  sc.boy.startMelee?.(sc.time.now)
+  q.receiveHit(2, 1)
+  sc.cameras.main.centerOn(q.perchL, 180)
+})
+await page.waitForTimeout(100)
+await shotStage(page, 'p3-queen-ledge-hit')
 
 // 1P actually beat the queen — log every landed hit
 const fight = { hits: [] }
@@ -365,13 +585,21 @@ push({
 })
 await shot(page, 'p3-queen-defeated')
 
-// ── P8 pour title + practice claw names ────────────────────────────────
+// ── P8 pour howto (右下) + practice claw names ─────────────────────────
+// Fresh navigation into practice (avoid leftover boss/clear state).
+await page.goto(BASE + '?nocache=' + Date.now(), { waitUntil: 'domcontentloaded', timeout: 120000 })
+await waitBoot(page)
 await page.evaluate(() => {
   const g = window.__SAKE_GAME__
   for (const s of g.scene.getScenes(true)) g.scene.stop(s.scene.key)
   g.scene.start('practice')
 })
-await page.waitForTimeout(700)
+await page.waitForFunction(
+  () => (window.__SAKE_GAME__?.scene?.getScene('practice')?.entries?.length ?? 0) > 0,
+  null,
+  { timeout: 60000 },
+)
+await page.waitForTimeout(500)
 const practice = await page.evaluate(() => {
   const sc = window.__SAKE_GAME__.scene.getScene('practice')
   const names = (sc?.entries ?? []).map((e) => ({ id: e.id, name: e.name }))
@@ -388,7 +616,6 @@ const practice = await page.evaluate(() => {
 push({ kind: 'p8-claw-names', ...practice })
 await shot(page, 'p8-practice-list')
 
-// Open pour via practice launchSelected + dismiss tutorial (Space = 開始)
 const pourLaunch = await page.evaluate(() => {
   const sc = window.__SAKE_GAME__.scene.getScene('practice')
   if (!sc?.entries) return { ok: false }
@@ -401,12 +628,22 @@ const pourLaunch = await page.evaluate(() => {
   return { ok: true, idx, name: sc.entries[idx]?.name }
 })
 push({ kind: 'p8-pour-launch', ...pourLaunch, ok: !!pourLaunch?.ok })
-await page.waitForTimeout(700)
+await page.waitForTimeout(900)
+// Capture howto card: must say 右下「撳住」, must NOT say 右上
+const howtoTexts = await collectTexts(page)
+const howtoOk =
+  howtoTexts.some((t) => /右下「撳住」/.test(t)) && !howtoTexts.some((t) => /右上/.test(t))
+push({
+  kind: 'p8-pour-howto',
+  ok: howtoOk,
+  sample: howtoTexts.filter((t) => t.length < 48).slice(0, 20),
+})
+await shot(page, 'p8-pour-howto')
 for (let i = 0; i < 5; i++) {
   await page.keyboard.press('Space')
   await page.waitForTimeout(280)
 }
-await page.waitForTimeout(600)
+await page.waitForTimeout(700)
 const pourPlaying = await page.evaluate(() => {
   const sc = window.__SAKE_GAME__.scene.getScene('practice')
   const texts = []

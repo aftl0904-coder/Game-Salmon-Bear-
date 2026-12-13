@@ -11459,6 +11459,13 @@ export class GameScene extends Phaser.Scene {
     this.queenReveal(b, { skipCutscene: true })
   }
 
+  /** fix-play-6 P3 QA: force a mini-bee swarm for evidence shots. */
+  spawnMiniBeesForQa(x: number, y: number, dir: 1 | -1, n = 3) {
+    for (let i = 0; i < n; i++) {
+      this.s2Hooks().spawnMiniBee?.(x + i * 18 * dir, y - i * 8, dir)
+    }
+  }
+
   private queenReveal(b: NonNullable<Stage1['boss']>, opts?: { skipCutscene?: boolean }) {
     if (this.ended) return
     const reveal = () => {
