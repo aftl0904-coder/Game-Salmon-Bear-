@@ -130,6 +130,7 @@ import {
   stage10Sections,
 } from './stage10Story'
 import { CAMP_FIRE_ANIM, CAMP_FIRE_SHEET } from './artOverrides'
+import { mountStage1Deco, type Stage1DecoHandle } from './stage1Deco'
 import { placeHoneyPawTrail } from './honeyPaw'
 import { PHOTO_SPOT_X, playPhotoPolaroid } from './photoSpot'
 import {
@@ -779,6 +780,8 @@ export class GameScene extends Phaser.Scene {
     this.s2world?.destroy()
     this.s2world = null
     this.duskWash = null
+    this.stage1Deco?.destroy()
+    this.stage1Deco = null
     this.palette = null
     this.s2Pending = []
     this.queen = null
@@ -3801,6 +3804,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private bushStrip: Phaser.GameObjects.TileSprite | null = null
+  private stage1Deco: Stage1DecoHandle | null = null
 
   private animateBg() {
     if (this.exhibit) this.updateExhibitBackdrops()
@@ -3811,6 +3815,7 @@ export class GameScene extends Phaser.Scene {
     }
     if (this.bushStrip) this.bushStrip.tilePositionX = Math.round(this.cameras.main.scrollX * 0.5)
     if (this.farTrunks) this.farTrunks.tilePositionX = Math.round(this.cameras.main.scrollX * 0.25)
+    this.stage1Deco?.tick(this.cameras.main.scrollX, this.game.loop.delta)
     if (!this.water) return
     const sx = this.cameras.main.scrollX
     const t = this.time.now
@@ -6845,7 +6850,10 @@ export class GameScene extends Phaser.Scene {
       this.tweens.add({ targets: v, angle: { from: -2, to: 2 }, duration: 2200 + (d.x % 7) * 120, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
     }
     // Foreground grass tufts pass in front of the cast (depth above actors, below FX).
-    const kinds = this.market || this.mall ? [] : this.tree ? ['deco-fern-b'] : ['deco-grass-a', 'deco-fern-b', 'deco-grass-c']
+    // stage1-deco-1 replaces these with fg-* for ST-01; keep legacy for other forest themes.
+    const useS1Deco =
+      !this.tree && !this.market && !this.mall && !this.depot && !this.tower && !this.exhibit && !this.lab && !this.vault && !this.rainTower
+    const kinds = this.market || this.mall ? [] : this.tree ? ['deco-fern-b'] : useS1Deco ? [] : ['deco-grass-a', 'deco-fern-b', 'deco-grass-c']
     let i = 0
     for (let x = 110; x < WORLD_W - 60; x += 190 + ((x * 7) % 70)) {
       const key = kinds[i++ % kinds.length]!
@@ -6856,6 +6864,19 @@ export class GameScene extends Phaser.Scene {
       const g = this.add.image(x, top + 4, key).setOrigin(0.5, 1).setDepth(DEPTH.FX - 10)
       if (this.tree) g.setTint(0x8a8050)
       enablePixelSprite(g)
+    }
+    // stage1-deco-1: far/mid parallax, roadside props, FG clusters, leaves/motes.
+    this.stage1Deco?.destroy()
+    this.stage1Deco = null
+    if (useS1Deco) {
+      const tipXs = (ST.signs ?? []).map((s) => s.x)
+      const cps = [...(ST.checkpoints ?? [])]
+      this.stage1Deco = mountStage1Deco(this, {
+        worldW: WORLD_W,
+        checkpoints: cps,
+        tipXs,
+        cartXs: cps.length ? [cps[0]!] : [1340],
+      })
     }
   }
 
