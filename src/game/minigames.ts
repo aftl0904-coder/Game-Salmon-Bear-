@@ -2118,22 +2118,38 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   const done = new Promise<RoundResult>((r) => (resolve = r))
   let finished = false
 
-  const CARD_W = 56
-  const CARD_H = 74
+  // mini-art-2 review 2a: keep card-front/back native aspect (339×551); ≥8px gaps; no stretch.
+  const CARD_NATIVE_W = 339
+  const CARD_NATIVE_H = 551
+  const CARD_GAP = 12
+  let cardW = 48
+  let cardH = Math.round((48 * CARD_NATIVE_H) / CARD_NATIVE_W)
   const hasCards = scene.textures.exists(MINI2_ART.cardBack.key) && scene.textures.exists(MINI2_ART.cardFront.key)
 
   const cageLayout = (n: number) => {
-    const cols = n <= 4 ? 2 : n <= 6 ? 3 : 4
+    // Prefer wider rows so portrait cards stay readable (native 339×551).
+    const cols = n <= 4 ? n : n <= 6 ? 3 : 4
     const rows = Math.ceil(n / cols)
+    const areaTop = 108
+    const areaBot = GAME_H - 128 // keep clear of hint / pick row
+    const areaH = Math.max(90, areaBot - areaTop)
+    const areaW = Math.min(520, GAME_W - 48)
+    const cellW = (areaW - CARD_GAP * (cols - 1)) / cols
+    const cellH = (areaH - CARD_GAP * (rows - 1)) / rows
+    const scale = Math.min(cellW / CARD_NATIVE_W, cellH / CARD_NATIVE_H)
+    cardW = Math.max(28, Math.floor(CARD_NATIVE_W * scale))
+    cardH = Math.max(44, Math.floor(CARD_NATIVE_H * scale))
+    // Re-assert native aspect after flooring.
+    cardH = Math.round((cardW * CARD_NATIVE_H) / CARD_NATIVE_W)
+    const gridW = cols * cardW + (cols - 1) * CARD_GAP
+    const gridH = rows * cardH + (rows - 1) * CARD_GAP
+    const x0 = cx - gridW / 2 + cardW / 2
+    const y0 = areaTop + Math.max(0, (areaH - gridH) / 2) + cardH / 2
     const out: { x: number; y: number }[] = []
-    const w = Math.min(280, cols * 76)
-    const h = rows * 58
-    const x0 = cx - w / 2 + 38
-    const y0 = cy - h / 2 + 20
     for (let i = 0; i < n; i++) {
       const c = i % cols
       const r = Math.floor(i / cols)
-      out.push({ x: x0 + c * 76, y: y0 + r * 58 })
+      out.push({ x: x0 + c * (cardW + CARD_GAP), y: y0 + r * (cardH + CARD_GAP) })
     }
     return out
   }
@@ -2157,36 +2173,26 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   }
   const ensureCard = (i: number) => {
     while (cardSprs.length <= i) {
-      const img = scene.add
-        .image(0, 0, MINI2_ART.cardBack.key)
-        .setDisplaySize(CARD_W, CARD_H)
-        .setVisible(false)
+      const img = scene.add.image(0, 0, MINI2_ART.cardBack.key).setVisible(false)
+      img.setDisplaySize(cardW, cardH)
       ui.root.add(img)
       cardSprs.push(img)
       cardFace.push(false)
     }
     return cardSprs[i]!
   }
-  const flipCard = (i: number, faceUp: boolean, animate = true) => {
+  const applyCardSize = (img: Phaser.GameObjects.Image) => {
+    // setDisplaySize keeps the requested box; do not call setScale(1,1) afterward.
+    img.setDisplaySize(cardW, cardH)
+  }
+  const flipCard = (i: number, faceUp: boolean, _animate = true) => {
     if (!hasCards) return
     const img = ensureCard(i)
     cardFace[i] = faceUp
     scene.tweens.killTweensOf(img)
-    if (!animate) {
-      img.setTexture(faceUp ? MINI2_ART.cardFront.key : MINI2_ART.cardBack.key)
-      img.setScale(1, 1)
-      return
-    }
-    scene.tweens.add({
-      targets: img,
-      scaleX: 0.02,
-      duration: 90,
-      onComplete: () => {
-        if (!img.active) return
-        img.setTexture(faceUp ? MINI2_ART.cardFront.key : MINI2_ART.cardBack.key)
-        scene.tweens.add({ targets: img, scaleX: 1, duration: 90 })
-      },
-    })
+    // Instant swap — scaleX flip fights setDisplaySize and stretched cards into strips.
+    img.setTexture(faceUp ? MINI2_ART.cardFront.key : MINI2_ART.cardBack.key)
+    applyCardSize(img)
   }
   const miniAnimal = (item: MemoryItem, x: number, y: number, a: number, slot = -1) => {
     const key = MEM_ICON[item]
@@ -2215,20 +2221,17 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
       if (hasCards) {
         const card = ensureCard(i)
         card.setPosition(p.x, p.y).setVisible(true)
-        if (!card.getData('sized')) {
-          card.setDisplaySize(CARD_W, CARD_H)
-          card.setData('sized', true)
-        }
+        applyCardSize(card)
         if (cardFace[i] !== faceUp) flipCard(i, faceUp, true)
         else if (!scene.tweens.isTweening(card)) {
           card.setTexture(faceUp ? MINI2_ART.cardFront.key : MINI2_ART.cardBack.key)
-          card.setScale(1, 1)
+          applyCardSize(card)
         }
         g.lineStyle(2, active ? 0xffe08a : 0xc89060, 1).strokeRoundedRect(
-          p.x - CARD_W / 2 - 2,
-          p.y - CARD_H / 2 - 2,
-          CARD_W + 4,
-          CARD_H + 4,
+          p.x - cardW / 2 - 2,
+          p.y - cardH / 2 - 2,
+          cardW + 4,
+          cardH + 4,
           4,
         )
       } else {
@@ -2278,7 +2281,7 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
     for (let i = 0; i < cardFace.length; i++) cardFace[i] = false
     for (const c of cardSprs) {
       scene.tweens.killTweensOf(c)
-      c.setScale(1, 1)
+      applyCardSize(c)
     }
     draw()
   }
