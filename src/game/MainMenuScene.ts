@@ -115,7 +115,9 @@ export class MainMenuScene extends Phaser.Scene {
     this.buildPracticeEntry()
     this.wireInput()
     // ui-kit-1 G: no combat / pause pads on main menu (options stay pointer-tappable).
-    mountMuteButton(this, 14, 8)
+    // polish-2: mute hit is 40×40 centered — keep whole control ≥8px from screen edges.
+    // Icon-sound art has a circular frame; nudge further in so the ring is never clipped.
+    mountMuteButton(this, 36, 36)
     // ui-kit-1: version stamp bottom-left, clear of mode plaques + phone d-pad.
     this.add
       .text(8, height - 118, buildStampLabel(), {

@@ -7,8 +7,8 @@ import { isMuted, toggleMute, unlockAudio } from './audio'
  */
 export function mountMuteButton(
   scene: Phaser.Scene,
-  x = 14,
-  y = 9,
+  x = 36,
+  y = 36,
 ): Phaser.GameObjects.Container {
   const root = scene.add.container(x, y).setScrollFactor(0).setDepth(DEPTH.UI + 90)
 
@@ -17,8 +17,8 @@ export function mountMuteButton(
     .setInteractive({ useHandCursor: true })
 
   const icon = scene.textures.exists('ui2-icon-sound')
-    ? scene.add.image(0, 0, 'ui2-icon-sound').setDisplaySize(28, 28)
-    : scene.add.circle(0, 0, 12, 0x1a1420).setStrokeStyle(1, 0xe0b86a)
+    ? scene.add.image(0, 0, 'ui2-icon-sound').setDisplaySize(24, 24)
+    : scene.add.circle(0, 0, 11, 0x1a1420).setStrokeStyle(1, 0xe0b86a)
 
   if (icon instanceof Phaser.GameObjects.Image) {
     scene.textures.get('ui2-icon-sound').setFilter(Phaser.Textures.FilterMode.NEAREST)

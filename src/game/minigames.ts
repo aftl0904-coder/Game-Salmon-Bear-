@@ -2101,8 +2101,24 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   const memBg = addMgBgCover(scene, MINI2_ART.memoryBg.key, MINI2_ART.memoryBg.url, -1)
   const memDim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.25).setOrigin(0)
   const g = scene.add.graphics()
-  const label = scene.add.text(cx, 100, '', { fontFamily: FONT_UI, fontSize: '14px', color: '#ffe08a' }).setOrigin(0.5)
-  const pickHint = scene.add.text(cx, GAME_H - 108, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#8ad0ff' }).setOrigin(0.5)
+  // polish-2 review A: title + hint on separate lines (≥6px clear), above the card grid.
+  const LABEL_Y = 82
+  const LABEL_SIZE = 14
+  const HINT_SIZE = 12
+  const TITLE_HINT_GAP = 10
+  let hintY = LABEL_Y + LABEL_SIZE / 2 + TITLE_HINT_GAP + HINT_SIZE / 2
+  const label = scene.add
+    .text(cx, LABEL_Y, '', { fontFamily: FONT_UI, fontSize: `${LABEL_SIZE}px`, color: '#ffe08a' })
+    .setOrigin(0.5)
+  const pickHint = scene.add
+    .text(cx, hintY, '', { fontFamily: FONT_UI, fontSize: `${HINT_SIZE}px`, color: '#8ad0ff' })
+    .setOrigin(0.5)
+  const syncHintY = () => {
+    // Use real glyph bounds so Chinese metrics never collapse into the title.
+    const gap = Math.max(TITLE_HINT_GAP, 6)
+    hintY = label.y + label.height / 2 + gap + pickHint.height / 2
+    pickHint.setY(hintY)
+  }
   ui.root.add([memBg, memDim, g, label, pickHint])
 
   let seg = 1
@@ -2126,12 +2142,28 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   let cardH = Math.round((48 * CARD_NATIVE_H) / CARD_NATIVE_W)
   const hasCards = scene.textures.exists(MINI2_ART.cardBack.key) && scene.textures.exists(MINI2_ART.cardFront.key)
 
+  // polish-2: answer row near bottom; cards need ≥10px clear above the pills.
+  // Left touch pads sit ~x0–110; answer pills start clear of that strip.
+  const ANSWER_BY = GAME_H - 78
+  const ANSWER_H = 36
+  const ANSWER_TOP = ANSWER_BY - ANSWER_H / 2
+  const CARD_ANSWER_GAP = 20
+  const ANSWER_LEFT_CLEAR = 130 // first pill left edge ≥ this (clears ← pads)
+  const ANSWER_PILL_W = 80
+  const ANSWER_PILL_GAP = 10
+  const answerPillX = (i: number) => {
+    const rowW = MEMORY_ITEMS.length * ANSWER_PILL_W + (MEMORY_ITEMS.length - 1) * ANSWER_PILL_GAP
+    const x0 = Math.max(ANSWER_LEFT_CLEAR + ANSWER_PILL_W / 2, cx - rowW / 2 + ANSWER_PILL_W / 2)
+    return x0 + i * (ANSWER_PILL_W + ANSWER_PILL_GAP)
+  }
+
   const cageLayout = (n: number) => {
     // Prefer wider rows so portrait cards stay readable (native 339×551).
     const cols = n <= 4 ? n : n <= 6 ? 3 : 4
     const rows = Math.ceil(n / cols)
-    const areaTop = 108
-    const areaBot = GAME_H - 128 // keep clear of hint / pick row
+    // Cards start below the hint line (≥6px clear of title/hint block).
+    const areaTop = hintY + pickHint.height / 2 + 8
+    const areaBot = ANSWER_TOP - CARD_ANSWER_GAP
     const areaH = Math.max(90, areaBot - areaTop)
     const areaW = Math.min(520, GAME_W - 48)
     const cellW = (areaW - CARD_GAP * (cols - 1)) / cols
@@ -2142,14 +2174,17 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
     // Re-assert native aspect after flooring.
     cardH = Math.round((cardW * CARD_NATIVE_H) / CARD_NATIVE_W)
     const gridW = cols * cardW + (cols - 1) * CARD_GAP
-    const gridH = rows * cardH + (rows - 1) * CARD_GAP
     const x0 = cx - gridW / 2 + cardW / 2
-    const y0 = areaTop + Math.max(0, (areaH - gridH) / 2) + cardH / 2
+    // Pin grid to the top of the card area so bottoms never crowd the answer row.
+    const y0 = areaTop + cardH / 2
     const out: { x: number; y: number }[] = []
     for (let i = 0; i < n; i++) {
       const c = i % cols
       const r = Math.floor(i / cols)
-      out.push({ x: x0 + c * (cardW + CARD_GAP), y: y0 + r * (cardH + CARD_GAP) })
+      const y = y0 + r * (cardH + CARD_GAP)
+      // Hard clamp: card bottom ≤ answer top − gap
+      const maxY = areaBot - cardH / 2
+      out.push({ x: x0 + c * (cardW + CARD_GAP), y: Math.min(y, maxY) })
     }
     return out
   }
@@ -2246,10 +2281,10 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
     if (phase === 'match') {
       for (let i = 0; i < MEMORY_ITEMS.length; i++) {
         const item = MEMORY_ITEMS[i]!
-        const bx = 100 + i * 110
-        const by = GAME_H - 118
-        g.fillStyle(0x1a2838, 1).fillRoundedRect(bx - 40, by - 18, 80, 36, 6)
-        g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(bx - 40, by - 18, 80, 36, 6)
+        const bx = answerPillX(i)
+        const by = ANSWER_BY
+        g.fillStyle(0x1a2838, 1).fillRoundedRect(bx - ANSWER_PILL_W / 2, by - ANSWER_H / 2, ANSWER_PILL_W, ANSWER_H, 6)
+        g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(bx - ANSWER_PILL_W / 2, by - ANSWER_H / 2, ANSWER_PILL_W, ANSWER_H, 6)
         miniAnimal(item, bx - 14, by, 1)
         g.fillStyle(0xfff6e0, 1)
       }
@@ -2262,6 +2297,7 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
           ? '記住邊隻入邊個籠…'
           : '',
     )
+    syncHintY()
     ui.bar.width = (216 * (seg - 1)) / 3
   }
 
@@ -2326,10 +2362,11 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   }
   const onTap = (p: Phaser.Input.Pointer) => {
     if (phase !== 'match') return
+    const wx = typeof p.worldX === 'number' ? p.worldX : p.x / 2
+    const wy = typeof p.worldY === 'number' ? p.worldY : p.y / 2
     for (let i = 0; i < MEMORY_ITEMS.length; i++) {
-      const bx = 100 + i * 110
-      const by = GAME_H - 118
-      if (Math.abs(p.x - bx) <= 40 && Math.abs(p.y - by) <= 20) {
+      const bx = answerPillX(i)
+      if (Math.abs(wx - bx) <= ANSWER_PILL_W / 2 && Math.abs(wy - ANSWER_BY) <= ANSWER_H / 2) {
         pickAnimal(MEMORY_ITEMS[i]!)
         return
       }
@@ -2388,7 +2425,10 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   scene.input.keyboard?.on('keydown', onKey)
   scene.input.on('pointerdown', onTap)
   scene.events.on('update', tick)
-  void showSegmentBanner(scene, 1).then(() => beginSeg())
+  let segBooted = false
+  void showSegmentBanner(scene, 1).then(() => {
+    if (!segBooted) beginSeg()
+  })
 
   return {
     done,
@@ -2400,9 +2440,16 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
       phase,
       lit: null,
       good: res.good,
+      hintY,
+      labelY: label.y,
+      labelH: label.height,
+      hintH: pickHint.height,
+      titleHintGap: pickHint.y - pickHint.height / 2 - (label.y + label.height / 2),
+      cardAnswerGap: CARD_ANSWER_GAP,
     }),
     forceSeq: (s: MemoryItem[]) => {
       forced = s.slice()
+      segBooted = true
       beginSeg()
     },
     tapItem: (item: MemoryItem) => pickAnimal(item),
