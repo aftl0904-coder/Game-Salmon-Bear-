@@ -68,14 +68,22 @@ export class DifficultyScene extends Phaser.Scene {
       })
       .setOrigin(0.5)
 
-    const panelH = 28 + this.order.length * 34 + 16
-    addUi2Panel(this, width / 2, height / 2 + 10, 168, panelH, true)
+    // ui-kit review 1b: ≥12px pad; clear metal corner ornaments; hint below panel.
+    const btnW = 140
+    const btnH = 26
+    const btnGap = 8
+    const pad = 16 // ≥12px + clearance for NineSlice metal corners
+    const n = this.order.length
+    const panelW = btnW + pad * 2
+    const panelH = pad * 2 + n * btnH + (n - 1) * btnGap
+    const panelY = height / 2 + 4
+    addUi2Panel(this, width / 2, panelY, panelW, panelH, true)
 
     this.menuCursor = addUi2MenuCursor(this)
-    const rowY0 = height / 2 + 10 - panelH / 2 + 28
+    const rowY0 = panelY - panelH / 2 + pad + btnH / 2
     this.order.forEach((d, i) => {
-      const y = rowY0 + i * 34
-      const b = addUi2MenuButton(this, width / 2, y, difficultyLabel(d), { w: 148, h: 26 })
+      const y = rowY0 + i * (btnH + btnGap)
+      const b = addUi2MenuButton(this, width / 2, y, difficultyLabel(d), { w: btnW, h: btnH })
       b.bg.setInteractive({ useHandCursor: true })
       b.bg.on('pointerover', () => {
         if (this.cursor !== i) {
@@ -93,14 +101,16 @@ export class DifficultyScene extends Phaser.Scene {
       this.btns.push(b)
     })
 
+    const hintY = panelY + panelH / 2 + 16
     this.add
-      .text(width / 2, rowY0 + this.order.length * 34 + 8, 'Enter／F／手掣 A 揀定　↑↓ 揀難度', {
+      .text(width / 2, hintY, 'Enter／F／手掣 A 揀定　↑↓ 揀難度', {
         fontFamily: FONT_UI,
         fontSize: '9px',
         color: '#e8d8b0',
       })
       .setOrigin(0.5)
-      .setAlpha(0.8)
+      .setAlpha(0.85)
+      .setDepth(40)
 
     this.wireInput()
     this.refresh()
@@ -148,7 +158,7 @@ export class DifficultyScene extends Phaser.Scene {
   private refresh() {
     this.btns.forEach((b, i) => b.setSelected(i === this.cursor))
     const b = this.btns[this.cursor]
-    if (b) this.menuCursor.place(b.root.x - 148 / 2 - 16, b.root.y)
+    if (b) this.menuCursor.place(b.root.x - 140 / 2 - 16, b.root.y)
   }
 
   private confirm() {
