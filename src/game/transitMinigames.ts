@@ -24,6 +24,8 @@ import {
   BIKE_ART,
   PHOTO_ART,
   addBikeClimbBg,
+  BIKE_BG_DISPLAY_W,
+  BIKE_BG_MAX_DRIFT,
   addMgBg,
   addMgSheetSprite,
   setSheetFrame,
@@ -327,11 +329,13 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
           ease: 'Sine.out',
         })
       }
-      // Parallax: drift bg left so the climb reads as forward motion.
+      // Parallax: drift bg left, clamped so the wider art never shows a black edge.
+      const step = BIKE_BG_MAX_DRIFT / Math.max(1, total)
+      const targetBgX = Math.max(bikeBg.x - step, -BIKE_BG_MAX_DRIFT)
       scene.tweens.killTweensOf(bikeBg)
       scene.tweens.add({
         targets: bikeBg,
-        x: bikeBg.x - 22,
+        x: targetBgX,
         duration: 250,
         ease: 'Sine.out',
       })
@@ -363,8 +367,18 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
     pupuArt.setVisible(hasArt)
     if (kiboboArt) kiboboArt.setVisible(hasArt)
     if (!hasArt) {
-      g.fillStyle(0x3a6040, 1).fillTriangle(40, GAME_H - 90, GAME_W - 40, GAME_H - 90 - slope * 420, GAME_W - 40, GAME_H - 90)
-      g.fillStyle(0x5a5040, 0.85).fillRect(40, GAME_H - 96, GAME_W - 80, 10)
+      // Same wide + scrolled layout as bike-bg so procedural mountain never shows a black edge.
+      const ox = bikeBg.x
+      const bw = BIKE_BG_DISPLAY_W
+      g.fillStyle(0x3a6040, 1).fillTriangle(
+        ox + 40,
+        GAME_H - 90,
+        ox + bw - 40,
+        GAME_H - 90 - slope * 420,
+        ox + bw - 40,
+        GAME_H - 90,
+      )
+      g.fillStyle(0x5a5040, 0.85).fillRect(ox + 40, GAME_H - 96, bw - 80, 10)
     }
     const n = coop ? 2 : 1
     for (let i = 0; i < n; i++) {

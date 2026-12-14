@@ -201,23 +201,52 @@ export function addMgBg(
   return img
 }
 
+/** Bike-climb parallax size: wider than the view so left-drift never shows a black edge. */
+export const BIKE_BG_ASPECT = 720 / 1280
+export const BIKE_BG_DISPLAY_W = GAME_W * 1.4
+export const BIKE_BG_DISPLAY_H = BIKE_BG_DISPLAY_W * BIKE_BG_ASPECT
+export const BIKE_BG_MAX_DRIFT = BIKE_BG_DISPLAY_W - GAME_W
+
+/** Apply wide bottom-left layout used by primary + mountain fallback. */
+export function layoutBikeClimbBg(img: Phaser.GameObjects.Image, opts?: { keepX?: boolean }) {
+  const x = opts?.keepX ? img.x : 0
+  img
+    .setDisplaySize(BIKE_BG_DISPLAY_W, BIKE_BG_DISPLAY_H)
+    .setOrigin(0, 1)
+    .setPosition(x, GAME_H)
+    .setVisible(true)
+}
+
 /** Bike-climb background: mini2 JPG first, Manus mountain if load fails. */
 export function addBikeClimbBg(scene: Phaser.Scene, depth = 0): Phaser.GameObjects.Image {
   const primary = BIKE_ART.bg
   const fb = BIKE_ART.bgFallback
-  const img = addMgBg(scene, primary.key, primary.url, depth)
+  ensureMgImage(scene, primary.key, primary.url)
+  const blank = ensureBlank(scene)
+  const ready = scene.textures.exists(primary.key)
+  const img = scene.add
+    .image(0, GAME_H, ready ? primary.key : blank)
+    .setDepth(depth)
+    .setScrollFactor(0)
+  layoutBikeClimbBg(img)
+  if (ready) {
+    scene.textures.get(primary.key).setFilter(Phaser.Textures.FilterMode.LINEAR)
+  } else {
+    img.setVisible(false)
+  }
   const applyPrimary = () => {
     if (!img.active || !scene.textures.exists(primary.key)) return
-    img.setTexture(primary.key).setDisplaySize(GAME_W, GAME_H).setVisible(true)
+    img.setTexture(primary.key)
+    layoutBikeClimbBg(img, { keepX: true })
     scene.textures.get(primary.key).setFilter(Phaser.Textures.FilterMode.LINEAR)
   }
   const useFallback = () => {
     if (scene.textures.exists(primary.key)) return
     if (!scene.textures.exists(fb.key)) ensureMgImage(scene, fb.key, fb.url)
     const applyFb = () => {
-      if (img.active && scene.textures.exists(fb.key)) {
-        img.setTexture(fb.key).setDisplaySize(GAME_W, GAME_H).setVisible(true)
-      }
+      if (!img.active || !scene.textures.exists(fb.key)) return
+      img.setTexture(fb.key)
+      layoutBikeClimbBg(img, { keepX: true })
     }
     if (scene.textures.exists(fb.key)) applyFb()
     else {
