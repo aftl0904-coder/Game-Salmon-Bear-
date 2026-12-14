@@ -7038,78 +7038,170 @@ export class GameScene extends Phaser.Scene {
 
   /** Level tip labels — kept fully inside the camera (Claude:「先打。」被切走). */
   private levelTipLabels: Phaser.GameObjects.Text[] = []
+  /** art-wire-8: wooden boards behind tip text (width drives clamp). */
+  private levelTipBoards: Phaser.GameObjects.Image[] = []
 
   /** Level JSON `signs:[{x,text}]` — display-only tip boards (no collision / blocking). */
   private placeLevelSigns() {
     const EDGE = 16
     this.levelTipLabels = []
+    this.levelTipBoards = []
+    // art-wire-8 D2: prefer sign-board (board+post) over hanging+deco-sign-post.
+    const useBoard = this.textures.exists('sign-board')
+    const useHanging = !useBoard && this.textures.exists('sign-hanging')
+    type Placed = { x: number; halfW: number; tipY: number }
+    const placed: Placed[] = []
     for (const s of ST.signs ?? []) {
       const top = groundTopBelow(s.x, LANE_FLOOR_Y - 60, 6) ?? LANE_FLOOR_Y
       // ui-kit-1 J: lift tips above phone「蹲」pad band (~GAME_H-96); no wrap-clip tofu.
-      const tipY = Math.min(top - 36, LANE_FLOOR_Y - 100)
+      let tipY = Math.min(top - 36, LANE_FLOOR_Y - 100)
       const label = this.add
         .text(s.x, tipY, s.text, {
           fontFamily: FONT_UI,
           fontSize: '10px',
-          color: '#fff8d0',
-          backgroundColor: '#2a1e14',
+          color: useBoard || useHanging ? '#3a1408' : '#fff8d0',
           padding: { x: 4, y: 3 },
           align: 'center',
           wordWrap: { width: 220, useAdvancedWrap: true },
         })
         .setOrigin(0.5, 1)
-        .setDepth(DEPTH.SIGN)
+        .setDepth(DEPTH.SIGN + 1)
+      const boardW = label.width + 24
+      const boardH = label.height + 18
+      const halfW = boardW / 2
+      let x = s.x
+      // D4: no overlap with earlier tip boards — nudge up (keep above crouch band).
+      for (let guard = 0; guard < 8; guard++) {
+        const hit = placed.find((p) => Math.abs(p.x - x) < p.halfW + halfW + 8 && Math.abs(p.tipY - tipY) < 28)
+        if (!hit) break
+        tipY = Math.min(tipY - 22, LANE_FLOOR_Y - 100)
+      }
       label.setData('tipAnchorX', s.x)
       label.setData('tipTop', tipY)
-      const w = label.width
-      let x = s.x
+      label.setData('tipHalfW', halfW)
       let originX = 0.5
       const leftPad = Math.max(EDGE, 40)
-      if (x - w * 0.5 < leftPad) {
+      if (x - halfW < leftPad) {
         originX = 0
         x = leftPad
-      } else if (x + w * 0.5 > WORLD_W - EDGE) {
+      } else if (x + halfW > WORLD_W - EDGE) {
         originX = 1
         x = WORLD_W - EDGE
       }
       label.setOrigin(originX, 1).setPosition(x, tipY)
       this.levelTipLabels.push(label)
-      if (this.textures.exists('deco-sign-post')) {
+      if (useBoard || useHanging) {
+        const key = useBoard ? 'sign-board' : 'sign-hanging'
+        const board = this.add.image(x, tipY, key).setOrigin(originX, 1).setDepth(DEPTH.SIGN)
+        board.setDisplaySize(boardW, boardH)
+        // Hanging ropes extend ~12px above the board.
+        if (useHanging) {
+          const rope = this.add.graphics().setDepth(DEPTH.SIGN - 1)
+          const lx = originX === 0 ? x + 8 : originX === 1 ? x - boardW + 8 : x - halfW + 8
+          const rx = originX === 0 ? x + boardW - 8 : originX === 1 ? x - 8 : x + halfW - 8
+          rope.lineStyle(2, 0x5a4030, 1)
+          rope.lineBetween(lx, tipY - boardH - 12, lx, tipY - boardH)
+          rope.lineBetween(rx, tipY - boardH - 12, rx, tipY - boardH)
+          board.setData('tipRopes', rope)
+        }
+        board.setData('tipLabel', label)
+        this.levelTipBoards.push(board)
+        enablePixelSprite(board)
+      }
+      if (!useBoard && this.textures.exists('deco-sign-post')) {
         const post = this.add.image(x, top + 2, 'deco-sign-post').setOrigin(0.5, 1).setDepth(DEPTH.PROP - 2)
         enablePixelSprite(post)
       }
+      placed.push({ x, halfW, tipY })
     }
+    this.placePitWarningSigns()
     this.clampLevelTipsInView()
     this.events.on(Phaser.Scenes.Events.UPDATE, this.clampLevelTipsInView, this)
   }
 
-  /** Nudge tip labels so the full text stays inside the live camera view. */
+  /**
+   * art-wire-8 E: warning sign left of each pit (−40px), one per pit cluster (≥160px apart).
+   * No physics; nudge left up to 80px if overlapping tip boards / spawn x.
+   */
+  private placePitWarningSigns() {
+    if (!this.textures.exists('sign-warning')) return
+    const pits = [...(ST.pits ?? [])].sort((a, b) => a.x - b.x)
+    const placedX: number[] = []
+    const tipZones = this.levelTipLabels.map((l) => ({
+      x: l.x,
+      half: ((l.getData('tipHalfW') as number) || l.width / 2) + 12,
+    }))
+    const spawnXs = (ST.enemies ?? []).map((e) => e.x)
+    for (const p of pits) {
+      let x = p.x - 40
+      if (placedX.some((px) => Math.abs(px - x) < 160)) continue
+      const floor = groundTopBelow(x, LANE_FLOOR_Y - 60, 6) ?? LANE_FLOOR_Y
+      let ok = false
+      for (let dx = 0; dx <= 80; dx += 10) {
+        const trial = x - dx
+        if (trial < 40) break
+        const clearTips = tipZones.every((t) => Math.abs(t.x - trial) >= t.half + 20)
+        const clearSpawn = spawnXs.every((sx) => Math.abs(sx - trial) >= 36)
+        if (clearTips && clearSpawn) {
+          x = trial
+          ok = true
+          break
+        }
+      }
+      if (!ok) continue
+      const img = this.add.image(x, floor, 'sign-warning').setOrigin(0.5, 1).setDepth(DEPTH.PROP - 1)
+      const tw = Math.max(1, img.width || 1)
+      const th = Math.max(1, img.height || 1)
+      img.setDisplaySize((tw / th) * 28, 28)
+      enablePixelSprite(img)
+      placedX.push(x)
+    }
+  }
+
+  /** Nudge tip labels so the full board stays inside the live camera view. */
   private clampLevelTipsInView() {
     const cam = this.cameras.main
     if (!cam || !this.levelTipLabels.length) return
     const pad = 12
     const viewL = cam.scrollX + pad
     const viewR = cam.scrollX + GAME_W - pad
-    for (const label of this.levelTipLabels) {
+    for (let i = 0; i < this.levelTipLabels.length; i++) {
+      const label = this.levelTipLabels[i]!
       if (!label.active) continue
       const top = (label.getData('tipTop') as number) ?? label.y
-      const w = label.width
+      const halfW = (label.getData('tipHalfW') as number) || label.width / 2
+      const w = halfW * 2
       let x = (label.getData('tipAnchorX') as number) ?? label.x
       let originX = 0.5
       // If the natural box would be cut by the camera, slide/origin-shift into view.
-      if (x - w * 0.5 < viewL) {
+      if (x - halfW < viewL) {
         originX = 0
         x = viewL
-      } else if (x + w * 0.5 > viewR) {
+      } else if (x + halfW > viewR) {
         originX = 1
         x = viewR
       }
       // Also respect world edges.
-      if (x - (originX === 0 ? 0 : originX === 1 ? w : w * 0.5) < 8) {
+      if (x - (originX === 0 ? 0 : originX === 1 ? w : halfW) < 8) {
         originX = 0
         x = 8
       }
       label.setOrigin(originX, 1).setPosition(x, top)
+      const board = this.levelTipBoards[i]
+      if (board?.active) {
+        board.setOrigin(originX, 1).setPosition(x, top)
+        const rope = board.getData('tipRopes') as Phaser.GameObjects.Graphics | undefined
+        if (rope?.active) {
+          const boardW = board.displayWidth
+          const boardH = board.displayHeight
+          const lx = originX === 0 ? x + 8 : originX === 1 ? x - boardW + 8 : x - boardW / 2 + 8
+          const rx = originX === 0 ? x + boardW - 8 : originX === 1 ? x - 8 : x + boardW / 2 - 8
+          rope.clear()
+          rope.lineStyle(2, 0x5a4030, 1)
+          rope.lineBetween(lx, top - boardH - 12, lx, top - boardH)
+          rope.lineBetween(rx, top - boardH - 12, rx, top - boardH)
+        }
+      }
     }
   }
 

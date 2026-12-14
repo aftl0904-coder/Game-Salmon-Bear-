@@ -5,8 +5,19 @@ import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import { SFX } from './audio'
 import { TouchInput, isPhonePlay } from './touchInput'
 import { buzz, HAPTIC } from './phone'
-import { GEAR, STAT_NAMES, buy, nextPrice, stats, tierOf, type GearDef, type StatId, type Who } from './gear'
+import { GEAR, STAT_NAMES, buy, nextPrice, stats, tierOf, type GearDef, type GearId, type StatId, type Who } from './gear'
 import { FRIENDS, ensureFriendArt, friendTex, isFriendId, pickFriendChatter, playFriendPose } from './friends'
+import { addMgBg } from './minigameArt'
+
+/** art-wire-8 C3: 24×24 icons left of item names (gear-shield unused — no such stock). */
+const GEAR_ICON: Record<GearId, string> = {
+  heart: 'gear-heart',
+  sword: 'weapon-sword',
+  gun: 'gear-gun',
+  armour: 'gear-armour',
+  boots: 'gear-boots',
+  charm: 'gear-charm',
+}
 
 /**
  * 小朋友檔口 (docs/bible/story.md §5): the friends you freed set up a stall beside the
@@ -39,7 +50,18 @@ function stockLimit(friendCount: number) {
 
 export function openShop(scene: Phaser.Scene, hooks: ShopHooks): Shop {
   const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 280)
-  root.add(scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.82).setOrigin(0).setInteractive())
+  // art-wire-8 C1: shop-bg under dim curtain; curtain alpha 0.55 when bg present.
+  const hasShopBg = scene.textures.exists('shop-bg')
+  if (hasShopBg) {
+    const bg = addMgBg(scene, 'shop-bg', '/art/shop/shop-bg.jpg', 0)
+    root.add(bg)
+  }
+  root.add(
+    scene.add
+      .rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, hasShopBg ? 0.55 : 0.82)
+      .setOrigin(0)
+      .setInteractive(),
+  )
 
   const freed = hooks.friends().filter(isFriendId)
   const limit = stockLimit(freed.length)
@@ -86,13 +108,20 @@ export function openShop(scene: Phaser.Scene, hooks: ShopHooks): Shop {
     )
   }
 
-  const panel = scene.add.graphics()
   const PW = GAME_W - 56 - 150
-  panel.fillStyle(0xc8902a, 1).fillRect(28, 128, PW, 178)
-  panel.fillStyle(0x1c120c, 0.97).fillRect(31, 131, PW - 6, 172)
-  panel.fillStyle(0xc8902a, 1).fillRect(GAME_W - 172, 128, 144, 178)
-  panel.fillStyle(0x1c120c, 0.97).fillRect(GAME_W - 169, 131, 138, 172)
-  root.add(panel)
+  // art-wire-8 C2: panel-dark art when present; else keep graphics panels.
+  if (scene.textures.exists('panel-dark')) {
+    const left = scene.add.image(28 + PW / 2, 128 + 89, 'panel-dark').setDisplaySize(PW, 178)
+    const right = scene.add.image(GAME_W - 172 + 72, 128 + 89, 'panel-dark').setDisplaySize(144, 178)
+    root.add([left, right])
+  } else {
+    const panel = scene.add.graphics()
+    panel.fillStyle(0xc8902a, 1).fillRect(28, 128, PW, 178)
+    panel.fillStyle(0x1c120c, 0.97).fillRect(31, 131, PW - 6, 172)
+    panel.fillStyle(0xc8902a, 1).fillRect(GAME_W - 172, 128, 144, 178)
+    panel.fillStyle(0x1c120c, 0.97).fillRect(GAME_W - 169, 131, 138, 172)
+    root.add(panel)
+  }
 
   const purseText = scene.add.text(28 + PW - 16, 136, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#ffe08a' }).setOrigin(1, 0)
   const whoText = scene.add.text(44, 136, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#ffd0e0' }).setOrigin(0, 0)
@@ -113,16 +142,29 @@ export function openShop(scene: Phaser.Scene, hooks: ShopHooks): Shop {
   /** One row per gear item this hero can actually use. */
   const rowsFor = (w: Who): GearDef[] =>
     GEAR.filter((g) => (g.who === 'both' || g.who === w) && (g.fromStage === undefined || hooks.stage >= g.fromStage))
-  type Row = { name: Phaser.GameObjects.Text; tier: Phaser.GameObjects.Text; price: Phaser.GameObjects.Text; cursor: Phaser.GameObjects.Text }
+  type Row = {
+    name: Phaser.GameObjects.Text
+    tier: Phaser.GameObjects.Text
+    price: Phaser.GameObjects.Text
+    cursor: Phaser.GameObjects.Text
+    icon: Phaser.GameObjects.Image | null
+  }
   const rows: Row[] = []
+  // art-wire-8 C3: name +28px when icons exist; price x unchanged.
+  const anyIcon = Object.values(GEAR_ICON).some((k) => scene.textures.exists(k))
+  const NAME_X = anyIcon ? 66 + 28 : 66
   for (let i = 0; i < GEAR.length; i++) {
     const y = 160 + i * 30
     const cursor = scene.add.text(44, y, '▶', { fontFamily: FONT_UI, fontSize: '12px', color: '#ffd040' }).setOrigin(0, 0.5)
-    const name = scene.add.text(66, y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#fff6e0' }).setOrigin(0, 0.5)
+    const icon = anyIcon
+      ? scene.add.image(66 + 12, y, Object.values(GEAR_ICON).find((k) => scene.textures.exists(k))!).setDisplaySize(24, 24).setOrigin(0.5)
+      : null
+    const name = scene.add.text(NAME_X, y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#fff6e0' }).setOrigin(0, 0.5)
     const tier = scene.add.text(140, y, '', { fontFamily: FONT_UI, fontSize: '11px', color: '#c8b890' }).setOrigin(0, 0.5)
     const price = scene.add.text(28 + PW - 16, y, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#ffe08a' }).setOrigin(1, 0.5)
-    rows.push({ name, tier, price, cursor })
+    rows.push({ name, tier, price, cursor, icon })
     root.add([cursor, name, tier, price])
+    if (icon) root.add(icon)
   }
 
   // ── 五角形：生命・攻擊・防禦・速度・絕招 ──
@@ -179,6 +221,7 @@ export function openShop(scene: Phaser.Scene, hooks: ShopHooks): Shop {
         r.name.setText('')
         r.tier.setText('')
         r.price.setText('')
+        r.icon?.setVisible(false)
         return
       }
       const t = tierOf(who, g.id)
@@ -189,6 +232,13 @@ export function openShop(scene: Phaser.Scene, hooks: ShopHooks): Shop {
       r.tier.setColor(t >= 3 ? '#ffd040' : t === 2 ? '#dfe4ea' : t === 1 ? '#c88a52' : '#c8b890')
       r.price.setText(p === null ? 'MAX' : capped ? '未入貨' : `${p} 幣`)
       r.price.setColor(p === null ? '#8ad0ff' : capped ? '#80706a' : hooks.purse(who) >= p ? '#ffe08a' : '#a08070')
+      if (r.icon) {
+        const want = GEAR_ICON[g.id]
+        if (want && scene.textures.exists(want) && r.icon.texture.key !== want) {
+          r.icon.setTexture(want).setDisplaySize(24, 24)
+        }
+        r.icon.setVisible(true).setAlpha(t > 0 ? 1 : 0.5)
+      }
     })
     const g = list[sel]
     blurb.setText(g ? g.blurb : '')

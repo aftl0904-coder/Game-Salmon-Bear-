@@ -139,6 +139,8 @@ export class BikeScene extends Phaser.Scene {
   private toStage = 2
   /** Stage 6→7 cage-truck chase (mall alley). */
   private chase = false
+  /** art-wire-8: practice mode — return to PracticeScene; skip coin/save side-effects. */
+  private practiceReturn = false
   private chaseJunkTotal = 0
   private chaseJunkHit = 0
   private chaseBaseMul = 1
@@ -156,10 +158,11 @@ export class BikeScene extends Phaser.Scene {
     super('bike')
   }
 
-  init(data?: { to?: number }) {
+  init(data?: { to?: number; practiceReturn?: boolean }) {
     const to = data?.to ?? (this.registry.get('stageNo') as number | undefined) ?? 2
     this.chase = to === 7
     this.toStage = DEST_NAMES[to] ? to : this.chase ? 7 : 2
+    this.practiceReturn = !!(data?.practiceReturn || this.registry.get('practiceReturn'))
   }
 
   private destName() {
@@ -761,21 +764,31 @@ export class BikeScene extends Phaser.Scene {
     this.finished = true
     const total = Math.max(1, this.chaseJunkTotal || CHASE_OBS.reduce((a, b) => a + b, 0))
     const good = skipped ? 0 : Math.max(0, total - this.chaseJunkHit)
-    const graded = this.chase ? gradeResult(good, total, 'reaction', skipped, 'cage-chase') : null
-    // Coins collected become extra continues for 蜜樹丘.
-    const carry = ((this.registry.get('carryCoins') as number | undefined) ?? 5) + this.coins
-    this.registry.set('carryCoins', carry)
-    saveTransitionCoins(this.toStage, carry)
-    this.registry.set('stageNo', this.toStage)
+    const graded = this.chase ? gradeResult(good, total, 'reaction', skipped, this.practiceReturn ? undefined : 'cage-chase') : null
+    if (!this.practiceReturn) {
+      // Coins collected become extra continues for 蜜樹丘.
+      const carry = ((this.registry.get('carryCoins') as number | undefined) ?? 5) + this.coins
+      this.registry.set('carryCoins', carry)
+      saveTransitionCoins(this.toStage, carry)
+      this.registry.set('stageNo', this.toStage)
+    }
     const W = GAME_W
-    const goPlay = () => {
+    const startNext = () => {
+      if (this.practiceReturn) {
+        this.registry.remove('practiceReturn')
+        this.scene.start('practice')
+        return
+      }
+      this.scene.start('play')
+    }
+    const goNextFade = () => {
       this.cameras.main.fadeOut(500, 0, 0, 0)
-      this.time.delayedCall(550, () => this.scene.start('play'))
+      this.time.delayedCall(550, startNext)
     }
     if (graded) {
       // 2P：共用進度，任一架到終點即成功（略過除外）。
       if (!skipped) SFX.win()
-      void showGradeResult(this, graded, { title: '追籠車' }).then(goPlay)
+      void showGradeResult(this, graded, { title: '追籠車' }).then(goNextFade)
       return
     }
     if (!skipped) {
@@ -796,6 +809,6 @@ export class BikeScene extends Phaser.Scene {
       box.add([bg, a, b])
     }
     this.time.delayedCall(skipped ? 100 : 2400, () => this.cameras.main.fadeOut(500, 0, 0, 0))
-    this.time.delayedCall(skipped ? 650 : 2950, () => this.scene.start('play'))
+    this.time.delayedCall(skipped ? 650 : 2950, startNext)
   }
 }

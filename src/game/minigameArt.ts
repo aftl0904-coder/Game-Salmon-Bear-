@@ -276,6 +276,30 @@ export function addMgBg(
   return img
 }
 
+/**
+ * art-wire-8: full-bleed BG under minigame objects; soften the dim curtain to 0.25
+ * once the texture is available so the art shows through (fallback keeps original dim).
+ */
+export function wireMgBackdrop(
+  scene: Phaser.Scene,
+  root: Phaser.GameObjects.Container,
+  key: string,
+  url: string,
+): Phaser.GameObjects.Image {
+  const bg = addMgBg(scene, key, url, 0)
+  const dim = root.list[0] as Phaser.GameObjects.Rectangle | undefined
+  const soften = () => {
+    if (!scene.textures.exists(key)) return
+    if (dim && typeof dim.setFillStyle === 'function') dim.setFillStyle(0x0c0806, 0.25)
+  }
+  soften()
+  scene.load.once(`filecomplete-image-${key}`, soften)
+  scene.load.once(Phaser.Loader.Events.COMPLETE, soften)
+  // Insert just above the dim rectangle (index 0), under title/game objects.
+  root.addAt(bg, Math.min(1, root.list.length))
+  return bg
+}
+
 /** Bike-climb parallax size: wider than the view so left-drift never shows a black edge. */
 export const BIKE_BG_ASPECT = 720 / 1280
 export const BIKE_BG_DISPLAY_W = GAME_W * 1.4

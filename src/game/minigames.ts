@@ -33,6 +33,7 @@ import {
   flagMamaFrame,
   flagPlayerFrame,
   setSheetFrame,
+  wireMgBackdrop,
 } from './minigameArt'
 import {
   bindGamePointer,
@@ -153,6 +154,7 @@ export function shakeHoney(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, '搖勻啲蜂蜜！')
   const touch = isTouchDevice()
   ui.hint.setText(touch ? '左右交替跟拍（← →）' : '← → 交替跟拍（空白＝跟當前邊）')
+  wireMgBackdrop(scene, ui.root, 'honeyshop-bg', '/art/mini2/honeyshop-bg.jpg')
   const jarKey = scene.textures.exists('cs-jar-real') ? 'cs-jar-real' : 'coin'
   const jar = scene.add.image(GAME_W / 2, GAME_H / 2 + 30, jarKey).setOrigin(0.5, 0.85).setScale(3)
   ui.root.add(jar)

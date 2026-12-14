@@ -20,7 +20,10 @@ import {
   addMgImageFit,
   addMgSheetSprite,
   setSheetFrame,
+  wireMgBackdrop,
 } from './minigameArt'
+
+const LANTERN_KEYS = ['lantern-red', 'lantern-yellow', 'lantern-pink', 'lantern-blue'] as const
 
 function frame(scene: Phaser.Scene, title: string, dim = 0.72) {
   const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 260)
@@ -69,6 +72,7 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, '夜市揀燈籠')
   const touch = isTouchDevice()
   ui.hint.setText(touch ? '記住熄咗邊盞，再撳返著' : '記住熄咗邊盞，撳／方向揀，攻擊打著')
+  wireMgBackdrop(scene, ui.root, 'stall-bg', '/art/mini2/stall-bg.jpg')
   const cx = GAME_W / 2
   const cy = GAME_H / 2 + 10
   const g = scene.add.graphics()
@@ -104,7 +108,22 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   const lanternImgs: Phaser.GameObjects.Image[] = []
+  const hasWireLanterns = LANTERN_KEYS.every((k) => scene.textures.exists(k))
   const drawLantern = (x: number, y: number, on: boolean, focus: boolean, idx: number) => {
+    // art-wire-8: coloured lantern stills (same 36×54 footprint / hit targets).
+    if (hasWireLanterns) {
+      const key = LANTERN_KEYS[idx % LANTERN_KEYS.length]!
+      while (lanternImgs.length <= idx) {
+        const img = scene.add.image(0, 0, key).setDisplaySize(36, 54)
+        ui.root.add(img)
+        lanternImgs.push(img)
+      }
+      const img = lanternImgs[idx]!
+      if (img.texture.key !== key) img.setTexture(key)
+      img.setPosition(x, y).setDisplaySize(36, 54).setAlpha(on ? 1 : 0.35).setTint(on ? 0xffffff : 0x666666).setVisible(true)
+      if (focus) g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(x - 22, y - 28, 44, 56, 6)
+      return
+    }
     if (scene.textures.exists('aw5-night-lantern')) {
       while (lanternImgs.length <= idx) {
         const img = scene.add.image(0, 0, 'aw5-night-lantern', 0).setDisplaySize(36, 54)
@@ -292,24 +311,22 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, '切刺身')
   const touch = isTouchDevice()
   ui.hint.setText(touch ? '標記到中線就撳畫面落刀' : '標記到中線就撳攻擊鍵落刀')
+  wireMgBackdrop(scene, ui.root, 'counter-bg', '/art/mini2/counter-bg.jpg')
   const cx = GAME_W / 2
   const cy = GAME_H / 2 + 16
   const g = scene.add.graphics()
   const label = scene.add.text(cx, 104, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   // art-wire-7 review 3c: during cuts show salmon-whole on board + knife above;
   // only swap to sashimi-plate after all slices done. Hit windows unchanged.
+  // art-wire-8: prefer mini2/cutting-board.png under the salmon.
   const usePlate = scene.textures.exists('sashimi-plate')
   const useSalmon = scene.textures.exists('salmon-whole')
   const useKnife = scene.textures.exists('chef-knife')
-  const board = addMgImageFit(
-    scene,
-    SASHIMI_ART.board.key,
-    SASHIMI_ART.board.url,
-    cx,
-    cy + 28,
-    70,
-    0.5,
-  )
+  const boardKey = scene.textures.exists('cutting-board') ? 'cutting-board' : SASHIMI_ART.board.key
+  const boardUrl = scene.textures.exists('cutting-board')
+    ? '/art/mini2/cutting-board.png'
+    : SASHIMI_ART.board.url
+  const board = addMgImageFit(scene, boardKey, boardUrl, cx, cy + 28, 70, 0.5)
   const plate = usePlate
     ? addMgImageFit(scene, 'sashimi-plate', '/art/mini2/sashimi-plate.png', cx, cy + 16, 90, 0.5).setVisible(false)
     : null
@@ -523,6 +540,7 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, '配方配對')
   const touch = isTouchDevice()
   ui.hint.setText(touch ? '撳符號放入空位' : '←→揀符號　攻擊放入空位')
+  wireMgBackdrop(scene, ui.root, 'counter-bg', '/art/mini2/counter-bg.jpg')
   const cx = GAME_W / 2
   const cy = GAME_H / 2 + 8
   const g = scene.add.graphics()
