@@ -1,11 +1,10 @@
 import { GAME_W, GAME_H } from './display'
 import Phaser from 'phaser'
 import { TouchInput } from './touchInput'
-import { FONT_TITLE, FONT_UI } from './ui/fonts'
 
 /**
- * Publisher splash before the title — classic arcade "studio logo" beat,
- * branded ALAN FONG. ~2.6s, any key / tap skips.
+ * Publisher splash before the title — classic arcade "studio logo" beat.
+ * ui-kit-1: logo-text.jpg already carries「ALAN FONG PRESENTS」— no extra text.
  */
 export class StudioScene extends Phaser.Scene {
   private leaving = false
@@ -16,50 +15,33 @@ export class StudioScene extends Phaser.Scene {
 
   create() {
     this.leaving = false
-    const width = GAME_W
-    const height = GAME_H
-    const cx = Math.round(width / 2)
-    const cy = Math.round(height / 2)
+    const cx = Math.round(GAME_W / 2)
+    const cy = Math.round(GAME_H / 2)
     this.cameras.main.setBackgroundColor('#000000')
 
-    // Name in two layers: deep red drop shadow + warm gold face (pixel font, integer px).
-    const style = {
-      fontFamily: FONT_TITLE,
-      fontSize: '48px',
-      color: '#ffd76a',
-      stroke: '#3a1408',
-      strokeThickness: 4,
+    const targetH = Math.round(GAME_H * 0.7)
+    let logo: Phaser.GameObjects.Image | Phaser.GameObjects.Rectangle
+    if (this.textures.exists('ui2-logo-text')) {
+      const src = this.textures.get('ui2-logo-text').getSourceImage() as HTMLImageElement
+      const aspect = (src?.width || 1024) / (src?.height || 576)
+      const h = targetH
+      const w = Math.round(h * aspect)
+      logo = this.add.image(cx, cy, 'ui2-logo-text').setDisplaySize(w, h).setOrigin(0.5).setAlpha(0)
+      // Pixel-ish nearest for jpg still looks cleaner than blurry bilinear on splash.
+      this.textures.get('ui2-logo-text').setFilter(Phaser.Textures.FilterMode.NEAREST)
+    } else {
+      logo = this.add.rectangle(cx, cy, Math.round(GAME_W * 0.7), targetH, 0x111111).setAlpha(0)
     }
-    const shadow = this.add
-      .text(cx + 3, cy - 6 + 3, 'ALAN FONG', { ...style, color: '#a8281c', stroke: '#a8281c' })
-      .setOrigin(0.5)
-      .setAlpha(0)
-    const name = this.add.text(cx, cy - 6, 'ALAN FONG', style).setOrigin(0.5).setAlpha(0)
 
-    // Thin rule + tagline under the name.
-    const b = name.getBounds()
-    const rule = this.add.rectangle(cx, cy + 26, Math.round(b.width * 0.8), 2, 0xffd76a).setOrigin(0.5).setScale(0, 1)
-    const tag = this.add
-      .text(cx, cy + 42, 'PRESENTS', {
-        fontFamily: FONT_UI,
-        fontSize: '12px',
-        color: '#f3e6c8',
-        letterSpacing: 4,
-      } as Phaser.Types.GameObjects.Text.TextStyle)
-      .setOrigin(0.5)
-      .setAlpha(0)
-
-    // Glint: a white copy of the name flashes once (no mask needed).
+    // Glint: white ADD flash over the logo (kept from prior splash).
     const glint = this.add
-      .text(cx, cy - 6, 'ALAN FONG', { ...style, color: '#ffffff', stroke: '#ffffff' })
+      .rectangle(cx, cy, (logo as Phaser.GameObjects.Image).displayWidth || 400, targetH, 0xffffff, 0)
       .setOrigin(0.5)
-      .setAlpha(0)
       .setBlendMode(Phaser.BlendModes.ADD)
+      .setAlpha(0)
 
-    this.tweens.add({ targets: [shadow, name], alpha: 1, duration: 420, ease: 'Sine.out' })
-    this.tweens.add({ targets: rule, scaleX: 1, duration: 420, delay: 300, ease: 'Sine.out' })
-    this.tweens.add({ targets: tag, alpha: 1, duration: 360, delay: 520 })
-    this.tweens.add({ targets: glint, alpha: 0.7, duration: 140, delay: 760, yoyo: true, ease: 'Sine.out' })
+    this.tweens.add({ targets: logo, alpha: 1, duration: 420, ease: 'Sine.out' })
+    this.tweens.add({ targets: glint, alpha: 0.55, duration: 140, delay: 760, yoyo: true, ease: 'Sine.out' })
     this.time.delayedCall(2200, () => this.leave())
 
     this.input.keyboard?.once('keydown', () => this.leave())

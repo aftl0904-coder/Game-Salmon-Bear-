@@ -1497,6 +1497,24 @@ export function photoGame(scene: Phaser.Scene): Mini<RoundResult> {
   const dim = ui.root.list[0] as Phaser.GameObjects.Rectangle | undefined
   if (dim && 'setFillStyle' in dim) dim.setFillStyle(0x0c0806, 0.3)
   ui.root.addAt(photoBg, 1)
+  // art-wire-7: camera-instant + polaroid-bears when present (replace mg-cam / flash rect).
+  const camArt = scene.textures.exists('camera-instant')
+    ? scene.add
+        .image(GAME_W - 56, 120, 'camera-instant')
+        .setOrigin(0.5)
+        .setDisplaySize(56, 48)
+        .setScrollFactor(0)
+    : null
+  const polaroid = scene.textures.exists('polaroid-bears')
+    ? scene.add
+        .image(72, 118, 'polaroid-bears')
+        .setOrigin(0.5)
+        .setDisplaySize(64, 72)
+        .setScrollFactor(0)
+        .setVisible(false)
+    : null
+  if (camArt) ui.root.add(camArt)
+  if (polaroid) ui.root.add(polaroid)
   const g = scene.add.graphics()
   const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   const lunboPose = addMgSheetSprite(
@@ -1615,8 +1633,13 @@ export function photoGame(scene: Phaser.Scene): Mini<RoundResult> {
       SFX.blip(200)
       floatText(scene, GAME_W / 2, 140, '歪咗', '#ff8a6a', { size: 14, dur: 500 })
     }
-    // flash
-    g.fillStyle(0xffffff, 0.6).fillRect(80, 120, GAME_W - 160, 160)
+    // flash — prefer polaroid-bears when present
+    if (polaroid) {
+      polaroid.setVisible(true).setAlpha(1)
+      scene.tweens.add({ targets: polaroid, alpha: 0, delay: 280, duration: 320, onComplete: () => polaroid.setVisible(false) })
+    } else {
+      g.fillStyle(0xffffff, 0.6).fillRect(80, 120, GAME_W - 160, 160)
+    }
     poseI++
     const need = PHOTO_POSES[seg - 1]!
     if (poseI >= need) {

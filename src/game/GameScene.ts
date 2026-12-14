@@ -130,6 +130,7 @@ import {
   stage10Sections,
 } from './stage10Story'
 import { CAMP_FIRE_ANIM, CAMP_FIRE_SHEET } from './artOverrides'
+import { mountStage1Deco, type Stage1DecoHandle } from './stage1Deco'
 import { placeHoneyPawTrail } from './honeyPaw'
 import { PHOTO_SPOT_X, playPhotoPolaroid } from './photoSpot'
 import {
@@ -779,6 +780,8 @@ export class GameScene extends Phaser.Scene {
     this.s2world?.destroy()
     this.s2world = null
     this.duskWash = null
+    this.stage1Deco?.destroy()
+    this.stage1Deco = null
     this.palette = null
     this.s2Pending = []
     this.queen = null
@@ -3801,6 +3804,7 @@ export class GameScene extends Phaser.Scene {
   }
 
   private bushStrip: Phaser.GameObjects.TileSprite | null = null
+  private stage1Deco: Stage1DecoHandle | null = null
 
   private animateBg() {
     if (this.exhibit) this.updateExhibitBackdrops()
@@ -3811,6 +3815,7 @@ export class GameScene extends Phaser.Scene {
     }
     if (this.bushStrip) this.bushStrip.tilePositionX = Math.round(this.cameras.main.scrollX * 0.5)
     if (this.farTrunks) this.farTrunks.tilePositionX = Math.round(this.cameras.main.scrollX * 0.25)
+    this.stage1Deco?.tick(this.cameras.main.scrollX, this.game.loop.delta)
     if (!this.water) return
     const sx = this.cameras.main.scrollX
     const t = this.time.now
@@ -3856,6 +3861,30 @@ export class GameScene extends Phaser.Scene {
     if (!this.textures.exists(key)) return
     const y = GROUND_Y - 40
     const s = Math.max(1, Math.min(3, Math.round(scale)))
+    // props-art-1: owl 2f blink — idle frame 0, blink every 3–5s.
+    if (key === 'prop-owl' && this.anims.exists('prop-owl-blink')) {
+      const spr = this.add
+        .sprite(x, y, key, 0)
+        .setOrigin(0.5, 1)
+        .setDepth(DEPTH.VILLAGE)
+        .setScale(s)
+        .setFlipX(flip)
+      this.styleBgPale(spr, BG_MID_TINT)
+      spr.setData('baseX', x)
+      spr.setData('parallax', 0.14)
+      enablePixelSprite(spr)
+      this.bgMounts.push(spr)
+      const scheduleBlink = () => {
+        if (!this.sys.isActive() || !spr.active) return
+        spr.play('prop-owl-blink')
+        spr.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+          if (spr.active) spr.setFrame(0)
+          this.time.delayedCall(Phaser.Math.Between(3000, 5000), scheduleBlink)
+        })
+      }
+      this.time.delayedCall(Phaser.Math.Between(3000, 5000), scheduleBlink)
+      return
+    }
     const img = this.add
       .image(x, y, key)
       .setOrigin(0.5, 1)
@@ -3875,10 +3904,10 @@ export class GameScene extends Phaser.Scene {
    */
   private spawnAmbientCritters() {
     this.ambientCritters = []
-    // Bees dominate the sky traffic
-    // 4 decorative bees (was 10) — less sky clutter now that bees use real art.
+    // props-art-1: bees + butterflies + birds (real sheets).
     for (let i = 0; i < 4; i++) this.spawnOneCritter('bee', true)
-    // Butterflies / birds were procedural purple blocks — off until real art exists.
+    for (let i = 0; i < 2; i++) this.spawnOneCritter('butterfly', true)
+    for (let i = 0; i < 2; i++) this.spawnOneCritter('bird', true)
   }
 
   private spawnOneCritter(kind: 'bee' | 'butterfly' | 'bird', initial = false) {
@@ -3898,13 +3927,25 @@ export class GameScene extends Phaser.Scene {
     const yMin = kind === 'bird' ? 18 : kind === 'butterfly' ? 40 : 28
     const yMax = kind === 'bird' ? 70 : kind === 'butterfly' ? 130 : 120
     const scale = 1
-    const critter = this.add
-      .image(fromLeft ? -40 : 1000, Phaser.Math.Between(yMin, yMax), key)
+    const anim =
+      kind === 'butterfly'
+        ? 'fx-ambient-butterfly-flap'
+        : kind === 'bird'
+          ? 'fx-ambient-bird-flap'
+          : null
+    const critter = (
+      anim && this.anims.exists(anim)
+        ? this.add.sprite(fromLeft ? -40 : 1000, Phaser.Math.Between(yMin, yMax), key, 0)
+        : this.add.image(fromLeft ? -40 : 1000, Phaser.Math.Between(yMin, yMax), key)
+    )
       .setScrollFactor(0)
       .setDepth(DEPTH.SKY + (kind === 'bird' ? 1 : 2))
       .setScale(scale)
       .setAlpha(kind === 'bird' ? 0.72 : 0.92)
       .setTint(kind === 'bee' ? BG_PALE_TINT : 0xffffff)
+    if (anim && this.anims.exists(anim) && 'play' in critter) (critter as Phaser.GameObjects.Sprite).play(anim)
+    // props-art-1: fly left → flipX
+    critter.setFlipX(!fromLeft)
     const speed =
       kind === 'bird'
         ? Phaser.Math.FloatBetween(90, 140)
@@ -4172,6 +4213,46 @@ export class GameScene extends Phaser.Scene {
         .setScrollFactor(0)
         .setDepth(DEPTH.SKY_BAND + 3)
       this.tweens.add({ targets: m, x: m.x + 120, duration: 9000 + i * 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
+    }
+    // art-wire-7: lantern-string above stalls + food-cart on ground (visual only).
+    {
+      const stallXs = (ST.stalls ?? []).map((s) => s.x)
+      const lanternXs =
+        stallXs.length >= 2
+          ? [...stallXs, stallXs[0]! + 200, stallXs[1]! - 180, (stallXs[0]! + stallXs[1]!) / 2].slice(0, 6)
+          : [420, 760, 1180, 1600, 2000]
+      if (this.textures.exists('lantern-string')) {
+        lanternXs.forEach((x, i) => {
+          const img = this.add
+            .image(x, LANE_FLOOR_Y - 118, 'lantern-string')
+            .setOrigin(0.5, 0.5)
+            .setDepth(DEPTH.PROP - 2)
+          const tw = Math.max(1, img.width || 1)
+          const th = Math.max(1, img.height || 1)
+          img.setDisplaySize(140, (th / tw) * 140)
+          this.tweens.add({
+            targets: img,
+            angle: { from: -2, to: 2 },
+            duration: 2000,
+            yoyo: true,
+            repeat: -1,
+            delay: i * 280,
+            ease: 'Sine.inOut',
+          })
+        })
+      }
+      if (this.textures.exists('food-cart')) {
+        const cartXs = [520, 980, 1480].filter((x) =>
+          !(ST.pits ?? []).some((p) => Math.abs(x - (p.x + p.w / 2)) < 120 + p.w / 2),
+        )
+        for (const x of cartXs.slice(0, 3)) {
+          const img = this.add.image(x, LANE_FLOOR_Y + 2, 'food-cart').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+          const tw = Math.max(1, img.width || 1)
+          const th = Math.max(1, img.height || 1)
+          img.setDisplaySize(90, (th / tw) * 90)
+          enablePixelSprite(img)
+        }
+      }
     }
     // Hot-spring pools behind the slippery stretch; moon bridge deck at the boss arena.
     for (const z of ST.slippery ?? []) {
@@ -4517,7 +4598,7 @@ export class GameScene extends Phaser.Scene {
         img.setDisplaySize(72, 72)
       })
     }
-    // Stripe awnings + shop icons (T5 — no text store names). Unlisted types remapped to work-order list.
+    // Stripe awnings + shop signs. art-wire-7: mall-signboard-wide + Cantonese labels.
     {
       ensureShopIcons(this)
       const aw = this.add.graphics().setDepth(DEPTH.PROP - 1)
@@ -4527,6 +4608,7 @@ export class GameScene extends Phaser.Scene {
       const xs = [610, 760, 930, 1100, 1290, 1480, 1620, 1760]
       const awnKey = AW6.awning.key
       const hasAwn = this.textures.exists(awnKey)
+      const hasBoard = this.textures.exists('mall-signboard-wide')
       xs.forEach((x, i) => {
         if (hasAwn) {
           // art-wire-6: seamless awning tile (~96×16 display over shop).
@@ -4540,17 +4622,37 @@ export class GameScene extends Phaser.Scene {
             aw.fillStyle(cols[k % 2]!, 0.95).fillRect(x - 48 + k * 12, f - 118, 12, 10)
           }
         }
-        aw.fillStyle(0x1a2a4a, 0.92).fillRect(x - 36, f - 108, 72, 14)
-        const kind = SHOP_ICON_BY_LABEL[signs[i]!] as ShopIconKind | undefined
-        if (!kind) {
-          console.warn(`[T5] unlisted shop label "${signs[i]}" — ask Claude, do not invent`)
-          return
+        if (hasBoard) {
+          // Shop width ~96 → board displayWidth ≈ 76.8
+          const board = this.add
+            .image(x, f - 100, 'mall-signboard-wide')
+            .setOrigin(0.5)
+            .setDepth(DEPTH.PROP)
+          const tw = Math.max(1, board.width || 1)
+          const th = Math.max(1, board.height || 1)
+          const dw = 96 * 0.8
+          board.setDisplaySize(dw, (th / tw) * dw)
+          this.add
+            .text(x, f - 100, signs[i]!, {
+              fontFamily: FONT_UI,
+              fontSize: '12px',
+              color: '#3a1408',
+            })
+            .setOrigin(0.5)
+            .setDepth(DEPTH.SIGN)
+        } else {
+          aw.fillStyle(0x1a2a4a, 0.92).fillRect(x - 36, f - 108, 72, 14)
+          const kind = SHOP_ICON_BY_LABEL[signs[i]!] as ShopIconKind | undefined
+          if (!kind) {
+            console.warn(`[T5] unlisted shop label "${signs[i]}" — ask Claude, do not invent`)
+            return
+          }
+          this.add
+            .image(x, f - 101, shopIconTex(kind))
+            .setOrigin(0.5)
+            .setDisplaySize(32, 32)
+            .setDepth(DEPTH.SIGN)
         }
-        this.add
-          .image(x, f - 101, shopIconTex(kind))
-          .setOrigin(0.5)
-          .setDisplaySize(32, 32)
-          .setDepth(DEPTH.SIGN)
       })
       // T5b / art-wire-6: prefer Manus décor, else C2 PNG, else procedural.
       const placeArtOrProp = (
@@ -4575,6 +4677,40 @@ export class GameScene extends Phaser.Scene {
       placeArtOrProp('lightbox', 'c2-prop-lightbox', 400, f - 100, 48, DEPTH.PROP - 1, 0.5)
       placeArtOrProp('plant', 'c2-prop-plant', 340, f, 44, DEPTH.PROP + 1, 1, { w: 36, h: 52 })
       placeArtOrProp('bench', 'c2-prop-bench', 480, f, 32, DEPTH.PROP + 1, 1, { w: 56, h: 28 })
+      // art-wire-7: mall-plant / mall-kiosk when present (visual only, DEPTH.PROP).
+      if (this.textures.exists('mall-plant')) {
+        this.add
+          .image(845, f, 'mall-plant')
+          .setOrigin(0.5, 1)
+          .setDisplaySize(32, 48)
+          .setDepth(DEPTH.PROP)
+      }
+      if (this.textures.exists('mall-kiosk')) {
+        this.add
+          .image(1020, f, 'mall-kiosk')
+          .setOrigin(0.5, 1)
+          .setDisplaySize(56, 64)
+          .setDepth(DEPTH.PROP)
+      }
+      // art-wire-7: up to 3 mall-painting between shops (dw 72).
+      if (this.textures.exists('mall-painting')) {
+        for (const x of [850, 1195, 1550]) {
+          const img = this.add.image(x, f - 72, 'mall-painting').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+          const tw = Math.max(1, img.width || 1)
+          const th = Math.max(1, img.height || 1)
+          img.setDisplaySize(72, (th / tw) * 72)
+        }
+      }
+      // art-wire-7: 2–3 mall-bench at ground dw 80, clear of path/trash/spawns.
+      if (this.textures.exists('mall-bench')) {
+        for (const x of [380, 1340, 2180]) {
+          const img = this.add.image(x, f + 2, 'mall-bench').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+          const tw = Math.max(1, img.width || 1)
+          const th = Math.max(1, img.height || 1)
+          img.setDisplaySize(80, (th / tw) * 80)
+          enablePixelSprite(img)
+        }
+      }
       // C5 escalator visual is built when Stage6World constructs (see buildEscalatorVisual).
       // art-wire-6 APPEND #1/#4: only Stage6World escalator art — no second prop, no plant on ramp.
       // APPEND #4 (e): stagger labels — 扶手電梯 near feet; 上層 tip only after crest (see tickStage6).
@@ -4710,6 +4846,16 @@ export class GameScene extends Phaser.Scene {
     prop('s6-factory-wall', 3262, DEPTH.PROP - 3)
     for (const x of [3496, 4096]) prop('s6-conveyor', x, DEPTH.PROP - 2)
     for (const x of [3352, 3990, 4410]) prop('s6-boxstack', x, DEPTH.PROP - 2)
+    // art-wire-7: junk-pile décor in back alley (visual only).
+    if (this.textures.exists('junk-pile')) {
+      for (const x of [3600, 4280]) {
+        const img = this.add.image(x, f + 2, 'junk-pile').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+        const tw = Math.max(1, img.width || 1)
+        const th = Math.max(1, img.height || 1)
+        img.setDisplaySize(100, (th / tw) * 100)
+        enablePixelSprite(img)
+      }
+    }
     // E · the boss arena keeps the factory backdrop, with warning-amber floor lamps at both ends.
     const lamps = this.add.graphics().setDepth(DEPTH.PROP - 2).setBlendMode(Phaser.BlendModes.ADD)
     for (const x of [ST.boss?.arenaX0 ?? 4640, ST.boss?.arenaX1 ?? 5280]) {
@@ -5034,6 +5180,25 @@ export class GameScene extends Phaser.Scene {
           : null
       if (farKey) {
         this.add.image(GAME_W / 2, GAME_H / 2, farKey).setScrollFactor(0).setDepth(DEPTH.SKY_BAND).setAlpha(0.7)
+      }
+    }
+    // art-wire-7: cage-empty bg décor (no procedural cages here) + junk-pile ×2.
+    if (this.textures.exists('cage-empty')) {
+      for (const x of [520, 980]) {
+        const img = this.add.image(x, LANE_FLOOR_Y + 2, 'cage-empty').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+        const tw = Math.max(1, img.width || 1)
+        const th = Math.max(1, img.height || 1)
+        img.setDisplaySize((tw / th) * 70, 70)
+        enablePixelSprite(img)
+      }
+    }
+    if (this.textures.exists('junk-pile')) {
+      for (const x of [720, 1240]) {
+        const img = this.add.image(x, LANE_FLOOR_Y + 2, 'junk-pile').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+        const tw = Math.max(1, img.width || 1)
+        const th = Math.max(1, img.height || 1)
+        img.setDisplaySize(100, (th / tw) * 100)
+        enablePixelSprite(img)
       }
     }
     this.buildGroundTiles()
@@ -6492,8 +6657,9 @@ export class GameScene extends Phaser.Scene {
     this.goal.setImmovable(true).setScale(PROP_DISPLAY_SCALE).setDepth(DEPTH.BREAKABLE)
     enablePixelSprite(this.goal)
     ;(this.goal.body as Phaser.Physics.Arcade.Body).allowGravity = false
+    // ui-kit-1 J: keep place plaque ≥8px clear of top-right pause pad (~GAME_W-28, y≈48).
     this.add
-      .text(WORLD_W - 140, GROUND_Y - 226, '樹頂・蜂巢', {
+      .text(WORLD_W - 200, GROUND_Y - 226, '樹頂・蜂巢', {
         fontFamily: FONT_UI,
         fontSize: '14px',
         color: '#2a1a10',
@@ -6534,8 +6700,14 @@ export class GameScene extends Phaser.Scene {
           ? 's2-bark-platform'
           : this.mall && this.textures.exists(AW6.plank.key)
             ? AW6.plank.key
-            : 'blk-wood'
-      const mvH = mvTex === 'blk-wood' || mvTex === AW6.plank.key ? 8 : this.textures.get(mvTex).get().height
+            : this.textures.exists('platform-moving')
+              ? 'platform-moving'
+              : 'blk-wood'
+      // Keep mover thickness at 8px logic (platform-moving / blk-wood); don't use source art height.
+      const mvH =
+        mvTex === 'blk-wood' || mvTex === 'platform-moving' || mvTex === AW6.plank.key
+          ? 8
+          : this.textures.get(mvTex).get().height
       const img = this.textures.exists(mvTex)
         ? this.add.tileSprite(mp.x, floor - mp.h, mp.w, mvH, mvTex).setOrigin(0, 0).setDepth(DEPTH.SHADOW + 4)
         : null
@@ -6756,11 +6928,13 @@ export class GameScene extends Phaser.Scene {
       // M6 camp props (PNG overrides / fire strip).
       if (d.kind === 'tent' || d.kind === 'shrine' || d.kind === 'campfire') {
         const plant = top + (d.kind === 'tent' ? 5 : d.kind === 'shrine' ? 3 : 2)
-        if (d.kind === 'campfire' && this.textures.exists(CAMP_FIRE_SHEET) && this.anims.exists(CAMP_FIRE_ANIM)) {
-          const fire = this.add
-            .sprite(d.x, plant, CAMP_FIRE_SHEET, 0)
-            .setOrigin(0.5, 1)
-            .setDepth(DEPTH.PROP - 2)
+        if (d.kind === 'campfire' && this.anims.exists(CAMP_FIRE_ANIM)) {
+          const sheet = this.textures.exists('prop-campfire-sheet')
+            ? 'prop-campfire-sheet'
+            : this.textures.exists(CAMP_FIRE_SHEET)
+              ? CAMP_FIRE_SHEET
+              : 'prop-campfire'
+          const fire = this.add.sprite(d.x, plant, sheet, 0).setOrigin(0.5, 1).setDepth(DEPTH.PROP - 2)
           fire.play(CAMP_FIRE_ANIM)
           enablePixelSprite(fire)
         } else {
@@ -6800,7 +6974,10 @@ export class GameScene extends Phaser.Scene {
       this.tweens.add({ targets: v, angle: { from: -2, to: 2 }, duration: 2200 + (d.x % 7) * 120, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
     }
     // Foreground grass tufts pass in front of the cast (depth above actors, below FX).
-    const kinds = this.market || this.mall ? [] : this.tree ? ['deco-fern-b'] : ['deco-grass-a', 'deco-fern-b', 'deco-grass-c']
+    // stage1-deco-1 replaces these with fg-* for ST-01; keep legacy for other forest themes.
+    const useS1Deco =
+      !this.tree && !this.market && !this.mall && !this.depot && !this.tower && !this.exhibit && !this.lab && !this.vault && !this.rainTower
+    const kinds = this.market || this.mall ? [] : this.tree ? ['deco-fern-b'] : useS1Deco ? [] : ['deco-grass-a', 'deco-fern-b', 'deco-grass-c']
     let i = 0
     for (let x = 110; x < WORLD_W - 60; x += 190 + ((x * 7) % 70)) {
       const key = kinds[i++ % kinds.length]!
@@ -6811,6 +6988,19 @@ export class GameScene extends Phaser.Scene {
       const g = this.add.image(x, top + 4, key).setOrigin(0.5, 1).setDepth(DEPTH.FX - 10)
       if (this.tree) g.setTint(0x8a8050)
       enablePixelSprite(g)
+    }
+    // stage1-deco-1: far/mid parallax, roadside props, FG clusters, leaves/motes.
+    this.stage1Deco?.destroy()
+    this.stage1Deco = null
+    if (useS1Deco) {
+      const tipXs = (ST.signs ?? []).map((s) => s.x)
+      const cps = [...(ST.checkpoints ?? [])]
+      this.stage1Deco = mountStage1Deco(this, {
+        worldW: WORLD_W,
+        checkpoints: cps,
+        tipXs,
+        cartXs: cps.length ? [cps[0]!] : [1340],
+      })
     }
   }
 
@@ -6823,21 +7013,22 @@ export class GameScene extends Phaser.Scene {
     this.levelTipLabels = []
     for (const s of ST.signs ?? []) {
       const top = groundTopBelow(s.x, LANE_FLOOR_Y - 60, 6) ?? LANE_FLOOR_Y
+      // ui-kit-1 J: lift tips above phone「蹲」pad band (~GAME_H-96); no wrap-clip tofu.
+      const tipY = Math.min(top - 36, LANE_FLOOR_Y - 100)
       const label = this.add
-        .text(s.x, top - 36, s.text, {
+        .text(s.x, tipY, s.text, {
           fontFamily: FONT_UI,
           fontSize: '10px',
           color: '#fff8d0',
           backgroundColor: '#2a1e14',
           padding: { x: 4, y: 3 },
           align: 'center',
-          // Wide enough for one line so「先打。」isn't a clipped wrap fragment.
-          wordWrap: { width: 200, useAdvancedWrap: true },
+          wordWrap: { width: 220, useAdvancedWrap: true },
         })
         .setOrigin(0.5, 1)
         .setDepth(DEPTH.SIGN)
       label.setData('tipAnchorX', s.x)
-      label.setData('tipTop', top - 36)
+      label.setData('tipTop', tipY)
       const w = label.width
       let x = s.x
       let originX = 0.5
@@ -6849,7 +7040,7 @@ export class GameScene extends Phaser.Scene {
         originX = 1
         x = WORLD_W - EDGE
       }
-      label.setOrigin(originX, 1).setPosition(x, top - 36)
+      label.setOrigin(originX, 1).setPosition(x, tipY)
       this.levelTipLabels.push(label)
       if (this.textures.exists('deco-sign-post')) {
         const post = this.add.image(x, top + 2, 'deco-sign-post').setOrigin(0.5, 1).setDepth(DEPTH.PROP - 2)
@@ -8683,7 +8874,8 @@ export class GameScene extends Phaser.Scene {
     this.followPals.forEach((f, i) => {
       if (f.teleporting) return
       const pal = f.spr
-      const behind = 28 + i * 24
+      // ui-kit-1 K: ≥24px between pals; first trail gap 36 so rescued bears don't stack.
+      const behind = 36 + i * 32
       const destX = anchorX - facing * behind
       const dx = destX - pal.x
       const moving = Math.abs(dx) > 3
@@ -11258,7 +11450,7 @@ export class GameScene extends Phaser.Scene {
     SFX.powerUp()
     playSong('stage1')
     this.cameras.main.flash(200, 255, 230, 150)
-    floatText(this, this.cameras.main.scrollX + GAME_W / 2, 90, '伏兵退散！去蜂巢樹！', '#ffe08a', { size: 18, dur: 2500 })
+    // ui-kit-1 J: one central tip only — banner via emitScore (no duplicate float).
     this.emitScore('武者王倒下！去蜂巢樹拎第一罐真蜂蜜')
   }
 
@@ -11805,7 +11997,18 @@ export class GameScene extends Phaser.Scene {
   /** A distinct end card after tally; the stored nextStage=8 remains intact but is not playable. */
   private showFirstReleaseContinued() {
     const root = this.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 200)
-    root.add(this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x100d18, 0.98))
+    // art-wire-7: title-tbc fullscreen + black 0.4 when present; else solid rect.
+    if (this.textures.exists('title-tbc')) {
+      root.add(
+        this.add
+          .image(GAME_W / 2, GAME_H / 2, 'title-tbc')
+          .setDisplaySize(GAME_W, GAME_H)
+          .setScrollFactor(0),
+      )
+      root.add(this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x000000, 0.4))
+    } else {
+      root.add(this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x100d18, 0.98))
+    }
     root.add(this.add.text(GAME_W / 2, 142, '待續', { fontFamily: FONT_TITLE, fontSize: '48px', color: '#ffd76a', stroke: '#3a1408', strokeThickness: 6 }).setOrigin(0.5))
     root.add(this.add.text(GAME_W / 2, 210, '故事將會繼續', { fontFamily: FONT_UI, fontSize: '16px', color: '#fff2d0' }).setOrigin(0.5))
     const button = this.add.rectangle(GAME_W / 2, 265, 180, 36, 0x4a2a14).setStrokeStyle(2, 0xc8902a).setInteractive({ useHandCursor: true })

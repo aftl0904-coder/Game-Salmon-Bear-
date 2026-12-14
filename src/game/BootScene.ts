@@ -30,10 +30,13 @@ import { OBJECT_CATALOG, allCatalogTextureKeys } from './data/objectCatalog'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import { applyEnemyPlaceholderTextures, ENEMY_SHEET_MAP } from './enemyPlaceholders'
 import { applyArtOverrides, preloadArtOverrides } from './artOverrides'
+import { applyStage1Deco, preloadStage1Deco } from './stage1Deco'
 import { hardenPhotoTexture, preloadPhotoSpot } from './photoSpot'
 import { loadCustomSkins, preloadCustomConfig } from './customSkins'
 import { preloadPropArt, bindFloorAliases } from './propArt'
 import { preloadPropArt6, bindArtProps6Pickups } from './propArt6'
+import { applyMini2Nearest, preloadMini2Art } from './minigameArt'
+import { preloadArtWire7, applyArtWire7Nearest } from './artWire7'
 import { preloadShopIcons } from './mallDecor'
 import {
   BAKE_RES_FACTOR,
@@ -76,12 +79,17 @@ type HeadBob = {
   img: Phaser.GameObjects.Image
   /** Drop shadow (same silhouette, tinted) — follows bob. */
   shadow: Phaser.GameObjects.Image
+  /** art-wire-7: wooden badge frame behind friend heads. */
+  frame?: Phaser.GameObjects.Image
   baseX: number
   baseY: number
   shadowOff: number
   amp: number
   phase: number
   speed: number
+  /** Friend index for progressive light-up (friends only). */
+  friendIndex?: number
+  lit?: boolean
 }
 
 /** Boot — forest bg + Q-heads + honey pot / bees, then bake + studio. */
@@ -150,7 +158,12 @@ export class BootScene extends Phaser.Scene {
       h.img.y = y
       h.shadow.y = y + h.shadowOff
       h.shadow.x = h.baseX + h.shadowOff
+      if (h.frame) {
+        h.frame.y = y
+        h.frame.x = h.baseX
+      }
     }
+    this.tickFriendLights()
     if (this.honey) updateLoadingHoney(this, this.honey, dtSec, now)
     this.publishLoadingHook()
   }
@@ -274,7 +287,7 @@ export class BootScene extends Phaser.Scene {
     this.heads = []
 
     // loading-light-1: lit textures + drop shadows (left light / right-down shade).
-    // QA: ?nolit=1 skips bake/shadows for before/after comparison shots.
+    // QA: ?nolit=1 skips light effects but still show frames (art-wire-7).
     const noLit =
       typeof location !== 'undefined' && new URLSearchParams(location.search).get('nolit') === '1'
     const litDelta: Array<{ id: string; before: number | null; after: number | null; pct: number | null }> =
@@ -282,12 +295,17 @@ export class BootScene extends Phaser.Scene {
 
     // loading-layout-1: 60px side grids + equal cast row (噗噗 centre).
     const layout = layoutLoadingPoster(specs)
+    // art-wire-7: frames 66 ok in 70px grid gap; head 46 inside frame.
+    const FRAME_D = 66
+    const FRIEND_HEAD_D = 46
+    let friendIdx = 0
     layout.forEach((p, i) => {
       const s = specs.find((x) => x.id === p.id)
       if (!s || !this.textures.exists(s.out)) return
       const isCast = p.id === 'lunbo' || p.id === 'kibobo' || p.id === 'pupu'
       const beforeLum = textureCentreLuminance(this, s.out)
-      const litKey = noLit ? s.out : makeLitTexture(this, s.out)
+      // Cast still uses lit bake; friends start dim and light up with progress.
+      const litKey = isCast && !noLit ? makeLitTexture(this, s.out) : s.out
       const afterLum = textureCentreLuminance(this, litKey)
       const pct =
         beforeLum != null && afterLum != null && beforeLum > 1
@@ -297,8 +315,60 @@ export class BootScene extends Phaser.Scene {
 
       const shadowOff = isCast ? 6 : 4
       const depthBase = isCast ? 40 + i : 10 + i
-      // Shadow behind character (same silhouette; whole circular badge casts a round shadow).
+      let frameImg: Phaser.GameObjects.Image | undefined
       let shadow: Phaser.GameObjects.Image
+
+      if (!isCast && this.textures.exists('badge-frame-wood')) {
+        // art-wire-7: wood frame behind friend + frame-tint shadow.
+        frameImg = this.add
+          .image(p.x, p.y, 'badge-frame-wood')
+          .setOrigin(0.5, 0.5)
+          .setDisplaySize(FRAME_D, FRAME_D)
+          .setDepth(depthBase - 0.5)
+          .setAngle(p.angle)
+        this.headsRoot!.add(frameImg)
+        if (noLit) {
+          shadow = this.add.image(p.x, p.y, 'badge-frame-wood').setVisible(false).setAlpha(0)
+        } else {
+          shadow = this.add
+            .image(p.x + shadowOff, p.y + shadowOff, 'badge-frame-wood')
+            .setOrigin(0.5, 0.5)
+            .setTint(0x1a0f2a)
+            .setAlpha(0.35)
+            .setDisplaySize(FRAME_D, FRAME_D)
+            .setDepth(depthBase - 1)
+            .setAngle(p.angle)
+          this.headsRoot!.add(shadow)
+        }
+        const img = this.add
+          .image(p.x, p.y, litKey)
+          .setOrigin(0.5, 0.5)
+          .setDepth(depthBase)
+          .setAngle(p.angle)
+          .setDisplaySize(FRIEND_HEAD_D, FRIEND_HEAD_D)
+        // Friends start grey until progress lights them (unless nolit).
+        if (!noLit) {
+          img.setTint(0x6a6a7a)
+          frameImg.setTint(0x6a6a7a)
+        }
+        this.headsRoot!.add(img)
+        this.heads.push({
+          img,
+          shadow,
+          frame: frameImg,
+          baseX: p.x,
+          baseY: p.y,
+          shadowOff: noLit ? 0 : shadowOff,
+          amp: FRIEND_BOB_AMP,
+          phase: i * 0.7,
+          speed: 2.2 + (i % 4) * 0.35,
+          friendIndex: friendIdx++,
+          lit: noLit,
+        })
+        return
+      }
+
+      // Cast (or friend without frame art) — prior loading-light-1 path.
       if (noLit) {
         shadow = this.add.image(p.x, p.y, s.out).setVisible(false).setAlpha(0)
       } else {
@@ -325,7 +395,6 @@ export class BootScene extends Phaser.Scene {
         baseX: p.x,
         baseY: p.y,
         shadowOff: noLit ? 0 : shadowOff,
-        // Friends ≤3px bob; cast gentle.
         amp: isCast ? 2 : FRIEND_BOB_AMP,
         phase: i * 0.7,
         speed: 2.2 + (i % 4) * 0.35,
@@ -354,9 +423,75 @@ export class BootScene extends Phaser.Scene {
       layout,
       stamp: { x: 6, y: 352, fontSize: 8 },
       litDelta,
+      frameD: FRAME_D,
+      friendHeadD: FRIEND_HEAD_D,
     }
 
     this.events.emit('heads-ready')
+  }
+
+  /** art-wire-7: light friends as load progress crosses (k+1)/(friendCount+1); 100% lights all. */
+  private tickFriendLights() {
+    const noLit =
+      typeof location !== 'undefined' && new URLSearchParams(location.search).get('nolit') === '1'
+    if (noLit) return
+    const friends = this.heads.filter((h) => h.friendIndex != null)
+    const n = friends.length
+    if (n === 0) return
+    const p = this.loadProgress
+    for (const h of friends) {
+      if (h.lit) continue
+      const k = h.friendIndex!
+      const need = (k + 1) / (n + 1)
+      if (p >= 1 || p >= need) this.lightFriendHead(h)
+    }
+  }
+
+  private lightFriendHead(h: HeadBob) {
+    if (h.lit) return
+    h.lit = true
+    h.img.clearTint()
+    h.frame?.clearTint()
+    const pulse = (img: Phaser.GameObjects.Image) => {
+      const sx = img.scaleX
+      const sy = img.scaleY
+      this.tweens.add({
+        targets: img,
+        scaleX: sx * 1.15,
+        scaleY: sy * 1.15,
+        duration: 130,
+        yoyo: true,
+        ease: 'Quad.out',
+      })
+    }
+    pulse(h.img)
+    if (h.frame) pulse(h.frame)
+    const sparkleKey = this.textures.exists('sparkle')
+      ? 'sparkle'
+      : this.textures.exists('load-sparkle')
+        ? 'load-sparkle'
+        : null
+    if (sparkleKey) {
+      const sp = this.add
+        .image(h.baseX, h.baseY, sparkleKey)
+        .setOrigin(0.5)
+        .setDisplaySize(28, 28)
+        .setDepth((h.img.depth ?? 10) + 2)
+        .setAlpha(1)
+      this.headsRoot?.add(sp)
+      this.tweens.add({
+        targets: sp,
+        alpha: 0,
+        duration: 300,
+        onComplete: () => {
+          try {
+            sp.destroy()
+          } catch {
+            /* */
+          }
+        },
+      })
+    }
   }
 
   // ── Asset packs ─────────────────────────────────────────────────────────
@@ -365,10 +500,24 @@ export class BootScene extends Phaser.Scene {
     for (const { key, url } of LOADING_BOOT_IMAGES) {
       this.load.image(key, url)
     }
+    // art-wire-7: wood frames needed during buildHeadPile (before rest pack).
+    if (!this.textures.exists('badge-frame-wood')) {
+      this.load.image('badge-frame-wood', '/art/loading/badge-frame-wood.png')
+    }
+    if (!this.textures.exists('sparkle')) {
+      this.load.image('sparkle', '/art/loading/sparkle.png')
+    }
     // Optional honey-pot / bee / flower art (loading-light-1 B). Missing files are ignored.
     this.load.on(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: { key?: string }) => {
       const k = file?.key ?? ''
-      if (k.startsWith('load-pot') || k.startsWith('load-bee') || k.startsWith('load-flower') || k === 'load-sparkle') {
+      if (
+        k.startsWith('load-pot') ||
+        k.startsWith('load-bee') ||
+        k.startsWith('load-flower') ||
+        k === 'load-sparkle' ||
+        k === 'badge-frame-wood' ||
+        k === 'sparkle'
+      ) {
         // Optional — continue without substitute art.
       }
     })
@@ -380,10 +529,45 @@ export class BootScene extends Phaser.Scene {
   private queueRestAssets() {
     // Cel coin (salmon emblem) — overrides procedural paint after registers.
     this.load.image('coin-cel', '/art/coin.png')
-    // ui-kit-1: Manus UI chrome (menu buttons / panels).
-    for (const name of ['btn-normal', 'btn-selected', 'btn-pressed', 'panel-dark', 'panel-light'] as const) {
+    // ui-kit-1: full Manus UI chrome (panels / HUD / touch / logos).
+    for (const name of [
+      'btn-normal',
+      'btn-selected',
+      'btn-pressed',
+      'panel-dark',
+      'panel-light',
+      'title-plaque',
+      'stage-plaque',
+      'portrait-frame',
+      'hp-frame',
+      'hp-fill',
+      'stamina-frame',
+      'stamina-fill',
+      'special-frame',
+      'special-fill',
+      'icon-life-full',
+      'icon-life-empty',
+      'icon-coin',
+      'icon-pause',
+      'icon-sound',
+      'progress-rail',
+      'progress-bear',
+      'progress-pot',
+      'touch-round-normal',
+      'touch-round-pressed',
+      'touch-round-disabled',
+      'touch-square-normal',
+      'touch-square-pressed',
+      'touch-square-disabled',
+    ] as const) {
       this.load.image(`ui2-${name}`, `/art/ui2/${name}.png`)
     }
+    this.load.image('ui2-logo-text', '/art/ui2/logo-text.jpg')
+    // menu-cursor-2f: 602×222 → two 301×222 frames.
+    this.load.spritesheet('ui2-menu-cursor', '/art/ui2/menu-cursor-2f.png', {
+      frameWidth: 301,
+      frameHeight: 222,
+    })
     // Pixel wallpaper (640×360 ≤64c)
     this.load.image('bg-wallpaper', '/art/bg-wallpaper-px.png')
     this.load.image('bg-sky-wallpaper', '/art/bg-sky-wallpaper.jpg')
@@ -471,6 +655,7 @@ export class BootScene extends Phaser.Scene {
     preloadFriendArt(this)
     this.load.image('art-enemy', '/art/fish-enemy.png')
     preloadArtOverrides(this)
+    preloadStage1Deco(this)
     preloadPhotoSpot(this)
     preloadHeroAnims(this)
     preloadStage7Art(this)
@@ -486,6 +671,10 @@ export class BootScene extends Phaser.Scene {
     preloadShopIcons(this)
     // art-wire-6: Manus art-props-3 (auto BGs, mall décor, warehouse, honey/coin, pits).
     preloadPropArt6(this)
+    // mini-art-2: pour / coffee / tilt / claw / fire / memory overlays.
+    preloadMini2Art(this)
+    // art-wire-7: titles, map markers, mall/market décor, minigame props, badge frames.
+    preloadArtWire7(this)
   }
 
   private onAssetsReady() {
@@ -512,6 +701,7 @@ export class BootScene extends Phaser.Scene {
     const swapped = applyEnemyPlaceholderTextures(this)
     this.registry.set('enemyPlaceholders', swapped)
     this.registry.set('artOverrides', applyArtOverrides(this))
+    applyStage1Deco(this)
     hardenPhotoTexture(this)
     createHeroAnims(this)
     createFriendAnims(this)
@@ -531,8 +721,14 @@ export class BootScene extends Phaser.Scene {
     }
     createFxAnims(this)
     this.applyCelCoinTexture()
+    // ui-kit-1: nearest filter on all ui2 chrome (pixel art).
+    for (const key of this.textures.getTextureKeys()) {
+      if (key.startsWith('ui2-')) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+    }
+    applyMini2Nearest(this)
     // art-wire-6: jars + coin-spin after FX/cel so Manus sheets win.
     bindArtProps6Pickups(this)
+    applyArtWire7Nearest(this)
     this.bakeCastTextures()
     this.thickenPropOutlines()
     this.hardenSeamTiles()
@@ -577,6 +773,15 @@ export class BootScene extends Phaser.Scene {
         yoyo: true,
         ease: 'Quad.out',
       })
+      if (h.frame) {
+        this.tweens.add({
+          targets: h.frame,
+          y: h.baseY - 18,
+          duration: jumpMs * 0.45,
+          yoyo: true,
+          ease: 'Quad.out',
+        })
+      }
     }
     this.time.delayedCall(jumpMs, () => {
       const fadeTargets = [

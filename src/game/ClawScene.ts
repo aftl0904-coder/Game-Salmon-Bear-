@@ -27,8 +27,21 @@ export class ClawScene extends Phaser.Scene {
   }
 
   preload() {
+    // Legacy props (fallback) + mini-art-2 prizes / machine.
     for (const n of ['lobster', 'shrimp', 'boot', 'can']) {
       if (!this.textures.exists(`claw-${n}`)) this.load.image(`claw-${n}`, `/art/props/claw-${n}.png`)
+    }
+    const m2: [string, string][] = [
+      ['m2-claw-machine', '/art/mini2/claw-machine.png'],
+      ['m2-claw-head', '/art/mini2/claw-head.png'],
+      ['m2-claw-prize-bear', '/art/mini2/claw-prize-bear.png'],
+      ['m2-claw-prize-fish', '/art/mini2/claw-prize-fish.png'],
+      ['m2-claw-prize-honey', '/art/mini2/claw-prize-honey.png'],
+      ['m2-claw-prize-pile', '/art/mini2/claw-prize-pile.png'],
+      ['m2-claw-bg', '/art/mini2/claw-bg.jpg'],
+    ]
+    for (const [k, url] of m2) {
+      if (!this.textures.exists(k)) this.load.image(k, url)
     }
   }
 

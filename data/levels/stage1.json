@@ -446,7 +446,7 @@
  "signs": [
   {
    "x": 100,
-   "text": "前面有魚，試下你嘅攻擊。"
+   "text": "前面有魚，試下你的攻擊。"
   },
   {
    "x": 240,
@@ -454,11 +454,11 @@
   },
   {
    "x": 560,
-   "text": "窿前企穩，按耐啲跳。"
+   "text": "坑前企穩，按耐啲跳。"
   },
   {
    "x": 1450,
-   "text": "見到上面閃，先避再行。"
+   "text": "見到上面閃，先避開再行。"
   }
  ],
  "decor": {
@@ -573,8 +573,9 @@
     "kind": "mushrooms"
    },
    {
-    "x": 5360,
-    "kind": "stone-altar"
+    "x": 5080,
+    "kind": "stone-altar",
+    "note": "ui-kit-1 L: was x=5360 (inside boss arena); moved −280px to x=5080 (outside arenaX0=5240). texture key deco-stone-altar"
    },
    {
     "x": 5460,

@@ -2,7 +2,7 @@ import { c3Enabled } from './c2Gate'
 import { RENDER_SCALE } from './display'
 import Phaser from 'phaser'
 import { playSong, SFX, unlockAudio } from './audio'
-import { TouchInput } from './touchInput'
+import { TouchInput, isPhonePlay } from './touchInput'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
 import meta from '../../data/anim/map-bike.json'
 import { markHd } from './heroAnims'
@@ -13,10 +13,13 @@ import { legsBetween, mapForStage, type ContinentMap, type Leg } from './worldMa
 import { wrapVerse } from './ui/verseWrap'
 import { getRun, puffAway, iconFor, needsStartChoice, restartWarning, resumeMain, startNewRun, startSideTrip } from './run'
 import { mountTouchControls } from './TouchControls'
+import { showTitleSplash } from './titleSplash'
+import { fitDisplayHeight } from './artWire7'
 
 const VERSES = versesRaw as unknown as Record<string, { text: string; ref: string }>
-/** How long the verse stays up before the trip starts on its own (any confirm key skips it). */
-const VERSE_HOLD_MS = 2600
+/** How long the verse stays up before the trip starts on its own (any confirm key skips it).
+ *  ui-kit-1 H: +2000ms vs prior 2600. */
+const VERSE_HOLD_MS = 4600
 
 /**
  * SNES world map between stages. The party walks the dotted road from one place to the
@@ -140,20 +143,45 @@ export class MapScene extends Phaser.Scene {
     this.pickIndex = data.to
 
     // Place badges: visited/current lit, later ones dim with a lock.
+    // art-wire-7: marker-cleared / marker-locked / marker-next (fallback to ★／？ text).
     for (const [k, p] of Object.entries(cm.places)) {
       const i = Number(k)
       const x = p.x * S
       const y = p.y * S
       const open = i <= maxOpen
       const ring = this.add.circle(x, y - 14, 11, 0x000000, 0.35)
-      void ring
+      if (!open) ring.setVisible(false)
       const icon = this.add.image(x, y - 14, cm.tex.icons, i - cm.firstStage).setScale(0.62)
       this.icons[i] = icon
       if (!open) icon.setTint(0x555566).setAlpha(0.8)
-      if (!open) this.add.text(x, y - 14, '？', { fontFamily: FONT_UI, fontSize: '20px', color: '#e8e0ff' }).setOrigin(0.5)
+      if (!open) {
+        if (this.textures.exists('marker-locked')) {
+          const locked = this.add.image(x, y - 14, 'marker-locked').setOrigin(0.5)
+          fitDisplayHeight(locked, 22)
+        } else {
+          this.add.text(x, y - 14, '？', { fontFamily: FONT_UI, fontSize: '20px', color: '#e8e0ff' }).setOrigin(0.5)
+        }
+      }
       this.add.text(x, y + 18, iconFor(i), { fontFamily: FONT_UI, fontSize: '20px', color: '#ffffff', stroke: '#1a0e06', strokeThickness: 2 }).setOrigin(0.5)
       if (i < data.to || (i === data.to && data.from > data.to)) {
-        this.add.text(x + 10, y - 34, '★', { fontFamily: FONT_UI, fontSize: '18px', color: '#ffd76a', stroke: '#1a0e06', strokeThickness: 2 })
+        if (this.textures.exists('marker-cleared')) {
+          const cleared = this.add.image(x + 12, y - 30, 'marker-cleared').setOrigin(0.5)
+          fitDisplayHeight(cleared, 18)
+        } else {
+          this.add.text(x + 10, y - 34, '★', { fontFamily: FONT_UI, fontSize: '18px', color: '#ffd76a', stroke: '#1a0e06', strokeThickness: 2 })
+        }
+      }
+      if (i === data.to && open && this.textures.exists('marker-next')) {
+        const nextMk = this.add.image(x, y - 40, 'marker-next').setOrigin(0.5)
+        fitDisplayHeight(nextMk, 22)
+        this.tweens.add({
+          targets: nextMk,
+          y: y - 40 - 3,
+          duration: 900,
+          yoyo: true,
+          repeat: -1,
+          ease: 'Sine.inOut',
+        })
       }
       if (offerPick && open) {
         icon.setInteractive({ useHandCursor: true })
@@ -176,15 +204,23 @@ export class MapScene extends Phaser.Scene {
     banner.add([this.bannerBg, this.bannerLabel])
     this.drawBannerBg()
     this.hint = this.add
-      .text(632, 8, '', { fontFamily: FONT_UI, fontSize: '18px', color: '#e8d8b0', backgroundColor: '#00000088', padding: { x: 4, y: 2 } })
+      .text(632, 8, '', {
+        fontFamily: FONT_UI,
+        fontSize: isPhonePlay() ? '16px' : '18px',
+        color: '#e8d8b0',
+        backgroundColor: '#00000088',
+        padding: { x: 8, y: 4 },
+      })
       .setOrigin(1, 0)
       .setScrollFactor(0)
+      .setInteractive({ useHandCursor: true })
+    this.hint.on('pointerdown', () => this.skip())
 
     this.verseBg = this.add.graphics()
     this.verseText = this.add
       .text(0, 0, '', {
         fontFamily: FONT_UI,
-        fontSize: '20px',
+        fontSize: '17px',
         color: '#fff2d0',
         align: 'center',
         lineSpacing: 4,
@@ -261,13 +297,25 @@ export class MapScene extends Phaser.Scene {
     this.registry.set('stageNo', to)
     data.stageNo = to
 
+    // art-wire-7: title-s{to} fullscreen + black 0.45 when present; else solid black.
+    const titleKey = `title-s${to}`
+    if (this.textures.exists(titleKey)) {
+      this.add
+        .image(320, 180, titleKey)
+        .setDisplaySize(640, 360)
+        .setScrollFactor(0)
+        .setDepth(0)
+      this.add.rectangle(320, 180, 640, 360, 0x000000, 0.45).setScrollFactor(0).setDepth(1)
+    }
+
     const v = VERSES[String(to)]
     if (v) {
       const body = wrapVerse(v.text, 22)
+      // ui-kit-1 H: verse −15% size; ref scales with body (no clip).
       const verseText = this.add
         .text(320, 100, `${body}\n— ${v.ref}`, {
           fontFamily: FONT_UI,
-          fontSize: '20px',
+          fontSize: '17px',
           color: '#fff2d0',
           align: 'center',
           lineSpacing: 4,
@@ -277,16 +325,27 @@ export class MapScene extends Phaser.Scene {
         })
         .setOrigin(0.5)
         .setScrollFactor(0)
+        .setDepth(2)
       if (verseText.width > 560) verseText.setScale(560 / verseText.width)
     }
     this.add
       .text(320, 252, stageTitle(to), { fontFamily: FONT_TITLE, fontSize: '32px', color: '#ffd76a', stroke: '#3a1408', strokeThickness: 5 })
       .setOrigin(0.5)
       .setScrollFactor(0)
+      .setDepth(2)
+    // Phone: tappable「略過」clear of pause corner; desktop keeps keyboard hint.
     this.hint = this.add
-      .text(632, 8, 'A／Enter 繼續', { fontFamily: FONT_UI, fontSize: '18px', color: '#e8d8b0', backgroundColor: '#00000088', padding: { x: 4, y: 2 } })
+      .text(632, 8, isPhonePlay() ? '略過' : 'A／Enter 繼續', {
+        fontFamily: FONT_UI,
+        fontSize: isPhonePlay() ? '16px' : '18px',
+        color: '#e8d8b0',
+        backgroundColor: '#00000088',
+        padding: { x: 8, y: 4 },
+      })
       .setOrigin(1, 0)
       .setScrollFactor(0)
+      .setInteractive({ useHandCursor: true })
+    this.hint.on('pointerdown', () => this.skip())
 
     let done = false
     const go = () => {
@@ -327,13 +386,13 @@ export class MapScene extends Phaser.Scene {
       return
     }
     this.showVerse(to)
-    this.hint.setText('A／Enter 繼續')
+    this.hint.setText(isPhonePlay() ? '略過' : 'A／Enter 繼續')
     let done = false
     const go = () => {
       if (done) return
       done = true
       this.verseGo = null
-      this.hint.setText('A／Enter 略過')
+      this.hint.setText(isPhonePlay() ? '略過' : 'A／Enter 略過')
       this.beginTravel(to)
     }
     this.verseGo = go
@@ -349,6 +408,8 @@ export class MapScene extends Phaser.Scene {
     const body = wrapVerse(v.text, 24)
     this.verseText.setScale(1)
     this.verseText.setText(`${body}\n— ${v.ref}`)
+    // ui-kit-1 H: −15% vs prior 20px body (ref rides along).
+    this.verseText.setFontSize('17px')
     if (this.verseText.width > 560) this.verseText.setScale(560 / this.verseText.width)
     const w = Math.max(240, Math.min(560, this.verseText.displayWidth + 28))
     const h = this.verseText.displayHeight + 16
@@ -627,26 +688,35 @@ export class MapScene extends Phaser.Scene {
       this.scene.start('credits')
       return
     }
-    // fix-play-1: transit/bike must never leave the player stuck on the map —
-    // any throw (missing texture, audio, etc.) falls through to play.
-    if (d.next === 'transit') {
-      try {
-        this.scene.start('transit', { from: d.from, to: d.to })
-      } catch (err) {
-        console.warn('[worldmap] transit failed, skipping to play', err)
-        this.scene.start('play')
+    // art-wire-7 review 3a: independent titleSplash Scene (not on faded map camera).
+    const proceed = () => {
+      // fix-play-1: transit/bike must never leave the player stuck on the map —
+      // any throw (missing texture, audio, etc.) falls through to play.
+      if (d.next === 'transit') {
+        try {
+          this.scene.start('transit', { from: d.from, to: d.to })
+        } catch (err) {
+          console.warn('[worldmap] transit failed, skipping to play', err)
+          this.scene.start('play')
+        }
+        return
       }
-      return
-    }
-    if (d.next === 'bike') {
-      try {
-        this.scene.start('bike', { to: d.to })
-      } catch (err) {
-        console.warn('[worldmap] bike failed, skipping to play', err)
-        this.scene.start('play')
+      if (d.next === 'bike') {
+        try {
+          this.scene.start('bike', { to: d.to })
+        } catch (err) {
+          console.warn('[worldmap] bike failed, skipping to play', err)
+          this.scene.start('play')
+        }
+        return
       }
-      return
+      this.scene.start('play')
     }
-    this.scene.start('play')
+    try {
+      this.scene.launch('titleSplash', { stageNo: d.to, onDone: proceed })
+    } catch (err) {
+      console.warn('[worldmap] titleSplash launch failed', err)
+      showTitleSplash(this, d.to, proceed)
+    }
   }
 }

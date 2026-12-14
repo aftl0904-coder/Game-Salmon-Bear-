@@ -4,6 +4,8 @@ import { SFX, setBgmDucked } from './audio'
 import { TouchInput, isPhonePlay } from './touchInput'
 import { connectedPads } from './gamepadBridge'
 import { FONT_TITLE, FONT_UI } from './ui/fonts'
+import { addUi2MenuButton, addUi2MenuCursor, addUi2Panel, UI2_BTN_W } from './ui2'
+import { setPhoneCombatPadsVisible } from './TouchControls'
 
 export type PauseData = {
   mode: '1p' | '2p'
@@ -18,8 +20,8 @@ const ITEMS = ['繼續', '重新開始本關', '返回選單'] as const
 /** Pause overlay launched above GameScene (which is paused underneath). */
 export class PauseScene extends Phaser.Scene {
   private cursor = 0
-  private labels: Phaser.GameObjects.Text[] = []
-  private arrow!: Phaser.GameObjects.Text
+  private btns: ReturnType<typeof addUi2MenuButton>[] = []
+  private menuCursor!: ReturnType<typeof addUi2MenuCursor>
   private data_!: PauseData
   private closing = false
   private readyAt = 0
@@ -32,55 +34,55 @@ export class PauseScene extends Phaser.Scene {
     this.data_ = data
     this.cursor = 0
     this.closing = false
-    this.labels = []
+    this.btns = []
     this.readyAt = this.time.now + 180
     setBgmDucked(true)
     SFX.blip(440)
+    setPhoneCombatPadsVisible(this, false)
+
     const W = GAME_W
     const H = GAME_H
 
     const dim = this.add.rectangle(W / 2, H / 2, W, H, 0x06040a, 0.62).setInteractive()
     dim.on('pointerdown', () => undefined)
 
-    const pw = 220
-    const ph = 132
-    const px = W / 2 - pw / 2
-    const py = H / 2 - ph / 2 - 18
-    const g = this.add.graphics()
-    g.fillStyle(0x000000, 0.4).fillRect(px + 3, py + 3, pw, ph)
-    g.fillStyle(0xc8902a, 1).fillRect(px - 2, py - 2, pw + 4, ph + 4)
-    g.fillStyle(0x6a4a18, 1).fillRect(px - 1, py - 1, pw + 2, ph + 2)
-    g.fillStyle(0x1c120c, 1).fillRect(px, py, pw, ph)
-    g.fillStyle(0x3a2616, 1).fillRect(px, py, pw, 3)
-    // Gold corner studs.
-    g.fillStyle(0xffe08a, 1)
-    for (const [cx, cy] of [[px + 3, py + 3], [px + pw - 5, py + 3], [px + 3, py + ph - 5], [px + pw - 5, py + ph - 5]] as const) {
-      g.fillRect(cx, cy, 2, 2)
-    }
+    const pw = 260
+    const ph = 168
+    addUi2Panel(this, W / 2, H / 2 - 12, pw, ph, true)
 
+    // Inner padding so title/options clear the gold NineSlice trim.
+    const titleY = H / 2 - ph / 2 + 28
     this.add
-      .text(W / 2, py + 18, '暫　停', { fontFamily: FONT_TITLE, fontSize: '20px', color: '#ffd76a', stroke: '#3a1408', strokeThickness: 4 })
+      .text(W / 2, titleY, '暫　停', {
+        fontFamily: FONT_TITLE,
+        fontSize: '18px',
+        color: '#ffd76a',
+        stroke: '#3a1408',
+        strokeThickness: 4,
+      })
       .setOrigin(0.5)
     this.add
-      .text(W / 2, py + 38, `真蜂蜜　${data.honey} / 3`, { fontFamily: FONT_UI, fontSize: '10px', color: '#e8d8b0' })
+      .text(W / 2, titleY + 20, `真蜂蜜　${data.honey} / 3`, {
+        fontFamily: FONT_UI,
+        fontSize: '10px',
+        color: '#e8d8b0',
+      })
       .setOrigin(0.5)
 
+    this.menuCursor = addUi2MenuCursor(this)
     ITEMS.forEach((s, i) => {
-      const t = this.add
-        .text(W / 2, py + 62 + i * 20, s, { fontFamily: FONT_UI, fontSize: '12px', color: '#9a8a78', stroke: '#0c0604', strokeThickness: 2 })
-        .setOrigin(0.5)
-        .setInteractive({ useHandCursor: true })
-      t.on('pointerover', () => this.select(i))
-      t.on('pointerdown', () => {
+      const y = titleY + 48 + i * 32
+      const b = addUi2MenuButton(this, W / 2, y, s, { w: UI2_BTN_W })
+      b.root.setSize(UI2_BTN_W, 28)
+      b.bg.setInteractive({ useHandCursor: true })
+      b.bg.on('pointerover', () => this.select(i))
+      b.bg.on('pointerdown', () => {
         this.select(i)
+        b.flashPressed()
         this.confirm()
       })
-      this.labels.push(t)
+      this.btns.push(b)
     })
-    this.arrow = this.add
-      .text(0, 0, '▶', { fontFamily: FONT_UI, fontSize: '11px', color: '#ffd76a', stroke: '#0c0604', strokeThickness: 2 })
-      .setOrigin(0.5)
-    this.tweens.add({ targets: this.arrow, x: '+=3', duration: 380, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
 
     const pads = connectedPads().length
     const keys = isPhonePlay()
@@ -88,11 +90,9 @@ export class PauseScene extends Phaser.Scene {
       : data.mode === '2p'
         ? 'P1　A D 行　G 跳　S 蹲　F 攻　T 絕招　H 換武器\nP2　← → 行　． 跳　↓ 蹲　， 攻　； 絕招　／ 換武器'
         : 'A D 行　G 跳　S 蹲\nF 攻擊　T 絕招（食蜂蜜充滿）　H 換武器'
-    // LT, not R1 — index 6 on the standard layout (Cursor's device-testing pass caught
-    // the earlier wrong "R1" naming; see gamepadBridge.ts).
     const help = pads || isPhonePlay() ? `${keys}\n手掣　A 跳　B／X 攻　Y／LB／RB 絕招　LT 換武器　Start 暫停` : keys
     this.add
-      .text(W / 2, py + ph + 26, help, {
+      .text(W / 2, H / 2 + ph / 2 + 10, help, {
         fontFamily: FONT_UI,
         fontSize: '9px',
         color: '#e8d8b0',
@@ -120,6 +120,7 @@ export class PauseScene extends Phaser.Scene {
     this.events.once('shutdown', () => {
       for (const [ev, fn] of map) kb.off(ev, fn)
       setBgmDucked(false)
+      setPhoneCombatPadsVisible(this, true)
     })
     this.select(0)
   }
@@ -136,13 +137,14 @@ export class PauseScene extends Phaser.Scene {
     const next = ((i % n) + n) % n
     if (sound && next !== this.cursor) SFX.blip(660)
     this.cursor = next
-    this.labels.forEach((t, j) => t.setColor(j === this.cursor ? '#ffe9a8' : '#9a8a78'))
-    const t = this.labels[this.cursor]
-    if (t) this.arrow.setPosition(t.x - t.width / 2 - 12, t.y)
+    this.btns.forEach((b, j) => b.setSelected(j === this.cursor))
+    const b = this.btns[this.cursor]
+    if (b) this.menuCursor.place(b.root.x - UI2_BTN_W / 2 - 18, b.root.y)
   }
 
   private confirm() {
     if (this.time.now < this.readyAt) return
+    this.btns[this.cursor]?.flashPressed()
     this.close(this.cursor)
   }
 

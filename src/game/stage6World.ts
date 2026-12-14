@@ -327,7 +327,25 @@ export class Stage6World {
     const f = this.ctx.floorY
     const mid = (x0 + x1) / 2
     const flash = s.add.rectangle(mid, f - 4, x1 - x0, 10, 0x80e0ff, 0.18).setDepth(DEPTH.PROP - 5)
-    s.add.text(mid, f - 78, '⚠ 小心地滑', { fontFamily: FONT_UI, fontSize: '11px', color: '#1a1a10', backgroundColor: '#ffe060', padding: { x: 4, y: 2 } }).setOrigin(0.5).setDepth(DEPTH.SIGN)
+    // art-wire-7: wet-floor-sign replaces flash/text when present (mul unchanged).
+    if (s.textures.exists('wet-floor-sign')) {
+      const sign = s.add.image(mid, f, 'wet-floor-sign').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+      const tw = Math.max(1, sign.width || 1)
+      const th = Math.max(1, sign.height || 1)
+      sign.setDisplaySize((tw / th) * 40, 40)
+      flash.setAlpha(0.08)
+    } else {
+      s.add
+        .text(mid, f - 78, '⚠ 小心地滑', {
+          fontFamily: FONT_UI,
+          fontSize: '11px',
+          color: '#1a1a10',
+          backgroundColor: '#ffe060',
+          padding: { x: 4, y: 2 },
+        })
+        .setOrigin(0.5)
+        .setDepth(DEPTH.SIGN)
+    }
     this.slips.push({ x0, x1, mul, flash })
   }
 
