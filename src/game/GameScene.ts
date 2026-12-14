@@ -3856,6 +3856,30 @@ export class GameScene extends Phaser.Scene {
     if (!this.textures.exists(key)) return
     const y = GROUND_Y - 40
     const s = Math.max(1, Math.min(3, Math.round(scale)))
+    // props-art-1: owl 2f blink — idle frame 0, blink every 3–5s.
+    if (key === 'prop-owl' && this.anims.exists('prop-owl-blink')) {
+      const spr = this.add
+        .sprite(x, y, key, 0)
+        .setOrigin(0.5, 1)
+        .setDepth(DEPTH.VILLAGE)
+        .setScale(s)
+        .setFlipX(flip)
+      this.styleBgPale(spr, BG_MID_TINT)
+      spr.setData('baseX', x)
+      spr.setData('parallax', 0.14)
+      enablePixelSprite(spr)
+      this.bgMounts.push(spr)
+      const scheduleBlink = () => {
+        if (!this.sys.isActive() || !spr.active) return
+        spr.play('prop-owl-blink')
+        spr.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+          if (spr.active) spr.setFrame(0)
+          this.time.delayedCall(Phaser.Math.Between(3000, 5000), scheduleBlink)
+        })
+      }
+      this.time.delayedCall(Phaser.Math.Between(3000, 5000), scheduleBlink)
+      return
+    }
     const img = this.add
       .image(x, y, key)
       .setOrigin(0.5, 1)
@@ -3875,10 +3899,10 @@ export class GameScene extends Phaser.Scene {
    */
   private spawnAmbientCritters() {
     this.ambientCritters = []
-    // Bees dominate the sky traffic
-    // 4 decorative bees (was 10) — less sky clutter now that bees use real art.
+    // props-art-1: bees + butterflies + birds (real sheets).
     for (let i = 0; i < 4; i++) this.spawnOneCritter('bee', true)
-    // Butterflies / birds were procedural purple blocks — off until real art exists.
+    for (let i = 0; i < 2; i++) this.spawnOneCritter('butterfly', true)
+    for (let i = 0; i < 2; i++) this.spawnOneCritter('bird', true)
   }
 
   private spawnOneCritter(kind: 'bee' | 'butterfly' | 'bird', initial = false) {
@@ -3898,13 +3922,25 @@ export class GameScene extends Phaser.Scene {
     const yMin = kind === 'bird' ? 18 : kind === 'butterfly' ? 40 : 28
     const yMax = kind === 'bird' ? 70 : kind === 'butterfly' ? 130 : 120
     const scale = 1
-    const critter = this.add
-      .image(fromLeft ? -40 : 1000, Phaser.Math.Between(yMin, yMax), key)
+    const anim =
+      kind === 'butterfly'
+        ? 'fx-ambient-butterfly-flap'
+        : kind === 'bird'
+          ? 'fx-ambient-bird-flap'
+          : null
+    const critter = (
+      anim && this.anims.exists(anim)
+        ? this.add.sprite(fromLeft ? -40 : 1000, Phaser.Math.Between(yMin, yMax), key, 0)
+        : this.add.image(fromLeft ? -40 : 1000, Phaser.Math.Between(yMin, yMax), key)
+    )
       .setScrollFactor(0)
       .setDepth(DEPTH.SKY + (kind === 'bird' ? 1 : 2))
       .setScale(scale)
       .setAlpha(kind === 'bird' ? 0.72 : 0.92)
       .setTint(kind === 'bee' ? BG_PALE_TINT : 0xffffff)
+    if (anim && this.anims.exists(anim) && 'play' in critter) (critter as Phaser.GameObjects.Sprite).play(anim)
+    // props-art-1: fly left → flipX
+    critter.setFlipX(!fromLeft)
     const speed =
       kind === 'bird'
         ? Phaser.Math.FloatBetween(90, 140)
@@ -6535,8 +6571,14 @@ export class GameScene extends Phaser.Scene {
           ? 's2-bark-platform'
           : this.mall && this.textures.exists(AW6.plank.key)
             ? AW6.plank.key
-            : 'blk-wood'
-      const mvH = mvTex === 'blk-wood' || mvTex === AW6.plank.key ? 8 : this.textures.get(mvTex).get().height
+            : this.textures.exists('platform-moving')
+              ? 'platform-moving'
+              : 'blk-wood'
+      // Keep mover thickness at 8px logic (platform-moving / blk-wood); don't use source art height.
+      const mvH =
+        mvTex === 'blk-wood' || mvTex === 'platform-moving' || mvTex === AW6.plank.key
+          ? 8
+          : this.textures.get(mvTex).get().height
       const img = this.textures.exists(mvTex)
         ? this.add.tileSprite(mp.x, floor - mp.h, mp.w, mvH, mvTex).setOrigin(0, 0).setDepth(DEPTH.SHADOW + 4)
         : null
@@ -6757,11 +6799,13 @@ export class GameScene extends Phaser.Scene {
       // M6 camp props (PNG overrides / fire strip).
       if (d.kind === 'tent' || d.kind === 'shrine' || d.kind === 'campfire') {
         const plant = top + (d.kind === 'tent' ? 5 : d.kind === 'shrine' ? 3 : 2)
-        if (d.kind === 'campfire' && this.textures.exists(CAMP_FIRE_SHEET) && this.anims.exists(CAMP_FIRE_ANIM)) {
-          const fire = this.add
-            .sprite(d.x, plant, CAMP_FIRE_SHEET, 0)
-            .setOrigin(0.5, 1)
-            .setDepth(DEPTH.PROP - 2)
+        if (d.kind === 'campfire' && this.anims.exists(CAMP_FIRE_ANIM)) {
+          const sheet = this.textures.exists('prop-campfire-sheet')
+            ? 'prop-campfire-sheet'
+            : this.textures.exists(CAMP_FIRE_SHEET)
+              ? CAMP_FIRE_SHEET
+              : 'prop-campfire'
+          const fire = this.add.sprite(d.x, plant, sheet, 0).setOrigin(0.5, 1).setDepth(DEPTH.PROP - 2)
           fire.play(CAMP_FIRE_ANIM)
           enablePixelSprite(fire)
         } else {
