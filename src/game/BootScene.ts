@@ -35,6 +35,7 @@ import { hardenPhotoTexture, preloadPhotoSpot } from './photoSpot'
 import { loadCustomSkins, preloadCustomConfig } from './customSkins'
 import { preloadPropArt, bindFloorAliases } from './propArt'
 import { preloadPropArt6, bindArtProps6Pickups } from './propArt6'
+import { applyMini2Nearest, preloadMini2Art } from './minigameArt'
 import { preloadShopIcons } from './mallDecor'
 import {
   BAKE_RES_FACTOR,
@@ -523,6 +524,8 @@ export class BootScene extends Phaser.Scene {
     preloadShopIcons(this)
     // art-wire-6: Manus art-props-3 (auto BGs, mall décor, warehouse, honey/coin, pits).
     preloadPropArt6(this)
+    // mini-art-2: pour / coffee / tilt / claw / fire / memory overlays.
+    preloadMini2Art(this)
   }
 
   private onAssetsReady() {
@@ -573,6 +576,7 @@ export class BootScene extends Phaser.Scene {
     for (const key of this.textures.getTextureKeys()) {
       if (key.startsWith('ui2-')) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
     }
+    applyMini2Nearest(this)
     // art-wire-6: jars + coin-spin after FX/cel so Manus sheets win.
     bindArtProps6Pickups(this)
     this.bakeCastTextures()

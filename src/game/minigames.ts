@@ -24,8 +24,10 @@ import {
 } from './minigameTutorial'
 import {
   FLAG_ART,
+  MINI2_ART,
   WAFFLE_ART,
   addMgBg,
+  addMgBgCover,
   addMgImageFit,
   addMgSheetSprite,
   flagMamaFrame,
@@ -274,16 +276,28 @@ export function stirCoffee(scene: Phaser.Scene): Mini<CoffeeResult> {
   const cx = GAME_W / 2
   const cy = GAME_H / 2 + 16
   const R = 62
+  // mini-art-2: coffee bg / cup / spoon (procedural mug fallback).
+  const bg = addMgBgCover(scene, MINI2_ART.coffeeBg.key, MINI2_ART.coffeeBg.url, -1)
+  const dim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.25).setOrigin(0)
+  const hasCup = scene.textures.exists(MINI2_ART.coffeeCup.key)
+  const cupArt = hasCup
+    ? scene.add.image(cx, cy + 8, MINI2_ART.coffeeCup.key).setDisplaySize(R * 2.6, R * 2.1).setOrigin(0.5, 0.55)
+    : null
+  const spoonArt = scene.textures.exists(MINI2_ART.coffeeSpoon.key)
+    ? scene.add.image(cx, cy, MINI2_ART.coffeeSpoon.key).setDisplaySize(48, 48).setOrigin(0.5, 0.85)
+    : null
   // Mug: rim, coffee, handle; latte swirl drawn each frame.
   const g = scene.add.graphics()
-  g.fillStyle(0x1a1210, 1).fillCircle(cx, cy, R + 10)
-  g.fillStyle(0xf4ead8, 1).fillCircle(cx, cy, R + 8)
-  g.fillStyle(0x1a1210, 1).fillRoundedRect(cx + R + 2, cy - 18, 30, 36, 12)
-  g.fillStyle(0xf4ead8, 1).fillRoundedRect(cx + R + 6, cy - 12, 20, 24, 8)
-  g.fillStyle(0x5a3418, 1).fillCircle(cx, cy, R)
+  if (!hasCup) {
+    g.fillStyle(0x1a1210, 1).fillCircle(cx, cy, R + 10)
+    g.fillStyle(0xf4ead8, 1).fillCircle(cx, cy, R + 8)
+    g.fillStyle(0x1a1210, 1).fillRoundedRect(cx + R + 2, cy - 18, 30, 36, 12)
+    g.fillStyle(0xf4ead8, 1).fillRoundedRect(cx + R + 6, cy - 12, 20, 24, 8)
+    g.fillStyle(0x5a3418, 1).fillCircle(cx, cy, R)
+  }
   const swirl = scene.add.graphics()
   const spoon = scene.add.graphics()
-  ui.root.add([g, swirl, spoon])
+  ui.root.add([bg, dim, g, ...(cupArt ? [cupArt] : []), swirl, spoon, ...(spoonArt ? [spoonArt] : [])])
   let acc = 0 // radians stirred (signed)
   let prevA: number | null = null
   let prevDir = -1
@@ -367,9 +381,15 @@ export function stirCoffee(scene: Phaser.Scene): Mini<CoffeeResult> {
       swirl.fillStyle(0xc89a6a, p * 0.7).fillCircle(cx, cy, R - 4)
       const sa = acc * 1.0 - Math.PI / 2
       spoon.clear()
-      spoon.lineStyle(5, 0x1a1210, 1).lineBetween(cx + Math.cos(sa) * 30, cy + Math.sin(sa) * 30, cx + Math.cos(sa) * 30 + 30, cy + Math.sin(sa) * 30 - 70)
-      spoon.lineStyle(3, 0xc8c8d0, 1).lineBetween(cx + Math.cos(sa) * 30, cy + Math.sin(sa) * 30, cx + Math.cos(sa) * 30 + 30, cy + Math.sin(sa) * 30 - 70)
-      spoon.fillStyle(0xc8c8d0, 1).fillEllipse(cx + Math.cos(sa) * 30, cy + Math.sin(sa) * 30, 12, 8)
+      if (spoonArt) {
+        const sx = cx + Math.cos(sa) * 22
+        const sy = cy + Math.sin(sa) * 22
+        spoonArt.setPosition(sx, sy).setRotation(sa + Math.PI / 2).setVisible(true)
+      } else {
+        spoon.lineStyle(5, 0x1a1210, 1).lineBetween(cx + Math.cos(sa) * 30, cy + Math.sin(sa) * 30, cx + Math.cos(sa) * 30 + 30, cy + Math.sin(sa) * 30 - 70)
+        spoon.lineStyle(3, 0xc8c8d0, 1).lineBetween(cx + Math.cos(sa) * 30, cy + Math.sin(sa) * 30, cx + Math.cos(sa) * 30 + 30, cy + Math.sin(sa) * 30 - 70)
+        spoon.fillStyle(0xc8c8d0, 1).fillEllipse(cx + Math.cos(sa) * 30, cy + Math.sin(sa) * 30, 12, 8)
+      }
       result.stirred = p
       if (p >= 1 || left <= 0) finish()
     }
@@ -444,31 +464,40 @@ export function pourGame(
   ui.barBg.setY(52)
   ui.bar.setY(52)
   const liquid = opts?.liquid ?? 0xe8c060
-  // art-wire-4：Manus 雞蛋仔模／漿樽／叔叔；缺圖時仍用程式畫。
+  // mini-art-2：pour-bg / mould / bottle / done；缺圖時 fallback art-wire-4 或程式畫。
+  const pourBg = addMgBgCover(scene, MINI2_ART.pourBg.key, MINI2_ART.pourBg.url, -1)
+  const pourDim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.25).setOrigin(0)
   const g = scene.add.graphics()
-  const iron = addMgSheetSprite(
-    scene,
-    WAFFLE_ART.iron.key,
-    WAFFLE_ART.iron.url,
-    WAFFLE_ART.iron.fw,
-    WAFFLE_ART.iron.fh,
-    cx,
-    cy + 56,
-    140,
-    0,
-  ).setOrigin(0.5, 0.5)
-  const jugSpr = addMgSheetSprite(
-    scene,
-    WAFFLE_ART.bottle.key,
-    WAFFLE_ART.bottle.url,
-    WAFFLE_ART.bottle.fw,
-    WAFFLE_ART.bottle.fh,
-    cx + 70,
-    cy - 40,
-    72,
-    0,
-  ).setOrigin(0.5, 0.5)
-  const doneSpr = addMgImageFit(scene, WAFFLE_ART.done.key, WAFFLE_ART.done.url, cx, cy + 40, 72, 0.5).setVisible(false)
+  const hasM2Mould = scene.textures.exists(MINI2_ART.pourMould.key)
+  const hasM2Bottle = scene.textures.exists(MINI2_ART.pourBottle.key)
+  const mould = hasM2Mould
+    ? scene.add.image(cx, cy + 56, MINI2_ART.pourMould.key).setDisplaySize(120, 156).setOrigin(0.5, 0.5)
+    : addMgSheetSprite(
+        scene,
+        WAFFLE_ART.iron.key,
+        WAFFLE_ART.iron.url,
+        WAFFLE_ART.iron.fw,
+        WAFFLE_ART.iron.fh,
+        cx,
+        cy + 56,
+        140,
+        0,
+      ).setOrigin(0.5, 0.5)
+  const jugSpr = hasM2Bottle
+    ? scene.add.image(cx + 70, cy - 40, MINI2_ART.pourBottle.key).setDisplaySize(66, 72).setOrigin(0.5, 0.85)
+    : addMgSheetSprite(
+        scene,
+        WAFFLE_ART.bottle.key,
+        WAFFLE_ART.bottle.url,
+        WAFFLE_ART.bottle.fw,
+        WAFFLE_ART.bottle.fh,
+        cx + 70,
+        cy - 40,
+        72,
+        0,
+      ).setOrigin(0.5, 0.5)
+  const doneKey = scene.textures.exists(MINI2_ART.pourDone.key) ? MINI2_ART.pourDone : WAFFLE_ART.done
+  const doneSpr = addMgImageFit(scene, doneKey.key, doneKey.url, cx, cy + 40, 72, 0.5).setVisible(false)
   const uncle = addMgSheetSprite(
     scene,
     WAFFLE_ART.uncle.key,
@@ -504,7 +533,7 @@ export function pourGame(
       strokeThickness: 3,
     })
     .setOrigin(1, 0.5)
-  ui.root.add([g, iron, jugSpr, doneSpr, uncle, medalBadge, label, lineHint, holdHint])
+  ui.root.add([pourBg, pourDim, g, mould, jugSpr, doneSpr, uncle, medalBadge, label, lineHint, holdHint])
 
   const SEG_TOL = [0.15, 0.1, 0.07] as const
   const SEG_FLOW = [1.0, 1.3, 1.6] as const
@@ -520,14 +549,15 @@ export function pourGame(
 
   const draw = () => {
     g.clear()
-    const hasArt = scene.textures.exists(WAFFLE_ART.iron.key)
-    iron.setVisible(hasArt)
-    jugSpr.setVisible(hasArt)
+    const hasArt = hasM2Mould || scene.textures.exists(WAFFLE_ART.iron.key)
+    mould.setVisible(hasArt)
+    jugSpr.setVisible(hasM2Bottle || hasArt)
     uncle.setVisible(scene.textures.exists(WAFFLE_ART.uncle.key))
-    // Iron frame by fill: 空 / 半滿 / 全滿
-    const ironFrame = fill < 0.35 ? 0 : fill < 0.92 ? 1 : 2
-    setSheetFrame(iron, ironFrame)
-    setSheetFrame(jugSpr, held ? 1 : 0)
+    if (!hasM2Mould && hasArt) {
+      const ironFrame = fill < 0.35 ? 0 : fill < 0.92 ? 1 : 2
+      setSheetFrame(mould, ironFrame)
+    }
+    if (!hasM2Bottle && hasArt) setSheetFrame(jugSpr, held ? 1 : 0)
     setSheetFrame(uncle, settle > 0 && fill >= 0.85 && fill <= 1.08 && !spilled ? 1 : 0)
     const targetY = cy - H / 2 + 2
     if (!hasArt) {
@@ -543,6 +573,10 @@ export function pourGame(
       g.fillStyle(0x1a1210, 0.55).fillRect(cx - W / 2 - 2, cy - H / 2 - 2, W + 4, H + 4)
       const h = Math.min(1.12, fill) * H
       g.fillStyle(spilled ? 0x8a5a2a : liquid, 0.92).fillRect(cx - W / 2 + 2, cy + H / 2 - h, W - 4, Math.min(h, H - 2))
+    } else {
+      // Soft fill read over mould (judgement band unchanged).
+      const h = Math.min(1.12, fill) * H
+      g.fillStyle(spilled ? 0x8a5a2a : liquid, 0.35).fillRect(cx - W / 2 + 2, cy + H / 2 - h, W - 4, Math.min(h, H - 2))
     }
     g.fillStyle(0x3a8a40, 0.35).fillRect(cx - W / 2, targetY, W, 10)
     g.lineStyle(3, 0x80ff90, 1).lineBetween(cx - W / 2 - 6, targetY + 5, cx + W / 2 + 6, targetY + 5)
@@ -555,14 +589,14 @@ export function pourGame(
     }
     const jx = held ? cx + 36 : cx + 70
     const jy = held ? cy - 88 : cy - 70
-    jugSpr.setAngle(hasArt ? (held ? -18 : 0) : held ? -55 : -25)
+    jugSpr.setAngle(hasArt ? (held ? -28 : 0) : held ? -55 : -25)
     jugSpr.setPosition(jx, jy)
     if (held) {
       g.fillStyle(liquid, 0.95).fillTriangle(cx + 18, cy - H / 2 - 40, cx + 28, cy - H / 2 - 40, cx + 14, cy - H / 2 + 4)
       g.fillStyle(liquid, 0.85).fillRect(cx + 10, cy - H / 2 - 8, 8, 14)
     }
     if (settle > 0 && fill >= 0.85 && fill <= 1.08 && !spilled) {
-      doneSpr.setVisible(scene.textures.exists(WAFFLE_ART.done.key))
+      doneSpr.setVisible(scene.textures.exists(doneKey.key))
     } else {
       doneSpr.setVisible(false)
     }
@@ -586,7 +620,8 @@ export function pourGame(
       SFX.blip(240)
       floatText(scene, cx, cy - 40, '唔夠滿', '#c0b0a0', { size: 14, dur: 800 })
     }
-    settle = 650
+    // mini-art-2: show done waffle ~0.6s
+    settle = 600
   }
 
   let finished = false
@@ -674,9 +709,18 @@ export function timingGame(scene: Phaser.Scene, title: string, verb: string, rou
   const cx = GAME_W / 2
   const cy = GAME_H / 2 + 10
   const BW = 320
+  // mini-art-2: stove + wok under the timing bar (indicator unchanged).
+  const fireBg = addMgBgCover(scene, MINI2_ART.fireBg.key, MINI2_ART.fireBg.url, -1)
+  const fireDim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.25).setOrigin(0)
+  const stove = scene.textures.exists(MINI2_ART.fireStove.key)
+    ? scene.add.image(cx, cy + 78, MINI2_ART.fireStove.key).setDisplaySize(200, 100).setOrigin(0.5, 1)
+    : null
+  const wok = scene.textures.exists(MINI2_ART.fireWok.key)
+    ? scene.add.image(cx, cy + 18, MINI2_ART.fireWok.key).setDisplaySize(110, 104).setOrigin(0.5, 0.55)
+    : null
   const g = scene.add.graphics()
   const label = scene.add.text(cx, cy - 58, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  ui.root.add([g, label])
+  ui.root.add([fireBg, fireDim, ...(stove ? [stove] : []), ...(wok ? [wok] : []), g, label])
 
   let round = 1
   let pos = 0
@@ -838,10 +882,12 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   const HOLE_R = 16
   const PIT_R = 15
 
+  const tiltBg = addMgBgCover(scene, MINI2_ART.tiltBg.key, MINI2_ART.tiltBg.url, -1)
+  const tiltDim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.25).setOrigin(0)
   const g = scene.add.graphics()
   const dyn = scene.add.graphics()
   const label = scene.add.text(cx, cy - 92, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  ui.root.add([g, dyn, label])
+  ui.root.add([tiltBg, tiltDim, g, dyn, label])
 
   type Pt = { x: number; y: number }
   let round = 1
@@ -861,6 +907,8 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   const done = new Promise<RoundResult>((r) => (resolve = r))
   const started = scene.time.now
   let finished = false
+  let boardSkewX = 0
+  let boardSkewY = 0
 
   const newRound = () => {
     roundMs = 12000
@@ -898,14 +946,23 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   scene.input.keyboard?.on('keydown', onKeyDown)
   scene.input.keyboard?.on('keyup', onKeyUp)
 
-  // art-wire-5 tilt board art (static under dyn layer).
-  const boardArt = scene.textures.exists('aw5-tilt-board')
+  // mini-art-2 tilt board (fallback aw5 / procedural).
+  const boardKey = scene.textures.exists(MINI2_ART.tiltBoard.key)
+    ? MINI2_ART.tiltBoard.key
+    : scene.textures.exists('aw5-tilt-board')
+      ? 'aw5-tilt-board'
+      : null
+  const boardArt = boardKey
     ? scene.add
-        .image(cx, cy, 'aw5-tilt-board')
+        .image(cx, cy, boardKey)
         .setDisplaySize(HALF_W * 2 + 24, HALF_H * 2 + 24)
         .setDepth(ui.root.depth)
     : null
   if (boardArt) ui.root.add(boardArt)
+  const goalArt = scene.textures.exists(MINI2_ART.tiltGoal.key)
+    ? scene.add.image(cx, cy, MINI2_ART.tiltGoal.key).setDisplaySize(HOLE_R * 2.2, HOLE_R * 2.2).setVisible(false)
+    : null
+  if (goalArt) ui.root.add(goalArt)
   const draw = () => {
     g.clear()
     if (!boardArt) {
@@ -917,22 +974,40 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
     label.setText(`第 ${round} ／ ${rounds} 次`)
     ui.bar.width = (216 * (round - 1)) / rounds
   }
-  const ballArt = scene.textures.exists('aw5-tilt-ball')
-    ? scene.add.image(cx, cy, 'aw5-tilt-ball').setDisplaySize(BALL_R * 2.4, BALL_R * 2.4).setVisible(false)
+  const ballKey = scene.textures.exists(MINI2_ART.tiltBall.key)
+    ? MINI2_ART.tiltBall.key
+    : scene.textures.exists('aw5-tilt-ball')
+      ? 'aw5-tilt-ball'
+      : null
+  const ballArt = ballKey
+    ? scene.add.image(cx, cy, ballKey).setDisplaySize(BALL_R * 2.4, BALL_R * 2.4).setVisible(false)
     : null
   if (ballArt) ui.root.add(ballArt)
   const drawDyn = () => {
     dyn.clear()
-    // Pits (avoid).
-    for (const p of pits) {
-      dyn.fillStyle(0x0a0604, 1).fillCircle(cx + p.x, cy + p.y, PIT_R)
-      dyn.lineStyle(2, 0x2a1a10, 1).strokeCircle(cx + p.x, cy + p.y, PIT_R)
+    if (boardArt) {
+      boardArt.setPosition(cx + boardSkewX * 5, cy + boardSkewY * 4)
+      boardArt.setDisplaySize(
+        (HALF_W * 2 + 24) * (1 + boardSkewY * 0.04),
+        (HALF_H * 2 + 24) * (1 - Math.abs(boardSkewX) * 0.03),
+      )
+      boardArt.setAngle(boardSkewX * 4)
     }
-    // Hole (goal), pulsing.
+    // Pits: dark holes + inner shadow (positions unchanged).
+    for (const p of pits) {
+      const px = cx + p.x
+      const py = cy + p.y
+      dyn.fillStyle(0x050308, 1).fillCircle(px, py, PIT_R)
+      dyn.fillStyle(0x1a1018, 0.85).fillCircle(px - 2, py - 2, PIT_R * 0.72)
+      dyn.lineStyle(2, 0x2a1a10, 1).strokeCircle(px, py, PIT_R)
+    }
     const pulse = 1 + Math.sin(scene.time.now / 160) * 0.12
-    dyn.lineStyle(3, 0x6adf6a, 0.9).strokeCircle(cx + hole.x, cy + hole.y, HOLE_R * pulse)
-    dyn.fillStyle(0x1a4a1a, 1).fillCircle(cx + hole.x, cy + hole.y, HOLE_R * 0.7)
-    // Ball.
+    if (goalArt) {
+      goalArt.setVisible(true).setPosition(cx + hole.x, cy + hole.y).setDisplaySize(HOLE_R * 2.2 * pulse, HOLE_R * 2.2 * pulse)
+    } else {
+      dyn.lineStyle(3, 0x6adf6a, 0.9).strokeCircle(cx + hole.x, cy + hole.y, HOLE_R * pulse)
+      dyn.fillStyle(0x1a4a1a, 1).fillCircle(cx + hole.x, cy + hole.y, HOLE_R * 0.7)
+    }
     if (!dropped) {
       if (ballArt) {
         ballArt.setVisible(true).setPosition(cx + bx, cy + by)
@@ -942,7 +1017,6 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
         dyn.fillStyle(0xfff0c0, 0.8).fillCircle(cx + bx - 2, cy + by - 2, BALL_R * 0.4)
       }
     } else if (ballArt) ballArt.setVisible(false)
-    // Countdown ring.
     const left = Math.max(0, roundMs - (scene.time.now - roundStart))
     dyn.lineStyle(3, left < 1800 ? 0xff8a6a : 0xffe08a, 0.8)
     dyn.beginPath()
@@ -985,6 +1059,8 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
     let iy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0) + padY + Phaser.Math.Clamp(tiltY() / 16, -1, 1)
     ix = Phaser.Math.Clamp(ix, -1, 1)
     iy = Phaser.Math.Clamp(iy, -1, 1)
+    boardSkewX = boardSkewX * 0.85 + ix * 0.15
+    boardSkewY = boardSkewY * 0.85 + iy * 0.15
     vx += ix * 380 * dtS
     vy += iy * 380 * dtS
     const damp = Math.max(0, 1 - 3.0 * dtS)
@@ -2022,10 +2098,12 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   ui.hint.setText(touch ? '記住邊隻入邊個籠，再撳籠揀動物' : '方向鍵揀動物，↑↓←→ 對應四種')
   const cx = GAME_W / 2
   const cy = GAME_H / 2 + 8
+  const memBg = addMgBgCover(scene, MINI2_ART.memoryBg.key, MINI2_ART.memoryBg.url, -1)
+  const memDim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.25).setOrigin(0)
   const g = scene.add.graphics()
   const label = scene.add.text(cx, 100, '', { fontFamily: FONT_UI, fontSize: '14px', color: '#ffe08a' }).setOrigin(0.5)
   const pickHint = scene.add.text(cx, GAME_H - 108, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#8ad0ff' }).setOrigin(0.5)
-  ui.root.add([g, label, pickHint])
+  ui.root.add([memBg, memDim, g, label, pickHint])
 
   let seg = 1
   let cages: MemoryItem[] = []
@@ -2039,6 +2117,10 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   let resolve!: (r: RoundResult) => void
   const done = new Promise<RoundResult>((r) => (resolve = r))
   let finished = false
+
+  const CARD_W = 56
+  const CARD_H = 74
+  const hasCards = scene.textures.exists(MINI2_ART.cardBack.key) && scene.textures.exists(MINI2_ART.cardFront.key)
 
   const cageLayout = (n: number) => {
     const cols = n <= 4 ? 2 : n <= 6 ? 3 : 4
@@ -2063,6 +2145,8 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
     flower: 'aw5-mem-rabbit',
   }
   const memIcons: Phaser.GameObjects.Image[] = []
+  const cardSprs: Phaser.GameObjects.Image[] = []
+  const cardFace: boolean[] = []
   const ensureMemIcon = (i: number) => {
     while (memIcons.length <= i) {
       const img = scene.add.image(0, 0, 'aw5-mem-bear').setDisplaySize(22, 22).setVisible(false)
@@ -2070,6 +2154,39 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
       memIcons.push(img)
     }
     return memIcons[i]!
+  }
+  const ensureCard = (i: number) => {
+    while (cardSprs.length <= i) {
+      const img = scene.add
+        .image(0, 0, MINI2_ART.cardBack.key)
+        .setDisplaySize(CARD_W, CARD_H)
+        .setVisible(false)
+      ui.root.add(img)
+      cardSprs.push(img)
+      cardFace.push(false)
+    }
+    return cardSprs[i]!
+  }
+  const flipCard = (i: number, faceUp: boolean, animate = true) => {
+    if (!hasCards) return
+    const img = ensureCard(i)
+    cardFace[i] = faceUp
+    scene.tweens.killTweensOf(img)
+    if (!animate) {
+      img.setTexture(faceUp ? MINI2_ART.cardFront.key : MINI2_ART.cardBack.key)
+      img.setScale(1, 1)
+      return
+    }
+    scene.tweens.add({
+      targets: img,
+      scaleX: 0.02,
+      duration: 90,
+      onComplete: () => {
+        if (!img.active) return
+        img.setTexture(faceUp ? MINI2_ART.cardFront.key : MINI2_ART.cardBack.key)
+        scene.tweens.add({ targets: img, scaleX: 1, duration: 90 })
+      },
+    })
   }
   const miniAnimal = (item: MemoryItem, x: number, y: number, a: number, slot = -1) => {
     const key = MEM_ICON[item]
@@ -2087,27 +2204,40 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   const draw = () => {
     g.clear()
     for (const img of memIcons) img.setVisible(false)
+    for (const img of cardSprs) img.setVisible(false)
     const n = cages.length
     const spots = cageLayout(n)
     const showAnimal = phase === 'watch'
-    const hasCage = scene.textures.exists('aw5-memory-cage')
     for (let i = 0; i < n; i++) {
       const p = spots[i]!
       const active = phase === 'match' && i === cageIdx
-      if (hasCage) {
-        // closed while matching unknown; open when revealing
-        const fr = showAnimal || i < cageIdx ? 0 : 1
-        // draw via tinted rect under; actual sheet via image pool would churn — keep bars + icons
-        g.fillStyle(0x2a1a10, 1).fillRoundedRect(p.x - 30, p.y - 26, 60, 52, 6)
-        g.lineStyle(2, active ? 0xffe08a : 0xc89060, 1).strokeRoundedRect(p.x - 30, p.y - 26, 60, 52, 6)
-        void fr
+      const faceUp = showAnimal || i < cageIdx
+      if (hasCards) {
+        const card = ensureCard(i)
+        card.setPosition(p.x, p.y).setVisible(true)
+        if (!card.getData('sized')) {
+          card.setDisplaySize(CARD_W, CARD_H)
+          card.setData('sized', true)
+        }
+        if (cardFace[i] !== faceUp) flipCard(i, faceUp, true)
+        else if (!scene.tweens.isTweening(card)) {
+          card.setTexture(faceUp ? MINI2_ART.cardFront.key : MINI2_ART.cardBack.key)
+          card.setScale(1, 1)
+        }
+        g.lineStyle(2, active ? 0xffe08a : 0xc89060, 1).strokeRoundedRect(
+          p.x - CARD_W / 2 - 2,
+          p.y - CARD_H / 2 - 2,
+          CARD_W + 4,
+          CARD_H + 4,
+          4,
+        )
       } else {
         g.fillStyle(0x2a1a10, 1).fillRoundedRect(p.x - 30, p.y - 26, 60, 52, 6)
         g.lineStyle(2, active ? 0xffe08a : 0xc89060, 1).strokeRoundedRect(p.x - 30, p.y - 26, 60, 52, 6)
         for (let b = 0; b < 4; b++) g.lineStyle(1, 0x8a7060, 0.8).lineBetween(p.x - 22 + b * 12, p.y - 24, p.x - 22 + b * 12, p.y + 22)
       }
-      if (showAnimal) miniAnimal(cages[i]!, p.x, p.y + 4, 1, i)
-      else if (i < cageIdx) miniAnimal(cages[i]!, p.x, p.y + 4, 0.55, i)
+      if (showAnimal) miniAnimal(cages[i]!, p.x, p.y + (hasCards ? 2 : 4), 1, i)
+      else if (i < cageIdx) miniAnimal(cages[i]!, p.x, p.y + (hasCards ? 2 : 4), 0.55, i)
       else if (active) g.fillStyle(0xffe08a, 0.9).fillCircle(p.x, p.y - 30, 9)
     }
     if (phase === 'match') {
@@ -2145,6 +2275,11 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
     segGood = 0
     phase = 'watch'
     phaseT = 0
+    for (let i = 0; i < cardFace.length; i++) cardFace[i] = false
+    for (const c of cardSprs) {
+      scene.tweens.killTweensOf(c)
+      c.setScale(1, 1)
+    }
     draw()
   }
 
@@ -2285,13 +2420,14 @@ export type ClawResult = {
 type PrizeKind = 'lobster' | 'shrimp' | 'boot' | 'can' | 'gold'
 type Prize = { kind: PrizeKind; spr: Phaser.GameObjects.Image; x: number; vx: number; zone: number; value: number }
 
-/** Coin value, art, size and how often each prize turns up on the belt. */
+/** Coin value, art, size and how often each prize turns up on the belt.
+ * mini-art-2: visual tex → bear/fish/honey (values / zones / weights unchanged). */
 export const CLAW_PRIZES: Record<PrizeKind, { tex: string; value: number; zone: number; weight: number; label: string }> = {
-  lobster: { tex: 'claw-lobster', value: 6, zone: 15, weight: 22, label: '龍蝦' },
-  shrimp: { tex: 'claw-shrimp', value: 3, zone: 12, weight: 32, label: '蝦' },
-  boot: { tex: 'claw-boot', value: 1, zone: 11, weight: 24, label: '舊鞋' },
-  can: { tex: 'claw-can', value: 1, zone: 10, weight: 18, label: '罐頭' },
-  gold: { tex: 'claw-lobster', value: 12, zone: 15, weight: 4, label: '金龍蝦' },
+  lobster: { tex: MINI2_ART.clawPrizeBear.key, value: 6, zone: 15, weight: 22, label: '龍蝦' },
+  shrimp: { tex: MINI2_ART.clawPrizeFish.key, value: 3, zone: 12, weight: 32, label: '蝦' },
+  boot: { tex: MINI2_ART.clawPrizeHoney.key, value: 1, zone: 11, weight: 24, label: '舊鞋' },
+  can: { tex: MINI2_ART.clawPrizeHoney.key, value: 1, zone: 10, weight: 18, label: '罐頭' },
+  gold: { tex: MINI2_ART.clawPrizeBear.key, value: 12, zone: 15, weight: 4, label: '金龍蝦' },
 }
 export const CLAW_TIME_MS = 15000
 const CLAW_SEG_MS = [15000, 12000, 10000] as const
@@ -2315,11 +2451,13 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
   )
   for (const k of Object.values(CLAW_PRIZES)) if (scene.textures.exists(k.tex)) markHd(scene.textures.get(k.tex), 2)
 
+  const clawBg = addMgBgCover(scene, MINI2_ART.clawBg.key, MINI2_ART.clawBg.url, -1)
+  const clawDim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.25).setOrigin(0)
   const g = scene.add.graphics()
   const gClaw = scene.add.graphics()
   const timeTxt = scene.add.text(GAME_W - 70, 76, '', { fontFamily: FONT_UI, fontSize: '14px', color: '#8ff0ff', stroke: '#06202a', strokeThickness: 3 }).setOrigin(1, 0.5)
   const coinTxt = scene.add.text(70, 76, '', { fontFamily: FONT_UI, fontSize: '14px', color: '#ffe08a', stroke: '#2a1408', strokeThickness: 3 }).setOrigin(0, 0.5)
-  ui.root.add([g, gClaw, timeTxt, coinTxt])
+  ui.root.add([clawBg, clawDim, g, gClaw, timeTxt, coinTxt])
 
   const pick = (): PrizeKind => {
     const total = Object.values(CLAW_PRIZES).reduce((a, p) => a + p.weight, 0)
@@ -2333,7 +2471,8 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
   const belt: Prize[] = []
   const spawn = (x: number, kind: PrizeKind = pick()): Prize => {
     const def = CLAW_PRIZES[kind]
-    const spr = scene.add.image(x, CLAW_BELT_Y, def.tex).setOrigin(0.5, 1)
+    const tex = scene.textures.exists(def.tex) ? def.tex : 'claw-lobster'
+    const spr = scene.add.image(x, CLAW_BELT_Y, tex).setOrigin(0.5, 1).setDisplaySize(36, 40)
     if (kind === 'gold') spr.setTint(0xffd040)
     ui.root.add(spr)
     const speed = kind === 'gold' ? 82 : Phaser.Math.Between(26, 58)
@@ -2360,22 +2499,36 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
   const done = new Promise<ClawResult>((r) => (resolve = r))
   const keys = new Set<string>()
 
-  // art-wire-5: Manus claw cabinet (body frame 0) behind playfield.
-  const clawCab = scene.textures.exists('aw5-claw-machine')
+  // mini-art-2 cabinet + head (fallback aw5 / procedural).
+  const clawCab = scene.textures.exists(MINI2_ART.clawMachine.key)
     ? scene.add
-        .image(GAME_W / 2, 200, 'aw5-claw-machine', 0)
-        .setDisplaySize(280, 220)
-        .setAlpha(0.92)
+        .image(GAME_W / 2, 200, MINI2_ART.clawMachine.key)
+        .setDisplaySize(260, 310)
+        .setOrigin(0.5, 0.5)
+        .setAlpha(1)
+    : scene.textures.exists('aw5-claw-machine')
+      ? scene.add.image(GAME_W / 2, 200, 'aw5-claw-machine', 0).setDisplaySize(280, 220).setAlpha(0.92)
+      : null
+  if (clawCab) ui.root.addAt(clawCab, 2)
+  const prizePile = scene.textures.exists(MINI2_ART.clawPrizePile.key)
+    ? scene.add.image(GAME_W / 2, CLAW_BELT_Y + 6, MINI2_ART.clawPrizePile.key).setDisplaySize(180, 56).setOrigin(0.5, 1).setAlpha(0.95)
     : null
-  if (clawCab) ui.root.addAt(clawCab, 1)
-  const clawArm = scene.textures.exists('aw5-claw-machine')
-    ? scene.add.image(clawX, clawY, 'aw5-claw-machine', 1).setDisplaySize(40, 40)
+  if (prizePile) ui.root.add(prizePile)
+  const hasHead = scene.textures.exists(MINI2_ART.clawHead.key)
+  // Soft cover over painted mini-claw in machine art (behind live claw-head).
+  const clawCover = hasHead
+    ? scene.add.rectangle(GAME_W / 2, 128, 56, 40, 0x121018, 0.92)
     : null
+  if (clawCover) ui.root.add(clawCover)
+  const clawArm = hasHead
+    ? scene.add.image(clawX, clawY, MINI2_ART.clawHead.key).setDisplaySize(44, 62).setOrigin(0.5, 0.12)
+    : scene.textures.exists('aw5-claw-machine')
+      ? scene.add.image(clawX, clawY, 'aw5-claw-machine', 1).setDisplaySize(40, 40)
+      : null
   if (clawArm) ui.root.add(clawArm)
   const draw = () => {
     g.clear()
     if (!clawCab) {
-      // neon cabinet: glass, rail, belt
       g.fillStyle(0x0a0818, 0.55).fillRect(58, 98, GAME_W - 116, 210)
       g.lineStyle(3, 0xff4fd8, 1).strokeRect(58, 98, GAME_W - 116, 210)
       g.lineStyle(1, 0x4ff0ff, 0.9).strokeRect(63, 103, GAME_W - 126, 200)
@@ -2385,7 +2538,6 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
     g.fillStyle(0xff4fd8, 0.55)
     for (let x = ((flip * 0.04) % 24) + 70; x < GAME_W - 70; x += 24) g.fillRect(x, CLAW_BELT_Y + 5, 12, 2)
     if (state === 'idle') {
-      // Where the claw will come down.
       g.fillStyle(0x8ff0ff, 0.35)
       for (let y = clawY + 30; y < CLAW_BELT_Y; y += 8) g.fillRect(clawX - 1, y, 2, 4)
     }
@@ -2394,6 +2546,12 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
     gClaw.clear()
     if (clawArm) {
       clawArm.setPosition(clawX, clawY)
+      const closed = state === 'grab' || state === 'up'
+      // Open/close via scaleX (mini-art-2) — absolute each frame.
+      if (hasHead) {
+        clawArm.setScale(1, 1)
+        clawArm.setDisplaySize(closed ? 28 : 42, 56)
+      }
       gClaw.fillStyle(0xc8c8d8, 1).fillRect(clawX - 1, CLAW_RAIL_Y, 2, Math.max(4, clawY - CLAW_RAIL_Y - 12))
       return
     }

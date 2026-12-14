@@ -76,6 +76,17 @@ function bootGame() {
   void import('./game/audio').then((m) => {
     ;(window as unknown as { __SAKE_AUDIO__: unknown }).__SAKE_AUDIO__ = { playSong: m.playSong, stopBgm: m.stopBgm, peak: m.debugPeak, unlock: m.unlockAudio }
   })
+  // Test hook (bots): minigame launchers for art QA screenshots.
+  void import('./game/minigames').then((m) => {
+    ;(window as unknown as { __SAKE_MINIGAMES__: unknown }).__SAKE_MINIGAMES__ = {
+      pourGame: m.pourGame,
+      stirCoffee: m.stirCoffee,
+      tiltGame: m.tiltGame,
+      clawGame: m.clawGame,
+      timingGame: m.timingGame,
+      memoryGame: m.memoryGame,
+    }
+  })
 
   game.events.once('ready', () => {
     for (const scene of game.scene.getScenes(false)) {

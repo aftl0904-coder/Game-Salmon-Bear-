@@ -152,6 +152,81 @@ export const SASHIMI_ART = {
   },
 } as const
 
+/** mini-art-2 — public/art/mini2 overlays (visual only). */
+export const MINI2_ART = {
+  pourBg: { key: 'm2-pour-bg', url: '/art/mini2/pour-bg.jpg' },
+  pourMould: { key: 'm2-pour-mould', url: '/art/mini2/pour-mould.png' },
+  pourBottle: { key: 'm2-pour-bottle', url: '/art/mini2/pour-bottle.png' },
+  pourDone: { key: 'm2-pour-done', url: '/art/mini2/pour-waffle-done.png' },
+  coffeeBg: { key: 'm2-coffee-bg', url: '/art/mini2/coffee-bg.jpg' },
+  coffeeCup: { key: 'm2-coffee-cup', url: '/art/mini2/coffee-cup.png' },
+  coffeeSpoon: { key: 'm2-coffee-spoon', url: '/art/mini2/coffee-spoon.png' },
+  tiltBg: { key: 'm2-tilt-bg', url: '/art/mini2/tilt-bg.jpg' },
+  tiltBoard: { key: 'm2-tilt-board', url: '/art/mini2/tilt-board.png' },
+  tiltBall: { key: 'm2-tilt-ball', url: '/art/mini2/tilt-ball.png' },
+  tiltGoal: { key: 'm2-tilt-goal', url: '/art/mini2/tilt-goal.png' },
+  clawBg: { key: 'm2-claw-bg', url: '/art/mini2/claw-bg.jpg' },
+  clawMachine: { key: 'm2-claw-machine', url: '/art/mini2/claw-machine.png' },
+  clawHead: { key: 'm2-claw-head', url: '/art/mini2/claw-head.png' },
+  clawPrizeBear: { key: 'm2-claw-prize-bear', url: '/art/mini2/claw-prize-bear.png' },
+  clawPrizeFish: { key: 'm2-claw-prize-fish', url: '/art/mini2/claw-prize-fish.png' },
+  clawPrizeHoney: { key: 'm2-claw-prize-honey', url: '/art/mini2/claw-prize-honey.png' },
+  clawPrizePile: { key: 'm2-claw-prize-pile', url: '/art/mini2/claw-prize-pile.png' },
+  fireBg: { key: 'm2-fire-bg', url: '/art/mini2/fire-bg.jpg' },
+  fireStove: { key: 'm2-fire-stove', url: '/art/mini2/fire-stove.png' },
+  fireWok: { key: 'm2-fire-wok', url: '/art/mini2/fire-wok.png' },
+  memoryBg: { key: 'm2-memory-bg', url: '/art/mini2/memory-bg.jpg' },
+  cardBack: { key: 'm2-card-back', url: '/art/mini2/card-back.png' },
+  cardFront: { key: 'm2-card-front', url: '/art/mini2/card-front.png' },
+} as const
+
+export function preloadMini2Art(scene: Phaser.Scene) {
+  for (const spec of Object.values(MINI2_ART)) {
+    if (!scene.textures.exists(spec.key)) scene.load.image(spec.key, spec.url)
+  }
+}
+
+/** Pixel-art nearest on all mini2 textures after Boot load. */
+export function applyMini2Nearest(scene: Phaser.Scene) {
+  for (const spec of Object.values(MINI2_ART)) {
+    if (scene.textures.exists(spec.key)) {
+      scene.textures.get(spec.key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+    }
+  }
+}
+
+/** CSS-like object-fit: cover for minigame BGs. */
+export function addMgBgCover(
+  scene: Phaser.Scene,
+  key: string,
+  url: string,
+  depth = 0,
+): Phaser.GameObjects.Image {
+  ensureMgImage(scene, key, url)
+  const blank = ensureBlank(scene)
+  const ready = scene.textures.exists(key)
+  const img = scene.add
+    .image(GAME_W / 2, GAME_H / 2, ready ? key : blank)
+    .setDepth(depth)
+    .setScrollFactor(0)
+  const apply = () => {
+    if (!img.active || !scene.textures.exists(key)) return
+    const src = scene.textures.get(key).getSourceImage() as HTMLImageElement
+    const tw = Math.max(1, src.width || 1)
+    const th = Math.max(1, src.height || 1)
+    const scale = Math.max(GAME_W / tw, GAME_H / th)
+    img.setTexture(key).setScale(scale).setVisible(true)
+    scene.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+  }
+  if (ready) apply()
+  else {
+    img.setVisible(false)
+    scene.load.once(`filecomplete-image-${key}`, apply)
+    scene.load.once(Phaser.Loader.Events.COMPLETE, apply)
+  }
+  return img
+}
+
 export function ensureMgImage(scene: Phaser.Scene, key: string, url: string) {
   if (scene.textures.exists(key)) return
   scene.load.image(key, url)
