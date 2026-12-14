@@ -288,18 +288,37 @@ export function showPartyTutorial(
     })
   })
 
+  // Start / Skip metrics first so the demo box can shrink to leave ≥10px above them.
+  const btnW = 148
+  const btnH = 52
+  const panelInnerBottom = GAME_H - 32
+  const btnY = panelInnerBottom - 20 - btnH / 2
+  const btnTop = btnY - btnH / 2
+
   // Demo stage (auto 3.5–4.5s) — tutorial-art: Manus dolls, or gacha wheel stop demo.
   const demoTop = Math.min(188, rowsTop + Math.min(4, actionRows.length) * rowH + 10)
+  // polish-2 review C: shrink demo height (not the buttons) so demo bottom ↔ 開始/略過 ≥10px.
+  // Budget includes 2px stroke outside the fill so the painted edge still clears the buttons.
+  const DEMO_BTN_GAP = 18
+  const demoH = Math.max(48, Math.min(64, btnTop - DEMO_BTN_GAP - demoTop))
   const demoArea = scene.add.graphics()
-  demoArea.fillStyle(0x0e1820, 1).fillRoundedRect(56, demoTop, GAME_W - 112, 96, 6)
-  demoArea.lineStyle(2, 0x3a5040, 1).strokeRoundedRect(56, demoTop, GAME_W - 112, 96, 6)
+  demoArea.fillStyle(0x0e1820, 1).fillRoundedRect(56, demoTop, GAME_W - 112, demoH, 6)
+  demoArea.lineStyle(2, 0x3a5040, 1).strokeRoundedRect(56, demoTop, GAME_W - 112, demoH, 6)
+  demoArea.setData('demoLayout', {
+    demoTop,
+    demoH,
+    demoBot: demoTop + demoH,
+    btnTop,
+    gap: btnTop - (demoTop + demoH),
+  })
   root.add(demoArea)
 
   const demoArt = normalizeDemoArt(brief.demoArt)
   const isGachaDemo = demoArt === 'gacha'
   const who = demoWho(scene)
   const sheet = demoSheet(isGachaDemo ? 'idle' : demoArt, who)
-  const dollH = demoArt === 'bike' ? 64 : 72
+  const dollH = Math.min(demoArt === 'bike' ? 56 : 64, demoH - 12)
+  const dollFeetY = demoTop + demoH - 8
   const dollSpr = addMgSheetSprite(
     scene,
     sheet.key,
@@ -307,8 +326,8 @@ export function showPartyTutorial(
     sheet.fw,
     sheet.fh,
     isGachaDemo ? GAME_W / 2 - 120 : GAME_W / 2 - 40,
-    demoTop + 88,
-    isGachaDemo ? 56 : dollH,
+    dollFeetY,
+    isGachaDemo ? 48 : dollH,
     0,
   )
   // flag-redo: Manus sheets paint 紅 on art-right; flip so 紅＝畫面左（同 in-game flagRace）.
@@ -323,7 +342,9 @@ export function showPartyTutorial(
       : hintTarget === 'right' || hintTarget === 'down'
         ? GAME_W - 128
         : GAME_W / 2 + 90
-  const hintY = demoTop + (isGachaDemo ? 58 : hintTarget === 'up' ? 28 : hintTarget === 'down' ? 78 : 58)
+  const hintY =
+    demoTop +
+    (isGachaDemo ? demoH * 0.55 : hintTarget === 'up' ? demoH * 0.28 : hintTarget === 'down' ? demoH * 0.78 : demoH * 0.55)
   const stopGlyph =
     face === 'touch' ? '停！' : face === 'gamepad' ? 'A' : 'Space'
   /** Compact chip label — strip 「左下／右下…」so long phone copy fits the demo box. */
@@ -355,8 +376,9 @@ export function showPartyTutorial(
   const hintBtn = scene.add
     .rectangle(hintX, hintY, chipW, chipH, 0x1a1420, 0.95)
     .setStrokeStyle(2, 0xffe08a)
+  const fingerY = Math.max(demoTop + 10, hintY - Math.min(24, demoH * 0.28))
   const finger = scene.add
-    .text(hintX, hintY - 28, '▼ 撳呢度', {
+    .text(hintX, fingerY, '▼ 撳呢度', {
       fontFamily: FONT_UI,
       fontSize: '12px',
       color: '#ffb040',
@@ -370,7 +392,7 @@ export function showPartyTutorial(
   const wheelG = scene.add.graphics()
   root.add(wheelG)
   const wheelCx = GAME_W / 2 - 10
-  const wheelCy = demoTop + 50
+  const wheelCy = demoTop + demoH * 0.48
   let wheelAngle = 0
   let wheelStopped = false
   const ZONE = 50 // degrees of green target centered at 90° (top)
@@ -428,11 +450,11 @@ export function showPartyTutorial(
       drawWheel(wheelAngle, flash)
       if (flash) {
         hintBtn.setFillStyle(0xe07a4f, 0.95)
-        dollSpr.setPosition(GAME_W / 2 - 120, demoTop + 88)
+        dollSpr.setPosition(GAME_W / 2 - 120, dollFeetY)
       } else {
         hintBtn.setFillStyle(0x1a1420, 0.95)
         const bob = Math.sin(demoT / 120) * 2
-        dollSpr.setPosition(GAME_W / 2 - 120, demoTop + 88 + bob)
+        dollSpr.setPosition(GAME_W / 2 - 120, dollFeetY + bob)
       }
       setSheetFrame(dollSpr, demoFrame('idle', demoT))
       return
@@ -442,7 +464,7 @@ export function showPartyTutorial(
     const x0 = GAME_W / 2 - 80
     const x1 = hintX - 36
     const x = x0 + (x1 - x0) * Math.min(1, p * 1.4)
-    dollSpr.setPosition(x, demoTop + 88 + bob)
+    dollSpr.setPosition(x, dollFeetY + bob)
     setSheetFrame(dollSpr, demoFrame(demoArt, demoT))
     if (demoT > demoMs * 0.55 && Math.floor(demoT / 280) % 2 === 0) {
       hintBtn.setFillStyle(0xe07a4f, 0.95)
@@ -451,16 +473,9 @@ export function showPartyTutorial(
     }
   }
 
-  // Start / Skip — large phone-friendly hit targets (≥64×48).
-  // polish-2: keep both buttons fully inside the inner panel with ≥12px bottom pad.
-  // Inner panel bottom = 32 + (GAME_H - 64) = GAME_H - 32.
+  // Start / Skip — large phone-friendly hit targets (≥64×48); metrics computed above demo.
   type ActionHit = { x: number; y: number; w: number; h: number; go: () => void }
   const actionHits: ActionHit[] = []
-  const btnW = 148
-  const btnH = 52
-  const panelInnerBottom = GAME_H - 32
-  // ≥12px required; use 20 so phone 844×390 still reads clear padding inside the gold frame.
-  const btnY = panelInnerBottom - 20 - btnH / 2
   const mkAction = (x: number, label: string, fill: number, onClick: () => void) => {
     const bg = scene.add
       .rectangle(x, btnY, btnW, btnH, fill, 0.98)

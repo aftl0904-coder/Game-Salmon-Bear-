@@ -1,22 +1,80 @@
 {
-  "mute": {
-    "x": 32,
-    "y": 32
+  "A": {
+    "watch": {
+      "round": 1,
+      "seq": [
+        "honey",
+        "apple",
+        "fish",
+        "flower"
+      ],
+      "input": [],
+      "phase": "watch",
+      "lit": null,
+      "good": 0,
+      "hintY": 107.5,
+      "labelY": 82,
+      "labelH": 17,
+      "hintH": 14,
+      "titleHintGap": 10,
+      "cardAnswerGap": 20
+    },
+    "match": {
+      "round": 1,
+      "seq": [
+        "honey",
+        "apple",
+        "fish",
+        "flower"
+      ],
+      "input": [],
+      "phase": "match",
+      "lit": null,
+      "good": 0,
+      "hintY": 107.5,
+      "labelY": 82,
+      "labelH": 17,
+      "hintH": 14,
+      "titleHintGap": 10,
+      "cardAnswerGap": 20
+    },
+    "ok": true
   },
-  "pad": [
-    16,
-    16
-  ],
-  "gap": {
-    "maxBottom": 0,
-    "ANSWER_TOP": 224
+  "B": {
+    "counts": {
+      "aw6-bin": 5,
+      "aw6-plant": 1,
+      "wet-floor-sign": 4,
+      "mall-bench": 3,
+      "mall-plant": 1,
+      "mall-kiosk": 1
+    },
+    "legacyBench": 0,
+    "minEdgeGap": 59.8,
+    "worst": {
+      "a": "wet-floor-sign",
+      "ax": 440,
+      "b": "mall-bench",
+      "bx": 560,
+      "edgeGap": 59.7752808988764
+    },
+    "focus": 620,
+    "hasMallBench": true,
+    "hasSign": true,
+    "okGap": true,
+    "okNoLegacyBench": true,
+    "shopArt": 21,
+    "skipVisible": false,
+    "bytes": 482579,
+    "ok": true
   },
-  "props": {
-    "found": [],
-    "focus": 400,
-    "tex": {
-      "bench": false,
-      "sign": false
-    }
-  }
+  "C": {
+    "demoTop": 166,
+    "demoH": 64,
+    "demoBot": 230,
+    "btnTop": 256,
+    "gap": 26,
+    "ok": true
+  },
+  "errors": []
 }

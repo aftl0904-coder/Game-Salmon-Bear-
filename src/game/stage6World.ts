@@ -329,8 +329,33 @@ export class Stage6World {
   private buildSlip(x0: number, x1: number, mul: number) {
     const s = this.ctx.scene
     const f = this.ctx.floorY
-    const mid = (x0 + x1) / 2
-    const flash = s.add.rectangle(mid, f - 4, x1 - x0, 10, 0x80e0ff, 0.18).setDepth(DEPTH.PROP - 5)
+    let mid = (x0 + x1) / 2
+    // polish-2 B2: keep wet-floor-sign ≥40px clear of mall-bench (nudge within the slip zone).
+    const signHalf = 20
+    const gap = 40
+    const benches: Array<{ x: number; half: number }> = []
+    const walk = (list: Phaser.GameObjects.GameObject[]) => {
+      for (const c of list) {
+        const img = c as Phaser.GameObjects.Image
+        if (img?.texture?.key === 'mall-bench') {
+          benches.push({ x: img.x, half: (img.displayWidth || 80) / 2 })
+        }
+        const cont = c as Phaser.GameObjects.Container
+        if (cont?.list) walk(cont.list as Phaser.GameObjects.GameObject[])
+      }
+    }
+    walk(s.children.list as Phaser.GameObjects.GameObject[])
+    const clearOfBenches = (x: number) =>
+      benches.every((b) => Math.abs(b.x - x) >= b.half + signHalf + gap)
+    if (!clearOfBenches(mid)) {
+      const left = mid - 48
+      const right = mid + 48
+      if (left >= x0 + signHalf && left <= x1 - signHalf && clearOfBenches(left)) mid = left
+      else if (right >= x0 + signHalf && right <= x1 - signHalf && clearOfBenches(right)) mid = right
+      else if (x0 + signHalf + 8 <= x1 - signHalf && clearOfBenches(x0 + signHalf + 8)) mid = x0 + signHalf + 8
+      else if (clearOfBenches(x1 - signHalf - 8)) mid = x1 - signHalf - 8
+    }
+    const flash = s.add.rectangle((x0 + x1) / 2, f - 4, x1 - x0, 10, 0x80e0ff, 0.18).setDepth(DEPTH.PROP - 5)
     // art-wire-7: wet-floor-sign replaces flash/text when present (mul unchanged).
     if (s.textures.exists('wet-floor-sign')) {
       const sign = s.add.image(mid, f, 'wet-floor-sign').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
@@ -365,12 +390,15 @@ export class Stage6World {
     const f = this.ctx.floorY
     const root = s.add.container(x, f).setDepth(DEPTH.PROP + 2)
     // art-wire-6 APPEND #4: Manus bench/bin/railing — no yellow「雜物」tag block.
-    const propKeys = ['c2-prop-barrier', 'c2-prop-bench', 'c2-prop-trash'] as const
-    const sizes = [
-      { w: 64, h: 36 },
-      { w: 56, h: 28 },
-      { w: 40, h: 48 },
-    ] as const
+    // polish-2 B1: when mall-bench art exists, never paint legacy c2-prop-bench here either.
+    const propKeys = (
+      s.textures.exists('mall-bench')
+        ? (['c2-prop-barrier', 'c2-prop-trash', 'c2-prop-barrier'] as const)
+        : (['c2-prop-barrier', 'c2-prop-bench', 'c2-prop-trash'] as const)
+    )
+    const sizes = s.textures.exists('mall-bench')
+      ? ([{ w: 64, h: 36 }, { w: 40, h: 48 }, { w: 64, h: 36 }] as const)
+      : ([{ w: 64, h: 36 }, { w: 56, h: 28 }, { w: 40, h: 48 }] as const)
     const idx = Math.abs(Math.floor(x / 17)) % propKeys.length
     const pick = propKeys[idx]!
     const size = sizes[idx]!

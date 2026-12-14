@@ -4676,25 +4676,43 @@ export class GameScene extends Phaser.Scene {
         placeMallProp(this, kind, x, y, h, depth)
       }
       placeArtOrProp('lightbox', 'c2-prop-lightbox', 400, f - 100, 48, DEPTH.PROP - 1, 0.5)
-      placeArtOrProp('plant', 'c2-prop-plant', 340, f, 44, DEPTH.PROP + 1, 1, { w: 36, h: 52 })
-      placeArtOrProp('bench', 'c2-prop-bench', 480, f, 32, DEPTH.PROP + 1, 1, { w: 56, h: 28 })
-      // art-wire-7 décor — ensure stills exist (Boot can finish without them), then place.
-      const placeWire7MallDeco = () => {
+      // Early atrium plant (ground décor) — counted in the shared ≥40px pack below.
+      placeArtOrProp('plant', 'c2-prop-plant', 300, f, 44, DEPTH.PROP + 1, 1, { w: 36, h: 52 })
+      // polish-2 B1/B2: one pass for ground décor after wire-7 stills ready.
+      // Types in gap set: plant / bench / wet-floor / trash / kiosk. No c2-prop-bench if mall-bench.
+      const placeMallGroundDeco = () => {
+        const GAP = 40
+        const occupied: Array<{ x: number; half: number }> = []
+        // Reserve wet-floor sign slots (Stage6World slip midpoints).
+        for (const mid of [440, 1100, 2190, 4940]) occupied.push({ x: mid, half: 20 })
+        occupied.push({ x: 300, half: 18 }) // early plant
+        const fits = (x: number, half: number) =>
+          occupied.every((o) => Math.abs(o.x - x) >= o.half + half + GAP)
+        const placeAt = (preferred: number, half: number): number | null => {
+          for (let i = 0; i < 56; i++) {
+            const x = preferred + (i === 0 ? 0 : (i % 2 === 0 ? 1 : -1) * Math.ceil(i / 2) * 24)
+            if (x < 80 || x > 5200) continue
+            if (fits(x, half)) {
+              occupied.push({ x, half })
+              return x
+            }
+          }
+          return null
+        }
         if (this.textures.exists('mall-plant')) {
-          this.add
-            .image(845, f, 'mall-plant')
-            .setOrigin(0.5, 1)
-            .setDisplaySize(32, 48)
-            .setDepth(DEPTH.PROP)
+          const x = placeAt(720, 16)
+          if (x != null) {
+            this.add.image(x, f, 'mall-plant').setOrigin(0.5, 1).setDisplaySize(32, 48).setDepth(DEPTH.PROP)
+          }
         }
         if (this.textures.exists('mall-kiosk')) {
-          this.add
-            .image(1020, f, 'mall-kiosk')
-            .setOrigin(0.5, 1)
-            .setDisplaySize(56, 64)
-            .setDepth(DEPTH.PROP)
+          const x = placeAt(1580, 28)
+          if (x != null) {
+            this.add.image(x, f, 'mall-kiosk').setOrigin(0.5, 1).setDisplaySize(56, 64).setDepth(DEPTH.PROP)
+          }
         }
         if (this.textures.exists('mall-painting')) {
+          // Wall hangings — not ground décor.
           for (const x of [850, 1195, 1550]) {
             const img = this.add.image(x, f - 72, 'mall-painting').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
             const tw = Math.max(1, img.width || 1)
@@ -4702,18 +4720,44 @@ export class GameScene extends Phaser.Scene {
             img.setDisplaySize(72, (th / tw) * 72)
           }
         }
-        // 2–3 mall-bench at ground dw 80, clear of path/trash/spawns.
         if (this.textures.exists('mall-bench')) {
-          for (const x of [380, 1340, 2180]) {
+          for (const preferred of [560, 1320, 2460]) {
+            const x = placeAt(preferred, 40)
+            if (x == null) continue
             const img = this.add.image(x, f + 2, 'mall-bench').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
             const tw = Math.max(1, img.width || 1)
             const th = Math.max(1, img.height || 1)
             img.setDisplaySize(80, (th / tw) * 80)
             enablePixelSprite(img)
           }
+        } else {
+          // Fallback only when mall-bench art is missing.
+          for (const preferred of [480, 1690, 2550]) {
+            const x = placeAt(preferred, 28)
+            if (x == null) continue
+            placeArtOrProp('bench', 'c2-prop-bench', x, f, 32, DEPTH.PROP + 1, 1, { w: 56, h: 28 })
+          }
+        }
+        // Trash cans (≤4, prefer ≥640px apart) — still in the ≥40px ground-gap set.
+        for (const preferred of [200, 1920, 3200, 4480]) {
+          const x = placeAt(preferred, 20)
+          if (x == null) continue
+          const key = aw6MallPropKey(this, 'c2-prop-trash')
+          if (!this.textures.exists(key)) continue
+          const img = this.add.image(x, f + 2, key).setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+          img.setDisplaySize(40, 48)
+          enablePixelSprite(img)
+        }
+        // Extra corridor plants only when mall-plant did not cover the slots.
+        if (!this.textures.exists('mall-plant')) {
+          for (const preferred of [845, 1015, 1390, 2230]) {
+            const x = placeAt(preferred, 18)
+            if (x == null) continue
+            placeArtOrProp('plant', 'c2-prop-plant', x, f, 36, DEPTH.PROP + 1, 1, { w: 36, h: 52 })
+          }
         }
       }
-      ensureArtWire7(this, placeWire7MallDeco)
+      ensureArtWire7(this, placeMallGroundDeco)
       // C5 escalator visual is built when Stage6World constructs (see buildEscalatorVisual).
       // art-wire-6 APPEND #1/#4: only Stage6World escalator art — no second prop, no plant on ramp.
       // APPEND #4 (e): stagger labels — 扶手電梯 near feet; 上層 tip only after crest (see tickStage6).
@@ -4750,8 +4794,7 @@ export class GameScene extends Phaser.Scene {
       // fix-play-6 P7: skip c2-prop-cart — Manus maps it to aw6-bin and would exceed trash budget.
       placeArtOrProp('wayfind', 'c2-prop-sign', 1200, f, 48, DEPTH.PROP + 1)
       placeArtOrProp('rail', 'c2-prop-barrier', 1550, f, 28, DEPTH.PROP + 1, 1, { w: 64, h: 36 })
-      // fix-play-6 P5: plant between shops, ≥12px from door fronts (880 was too close to 930).
-      placeArtOrProp('plant', 'c2-prop-plant', 845, f, 36, DEPTH.PROP + 1, 1, { w: 32, h: 48 })
+      // Ground plants/benches/trash placed in placeMallGroundDeco (shared ≥40px gap).
       // Floor-button room door — Manus/c2 lift-door art (no program grey rectangle).
       {
         const doorKey = this.textures.exists('aw5-lift-door')
@@ -4775,32 +4818,18 @@ export class GameScene extends Phaser.Scene {
       }
       // Door tip only via tickFloorDoor prompt when near — no permanent stacked labels.
     }
-    // C2 / art-wire-6 mall clutter — Manus décor replaces low-res bench/plant/bin/rail.
-    // fix-play-6 P5: keep décor ≥12px clear of shop fronts; P7: ≤4 trash, ≥640px apart.
+    // Non-ground mall clutter (barrier / wayfind / lightbox) — plant/bench/trash live in placeMallGroundDeco.
+    // fix-play-6 P5: keep décor ≥12px clear of shop fronts.
     {
       const shopXs = [610, 760, 930, 1100, 1290, 1480, 1620, 1760, 2090, 2380, 2740, 3020]
       const shopHalf = 36
       const clearOfShops = (x: number, halfW: number) =>
         shopXs.every((sx) => Math.abs(x - sx) - shopHalf - halfW >= 12)
       const clutter: Array<{ key: string; x: number; label?: string; dw?: number; dh?: number }> = [
-        { key: 'c2-prop-plant', x: 280, dw: 36, dh: 52 },
-        { key: 'c2-prop-bench', x: 420, dw: 56, dh: 28 },
-        // P7 trash slots (≤4, ≥640px), clear of shop fronts: 200 / 1920 / 3200 / 4480
-        { key: 'c2-prop-trash', x: 200, dw: 40, dh: 48 },
-        { key: 'c2-prop-plant', x: 845, dw: 36, dh: 52 },
         { key: 'c2-prop-barrier', x: 1560, dw: 64, dh: 36 },
-        { key: 'c2-prop-trash', x: 1920, dw: 40, dh: 48 },
-        { key: 'c2-prop-plant', x: 2230, dw: 36, dh: 52 },
-        { key: 'c2-prop-bench', x: 2550, dw: 56, dh: 28 },
         { key: 'c2-prop-sign', x: 3400 },
-        { key: 'c2-prop-trash', x: 3200, dw: 40, dh: 48 },
         { key: 'c2-prop-barrier', x: 4300, dw: 64, dh: 36 },
-        { key: 'c2-prop-trash', x: 4480, dw: 40, dh: 48 },
         { key: 'c2-prop-lightbox', x: 4700 },
-        // Fill gaps between shops (not in front of doors).
-        { key: 'c2-prop-plant', x: 1015, dw: 36, dh: 52 },
-        { key: 'c2-prop-plant', x: 1390, dw: 36, dh: 52 },
-        { key: 'c2-prop-bench', x: 1690, dw: 56, dh: 28 },
       ]
       for (const c of clutter) {
         const half = (c.dw ?? 40) / 2
