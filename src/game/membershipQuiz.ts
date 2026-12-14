@@ -398,6 +398,16 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
 
   root.add([title, progress, prompt, status, coinHud])
 
+  // art-wire-7: quiz-podium behind host area (visual only).
+  if (scene.textures.exists('quiz-podium')) {
+    const podium = scene.add
+      .image(GAME_W / 2, GAME_H - 4, 'quiz-podium')
+      .setOrigin(0.5, 1)
+      .setDisplaySize(220, 70)
+      .setAlpha(0.92)
+    root.add(podium)
+  }
+
   // A–D above the judge strip (hit box ≥44 tall for touch; visual row compact).
   const choiceY0 = 168
   const choiceGap = 32
@@ -406,16 +416,20 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   const choiceW = GAME_W - 140
   const choiceBtns: Phaser.GameObjects.Container[] = []
   const choiceLabels: Phaser.GameObjects.Text[] = []
+  const hasAnswerBoard = scene.textures.exists('quiz-answer-board')
   for (let i = 0; i < 4; i++) {
     const y = choiceY0 + i * choiceGap
-    const bg = scene.add.rectangle(GAME_W / 2, y, choiceW, choiceH, 0x243848, 0.92).setStrokeStyle(2, 0x6a90a8)
+    // art-wire-7: quiz-answer-board sized to old buttons; else rectangle.
+    const bg = hasAnswerBoard
+      ? scene.add.image(GAME_W / 2, y, 'quiz-answer-board').setDisplaySize(choiceW, choiceH)
+      : scene.add.rectangle(GAME_W / 2, y, choiceW, choiceH, 0x243848, 0.92).setStrokeStyle(2, 0x6a90a8)
     const hit = scene.add.rectangle(GAME_W / 2, y, choiceW, choiceHit, 0x000000, 0.001)
     const tx = scene.add
       .text(GAME_W / 2, y, '', {
         fontFamily: FONT_UI,
         fontSize: '14px',
-        color: '#f0f6ff',
-        wordWrap: { width: choiceW - 24 },
+        color: '#ffffff',
+        wordWrap: { width: choiceW - 28 },
         align: 'center',
       })
       .setOrigin(0.5)
@@ -512,13 +526,20 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
 
   const paintCursor = () => {
     for (let i = 0; i < 4; i++) {
-      const bg = choiceBtns[i]!.list[0] as Phaser.GameObjects.Rectangle
-      if (i === cursor) {
-        bg.setFillStyle(0x3a5a70, 1)
-        bg.setStrokeStyle(3, 0xffe080)
+      const bg = choiceBtns[i]!.list[0] as Phaser.GameObjects.Rectangle | Phaser.GameObjects.Image
+      const on = i === cursor
+      if ('setFillStyle' in bg && typeof bg.setFillStyle === 'function') {
+        if (on) {
+          bg.setFillStyle(0x3a5a70, 1)
+          bg.setStrokeStyle(3, 0xffe080)
+        } else {
+          bg.setFillStyle(0x243848, 1)
+          bg.setStrokeStyle(2, 0x6a90a8)
+        }
       } else {
-        bg.setFillStyle(0x243848, 1)
-        bg.setStrokeStyle(2, 0x6a90a8)
+        // art-wire-7: quiz-answer-board — tint for cursor
+        ;(bg as Phaser.GameObjects.Image).setTint(on ? 0xffe080 : 0xffffff)
+        bg.setAlpha(on ? 1 : 0.92)
       }
     }
   }

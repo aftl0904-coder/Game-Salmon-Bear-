@@ -4214,6 +4214,46 @@ export class GameScene extends Phaser.Scene {
         .setDepth(DEPTH.SKY_BAND + 3)
       this.tweens.add({ targets: m, x: m.x + 120, duration: 9000 + i * 900, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
     }
+    // art-wire-7: lantern-string above stalls + food-cart on ground (visual only).
+    {
+      const stallXs = (ST.stalls ?? []).map((s) => s.x)
+      const lanternXs =
+        stallXs.length >= 2
+          ? [...stallXs, stallXs[0]! + 200, stallXs[1]! - 180, (stallXs[0]! + stallXs[1]!) / 2].slice(0, 6)
+          : [420, 760, 1180, 1600, 2000]
+      if (this.textures.exists('lantern-string')) {
+        lanternXs.forEach((x, i) => {
+          const img = this.add
+            .image(x, LANE_FLOOR_Y - 118, 'lantern-string')
+            .setOrigin(0.5, 0.5)
+            .setDepth(DEPTH.PROP - 2)
+          const tw = Math.max(1, img.width || 1)
+          const th = Math.max(1, img.height || 1)
+          img.setDisplaySize(140, (th / tw) * 140)
+          this.tweens.add({
+            targets: img,
+            angle: { from: -2, to: 2 },
+            duration: 2000,
+            yoyo: true,
+            repeat: -1,
+            delay: i * 280,
+            ease: 'Sine.inOut',
+          })
+        })
+      }
+      if (this.textures.exists('food-cart')) {
+        const cartXs = [520, 980, 1480].filter((x) =>
+          !(ST.pits ?? []).some((p) => Math.abs(x - (p.x + p.w / 2)) < 120 + p.w / 2),
+        )
+        for (const x of cartXs.slice(0, 3)) {
+          const img = this.add.image(x, LANE_FLOOR_Y + 2, 'food-cart').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+          const tw = Math.max(1, img.width || 1)
+          const th = Math.max(1, img.height || 1)
+          img.setDisplaySize(90, (th / tw) * 90)
+          enablePixelSprite(img)
+        }
+      }
+    }
     // Hot-spring pools behind the slippery stretch; moon bridge deck at the boss arena.
     for (const z of ST.slippery ?? []) {
       for (let x = z.x0 + 60; x < z.x1 - 40; x += 240) {
@@ -4558,7 +4598,7 @@ export class GameScene extends Phaser.Scene {
         img.setDisplaySize(72, 72)
       })
     }
-    // Stripe awnings + shop icons (T5 — no text store names). Unlisted types remapped to work-order list.
+    // Stripe awnings + shop signs. art-wire-7: mall-signboard-wide + Cantonese labels.
     {
       ensureShopIcons(this)
       const aw = this.add.graphics().setDepth(DEPTH.PROP - 1)
@@ -4568,6 +4608,7 @@ export class GameScene extends Phaser.Scene {
       const xs = [610, 760, 930, 1100, 1290, 1480, 1620, 1760]
       const awnKey = AW6.awning.key
       const hasAwn = this.textures.exists(awnKey)
+      const hasBoard = this.textures.exists('mall-signboard-wide')
       xs.forEach((x, i) => {
         if (hasAwn) {
           // art-wire-6: seamless awning tile (~96×16 display over shop).
@@ -4581,17 +4622,37 @@ export class GameScene extends Phaser.Scene {
             aw.fillStyle(cols[k % 2]!, 0.95).fillRect(x - 48 + k * 12, f - 118, 12, 10)
           }
         }
-        aw.fillStyle(0x1a2a4a, 0.92).fillRect(x - 36, f - 108, 72, 14)
-        const kind = SHOP_ICON_BY_LABEL[signs[i]!] as ShopIconKind | undefined
-        if (!kind) {
-          console.warn(`[T5] unlisted shop label "${signs[i]}" — ask Claude, do not invent`)
-          return
+        if (hasBoard) {
+          // Shop width ~96 → board displayWidth ≈ 76.8
+          const board = this.add
+            .image(x, f - 100, 'mall-signboard-wide')
+            .setOrigin(0.5)
+            .setDepth(DEPTH.PROP)
+          const tw = Math.max(1, board.width || 1)
+          const th = Math.max(1, board.height || 1)
+          const dw = 96 * 0.8
+          board.setDisplaySize(dw, (th / tw) * dw)
+          this.add
+            .text(x, f - 100, signs[i]!, {
+              fontFamily: FONT_UI,
+              fontSize: '12px',
+              color: '#3a1408',
+            })
+            .setOrigin(0.5)
+            .setDepth(DEPTH.SIGN)
+        } else {
+          aw.fillStyle(0x1a2a4a, 0.92).fillRect(x - 36, f - 108, 72, 14)
+          const kind = SHOP_ICON_BY_LABEL[signs[i]!] as ShopIconKind | undefined
+          if (!kind) {
+            console.warn(`[T5] unlisted shop label "${signs[i]}" — ask Claude, do not invent`)
+            return
+          }
+          this.add
+            .image(x, f - 101, shopIconTex(kind))
+            .setOrigin(0.5)
+            .setDisplaySize(32, 32)
+            .setDepth(DEPTH.SIGN)
         }
-        this.add
-          .image(x, f - 101, shopIconTex(kind))
-          .setOrigin(0.5)
-          .setDisplaySize(32, 32)
-          .setDepth(DEPTH.SIGN)
       })
       // T5b / art-wire-6: prefer Manus décor, else C2 PNG, else procedural.
       const placeArtOrProp = (
@@ -4616,6 +4677,40 @@ export class GameScene extends Phaser.Scene {
       placeArtOrProp('lightbox', 'c2-prop-lightbox', 400, f - 100, 48, DEPTH.PROP - 1, 0.5)
       placeArtOrProp('plant', 'c2-prop-plant', 340, f, 44, DEPTH.PROP + 1, 1, { w: 36, h: 52 })
       placeArtOrProp('bench', 'c2-prop-bench', 480, f, 32, DEPTH.PROP + 1, 1, { w: 56, h: 28 })
+      // art-wire-7: mall-plant / mall-kiosk when present (visual only, DEPTH.PROP).
+      if (this.textures.exists('mall-plant')) {
+        this.add
+          .image(845, f, 'mall-plant')
+          .setOrigin(0.5, 1)
+          .setDisplaySize(32, 48)
+          .setDepth(DEPTH.PROP)
+      }
+      if (this.textures.exists('mall-kiosk')) {
+        this.add
+          .image(1020, f, 'mall-kiosk')
+          .setOrigin(0.5, 1)
+          .setDisplaySize(56, 64)
+          .setDepth(DEPTH.PROP)
+      }
+      // art-wire-7: up to 3 mall-painting between shops (dw 72).
+      if (this.textures.exists('mall-painting')) {
+        for (const x of [850, 1195, 1550]) {
+          const img = this.add.image(x, f - 72, 'mall-painting').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+          const tw = Math.max(1, img.width || 1)
+          const th = Math.max(1, img.height || 1)
+          img.setDisplaySize(72, (th / tw) * 72)
+        }
+      }
+      // art-wire-7: 2–3 mall-bench at ground dw 80, clear of path/trash/spawns.
+      if (this.textures.exists('mall-bench')) {
+        for (const x of [380, 1340, 2180]) {
+          const img = this.add.image(x, f + 2, 'mall-bench').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+          const tw = Math.max(1, img.width || 1)
+          const th = Math.max(1, img.height || 1)
+          img.setDisplaySize(80, (th / tw) * 80)
+          enablePixelSprite(img)
+        }
+      }
       // C5 escalator visual is built when Stage6World constructs (see buildEscalatorVisual).
       // art-wire-6 APPEND #1/#4: only Stage6World escalator art — no second prop, no plant on ramp.
       // APPEND #4 (e): stagger labels — 扶手電梯 near feet; 上層 tip only after crest (see tickStage6).
@@ -4751,6 +4846,16 @@ export class GameScene extends Phaser.Scene {
     prop('s6-factory-wall', 3262, DEPTH.PROP - 3)
     for (const x of [3496, 4096]) prop('s6-conveyor', x, DEPTH.PROP - 2)
     for (const x of [3352, 3990, 4410]) prop('s6-boxstack', x, DEPTH.PROP - 2)
+    // art-wire-7: junk-pile décor in back alley (visual only).
+    if (this.textures.exists('junk-pile')) {
+      for (const x of [3600, 4280]) {
+        const img = this.add.image(x, f + 2, 'junk-pile').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+        const tw = Math.max(1, img.width || 1)
+        const th = Math.max(1, img.height || 1)
+        img.setDisplaySize(100, (th / tw) * 100)
+        enablePixelSprite(img)
+      }
+    }
     // E · the boss arena keeps the factory backdrop, with warning-amber floor lamps at both ends.
     const lamps = this.add.graphics().setDepth(DEPTH.PROP - 2).setBlendMode(Phaser.BlendModes.ADD)
     for (const x of [ST.boss?.arenaX0 ?? 4640, ST.boss?.arenaX1 ?? 5280]) {
@@ -5075,6 +5180,25 @@ export class GameScene extends Phaser.Scene {
           : null
       if (farKey) {
         this.add.image(GAME_W / 2, GAME_H / 2, farKey).setScrollFactor(0).setDepth(DEPTH.SKY_BAND).setAlpha(0.7)
+      }
+    }
+    // art-wire-7: cage-empty bg décor (no procedural cages here) + junk-pile ×2.
+    if (this.textures.exists('cage-empty')) {
+      for (const x of [520, 980]) {
+        const img = this.add.image(x, LANE_FLOOR_Y + 2, 'cage-empty').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+        const tw = Math.max(1, img.width || 1)
+        const th = Math.max(1, img.height || 1)
+        img.setDisplaySize((tw / th) * 70, 70)
+        enablePixelSprite(img)
+      }
+    }
+    if (this.textures.exists('junk-pile')) {
+      for (const x of [720, 1240]) {
+        const img = this.add.image(x, LANE_FLOOR_Y + 2, 'junk-pile').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+        const tw = Math.max(1, img.width || 1)
+        const th = Math.max(1, img.height || 1)
+        img.setDisplaySize(100, (th / tw) * 100)
+        enablePixelSprite(img)
       }
     }
     this.buildGroundTiles()
@@ -11873,7 +11997,18 @@ export class GameScene extends Phaser.Scene {
   /** A distinct end card after tally; the stored nextStage=8 remains intact but is not playable. */
   private showFirstReleaseContinued() {
     const root = this.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 200)
-    root.add(this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x100d18, 0.98))
+    // art-wire-7: title-tbc fullscreen + black 0.4 when present; else solid rect.
+    if (this.textures.exists('title-tbc')) {
+      root.add(
+        this.add
+          .image(GAME_W / 2, GAME_H / 2, 'title-tbc')
+          .setDisplaySize(GAME_W, GAME_H)
+          .setScrollFactor(0),
+      )
+      root.add(this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x000000, 0.4))
+    } else {
+      root.add(this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x100d18, 0.98))
+    }
     root.add(this.add.text(GAME_W / 2, 142, '待續', { fontFamily: FONT_TITLE, fontSize: '48px', color: '#ffd76a', stroke: '#3a1408', strokeThickness: 6 }).setOrigin(0.5))
     root.add(this.add.text(GAME_W / 2, 210, '故事將會繼續', { fontFamily: FONT_UI, fontSize: '16px', color: '#fff2d0' }).setOrigin(0.5))
     const button = this.add.rectangle(GAME_W / 2, 265, 180, 36, 0x4a2a14).setStrokeStyle(2, 0xc8902a).setInteractive({ useHandCursor: true })

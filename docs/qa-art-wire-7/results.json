@@ -1,0 +1,109 @@
+[
+  {
+    "kind": "textures-loading",
+    "tex": {
+      "badge-frame-wood": true,
+      "title-s1": true,
+      "marker-next": true,
+      "mall-bench": true,
+      "quiz-podium": true,
+      "salmon-whole": true,
+      "stall-bg": false
+    }
+  },
+  {
+    "kind": "textures",
+    "tex": {
+      "title-s1": true,
+      "title-s2": true,
+      "title-tbc": true,
+      "marker-cleared": true,
+      "marker-locked": true,
+      "marker-next": true,
+      "mall-signboard-wide": true,
+      "wet-floor-sign": true,
+      "mall-painting": true,
+      "mall-bench": true,
+      "lantern-string": true,
+      "food-cart": true,
+      "cage-empty": true,
+      "junk-pile": true,
+      "quiz-podium": true,
+      "quiz-answer-board": true,
+      "camera-instant": true,
+      "polaroid-bears": true,
+      "salmon-whole": true,
+      "chef-knife": true,
+      "sashimi-plate": true,
+      "ing-rice": true,
+      "badge-frame-wood": true,
+      "sparkle": true,
+      "stall-bg": false
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "loading-landscape",
+    "size": 1131838
+  },
+  {
+    "kind": "shot",
+    "name": "loading-portrait",
+    "size": 573121
+  },
+  {
+    "kind": "shot",
+    "name": "main-menu",
+    "size": 839992
+  },
+  {
+    "kind": "shot",
+    "name": "mall-signs",
+    "size": 1172698
+  },
+  {
+    "kind": "shot",
+    "name": "map-markers-s2",
+    "size": 1331276
+  },
+  {
+    "kind": "shot",
+    "name": "map-or-splash-s1",
+    "size": 468399
+  },
+  {
+    "kind": "shot",
+    "name": "night-market",
+    "size": 419421
+  },
+  {
+    "kind": "shot",
+    "name": "photo",
+    "size": 1167731
+  },
+  {
+    "kind": "shot",
+    "name": "quiz",
+    "size": 880911
+  },
+  {
+    "kind": "shot",
+    "name": "recipe",
+    "size": 627295
+  },
+  {
+    "kind": "shot",
+    "name": "sashimi",
+    "size": 89446
+  },
+  {
+    "kind": "shot",
+    "name": "title-splash-s1",
+    "size": 952971
+  },
+  {
+    "kind": "shot",
+    "name": "title-splash-s2",
+    "size": 778787
+  }
+]

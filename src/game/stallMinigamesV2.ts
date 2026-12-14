@@ -296,21 +296,43 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
   const cy = GAME_H / 2 + 16
   const g = scene.add.graphics()
   const label = scene.add.text(cx, 104, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  const board = addMgImageFit(scene, SASHIMI_ART.board.key, SASHIMI_ART.board.url, cx, cy + 28, 70, 0.5)
-  const swim = addMgSheetSprite(
+  // art-wire-7: prefer mini2 salmon-whole / chef-knife / sashimi-plate when present.
+  const usePlate = scene.textures.exists('sashimi-plate')
+  const useSalmon = scene.textures.exists('salmon-whole')
+  const useKnife = scene.textures.exists('chef-knife')
+  const board = addMgImageFit(
     scene,
-    SASHIMI_ART.swim.key,
-    SASHIMI_ART.swim.url,
-    SASHIMI_ART.swim.fw,
-    SASHIMI_ART.swim.fh,
+    usePlate ? 'sashimi-plate' : SASHIMI_ART.board.key,
+    usePlate ? '/art/mini2/sashimi-plate.png' : SASHIMI_ART.board.url,
     cx,
-    cy + 10,
-    48,
-    0,
-  ).setOrigin(0.5, 0.5)
+    cy + 28,
+    70,
+    0.5,
+  )
+  const swim = useSalmon
+    ? addMgImageFit(scene, 'salmon-whole', '/art/mini2/salmon-whole.png', cx, cy + 10, 48, 0.5)
+    : addMgSheetSprite(
+        scene,
+        SASHIMI_ART.swim.key,
+        SASHIMI_ART.swim.url,
+        SASHIMI_ART.swim.fw,
+        SASHIMI_ART.swim.fh,
+        cx,
+        cy + 10,
+        48,
+        0,
+      ).setOrigin(0.5, 0.5)
   const halves = addMgImageFit(scene, SASHIMI_ART.halves.key, SASHIMI_ART.halves.url, cx, cy + 8, 64, 0.5).setVisible(false)
   const sliceSpr = addMgImageFit(scene, SASHIMI_ART.slice.key, SASHIMI_ART.slice.url, cx - 90, cy - 40, 36, 0.5).setVisible(false)
-  const knife = addMgImageFit(scene, SASHIMI_ART.knife.key, SASHIMI_ART.knife.url, cx + 110, cy - 20, 40, 0.5)
+  const knife = addMgImageFit(
+    scene,
+    useKnife ? 'chef-knife' : SASHIMI_ART.knife.key,
+    useKnife ? '/art/mini2/chef-knife.png' : SASHIMI_ART.knife.url,
+    cx + 110,
+    cy - 20,
+    40,
+    0.5,
+  )
   const chef = addMgSheetSprite(
     scene,
     SASHIMI_ART.chef.key,
@@ -338,14 +360,17 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const draw = (markerX?: number, flash?: 'ok' | 'miss') => {
     g.clear()
-    const hasArt = scene.textures.exists(SASHIMI_ART.board.key)
+    const hasArt =
+      scene.textures.exists(SASHIMI_ART.board.key) ||
+      scene.textures.exists('sashimi-plate') ||
+      scene.textures.exists('salmon-whole')
     board.setVisible(hasArt)
     swim.setVisible(hasArt && slice === 0)
-    halves.setVisible(hasArt && slice > 0)
+    halves.setVisible(hasArt && slice > 0 && !useSalmon)
     sliceSpr.setVisible(hasArt && !!flash && flash === 'ok')
     knife.setVisible(hasArt)
     chef.setVisible(scene.textures.exists(SASHIMI_ART.chef.key))
-    setSheetFrame(swim, swimFrame)
+    if (!useSalmon) setSheetFrame(swim, swimFrame)
     setSheetFrame(chef, flash === 'ok' ? 1 : 0)
     if (!hasArt) {
       g.fillStyle(0x2a1a10, 1).fillRoundedRect(cx - 160, cy - 36, 320, 72, 8)
@@ -518,11 +543,31 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
     return { x: cx - ((pool.length - 1) * gap) / 2 + i * gap, y: cy + 70 }
   }
 
+  // art-wire-7: map shapes → ingredient icons when present (hit logic unchanged).
+  const SHAPE_ICON: Partial<Record<RecipeShape, string>> = {
+    '○': 'ing-rice',
+    '△': 'ing-maki',
+    '□': 'ing-cucumber',
+    '◇': 'ing-egg',
+  }
+  const iconImgs: Phaser.GameObjects.Image[] = []
+  const ensureIcon = (key: string, x: number, y: number, alpha: number) => {
+    const img = scene.add.image(x, y, key).setDisplaySize(36, 36).setAlpha(alpha).setScrollFactor(0)
+    ui.root.add(img)
+    iconImgs.push(img)
+    return img
+  }
+
   const drawShape = (x: number, y: number, sh: RecipeShape | null, focus: boolean, ghost = false) => {
     g.fillStyle(ghost ? 0x1a2838 : 0x243040, 1).fillRoundedRect(x - 24, y - 24, 48, 48, 6)
     g.lineStyle(2, focus ? 0xffe08a : 0x6a90a8, 1).strokeRoundedRect(x - 24, y - 24, 48, 48, 6)
     if (!sh) return
     const a = ghost ? 0.35 : 1
+    const iconKey = SHAPE_ICON[sh]
+    if (iconKey && scene.textures.exists(iconKey)) {
+      ensureIcon(iconKey, x, y, a)
+      return
+    }
     if (sh === '○') {
       g.lineStyle(3, 0xffd060, a).strokeCircle(x, y, 12)
     } else if (sh === '△') {
@@ -552,6 +597,14 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const draw = () => {
     g.clear()
+    for (const img of iconImgs) {
+      try {
+        img.destroy()
+      } catch {
+        /* */
+      }
+    }
+    iconImgs.length = 0
     const n = target.length
     for (let i = 0; i < n; i++) {
       const p = slotPos(n, i)
