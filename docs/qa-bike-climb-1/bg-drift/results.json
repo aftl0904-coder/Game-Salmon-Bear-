@@ -1,0 +1,131 @@
+{
+  "last": 12,
+  "tap": 8,
+  "summit": "一路冇跌！",
+  "maxBlack": 0,
+  "files": [
+    "good-01.png",
+    "good-02.png",
+    "good-03.png",
+    "good-04.png",
+    "good-05.png",
+    "good-06.png",
+    "good-07.png",
+    "good-08.png",
+    "good-09.png",
+    "good-10.png",
+    "good-11.png",
+    "good-12.png",
+    "summit.png"
+  ],
+  "shots": [
+    {
+      "goods": 1,
+      "bgX": -17.94,
+      "dw": 896,
+      "barW": 18,
+      "good": "第 1 段　成功 1／12",
+      "title": null,
+      "blackRight": 0
+    },
+    {
+      "goods": 2,
+      "bgX": -40.52,
+      "dw": 896,
+      "barW": 36,
+      "good": "第 1 段　成功 2／12",
+      "title": null,
+      "blackRight": 0
+    },
+    {
+      "goods": 3,
+      "bgX": -60.08,
+      "dw": 896,
+      "barW": 54,
+      "good": null,
+      "title": null,
+      "blackRight": 0
+    },
+    {
+      "goods": 4,
+      "bgX": -67.34,
+      "dw": 896,
+      "barW": 72,
+      "good": "第 2 段　成功 4／12",
+      "title": null,
+      "blackRight": 0
+    },
+    {
+      "goods": 5,
+      "bgX": -102.98,
+      "dw": 896,
+      "barW": 90,
+      "good": "第 2 段　成功 5／12",
+      "title": null,
+      "blackRight": 0
+    },
+    {
+      "goods": 6,
+      "bgX": -113.13,
+      "dw": 896,
+      "barW": 108,
+      "good": "第 2 段　成功 6／12",
+      "title": null,
+      "blackRight": 0
+    },
+    {
+      "goods": 7,
+      "bgX": -147.19,
+      "dw": 896,
+      "barW": 126,
+      "good": "第 2 段　成功 7／12",
+      "title": null,
+      "blackRight": 0
+    },
+    {
+      "goods": 8,
+      "bgX": -166.51,
+      "dw": 896,
+      "barW": 144,
+      "good": null,
+      "title": null,
+      "blackRight": 0
+    },
+    {
+      "goods": 9,
+      "bgX": -189.61,
+      "dw": 896,
+      "barW": 162,
+      "good": null,
+      "title": null,
+      "blackRight": 0
+    },
+    {
+      "goods": 10,
+      "bgX": -209.34,
+      "dw": 896,
+      "barW": 180,
+      "good": "第 3 段　成功 10／12",
+      "title": null,
+      "blackRight": 0
+    },
+    {
+      "goods": 11,
+      "bgX": -232.75,
+      "dw": 896,
+      "barW": 198,
+      "good": null,
+      "title": null,
+      "blackRight": 0
+    },
+    {
+      "goods": 12,
+      "bgX": -255.15,
+      "dw": 896,
+      "barW": 216,
+      "good": "第 3 段　成功 12／12",
+      "title": "一路冇跌！",
+      "blackRight": 0
+    }
+  ]
+}

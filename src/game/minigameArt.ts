@@ -72,8 +72,16 @@ export const QUIZ_ART = {
   },
 } as const
 
+/** Legacy Manus mountain bg when mini2 bike art is missing. */
+const BIKE_BG_FALLBACK = {
+  key: 'aw4-bike-bg',
+  url: '/art/minigames/art-mini-1/bike/bike-mountain.png',
+} as const
+
 export const BIKE_ART = {
-  bg: { key: 'aw4-bike-bg', url: '/art/minigames/art-mini-1/bike/bike-mountain.png' },
+  /** bike-climb-1: mini2 uphill road; mountain via bgFallback if load fails. */
+  bg: { key: 'm2-bike-bg', url: '/art/mini2/bike-bg.jpg' },
+  bgFallback: BIKE_BG_FALLBACK,
   lunbo: {
     key: 'aw4-bike-lunbo',
     url: '/art/minigames/art-mini-1/bike/bike-lunbo.png',
@@ -265,6 +273,70 @@ export function addMgBg(
     scene.load.once(`filecomplete-image-${key}`, onDone)
     scene.load.once(Phaser.Loader.Events.COMPLETE, onDone)
   }
+  return img
+}
+
+/** Bike-climb parallax size: wider than the view so left-drift never shows a black edge. */
+export const BIKE_BG_ASPECT = 720 / 1280
+export const BIKE_BG_DISPLAY_W = GAME_W * 1.4
+export const BIKE_BG_DISPLAY_H = BIKE_BG_DISPLAY_W * BIKE_BG_ASPECT
+export const BIKE_BG_MAX_DRIFT = BIKE_BG_DISPLAY_W - GAME_W
+
+/** Apply wide bottom-left layout used by primary + mountain fallback. */
+export function layoutBikeClimbBg(img: Phaser.GameObjects.Image, opts?: { keepX?: boolean }) {
+  const x = opts?.keepX ? img.x : 0
+  img
+    .setDisplaySize(BIKE_BG_DISPLAY_W, BIKE_BG_DISPLAY_H)
+    .setOrigin(0, 1)
+    .setPosition(x, GAME_H)
+    .setVisible(true)
+}
+
+/** Bike-climb background: mini2 JPG first, Manus mountain if load fails. */
+export function addBikeClimbBg(scene: Phaser.Scene, depth = 0): Phaser.GameObjects.Image {
+  const primary = BIKE_ART.bg
+  const fb = BIKE_ART.bgFallback
+  ensureMgImage(scene, primary.key, primary.url)
+  const blank = ensureBlank(scene)
+  const ready = scene.textures.exists(primary.key)
+  const img = scene.add
+    .image(0, GAME_H, ready ? primary.key : blank)
+    .setDepth(depth)
+    .setScrollFactor(0)
+  layoutBikeClimbBg(img)
+  if (ready) {
+    scene.textures.get(primary.key).setFilter(Phaser.Textures.FilterMode.LINEAR)
+  } else {
+    img.setVisible(false)
+  }
+  const applyPrimary = () => {
+    if (!img.active || !scene.textures.exists(primary.key)) return
+    img.setTexture(primary.key)
+    layoutBikeClimbBg(img, { keepX: true })
+    scene.textures.get(primary.key).setFilter(Phaser.Textures.FilterMode.LINEAR)
+  }
+  const useFallback = () => {
+    if (scene.textures.exists(primary.key)) return
+    if (!scene.textures.exists(fb.key)) ensureMgImage(scene, fb.key, fb.url)
+    const applyFb = () => {
+      if (!img.active || !scene.textures.exists(fb.key)) return
+      img.setTexture(fb.key)
+      layoutBikeClimbBg(img, { keepX: true })
+    }
+    if (scene.textures.exists(fb.key)) applyFb()
+    else {
+      scene.load.once(`filecomplete-image-${fb.key}`, applyFb)
+      scene.load.once(Phaser.Loader.Events.COMPLETE, applyFb)
+    }
+  }
+  scene.load.once(`filecomplete-image-${primary.key}`, applyPrimary)
+  scene.load.once(Phaser.Loader.Events.COMPLETE, () => {
+    if (scene.textures.exists(primary.key)) applyPrimary()
+    else useFallback()
+  })
+  scene.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: { key?: string }) => {
+    if (file.key === primary.key) useFallback()
+  })
   return img
 }
 
