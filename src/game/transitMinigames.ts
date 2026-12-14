@@ -210,8 +210,30 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   let windDir = 0
   let trials = 0
   let settle = 0
-  let bikeX = [GAME_W / 2 - (coop ? 70 : 0), GAME_W / 2 + (coop ? 70 : 0)]
   let activeBike = 0
+
+  // bike-climb-1 review: visual progress along slope (x 0.18→0.82); scoring numbers untouched.
+  const X0 = GAME_W * 0.18
+  const X1 = GAME_W * 0.82
+  const Y0 = GAME_H / 2 + 70
+  const Y_RISE = 90
+  const COOP_GAP = 60
+  const climbProgress = () => res.good / Math.max(1, total)
+  const leadAlongSlope = (p: number) => {
+    const t = Phaser.Math.Clamp(p, 0, 1)
+    return { x: X0 + t * (X1 - X0), y: Y0 - t * Y_RISE }
+  }
+  const targetsForProgress = (p: number) => {
+    const lead = leadAlongSlope(p)
+    if (!coop) return [{ x: lead.x, y: lead.y }]
+    // Front / rear along the slope, 60px apart — never stacked on the same point.
+    return [
+      { x: lead.x, y: lead.y },
+      { x: lead.x - COOP_GAP, y: lead.y + 6 },
+    ]
+  }
+  const startTargets = targetsForProgress(0)
+  const bikePos = startTargets.map((t) => ({ x: t.x, y: t.y }))
 
   /** art-props-1 style procedural bike fallback. */
   const mkBike = (tint: number, withPupu: boolean) => {
@@ -252,8 +274,8 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
     BIKE_ART.lunbo.url,
     BIKE_ART.lunbo.fw,
     BIKE_ART.lunbo.fh,
-    bikeX[0]!,
-    GAME_H / 2 + 80,
+    bikePos[0]!.x,
+    bikePos[0]!.y + 36,
     96,
     0,
   )
@@ -263,8 +285,8 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
     BIKE_ART.pupu.url,
     BIKE_ART.pupu.fw,
     BIKE_ART.pupu.fh,
-    bikeX[0]! - 36,
-    GAME_H / 2 + 72,
+    bikePos[0]!.x - 36,
+    bikePos[0]!.y + 28,
     56,
     0,
   )
@@ -278,8 +300,8 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
       BIKE_ART.kibobo.url,
       BIKE_ART.kibobo.fw,
       BIKE_ART.kibobo.fh,
-      bikeX[1]!,
-      GAME_H / 2 + 80,
+      bikePos[1]!.x,
+      bikePos[1]!.y + 36,
       96,
       0,
     )
@@ -289,6 +311,48 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   bikeSprs.push(mkBike(0x4a90d0, true))
   if (coop) bikeSprs.push(mkBike(0xe080a0, false))
   let pedalFrame = 0
+
+  const animateClimb = (ok: boolean) => {
+    const n = coop ? 2 : 1
+    for (let i = 0; i < n; i++) scene.tweens.killTweensOf(bikePos[i]!)
+    if (ok) {
+      const targets = targetsForProgress(climbProgress())
+      for (let i = 0; i < n; i++) {
+        const t = targets[i]!
+        scene.tweens.add({
+          targets: bikePos[i]!,
+          x: t.x,
+          y: t.y,
+          duration: 250,
+          ease: 'Sine.out',
+        })
+      }
+      // Parallax: drift bg left so the climb reads as forward motion.
+      scene.tweens.killTweensOf(bikeBg)
+      scene.tweens.add({
+        targets: bikeBg,
+        x: bikeBg.x - 22,
+        duration: 250,
+        ease: 'Sine.out',
+      })
+    } else {
+      for (let i = 0; i < n; i++) {
+        const bp = bikePos[i]!
+        const baseX = bp.x
+        scene.tweens.add({
+          targets: bp,
+          x: baseX + 3,
+          duration: 75,
+          yoyo: true,
+          repeat: 1,
+          ease: 'Sine.inOut',
+          onComplete: () => {
+            bp.x = baseX
+          },
+        })
+      }
+    }
+  }
 
   const draw = () => {
     g.clear()
@@ -304,8 +368,8 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
     }
     const n = coop ? 2 : 1
     for (let i = 0; i < n; i++) {
-      const x = bikeX[i]!
-      const y = GAME_H / 2 + 40 + lean * (i === activeBike ? 1 : 0.4) * 40
+      const x = bikePos[i]!.x
+      const y = bikePos[i]!.y + lean * (i === activeBike ? 1 : 0.4) * 40
       const spr = bikeSprs[i]!
       spr.setPosition(x, y)
       spr.setAngle(lean * (i === activeBike ? 18 : 8))
@@ -329,7 +393,7 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
     } else {
       label.setText(`第 ${seg} 段　成功 ${res.good}／${total}`)
     }
-    ui.bar.width = 216 * (res.good / total)
+    ui.bar.width = 216 * climbProgress()
   }
 
   const beginSeg = () => {
@@ -352,10 +416,12 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
       res.good++
       SFX.coin()
       floatText(scene, GAME_W / 2, 150, '穩！', '#80ff90', { size: 14, dur: 500 })
+      animateClimb(true)
     } else {
       SFX.blip(220)
       floatText(scene, GAME_W / 2, 150, '歪咗', '#ff8a6a', { size: 14, dur: 500 })
       lean = Phaser.Math.Clamp(lean + (Math.random() > 0.5 ? 0.35 : -0.35), -1, 1)
+      animateClimb(false)
     }
     settle = 400
     if (trials >= CLIMB_PER_SEG) {
@@ -371,7 +437,9 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
     if (finished) return
     finished = true
     Object.assign(res, finishRound(res, 'balance', 'bike-climb'))
-    ui.title.setText(res.grade === 'gold' ? '一路冇跌！' : '到斜頂喇')
+    // Summit line only when climb progress bar hits 100%; gold keeps the stronger line.
+    if (res.grade === 'gold') ui.title.setText('一路冇跌！')
+    else if (climbProgress() >= 1) ui.title.setText('到斜頂喇')
     SFX.sparkle()
     scene.time.delayedCall(700, destroy)
   }
@@ -399,7 +467,9 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const onTap = (p: Phaser.Input.Pointer) => {
     if (finished || settle > 0) return
-    pedal(p.x < GAME_W / 2 ? -1 : 1)
+    // HD canvas is 1280×720 with cam zoom; half-screen uses worldX (640 space), not raw p.x.
+    const wx = typeof p.worldX === 'number' ? p.worldX : p.x / 2
+    pedal(wx < GAME_W / 2 ? -1 : 1)
   }
 
   const tick = (_t: number, dt: number) => {
@@ -436,6 +506,8 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const destroy = () => {
     finished = true
+    for (const bp of bikePos) scene.tweens.killTweensOf(bp)
+    scene.tweens.killTweensOf(bikeBg)
     scene.input.keyboard?.off('keydown', onKey)
     scene.input.off('pointerdown', onTap)
     scene.events.off('update', tick)
