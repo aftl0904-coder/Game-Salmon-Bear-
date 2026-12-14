@@ -7165,10 +7165,12 @@ export class GameScene extends Phaser.Scene {
     const pad = 12
     const viewL = cam.scrollX + pad
     const viewR = cam.scrollX + GAME_W - pad
+    type Laid = { i: number; x: number; top: number; originX: number; halfW: number }
+    const laid: Laid[] = []
     for (let i = 0; i < this.levelTipLabels.length; i++) {
       const label = this.levelTipLabels[i]!
       if (!label.active) continue
-      const top = (label.getData('tipTop') as number) ?? label.y
+      let top = (label.getData('tipTop') as number) ?? label.y
       const halfW = (label.getData('tipHalfW') as number) || label.width / 2
       const w = halfW * 2
       let x = (label.getData('tipAnchorX') as number) ?? label.x
@@ -7186,6 +7188,15 @@ export class GameScene extends Phaser.Scene {
         originX = 0
         x = 8
       }
+      // D4: after camera clamp, stack upward if boards would overlap (ui-kit-1 J).
+      for (let guard = 0; guard < 8; guard++) {
+        const hit = laid.find(
+          (p) => Math.abs(p.x - x) < p.halfW + halfW + 8 && Math.abs(p.top - top) < 28,
+        )
+        if (!hit) break
+        top = Math.min(top - 22, LANE_FLOOR_Y - 100)
+      }
+      laid.push({ i, x, top, originX, halfW })
       label.setOrigin(originX, 1).setPosition(x, top)
       const board = this.levelTipBoards[i]
       if (board?.active) {
