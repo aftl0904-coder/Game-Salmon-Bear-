@@ -72,9 +72,16 @@ export const QUIZ_ART = {
   },
 } as const
 
+/** Legacy Manus mountain bg when mini2 bike art is missing. */
+const BIKE_BG_FALLBACK = {
+  key: 'aw4-bike-bg',
+  url: '/art/minigames/art-mini-1/bike/bike-mountain.png',
+} as const
+
 export const BIKE_ART = {
-  // bike-climb-1: prefer mini2 uphill road; keep mountain as load fallback via ensureMgTex paths.
+  /** bike-climb-1: mini2 uphill road; mountain via bgFallback if load fails. */
   bg: { key: 'm2-bike-bg', url: '/art/mini2/bike-bg.jpg' },
+  bgFallback: BIKE_BG_FALLBACK,
   lunbo: {
     key: 'aw4-bike-lunbo',
     url: '/art/minigames/art-mini-1/bike/bike-lunbo.png',
@@ -191,6 +198,41 @@ export function addMgBg(
     scene.load.once(`filecomplete-image-${key}`, onDone)
     scene.load.once(Phaser.Loader.Events.COMPLETE, onDone)
   }
+  return img
+}
+
+/** Bike-climb background: mini2 JPG first, Manus mountain if load fails. */
+export function addBikeClimbBg(scene: Phaser.Scene, depth = 0): Phaser.GameObjects.Image {
+  const primary = BIKE_ART.bg
+  const fb = BIKE_ART.bgFallback
+  const img = addMgBg(scene, primary.key, primary.url, depth)
+  const applyPrimary = () => {
+    if (!img.active || !scene.textures.exists(primary.key)) return
+    img.setTexture(primary.key).setDisplaySize(GAME_W, GAME_H).setVisible(true)
+    scene.textures.get(primary.key).setFilter(Phaser.Textures.FilterMode.LINEAR)
+  }
+  const useFallback = () => {
+    if (scene.textures.exists(primary.key)) return
+    if (!scene.textures.exists(fb.key)) ensureMgImage(scene, fb.key, fb.url)
+    const applyFb = () => {
+      if (img.active && scene.textures.exists(fb.key)) {
+        img.setTexture(fb.key).setDisplaySize(GAME_W, GAME_H).setVisible(true)
+      }
+    }
+    if (scene.textures.exists(fb.key)) applyFb()
+    else {
+      scene.load.once(`filecomplete-image-${fb.key}`, applyFb)
+      scene.load.once(Phaser.Loader.Events.COMPLETE, applyFb)
+    }
+  }
+  scene.load.once(`filecomplete-image-${primary.key}`, applyPrimary)
+  scene.load.once(Phaser.Loader.Events.COMPLETE, () => {
+    if (scene.textures.exists(primary.key)) applyPrimary()
+    else useFallback()
+  })
+  scene.load.once(Phaser.Loader.Events.FILE_LOAD_ERROR, (file: { key?: string }) => {
+    if (file.key === primary.key) useFallback()
+  })
   return img
 }
 

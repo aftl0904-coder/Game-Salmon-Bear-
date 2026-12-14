@@ -23,6 +23,7 @@ import { goldfishQuiz } from './membershipQuiz'
 import {
   BIKE_ART,
   PHOTO_ART,
+  addBikeClimbBg,
   addMgBg,
   addMgSheetSprite,
   setSheetFrame,
@@ -183,7 +184,7 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   ui.hint.setText(coop ? '兩架並排，左右交替踩' : isTouchDevice() ? '左右半邊交替踩' : '←→ 交替踩，平衡條唔好跌')
   // art-wire-4：山路背景＋三人踩單車 4 格；缺圖時用舊程式單車。
   ensureMgTex(scene, 'mg-medal-bike', '/art/minigames/medal-bike-climb.png')
-  const bikeBg = addMgBg(scene, BIKE_ART.bg.key, BIKE_ART.bg.url, 0)
+  const bikeBg = addBikeClimbBg(scene, 0)
   const dim = ui.root.list[0] as Phaser.GameObjects.Rectangle | undefined
   if (dim && 'setFillStyle' in dim) dim.setFillStyle(0x0c0806, 0.25)
   ui.root.addAt(bikeBg, 1)

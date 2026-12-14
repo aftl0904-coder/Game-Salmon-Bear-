@@ -1,0 +1,38 @@
+[
+  {
+    "vp": "desktop",
+    "shotPath": "/tmp/Game-Salmon-Bear-/docs/qa-bike-climb-1/desktop-bike-climb.png",
+    "size": 1394797,
+    "tex": {
+      "primary": true,
+      "fallback": false,
+      "hasTitle": true,
+      "hasProgress": true,
+      "sample": [
+        "去第二關・蜜樹丘",
+        "單車上斜",
+        "←→ 交替踩，平衡條唔好跌",
+        "第 1 段　成功 1／12",
+        "第 1 段"
+      ]
+    }
+  },
+  {
+    "vp": "mobile",
+    "shotPath": "/tmp/Game-Salmon-Bear-/docs/qa-bike-climb-1/mobile-bike-climb.png",
+    "size": 1394975,
+    "tex": {
+      "primary": true,
+      "fallback": false,
+      "hasTitle": true,
+      "hasProgress": true,
+      "sample": [
+        "去第二關・蜜樹丘",
+        "單車上斜",
+        "←→ 交替踩，平衡條唔好跌",
+        "第 1 段　成功 1／12",
+        "第 1 段"
+      ]
+    }
+  }
+]
