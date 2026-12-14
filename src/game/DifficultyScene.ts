@@ -44,13 +44,14 @@ export class DifficultyScene extends Phaser.Scene {
 
     if (this.textures.exists('ui2-title-plaque')) {
       this.add
-        .image(width / 2, 48, 'ui2-title-plaque')
-        .setDisplaySize(220, 40)
+        .image(width / 2, 28, 'ui2-title-plaque')
+        .setDisplaySize(200, 36)
         .setOrigin(0.5)
+        .setDepth(10)
       this.textures.get('ui2-title-plaque').setFilter(Phaser.Textures.FilterMode.NEAREST)
     }
     this.add
-      .text(width / 2, 48, '鮭鮭熊', {
+      .text(width / 2, 28, '鮭鮭熊', {
         fontFamily: FONT_TITLE,
         fontSize: '22px',
         color: '#ffd76a',
@@ -58,8 +59,9 @@ export class DifficultyScene extends Phaser.Scene {
         strokeThickness: 4,
       })
       .setOrigin(0.5)
+      .setDepth(21)
     this.add
-      .text(width / 2, 78, '— 揀難度 —', {
+      .text(width / 2, 52, '— 揀難度 —', {
         fontFamily: FONT_UI,
         fontSize: '10px',
         color: '#fff2d0',
@@ -67,16 +69,18 @@ export class DifficultyScene extends Phaser.Scene {
         strokeThickness: 3,
       })
       .setOrigin(0.5)
+      .setDepth(21)
 
-    // ui-kit review 1b: ≥12px pad; clear metal corner ornaments; hint below panel.
-    const btnW = 140
-    const btnH = 26
-    const btnGap = 8
-    const pad = 16 // ≥12px + clearance for NineSlice metal corners
+    // ui-kit review 1b: clear NineSlice metal corners (UI2_PANEL_CORNER=48) + ≥12px pad;
+    // hint fully below panel (never covered).
+    const btnW = 136
+    const btnH = 24
+    const btnGap = 6
+    const pad = 48
     const n = this.order.length
-    const panelW = btnW + pad * 2
+    const panelW = Math.max(btnW + pad * 2, 168)
     const panelH = pad * 2 + n * btnH + (n - 1) * btnGap
-    const panelY = height / 2 + 4
+    const panelY = height / 2 + 12
     addUi2Panel(this, width / 2, panelY, panelW, panelH, true)
 
     this.menuCursor = addUi2MenuCursor(this)
@@ -101,7 +105,7 @@ export class DifficultyScene extends Phaser.Scene {
       this.btns.push(b)
     })
 
-    const hintY = panelY + panelH / 2 + 16
+    const hintY = panelY + panelH / 2 + 14
     this.add
       .text(width / 2, hintY, 'Enter／F／手掣 A 揀定　↑↓ 揀難度', {
         fontFamily: FONT_UI,
@@ -158,7 +162,7 @@ export class DifficultyScene extends Phaser.Scene {
   private refresh() {
     this.btns.forEach((b, i) => b.setSelected(i === this.cursor))
     const b = this.btns[this.cursor]
-    if (b) this.menuCursor.place(b.root.x - 140 / 2 - 16, b.root.y)
+    if (b) this.menuCursor.place(b.root.x - 136 / 2 - 16, b.root.y)
   }
 
   private confirm() {
