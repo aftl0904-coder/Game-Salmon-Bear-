@@ -73,7 +73,8 @@ export const QUIZ_ART = {
 } as const
 
 export const BIKE_ART = {
-  bg: { key: 'aw4-bike-bg', url: '/art/minigames/art-mini-1/bike/bike-mountain.png' },
+  // bike-climb-1: prefer mini2 uphill road; keep mountain as load fallback via ensureMgTex paths.
+  bg: { key: 'm2-bike-bg', url: '/art/mini2/bike-bg.jpg' },
   lunbo: {
     key: 'aw4-bike-lunbo',
     url: '/art/minigames/art-mini-1/bike/bike-lunbo.png',
