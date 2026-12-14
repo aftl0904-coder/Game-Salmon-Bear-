@@ -296,21 +296,25 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
   const cy = GAME_H / 2 + 16
   const g = scene.add.graphics()
   const label = scene.add.text(cx, 104, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  // art-wire-7: prefer mini2 salmon-whole / chef-knife / sashimi-plate when present.
+  // art-wire-7 review 3c: during cuts show salmon-whole on board + knife above;
+  // only swap to sashimi-plate after all slices done. Hit windows unchanged.
   const usePlate = scene.textures.exists('sashimi-plate')
   const useSalmon = scene.textures.exists('salmon-whole')
   const useKnife = scene.textures.exists('chef-knife')
   const board = addMgImageFit(
     scene,
-    usePlate ? 'sashimi-plate' : SASHIMI_ART.board.key,
-    usePlate ? '/art/mini2/sashimi-plate.png' : SASHIMI_ART.board.url,
+    SASHIMI_ART.board.key,
+    SASHIMI_ART.board.url,
     cx,
     cy + 28,
     70,
     0.5,
   )
+  const plate = usePlate
+    ? addMgImageFit(scene, 'sashimi-plate', '/art/mini2/sashimi-plate.png', cx, cy + 16, 90, 0.5).setVisible(false)
+    : null
   const swim = useSalmon
-    ? addMgImageFit(scene, 'salmon-whole', '/art/mini2/salmon-whole.png', cx, cy + 10, 48, 0.5)
+    ? addMgImageFit(scene, 'salmon-whole', '/art/mini2/salmon-whole.png', cx, cy + 10, 72, 0.5)
     : addMgSheetSprite(
         scene,
         SASHIMI_ART.swim.key,
@@ -345,6 +349,7 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
     0,
   )
   ui.root.add([g, board, swim, halves, sliceSpr, knife, chef, label])
+  if (plate) ui.root.add(plate)
 
   let seg = 1
   let slice = 0
@@ -352,6 +357,7 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
   let armed = false
   let settle = 0
   let finished = false
+  let showDonePlate = false
   const total = SASHIMI_SLICES[0]! + SASHIMI_SLICES[1]! + SASHIMI_SLICES[2]!
   const res: RoundResult = { good: 0, total }
   let resolve!: (r: RoundResult) => void
@@ -364,11 +370,13 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
       scene.textures.exists(SASHIMI_ART.board.key) ||
       scene.textures.exists('sashimi-plate') ||
       scene.textures.exists('salmon-whole')
-    board.setVisible(hasArt)
-    swim.setVisible(hasArt && slice === 0)
-    halves.setVisible(hasArt && slice > 0 && !useSalmon)
-    sliceSpr.setVisible(hasArt && !!flash && flash === 'ok')
-    knife.setVisible(hasArt)
+    const cutting = hasArt && !showDonePlate
+    board.setVisible(cutting && !useSalmon)
+    plate?.setVisible(!!showDonePlate && usePlate)
+    swim.setVisible(cutting && (useSalmon || slice === 0))
+    halves.setVisible(cutting && slice > 0 && !useSalmon)
+    sliceSpr.setVisible(cutting && !!flash && flash === 'ok')
+    knife.setVisible(cutting)
     chef.setVisible(scene.textures.exists(SASHIMI_ART.chef.key))
     if (!useSalmon) setSheetFrame(swim, swimFrame)
     setSheetFrame(chef, flash === 'ok' ? 1 : 0)
@@ -386,7 +394,7 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
       g.lineStyle(2, 0xfff0d0, 0.9).lineBetween(x, cy - 22, x, cy + 22)
     }
     g.lineStyle(2, 0x8ad0ff, 0.7).lineBetween(cx, cy - 40, cx, cy + 40)
-    if (markerX != null) {
+    if (markerX != null && cutting) {
       g.fillStyle(flash === 'ok' ? 0x50e070 : flash === 'miss' ? 0xe05050 : 0xffe08a, 1)
       g.fillTriangle(markerX, cy - 48, markerX - 8, cy - 34, markerX + 8, cy - 34)
       g.lineStyle(3, 0xfff0c0, 1).lineBetween(markerX, cy - 30, markerX, cy + 30)
@@ -486,6 +494,8 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
   const finish = () => {
     finished = true
+    showDonePlate = true
+    draw()
     ui.bar.width = 216
     ui.title.setText(res.good >= res.total ? '師傅點頭！' : res.good > 0 ? `切啱 ${res.good} 片` : '下次再試過')
     SFX.sparkle()
@@ -517,7 +527,11 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
   const cy = GAME_H / 2 + 8
   const g = scene.add.graphics()
   const label = scene.add.text(cx, 104, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  const hintTxt = scene.add.text(cx, GAME_H - 108, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#8ad0ff' }).setOrigin(0.5)
+  // art-wire-7 review 3b: long-press hint ≥24px below ingredient icon row.
+  const poolY = cy + 70
+  const hintTxt = scene.add
+    .text(cx, poolY + 18 + 24, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#8ad0ff' })
+    .setOrigin(0.5)
   ui.root.add([g, label, hintTxt])
 
   let seg = 1
@@ -540,7 +554,7 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
   const poolPos = (i: number) => {
     const gap = 64
-    return { x: cx - ((pool.length - 1) * gap) / 2 + i * gap, y: cy + 70 }
+    return { x: cx - ((pool.length - 1) * gap) / 2 + i * gap, y: poolY }
   }
 
   // art-wire-7: map shapes → ingredient icons when present (hit logic unchanged).

@@ -688,8 +688,8 @@ export class MapScene extends Phaser.Scene {
       this.scene.start('credits')
       return
     }
-    // art-wire-7: title splash before transit/bike/play (missing texture → immediate).
-    showTitleSplash(this, d.to, () => {
+    // art-wire-7 review 3a: independent titleSplash Scene (not on faded map camera).
+    const proceed = () => {
       // fix-play-1: transit/bike must never leave the player stuck on the map —
       // any throw (missing texture, audio, etc.) falls through to play.
       if (d.next === 'transit') {
@@ -711,6 +711,12 @@ export class MapScene extends Phaser.Scene {
         return
       }
       this.scene.start('play')
-    })
+    }
+    try {
+      this.scene.launch('titleSplash', { stageNo: d.to, onDone: proceed })
+    } catch (err) {
+      console.warn('[worldmap] titleSplash launch failed', err)
+      showTitleSplash(this, d.to, proceed)
+    }
   }
 }

@@ -1,11 +1,10 @@
 /**
- * art-wire-7 — fullscreen stage title splash between map dive and next scene.
+ * art-wire-7 — independent Scene for stage title splash (above faded map camera).
  * Missing texture → onDone immediately. Never throws.
  */
 import Phaser from 'phaser'
 import { GAME_W, GAME_H } from './display'
 import { FONT_TITLE } from './ui/fonts'
-import { DEPTH } from './engine/depth'
 import { stageTitle } from './stageNames'
 import { btn } from './gamepadBridge'
 
@@ -14,92 +13,114 @@ const HOLD = 1600
 const FADE_OUT = 300
 const SKIP_ARM_MS = 500
 
+export type TitleSplashData = {
+  stageNo: number
+  onDone?: () => void
+}
+
 /**
- * Show title-s{n} fullscreen with dim overlay + stage name, then call onDone.
- * Skip after 500ms via pointer / Enter / Space / gamepad A.
+ * Launch as its own Scene so WorldMap camera fade/zoom/rotation cannot wash it out.
+ * Caller: `this.scene.launch('titleSplash', { stageNo, onDone })` then stop when done.
  */
-export function showTitleSplash(scene: Phaser.Scene, stageNo: number, onDone: () => void): void {
-  const key = `title-s${stageNo}`
-  let finished = false
-  const finish = () => {
-    if (finished) return
-    finished = true
-    try {
-      cleanup()
-    } catch {
-      /* never throw */
-    }
-    try {
-      onDone()
-    } catch (err) {
-      console.warn('[titleSplash] onDone failed', err)
-    }
+export class TitleSplashScene extends Phaser.Scene {
+  private stageNo = 1
+  private onDone: (() => void) | null = null
+  private finished = false
+  private fadingOut = false
+  private armedAt = 0
+  private padPrev = false
+  private root: Phaser.GameObjects.Container | null = null
+
+  constructor() {
+    super('titleSplash')
   }
 
-  if (!scene.textures.exists(key)) {
-    finish()
-    return
+  init(data?: TitleSplashData) {
+    this.stageNo = data?.stageNo ?? 1
+    this.onDone = data?.onDone ?? null
+    this.finished = false
+    this.fadingOut = false
+    this.padPrev = false
+    this.root = null
   }
 
-  const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 400)
-  const bg = scene.add
-    .image(GAME_W / 2, GAME_H / 2, key)
-    .setDisplaySize(GAME_W, GAME_H)
-    .setScrollFactor(0)
-  const overlay = scene.add
-    .rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x000000, 0.35)
-    .setScrollFactor(0)
-  const titleX = stageNo === 2 || stageNo === 5 ? GAME_W * 0.62 : GAME_W / 2
-  const title = scene.add
-    .text(titleX, GAME_H * 0.38, stageTitle(stageNo), {
-      fontFamily: FONT_TITLE,
-      fontSize: '32px',
-      color: '#ffd76a',
-      stroke: '#3a1408',
-      strokeThickness: 5,
-    })
-    .setOrigin(0.5)
-    .setScrollFactor(0)
-  root.add([bg, overlay, title])
-  root.setAlpha(0)
+  create() {
+    const key = `title-s${this.stageNo}`
+    this.cameras.main.setBackgroundColor('#000000')
+    this.cameras.main.setAlpha(1)
+    this.cameras.main.fadeIn(0)
 
-  const armedAt = scene.time.now + SKIP_ARM_MS
-  let fadingOut = false
-  let padPrev = false
+    if (!this.textures.exists(key)) {
+      this.finish()
+      return
+    }
 
-  const beginFadeOut = () => {
-    if (finished || fadingOut) return
-    fadingOut = true
-    scene.tweens.killTweensOf(root)
-    scene.tweens.add({
+    const root = this.add.container(0, 0)
+    this.root = root
+    const bg = this.add.image(GAME_W / 2, GAME_H / 2, key).setDisplaySize(GAME_W, GAME_H)
+    const overlay = this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x000000, 0.35)
+    const titleX = this.stageNo === 2 || this.stageNo === 5 ? GAME_W * 0.62 : GAME_W / 2
+    const title = this.add
+      .text(titleX, GAME_H * 0.38, stageTitle(this.stageNo), {
+        fontFamily: FONT_TITLE,
+        fontSize: '32px',
+        color: '#ffd76a',
+        stroke: '#3a1408',
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5)
+    root.add([bg, overlay, title])
+    root.setAlpha(0)
+
+    this.armedAt = this.time.now + SKIP_ARM_MS
+    this.input.keyboard?.on('keydown', this.onKey, this)
+    this.input.on('pointerdown', this.onPointer, this)
+    this.events.on('update', this.onUpdate, this)
+    this.events.once('shutdown', this.cleanup, this)
+
+    this.tweens.add({
       targets: root,
-      alpha: 0,
-      duration: FADE_OUT,
+      alpha: 1,
+      duration: FADE_IN,
       onComplete: () => {
-        try {
-          root.destroy(true)
-        } catch {
-          /* */
-        }
-        finish()
+        if (this.finished || this.fadingOut) return
+        this.time.delayedCall(HOLD, () => this.beginFadeOut())
       },
     })
   }
 
-  const trySkip = () => {
-    if (finished || fadingOut) return
-    if (scene.time.now < armedAt) return
-    beginFadeOut()
+  private beginFadeOut() {
+    if (this.finished || this.fadingOut) return
+    this.fadingOut = true
+    const root = this.root
+    if (!root) {
+      this.finish()
+      return
+    }
+    this.tweens.killTweensOf(root)
+    this.tweens.add({
+      targets: root,
+      alpha: 0,
+      duration: FADE_OUT,
+      onComplete: () => this.finish(),
+    })
   }
 
-  const onKey = (e: KeyboardEvent) => {
+  private trySkip() {
+    if (this.finished || this.fadingOut) return
+    if (this.time.now < this.armedAt) return
+    this.beginFadeOut()
+  }
+
+  private onKey = (e: KeyboardEvent) => {
     if (e.repeat) return
-    if (e.code === 'Enter' || e.code === 'Space' || e.key === 'Enter' || e.key === ' ') trySkip()
+    if (e.code === 'Enter' || e.code === 'Space' || e.key === 'Enter' || e.key === ' ') this.trySkip()
   }
-  const onPointer = () => trySkip()
 
-  const onUpdate = () => {
-    if (finished || fadingOut) return
+  private onPointer = () => this.trySkip()
+
+  private onUpdate = () => {
+    if (this.finished || this.fadingOut) return
     let down = false
     try {
       const pads = navigator.getGamepads?.() ?? []
@@ -112,34 +133,60 @@ export function showTitleSplash(scene: Phaser.Scene, stageNo: number, onDone: ()
     } catch {
       /* gamepad optional */
     }
-    if (down && !padPrev) trySkip()
-    padPrev = down
+    if (down && !this.padPrev) this.trySkip()
+    this.padPrev = down
   }
 
-  const cleanup = () => {
-    scene.input.keyboard?.off('keydown', onKey)
-    scene.input.off('pointerdown', onPointer)
-    scene.events.off('update', onUpdate)
-    scene.tweens.killTweensOf(root)
-    try {
-      if (root.active) root.destroy(true)
-    } catch {
-      /* */
+  private cleanup = () => {
+    this.input.keyboard?.off('keydown', this.onKey, this)
+    this.input.off('pointerdown', this.onPointer, this)
+    this.events.off('update', this.onUpdate, this)
+    if (this.root) {
+      this.tweens.killTweensOf(this.root)
+      try {
+        this.root.destroy(true)
+      } catch {
+        /* */
+      }
+      this.root = null
     }
   }
 
-  scene.input.keyboard?.on('keydown', onKey)
-  scene.input.on('pointerdown', onPointer)
-  scene.events.on('update', onUpdate)
-  scene.events.once('shutdown', cleanup)
+  private finish() {
+    if (this.finished) return
+    this.finished = true
+    const cb = this.onDone
+    this.onDone = null
+    try {
+      this.cleanup()
+    } catch {
+      /* never throw */
+    }
+    try {
+      this.scene.stop('titleSplash')
+    } catch {
+      /* */
+    }
+    try {
+      cb?.()
+    } catch (err) {
+      console.warn('[titleSplash] onDone failed', err)
+    }
+  }
+}
 
-  scene.tweens.add({
-    targets: root,
-    alpha: 1,
-    duration: FADE_IN,
-    onComplete: () => {
-      if (finished || fadingOut) return
-      scene.time.delayedCall(HOLD, () => beginFadeOut())
-    },
-  })
+/**
+ * Compatibility helper: launch the independent titleSplash Scene above `host`.
+ */
+export function showTitleSplash(scene: Phaser.Scene, stageNo: number, onDone: () => void): void {
+  try {
+    scene.scene.launch('titleSplash', { stageNo, onDone })
+  } catch (err) {
+    console.warn('[titleSplash] launch failed', err)
+    try {
+      onDone()
+    } catch (e) {
+      console.warn('[titleSplash] onDone failed', e)
+    }
+  }
 }

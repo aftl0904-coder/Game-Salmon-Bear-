@@ -16,6 +16,7 @@ import { ClawScene } from './game/ClawScene'
 import { TransitScene } from './game/TransitScene'
 import { GachaScene } from './game/GachaScene'
 import { PracticeScene } from './game/PracticeScene'
+import { TitleSplashScene } from './game/titleSplash'
 import { installGamepadBridge } from './game/gamepadBridge'
 import { installFullscreen } from './game/phone'
 import { terrainSolids, terrainPits, supportTopAt } from './game/engine/terrain'
@@ -51,7 +52,7 @@ function bootGame() {
     parent: root,
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: jumpGravity() }, debug: false } },
     input: { gamepad: true, activePointers: 3 },
-    scene: [BootScene, StudioScene, LogoScene, DifficultyScene, MenuScene, PracticeScene, GameScene, UIScene, PauseScene, CreditsScene, EndingC2Scene, MapScene, BikeScene, ClawScene, TransitScene, GachaScene],
+    scene: [BootScene, StudioScene, LogoScene, DifficultyScene, MenuScene, PracticeScene, GameScene, UIScene, PauseScene, CreditsScene, EndingC2Scene, MapScene, BikeScene, ClawScene, TransitScene, GachaScene, TitleSplashScene],
     scale: {
       mode: Phaser.Scale.NONE,
       width: CANVAS_W,
