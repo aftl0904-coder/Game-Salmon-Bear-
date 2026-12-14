@@ -1,0 +1,21 @@
+{
+  "afterTap": {
+    "playing": true,
+    "activeMini": false,
+    "texts": [
+      "小遊戲練習",
+      "練習唔影響金幣／存檔／進度　↑↓／滑動 揀　空白 開始　Es",
+      "共 23 個　Esc＝返主選單",
+      "  1. 扭蛋",
+      "  2. 舉旗大賽",
+      "  3. 單車上斜",
+      "  4. 倒雞蛋仔漿",
+      "  5. 撐傘送熊下山"
+    ]
+  },
+  "scrollBefore": 0,
+  "afterDrag": {
+    "scroll": 8,
+    "playing": false
+  }
+}
