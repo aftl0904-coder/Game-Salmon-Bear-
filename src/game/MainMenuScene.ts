@@ -452,17 +452,19 @@ export class MainMenuScene extends Phaser.Scene {
   }
 
   private buildTitle(width: number) {
+    // ui-kit review 1a: plaque as logo backdrop only (depth below text).
     if (this.textures.exists('ui2-title-plaque')) {
       this.add
-        .image(width / 2, 34, 'ui2-title-plaque')
-        .setDisplaySize(280, 48)
+        .image(width / 2, 30, 'ui2-title-plaque')
+        .setDisplaySize(268, 42)
         .setOrigin(0.5)
-        .setDepth(19)
+        .setDepth(10)
       this.textures.get('ui2-title-plaque').setFilter(Phaser.Textures.FilterMode.NEAREST)
     }
     this.add
       .text(width / 2 + 2, 30 + 2, '鮭鮭熊', { fontFamily: FONT_TITLE, fontSize: '34px', color: '#5a1808' })
       .setOrigin(0.5)
+      .setDepth(20)
     const logo = this.add
       .text(width / 2, 30, '鮭鮭熊', {
         fontFamily: FONT_TITLE,
@@ -472,13 +474,16 @@ export class MainMenuScene extends Phaser.Scene {
         strokeThickness: 5,
       })
       .setOrigin(0.5)
+      .setDepth(21)
     this.tweens.add({ targets: logo, y: 28, duration: 2200, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
     this.add
       .text(width / 2, 58, '— 揀角色 —', { fontFamily: FONT_UI, fontSize: '10px', color: '#fff2d0', stroke: '#1a0e06', strokeThickness: 3 })
       .setOrigin(0.5)
+      .setDepth(21)
     this.info = this.add
       .text(width / 2, 78, '', { fontFamily: FONT_UI, fontSize: '11px', color: '#fff2d0', stroke: '#1a0e06', strokeThickness: 3 })
       .setOrigin(0.5)
+      .setDepth(21)
   }
 
   private buildPlaques(width: number, height: number) {
