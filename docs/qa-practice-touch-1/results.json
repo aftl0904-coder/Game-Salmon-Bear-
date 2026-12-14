@@ -1,0 +1,55 @@
+{
+  "log": [
+    {
+      "kind": "boot-menu",
+      "ok": true
+    },
+    {
+      "kind": "shot",
+      "id": "list-before-tap",
+      "path": "docs/qa-practice-touch-1/list-before-tap.png",
+      "size": 1752439
+    },
+    {
+      "kind": "open-practice",
+      "ok": true
+    },
+    {
+      "kind": "tap-tilt",
+      "pass": true,
+      "afterTap": {
+        "playing": true,
+        "cursor": 7,
+        "scroll": 0,
+        "name": "斜板滾波",
+        "id": "stall-tilt"
+      }
+    },
+    {
+      "kind": "shot",
+      "id": "tilt-started",
+      "path": "docs/qa-practice-touch-1/tilt-started.png",
+      "size": 98286
+    },
+    {
+      "kind": "drag-scroll",
+      "pass": true,
+      "scroll0": 0,
+      "afterDrag": {
+        "playing": false,
+        "cursor": 7,
+        "scroll": 7,
+        "name": "斜板滾波",
+        "id": "stall-tilt"
+      }
+    },
+    {
+      "kind": "shot",
+      "id": "list-after-drag",
+      "path": "docs/qa-practice-touch-1/list-after-drag.png",
+      "size": 156492
+    }
+  ],
+  "tapPass": true,
+  "dragPass": true
+}

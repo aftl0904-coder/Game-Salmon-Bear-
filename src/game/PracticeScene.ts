@@ -47,6 +47,8 @@ export class PracticeScene extends Phaser.Scene {
   private chrome: Phaser.GameObjects.GameObject[] = []
   private dragY0 = 0
   private dragScroll0 = 0
+  /** True once finger moved ≥12px — suppress tap-to-start for this gesture. */
+  private listDragged = false
 
   constructor() {
     super('practice')
@@ -58,6 +60,7 @@ export class PracticeScene extends Phaser.Scene {
     this.abortPlay = null
     this.cursor = 0
     this.scroll = 0
+    this.listDragged = false
     this.entries = allMinigameControlEntries()
     unlockAudio()
     this.cameras.main.setBackgroundColor('#1a1210')
@@ -84,6 +87,30 @@ export class PracticeScene extends Phaser.Scene {
       .setOrigin(0.5)
     this.chrome = [title, sub]
 
+    // practice-touch-1: scroll zone UNDER list text (depth -1) so taps hit names.
+    const listZone = this.add
+      .zone(GAME_W / 2, 68 + ((this.visibleRows - 1) * 28) / 2, GAME_W - 100, this.visibleRows * 28)
+      .setInteractive()
+      .setDepth(-1)
+    listZone.on('pointerdown', (p: Phaser.Input.Pointer) => {
+      this.dragY0 = p.y
+      this.dragScroll0 = this.scroll
+      this.listDragged = false
+    })
+    listZone.on('pointermove', (p: Phaser.Input.Pointer) => {
+      if (this.playing || !p.isDown) return
+      const dy = p.y - this.dragY0
+      if (Math.abs(dy) < 12) return
+      this.listDragged = true
+      const row = Math.round(-dy / 28)
+      const maxScroll = Math.max(0, this.entries.length - this.visibleRows)
+      this.scroll = Phaser.Math.Clamp(this.dragScroll0 + row, 0, maxScroll)
+      if (this.cursor < this.scroll) this.cursor = this.scroll
+      if (this.cursor >= this.scroll + this.visibleRows) this.cursor = this.scroll + this.visibleRows - 1
+      this.refreshList()
+    })
+    this.chrome.push(listZone)
+
     this.listTexts = []
     for (let i = 0; i < this.visibleRows; i++) {
       const tx = this.add
@@ -95,9 +122,27 @@ export class PracticeScene extends Phaser.Scene {
           strokeThickness: 3,
         })
         .setOrigin(0, 0.5)
+        .setDepth(2)
         .setInteractive({ useHandCursor: true })
-      tx.on('pointerdown', () => {
-        if (this.playing) return
+      tx.on('pointerdown', (p: Phaser.Input.Pointer) => {
+        this.dragY0 = p.y
+        this.dragScroll0 = this.scroll
+        this.listDragged = false
+      })
+      tx.on('pointermove', (p: Phaser.Input.Pointer) => {
+        if (this.playing || !p.isDown) return
+        const dy = p.y - this.dragY0
+        if (Math.abs(dy) < 12) return
+        this.listDragged = true
+        const row = Math.round(-dy / 28)
+        const maxScroll = Math.max(0, this.entries.length - this.visibleRows)
+        this.scroll = Phaser.Math.Clamp(this.dragScroll0 + row, 0, maxScroll)
+        if (this.cursor < this.scroll) this.cursor = this.scroll
+        if (this.cursor >= this.scroll + this.visibleRows) this.cursor = this.scroll + this.visibleRows - 1
+        this.refreshList()
+      })
+      tx.on('pointerup', () => {
+        if (this.playing || this.listDragged) return
         const idx = this.scroll + i
         if (idx < 0 || idx >= this.entries.length) return
         this.cursor = idx
@@ -108,26 +153,24 @@ export class PracticeScene extends Phaser.Scene {
       this.listTexts.push(tx)
     }
 
-    // Scroll hit zone + drag
-    const listZone = this.add
-      .zone(GAME_W / 2, 68 + ((this.visibleRows - 1) * 28) / 2, GAME_W - 100, this.visibleRows * 28)
-      .setInteractive()
-    listZone.on('pointerdown', (p: Phaser.Input.Pointer) => {
-      this.dragY0 = p.y
-      this.dragScroll0 = this.scroll
-    })
-    listZone.on('pointermove', (p: Phaser.Input.Pointer) => {
-      if (this.playing || !p.isDown) return
-      const dy = p.y - this.dragY0
-      if (Math.abs(dy) < 12) return
-      const row = Math.round(-dy / 28)
-      const maxScroll = Math.max(0, this.entries.length - this.visibleRows)
-      this.scroll = Phaser.Math.Clamp(this.dragScroll0 + row, 0, maxScroll)
-      if (this.cursor < this.scroll) this.cursor = this.scroll
-      if (this.cursor >= this.scroll + this.visibleRows) this.cursor = this.scroll + this.visibleRows - 1
-      this.refreshList()
-    })
-    this.chrome.push(listZone)
+    // Top-right 返回 → goMenu
+    const backBg = this.add
+      .rectangle(GAME_W - 40, 22, 64, 28, 0x1a1420, 0.92)
+      .setStrokeStyle(2, 0xffe08a)
+      .setInteractive({ useHandCursor: true })
+      .setDepth(DEPTH.UI + 60)
+    const backTx = this.add
+      .text(GAME_W - 40, 22, '返回', {
+        fontFamily: FONT_UI,
+        fontSize: '14px',
+        color: '#ffe08a',
+        stroke: '#1a1008',
+        strokeThickness: 3,
+      })
+      .setOrigin(0.5)
+      .setDepth(DEPTH.UI + 61)
+    backBg.on('pointerdown', () => this.goMenu())
+    this.chrome.push(backBg, backTx)
 
     // On-screen ↑↓ for phone (not combat pads)
     const mkArrow = (y: number, label: string, dir: number) => {
