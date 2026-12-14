@@ -452,19 +452,22 @@ export function showPartyTutorial(
   }
 
   // Start / Skip — large phone-friendly hit targets (≥64×48).
-  // fix-play-4: HD camera zoom + Container children often fail Phaser hitTest; keep
-  // visuals in `root` but resolve taps via manual AABB in game space (GAME_W×GAME_H).
+  // polish-2: keep both buttons fully inside the inner panel with ≥12px bottom pad.
+  // Inner panel bottom = 32 + (GAME_H - 64) = GAME_H - 32.
   type ActionHit = { x: number; y: number; w: number; h: number; go: () => void }
   const actionHits: ActionHit[] = []
+  const btnW = 148
+  const btnH = 52
+  const panelInnerBottom = GAME_H - 32
+  // ≥12px required; use 20 so phone 844×390 still reads clear padding inside the gold frame.
+  const btnY = panelInnerBottom - 20 - btnH / 2
   const mkAction = (x: number, label: string, fill: number, onClick: () => void) => {
-    const bw = 148
-    const bh = 52
     const bg = scene.add
-      .rectangle(x, GAME_H - 48, bw, bh, fill, 0.98)
+      .rectangle(x, btnY, btnW, btnH, fill, 0.98)
       .setStrokeStyle(2, 0xffe08a)
       .setScrollFactor(0)
     const tx = scene.add
-      .text(x, GAME_H - 48, label, {
+      .text(x, btnY, label, {
         fontFamily: FONT_UI,
         fontSize: '15px',
         color: '#fff6e0',
@@ -476,7 +479,7 @@ export function showPartyTutorial(
     root.add([bg, tx])
     root.bringToTop(bg)
     root.bringToTop(tx)
-    actionHits.push({ x, y: GAME_H - 48, w: bw, h: bh, go: onClick })
+    actionHits.push({ x, y: btnY, w: btnW, h: btnH, go: onClick })
   }
 
   let gone = false

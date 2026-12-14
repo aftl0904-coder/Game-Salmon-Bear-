@@ -2126,12 +2126,27 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   let cardH = Math.round((48 * CARD_NATIVE_H) / CARD_NATIVE_W)
   const hasCards = scene.textures.exists(MINI2_ART.cardBack.key) && scene.textures.exists(MINI2_ART.cardFront.key)
 
+  // polish-2: answer row near bottom; cards need ≥10px clear above the pills.
+  // Left touch pads sit ~x0–110; answer pills start clear of that strip.
+  const ANSWER_BY = GAME_H - 78
+  const ANSWER_H = 36
+  const ANSWER_TOP = ANSWER_BY - ANSWER_H / 2
+  const CARD_ANSWER_GAP = 20
+  const ANSWER_LEFT_CLEAR = 130 // first pill left edge ≥ this (clears ← pads)
+  const ANSWER_PILL_W = 80
+  const ANSWER_PILL_GAP = 10
+  const answerPillX = (i: number) => {
+    const rowW = MEMORY_ITEMS.length * ANSWER_PILL_W + (MEMORY_ITEMS.length - 1) * ANSWER_PILL_GAP
+    const x0 = Math.max(ANSWER_LEFT_CLEAR + ANSWER_PILL_W / 2, cx - rowW / 2 + ANSWER_PILL_W / 2)
+    return x0 + i * (ANSWER_PILL_W + ANSWER_PILL_GAP)
+  }
+
   const cageLayout = (n: number) => {
     // Prefer wider rows so portrait cards stay readable (native 339×551).
     const cols = n <= 4 ? n : n <= 6 ? 3 : 4
     const rows = Math.ceil(n / cols)
     const areaTop = 108
-    const areaBot = GAME_H - 128 // keep clear of hint / pick row
+    const areaBot = ANSWER_TOP - CARD_ANSWER_GAP
     const areaH = Math.max(90, areaBot - areaTop)
     const areaW = Math.min(520, GAME_W - 48)
     const cellW = (areaW - CARD_GAP * (cols - 1)) / cols
@@ -2142,14 +2157,17 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
     // Re-assert native aspect after flooring.
     cardH = Math.round((cardW * CARD_NATIVE_H) / CARD_NATIVE_W)
     const gridW = cols * cardW + (cols - 1) * CARD_GAP
-    const gridH = rows * cardH + (rows - 1) * CARD_GAP
     const x0 = cx - gridW / 2 + cardW / 2
-    const y0 = areaTop + Math.max(0, (areaH - gridH) / 2) + cardH / 2
+    // Pin grid to the top of the card area so bottoms never crowd the answer row.
+    const y0 = areaTop + cardH / 2
     const out: { x: number; y: number }[] = []
     for (let i = 0; i < n; i++) {
       const c = i % cols
       const r = Math.floor(i / cols)
-      out.push({ x: x0 + c * (cardW + CARD_GAP), y: y0 + r * (cardH + CARD_GAP) })
+      const y = y0 + r * (cardH + CARD_GAP)
+      // Hard clamp: card bottom ≤ answer top − gap
+      const maxY = areaBot - cardH / 2
+      out.push({ x: x0 + c * (cardW + CARD_GAP), y: Math.min(y, maxY) })
     }
     return out
   }
@@ -2246,15 +2264,17 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
     if (phase === 'match') {
       for (let i = 0; i < MEMORY_ITEMS.length; i++) {
         const item = MEMORY_ITEMS[i]!
-        const bx = 100 + i * 110
-        const by = GAME_H - 118
-        g.fillStyle(0x1a2838, 1).fillRoundedRect(bx - 40, by - 18, 80, 36, 6)
-        g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(bx - 40, by - 18, 80, 36, 6)
+        const bx = answerPillX(i)
+        const by = ANSWER_BY
+        g.fillStyle(0x1a2838, 1).fillRoundedRect(bx - ANSWER_PILL_W / 2, by - ANSWER_H / 2, ANSWER_PILL_W, ANSWER_H, 6)
+        g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(bx - ANSWER_PILL_W / 2, by - ANSWER_H / 2, ANSWER_PILL_W, ANSWER_H, 6)
         miniAnimal(item, bx - 14, by, 1)
         g.fillStyle(0xfff6e0, 1)
       }
     }
     label.setText(`第 ${seg} 段　籠 ${n}`)
+    // Keep hint above the card grid so it does not eat the card↔answer gap.
+    pickHint.setY(96)
     pickHint.setText(
       phase === 'match'
         ? `籠 ${cageIdx + 1}／${n}　↑蜜 ↓蘋 ←魚 →花`
@@ -2326,10 +2346,11 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   }
   const onTap = (p: Phaser.Input.Pointer) => {
     if (phase !== 'match') return
+    const wx = typeof p.worldX === 'number' ? p.worldX : p.x / 2
+    const wy = typeof p.worldY === 'number' ? p.worldY : p.y / 2
     for (let i = 0; i < MEMORY_ITEMS.length; i++) {
-      const bx = 100 + i * 110
-      const by = GAME_H - 118
-      if (Math.abs(p.x - bx) <= 40 && Math.abs(p.y - by) <= 20) {
+      const bx = answerPillX(i)
+      if (Math.abs(wx - bx) <= ANSWER_PILL_W / 2 && Math.abs(wy - ANSWER_BY) <= ANSWER_H / 2) {
         pickAnimal(MEMORY_ITEMS[i]!)
         return
       }

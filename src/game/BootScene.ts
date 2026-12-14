@@ -36,7 +36,7 @@ import { loadCustomSkins, preloadCustomConfig } from './customSkins'
 import { preloadPropArt, bindFloorAliases } from './propArt'
 import { preloadPropArt6, bindArtProps6Pickups } from './propArt6'
 import { applyMini2Nearest, preloadMini2Art } from './minigameArt'
-import { preloadArtWire7, applyArtWire7Nearest } from './artWire7'
+import { ART_WIRE_7, preloadArtWire7, applyArtWire7Nearest } from './artWire7'
 import { preloadShopIcons } from './mallDecor'
 import {
   BAKE_RES_FACTOR,
@@ -527,6 +527,9 @@ export class BootScene extends Phaser.Scene {
   }
 
   private queueRestAssets() {
+    // art-wire-7 first so mall/title stills are never skipped if the loader
+    // completes an earlier partial queue (Phaser 4 nested start edge case).
+    preloadArtWire7(this)
     // Cel coin (salmon emblem) — overrides procedural paint after registers.
     this.load.image('coin-cel', '/art/coin.png')
     // ui-kit-1: full Manus UI chrome (panels / HUD / touch / logos).
@@ -673,12 +676,31 @@ export class BootScene extends Phaser.Scene {
     preloadPropArt6(this)
     // mini-art-2: pour / coffee / tilt / claw / fire / memory overlays.
     preloadMini2Art(this)
-    // art-wire-7: titles, map markers, mall/market décor, minigame props, badge frames.
+    // art-wire-7 again at end — second queue pass if an early start drained the list.
     preloadArtWire7(this)
   }
 
+  private wire7Retries = 0
+
   private onAssetsReady() {
     if (this.finishing) return
+    // polish-2: rest-pack COMPLETE can fire before art-wire-7 finishes (or if it was
+    // skipped). Re-queue any missing keys and only finish once they exist (max 2 tries).
+    const missing = ART_WIRE_7.filter(({ key }) => !this.textures.exists(key))
+    if (missing.length > 0 && this.wire7Retries < 2) {
+      this.wire7Retries++
+      console.log('[boot] art-wire-7 retry', this.wire7Retries, 'missing', missing.length)
+      this.time.delayedCall(0, () => {
+        if (this.finishing) return
+        for (const { key, url } of missing) {
+          if (!this.textures.exists(key)) this.load.image(key, url)
+        }
+        preloadArtWire7(this)
+        this.load.once(Phaser.Loader.Events.COMPLETE, () => this.onAssetsReady())
+        this.load.start()
+      })
+      return
+    }
     // QA: ?holdLoading=1 keeps the poster up for screenshots / bee loops.
     const holdLoading =
       typeof location !== 'undefined' &&

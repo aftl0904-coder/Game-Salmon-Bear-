@@ -1,0 +1,22 @@
+{
+  "mute": {
+    "x": 32,
+    "y": 32
+  },
+  "pad": [
+    16,
+    16
+  ],
+  "gap": {
+    "maxBottom": 0,
+    "ANSWER_TOP": 224
+  },
+  "props": {
+    "found": [],
+    "focus": 400,
+    "tex": {
+      "bench": false,
+      "sign": false
+    }
+  }
+}

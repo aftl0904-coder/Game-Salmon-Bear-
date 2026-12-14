@@ -184,6 +184,7 @@ import {
   type ShopIconKind,
 } from './mallDecor'
 import { AW6, aw6MallPropKey, applyAw6CoinDisplay, pitThemeIsMetal } from './propArt6'
+import { ensureArtWire7 } from './artWire7'
 import { stageLabel, stageTitle } from './stageNames'
 import { WarriorKing, type KingHooks } from './enemies/Stage1Boss'
 import { Stage2World } from './stage2World'
@@ -4677,40 +4678,42 @@ export class GameScene extends Phaser.Scene {
       placeArtOrProp('lightbox', 'c2-prop-lightbox', 400, f - 100, 48, DEPTH.PROP - 1, 0.5)
       placeArtOrProp('plant', 'c2-prop-plant', 340, f, 44, DEPTH.PROP + 1, 1, { w: 36, h: 52 })
       placeArtOrProp('bench', 'c2-prop-bench', 480, f, 32, DEPTH.PROP + 1, 1, { w: 56, h: 28 })
-      // art-wire-7: mall-plant / mall-kiosk when present (visual only, DEPTH.PROP).
-      if (this.textures.exists('mall-plant')) {
-        this.add
-          .image(845, f, 'mall-plant')
-          .setOrigin(0.5, 1)
-          .setDisplaySize(32, 48)
-          .setDepth(DEPTH.PROP)
-      }
-      if (this.textures.exists('mall-kiosk')) {
-        this.add
-          .image(1020, f, 'mall-kiosk')
-          .setOrigin(0.5, 1)
-          .setDisplaySize(56, 64)
-          .setDepth(DEPTH.PROP)
-      }
-      // art-wire-7: up to 3 mall-painting between shops (dw 72).
-      if (this.textures.exists('mall-painting')) {
-        for (const x of [850, 1195, 1550]) {
-          const img = this.add.image(x, f - 72, 'mall-painting').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
-          const tw = Math.max(1, img.width || 1)
-          const th = Math.max(1, img.height || 1)
-          img.setDisplaySize(72, (th / tw) * 72)
+      // art-wire-7 décor — ensure stills exist (Boot can finish without them), then place.
+      const placeWire7MallDeco = () => {
+        if (this.textures.exists('mall-plant')) {
+          this.add
+            .image(845, f, 'mall-plant')
+            .setOrigin(0.5, 1)
+            .setDisplaySize(32, 48)
+            .setDepth(DEPTH.PROP)
+        }
+        if (this.textures.exists('mall-kiosk')) {
+          this.add
+            .image(1020, f, 'mall-kiosk')
+            .setOrigin(0.5, 1)
+            .setDisplaySize(56, 64)
+            .setDepth(DEPTH.PROP)
+        }
+        if (this.textures.exists('mall-painting')) {
+          for (const x of [850, 1195, 1550]) {
+            const img = this.add.image(x, f - 72, 'mall-painting').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+            const tw = Math.max(1, img.width || 1)
+            const th = Math.max(1, img.height || 1)
+            img.setDisplaySize(72, (th / tw) * 72)
+          }
+        }
+        // 2–3 mall-bench at ground dw 80, clear of path/trash/spawns.
+        if (this.textures.exists('mall-bench')) {
+          for (const x of [380, 1340, 2180]) {
+            const img = this.add.image(x, f + 2, 'mall-bench').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
+            const tw = Math.max(1, img.width || 1)
+            const th = Math.max(1, img.height || 1)
+            img.setDisplaySize(80, (th / tw) * 80)
+            enablePixelSprite(img)
+          }
         }
       }
-      // art-wire-7: 2–3 mall-bench at ground dw 80, clear of path/trash/spawns.
-      if (this.textures.exists('mall-bench')) {
-        for (const x of [380, 1340, 2180]) {
-          const img = this.add.image(x, f + 2, 'mall-bench').setOrigin(0.5, 1).setDepth(DEPTH.PROP)
-          const tw = Math.max(1, img.width || 1)
-          const th = Math.max(1, img.height || 1)
-          img.setDisplaySize(80, (th / tw) * 80)
-          enablePixelSprite(img)
-        }
-      }
+      ensureArtWire7(this, placeWire7MallDeco)
       // C5 escalator visual is built when Stage6World constructs (see buildEscalatorVisual).
       // art-wire-6 APPEND #1/#4: only Stage6World escalator art — no second prop, no plant on ramp.
       // APPEND #4 (e): stagger labels — 扶手電梯 near feet; 上層 tip only after crest (see tickStage6).

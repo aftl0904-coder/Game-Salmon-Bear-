@@ -58,6 +58,21 @@ export function preloadArtWire7(scene: Phaser.Scene) {
   }
 }
 
+/** Late-load any missing wire-7 stills (Boot rest-pack can finish without them). */
+export function ensureArtWire7(scene: Phaser.Scene, onReady: () => void) {
+  const missing = ART_WIRE_7.filter(({ key }) => !scene.textures.exists(key))
+  if (!missing.length) {
+    onReady()
+    return
+  }
+  for (const { key, url } of missing) scene.load.image(key, url)
+  scene.load.once(Phaser.Loader.Events.COMPLETE, () => {
+    applyArtWire7Nearest(scene)
+    onReady()
+  })
+  scene.load.start()
+}
+
 /** Optional nearest filter after Boot rest pack completes. */
 export function applyArtWire7Nearest(scene: Phaser.Scene) {
   for (const { key } of ART_WIRE_7) {

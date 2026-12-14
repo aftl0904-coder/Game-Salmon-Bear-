@@ -8,6 +8,7 @@ import { GAME_W, GAME_H } from './display'
 import { drawMallProp } from './mallDecor'
 import { type Solid } from './engine/terrain'
 import { AW6, aw6MallPropKey } from './propArt6'
+import { ensureArtWire7 } from './artWire7'
 
 /**
  * 第二大陸・購物中心 mechanics that are new to stage 6 (the dark veil is Stage3World's own):
@@ -142,7 +143,10 @@ export class Stage6World {
     this.junkUnlockX = d.junkUnlockX ?? 0
     this.teachSlipX0 = d.teachSlipX0 ?? null
     this.teachSlipX1 = d.teachSlipX1 ?? null
-    for (const z of d.slipZones ?? []) this.buildSlip(z.x0, z.x1, z.mul ?? 1.5)
+    const slipZones = [...(d.slipZones ?? [])]
+    ensureArtWire7(s, () => {
+      for (const z of slipZones) this.buildSlip(z.x0, z.x1, z.mul ?? 1.5)
+    })
     for (const j of d.floorJunk ?? []) this.buildJunk(j.x, j.w ?? 36)
     this.moodWash = s.add.rectangle(0, 0, GAME_W, GAME_H, 0x1a2030, 0).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.UI - 40)
     this.vignette = s.add.rectangle(0, 0, GAME_W, GAME_H, 0x100008, 0).setOrigin(0).setScrollFactor(0).setDepth(DEPTH.UI - 39)
