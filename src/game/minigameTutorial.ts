@@ -537,6 +537,17 @@ export function showPartyTutorial(
       end('skip', 'party-btn-skip')
     })
 
+    // fix-play-8 §2a: footer hint for keyboard.
+    root.add(
+      scene.add
+        .text(GAME_W / 2, GAME_H - 18, 'Enter／Space 開始　Esc 略過', {
+          fontFamily: FONT_UI,
+          fontSize: '11px',
+          color: '#c8b090',
+        })
+        .setOrigin(0.5),
+    )
+
     // Returns true when a button consumed the gesture (one-shot unbind inside bindGamePointer).
     unbindPtr = bindGamePointer(scene, GAME_W, GAME_H, (x, y) => {
       if (gone) return false
@@ -549,15 +560,14 @@ export function showPartyTutorial(
       return false
     })
 
-    // 鍵盤：Space／Z／J＝開始；Enter／Escape＝略過。
-    // 手掣：A＝開始；B＝略過（controls-3p-1）。
+    // fix-play-8 §2a: Enter／Space＝開始；Esc＝略過。手掣 A＝開始、B＝略過。
     // 讀 raw pad（唔靠 TouchInput.justPressed）——GameScene.update 會食咗 jump edge。
     let prevPadA = false
     let prevPadB = false
     const onKey = (e: KeyboardEvent) => {
       if (gone || e.repeat) return
-      if (e.code === 'Escape' || e.code === 'Enter') end('skip', `party-key-${e.code}`)
-      else if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ')
+      if (e.code === 'Escape') end('skip', `party-key-${e.code}`)
+      else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ')
         end('play', `party-key-${e.code}`)
     }
     const inputTick = () => {

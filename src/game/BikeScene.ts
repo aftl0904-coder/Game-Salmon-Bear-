@@ -57,13 +57,13 @@ export const DEST_NAMES: Record<number, string> = {
 }
 const ROAD_Y = 316
 const SPEED = 230
-const LENGTH = 9000
+const LENGTH = 24000  // fix-play-8: was 9000
 /** ~40s chase at base speed (35–45s window). */
-const CHASE_LENGTH = 9200
+const CHASE_LENGTH = 24000  // fix-play-8: was 9200
 const G = 1500
 /** Chase lanes (上／中／下). */
 const LANE_YS = [ROAD_Y - 34, ROAD_Y, ROAD_Y + 34] as const
-const CHASE_OBS = [6, 9, 12] as const
+const CHASE_OBS = [18, 24, 30] as const  // fix-play-8: was [6,9,12]
 const CHASE_SPEED = [1.0, 1.2, 1.4] as const
 const WARN_S = 0.8
 const JUNK: Kind[] = ['trash', 'debris', 'box', 'cart']

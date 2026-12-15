@@ -32,6 +32,14 @@ import {
   wireMgBackdrop,
   attachTextPill,
 } from './minigameArt'
+import {
+  ensureFriendArt,
+  friendTex,
+  playFriendPose,
+  type FriendId,
+  type FriendPose,
+} from './friends'
+import { wireMinigamePause } from './minigamePause'
 
 export type TransitId =
   | 'bike-climb'
@@ -191,7 +199,7 @@ function heldLR(): { l: boolean; r: boolean; u: boolean; d: boolean } {
 const CLIMB_SLOPE = [0.05, 0.1, 0.15] as const
 const CLIMB_WIND = [3000, 2000, 1500] as const
 const WARN_MS = 800
-const CLIMB_PER_SEG = 4
+const CLIMB_PER_SEG = 12  // fix-play-8: was 4 (~36s→~110s)
 
 export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, TRANSIT_META['bike-climb'].name)
@@ -551,7 +559,7 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
 
 // ── 2→3 撐傘送熊下山 ─────────────────────────────────────────────────────
 
-const UMB_RAIN = [4, 5, 6] as const
+const UMB_RAIN = [30, 36, 42] as const  // fix-play-8: was [4,5,6]
 
 export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, TRANSIT_META.umbrella.name)
@@ -566,6 +574,23 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   ui.root.add(g)
   if (umbArt) ui.root.add(umbArt)
 
+  // fix-play-8 §3: rescued friend sprite along mud road (wave/cheer; no walk strip).
+  ensureFriendArt(scene)
+  const friendId: FriendId = scene.textures.exists(friendTex('ginger'))
+    ? 'ginger'
+    : scene.textures.exists(friendTex('fleecy'))
+      ? 'fleecy'
+      : 'ginger'
+  const bearSpr = scene.add.sprite(0, 0, friendTex(friendId)).setOrigin(0.5, 1)
+  playFriendPose(bearSpr, friendId, 'wave')
+  ui.root.add(bearSpr)
+
+  const PATH_X0 = 0.15 * GAME_W
+  const PATH_Y0 = 0.55 * GAME_H
+  const PATH_X1 = 0.85 * GAME_W
+  const PATH_Y1 = 0.95 * GAME_H
+  const UMB_HEAD_OFF = 40
+
   const total = UMB_RAIN[0]! + UMB_RAIN[1]! + UMB_RAIN[2]!
   const res: RoundResult = { good: 0, total }
   let resolve!: (r: RoundResult) => void
@@ -573,32 +598,35 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   let finished = false
   let seg = 1
   let umbX = GAME_W / 2
-  let basketX = GAME_W / 2
+  let bearX = PATH_X0
+  let bearY = PATH_Y0
+  let rainDone = 0
+  let poseT = 0
+  let pose: FriendPose = 'wave'
   let drops: { x: number; y: number; warn: number; falling: boolean; done: boolean }[] = []
   let spawnLeft = 0
   let spawnIn = 0
   let settle = 0
 
+  const pathAt = (t: number) => {
+    const u = Phaser.Math.Clamp(t, 0, 1)
+    return { x: PATH_X0 + (PATH_X1 - PATH_X0) * u, y: PATH_Y0 + (PATH_Y1 - PATH_Y0) * u }
+  }
+
   const draw = () => {
     g.clear()
-    // art-wire-8 follow-up: no solid hill fill over BG — keep a 3px path line only.
-    g.lineStyle(3, 0x2a3a30, 0.95)
-    g.lineBetween(0, 80, GAME_W, 200)
-    // basket + bear
-    g.fillStyle(0x8a6030, 1).fillRoundedRect(basketX - 28, GAME_H / 2 + 40, 56, 36, 6)
-    g.fillStyle(0xe0a060, 1).fillCircle(basketX, GAME_H / 2 + 36, 14)
-    g.fillStyle(0x2a1810, 1).fillCircle(basketX - 5, GAME_H / 2 + 32, 2)
-    g.fillStyle(0x2a1810, 1).fillCircle(basketX + 5, GAME_H / 2 + 32, 2)
-    // umbrella — art-wire-8: prefer mini2/umbrella.png (hitbox / umbX logic unchanged)
+    // fix-play-8 §3: no dark diagonal path line; friend sprite replaces basket+circle bear.
+    const umbY = bearY - UMB_HEAD_OFF
+    bearSpr.setPosition(bearX, bearY).setVisible(true)
     if (umbArt) {
-      umbArt.setPosition(umbX, GAME_H / 2 + 48).setVisible(true)
+      umbArt.setPosition(umbX, umbY).setVisible(true)
     } else {
-      g.fillStyle(0x4a80c0, 1).fillTriangle(umbX - 40, GAME_H / 2 + 8, umbX + 40, GAME_H / 2 + 8, umbX, GAME_H / 2 - 28)
-      g.lineStyle(3, 0xc8c0b0, 1).lineBetween(umbX, GAME_H / 2 + 8, umbX, GAME_H / 2 + 48)
+      g.fillStyle(0x4a80c0, 1).fillTriangle(umbX - 40, umbY - 40, umbX + 40, umbY - 40, umbX, umbY - 76)
+      g.lineStyle(3, 0xc8c0b0, 1).lineBetween(umbX, umbY - 40, umbX, umbY)
     }
     for (const d of drops) {
       if (d.warn > 0 && !d.falling) {
-        g.fillStyle(0x6080a0, 0.35).fillEllipse(d.x, GAME_H / 2 + 70, 16, 8)
+        g.fillStyle(0x6080a0, 0.35).fillEllipse(d.x, bearY + 8, 16, 8)
       }
       if (d.falling || d.warn <= 0) {
         g.fillStyle(0xa0c8ff, 1).fillCircle(d.x, d.y, 5)
@@ -618,8 +646,8 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   const spawn = () => {
-    const x = Phaser.Math.Clamp(basketX + Phaser.Math.Between(-90, 90), 60, GAME_W - 60)
-    drops.push({ x, y: 90, warn: WARN_MS, falling: false, done: false })
+    const x = Phaser.Math.Clamp(bearX + Phaser.Math.Between(-90, 90), 60, GAME_W - 60)
+    drops.push({ x, y: Math.max(90, bearY - 120), warn: WARN_MS, falling: false, done: false })
     spawnLeft--
     spawnIn = 900 - seg * 120
   }
@@ -635,13 +663,23 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const tick = (_t: number, dt: number) => {
     if (finished) return
+    if (pause.frozen()) return
     const h = heldLR()
     const spd = 220
     if (h.l) umbX -= spd * (dt / 1000)
     if (h.r) umbX += spd * (dt / 1000)
     umbX = Phaser.Math.Clamp(umbX, 50, GAME_W - 50)
-    // basket drifts downhill
-    basketX = Phaser.Math.Clamp(basketX + Math.sin(scene.time.now / 700) * 0.4, 80, GAME_W - 80)
+
+    // Bear walks the mud road over the whole minigame (same rain pacing).
+    const pt = pathAt(rainDone / total)
+    bearX = pt.x
+    bearY = pt.y
+    poseT += dt
+    if (poseT >= 280) {
+      poseT = 0
+      pose = pose === 'wave' ? 'cheer' : 'wave'
+      playFriendPose(bearSpr, friendId, pose)
+    }
 
     if (spawnLeft > 0) {
       spawnIn -= dt
@@ -655,8 +693,10 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
         if (d.warn <= 0) d.falling = true
       } else {
         d.y += (180 + seg * 40) * (dt / 1000)
-        if (d.y >= GAME_H / 2 + 20) {
+        // Land near bear head height; cover hitbox number unchanged.
+        if (d.y >= bearY - 20) {
           d.done = true
+          rainDone++
           const covered = Math.abs(d.x - umbX) < 42
           if (covered) {
             res.good++
@@ -682,21 +722,31 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   const onKey = (e: KeyboardEvent) => {
+    if (pause.frozen()) return
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') umbX -= 28
     if (e.code === 'ArrowRight' || e.code === 'KeyD') umbX += 28
   }
   const onTap = (p: Phaser.Input.Pointer) => {
+    if (pause.frozen()) return
     umbX = Phaser.Math.Clamp(p.x, 50, GAME_W - 50)
   }
 
   const destroy = () => {
     finished = true
+    pause.destroy()
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
     scene.input.off('pointerdown', onTap)
     ui.root.destroy(true)
     resolve(res)
   }
+
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      res.good = 0
+      destroy()
+    },
+  })
 
   scene.events.on('update', tick)
   scene.input.keyboard?.on('keydown', onKey)
@@ -707,7 +757,7 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
 
 // ── 3→4 放風箏過海 ───────────────────────────────────────────────────────
 
-const KITE_BIRDS = [4, 7, 10] as const
+const KITE_BIRDS = [24, 32, 40] as const  // fix-play-8: was [4,7,10]
 const KITE_SPD = [80, 110, 140] as const
 
 export function kiteGame(scene: Phaser.Scene): Mini<RoundResult> {
@@ -935,22 +985,38 @@ export function kiteGame(scene: Phaser.Scene): Mini<RoundResult> {
 
 const FERRY_W = [120, 90, 70] as const
 const FERRY_CUR = [0, 20, 40] as const
-const FERRY_GATES = 6
+const FERRY_GATES = 18  // fix-play-8: was 6
 
 export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
   ensureMgSheet(scene, 'mg-ferry', '/art/minigames/ferry.png', 24, 20)
   ensureMgSheet(scene, 'mg-wave', '/art/minigames/wave.png', 48, 24)
+  // Prefer mini2/buoy.png when present (may be missing).
+  if (!scene.textures.exists('buoy') && !scene.textures.exists('m2-buoy')) {
+    scene.load.image('buoy', '/art/mini2/buoy.png')
+    scene.load.start()
+  }
   const ui = frame(scene, TRANSIT_META.ferry.name, 0.5)
   const coop = twoP(scene)
   ui.hint.setText(coop ? '每段換人掌舵' : isTouchDevice() ? '左右移船過閘' : '←→ 轉舵過浮標門')
   wireMgBackdrop(scene, ui.root, 'ferry-bg', '/art/mini2/ferry-bg.jpg')
   const g = scene.add.graphics()
   const label = segLabel(scene, ui.root)
+  // fix-play-8 §5: boat fixed on sea near bottom; player only steers L/R.
+  const BOAT_Y = 0.88 * GAME_H
+  const HORIZON_Y = 0.58 * GAME_H
+  const DRAW_MIN_Y = SEG_LABEL_Y + 28
   const ferryArt = scene.textures.exists('ferry')
-    ? scene.add.image(GAME_W / 2, GAME_H - 100, 'ferry').setOrigin(0.5).setDisplaySize(48, 36)
+    ? scene.add.image(GAME_W / 2, BOAT_Y, 'ferry').setOrigin(0.5).setDisplaySize(48, 36)
     : null
   ui.root.add(g)
   if (ferryArt) ui.root.add(ferryArt)
+
+  const buoyKey = scene.textures.exists('buoy')
+    ? 'buoy'
+    : scene.textures.exists('m2-buoy')
+      ? 'm2-buoy'
+      : null
+  const buoyImgs: Phaser.GameObjects.Image[] = []
 
   const total = FERRY_GATES * 3
   const res: RoundResult = { good: 0, total }
@@ -959,21 +1025,51 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
   let finished = false
   let seg = 1
   let boatX = GAME_W / 2
-  let boatY = GAME_H - 100
-  let gates: { y: number; cx: number; passed: boolean; hit: boolean }[] = []
+  const boatY = BOAT_Y
+  type Gate = { y: number; cx: number; passed: boolean; hit: boolean }
+  let gates: Gate[] = []
   let gateI = 0
   let steerWho = 0 // 0=P1 1=P2 alternate per seg
   let segDone = false
 
+  const gateScale = (y: number) => {
+    const t = Phaser.Math.Clamp((y - HORIZON_Y) / Math.max(1, BOAT_Y - HORIZON_Y), 0, 1)
+    return 0.45 + t * 0.85
+  }
+
+  const drawBuoy = (x: number, y: number, sc: number, slot: number) => {
+    if (y < DRAW_MIN_Y) return
+    const key = buoyKey && scene.textures.exists(buoyKey) ? buoyKey : null
+    if (key) {
+      while (buoyImgs.length <= slot) {
+        const img = scene.add.image(0, 0, key).setVisible(false)
+        ui.root.add(img)
+        buoyImgs.push(img)
+      }
+      const img = buoyImgs[slot]!
+      img.setTexture(key).setPosition(x, y).setDisplaySize(18 * sc, 28 * sc).setVisible(true)
+      return
+    }
+    // Fallback: red/white cylinder circles.
+    const r = 7 * sc
+    g.fillStyle(0xe01828, 1).fillCircle(x, y - r * 0.35, r)
+    g.fillStyle(0xf8f4f0, 1).fillCircle(x, y + r * 0.45, r * 0.85)
+    g.fillStyle(0xe01828, 1).fillCircle(x, y + r * 1.15, r * 0.7)
+  }
+
   const draw = () => {
     g.clear()
-    // art-wire-8 follow-up: hide old water fill so ferry-bg shows; keep gate markers.
+    for (const img of buoyImgs) img.setVisible(false)
     g.fillStyle(0x1a3858, 0).fillRect(0, 90, GAME_W, GAME_H - 90)
     const w = FERRY_W[seg - 1]!
+    let bi = 0
     for (const gt of gates) {
-      g.fillStyle(0xe05050, 1).fillCircle(gt.cx - w / 2, gt.y, 8)
-      g.fillStyle(0xe05050, 1).fillCircle(gt.cx + w / 2, gt.y, 8)
-      g.lineStyle(2, 0xffe08a, 0.5).lineBetween(gt.cx - w / 2, gt.y, gt.cx + w / 2, gt.y)
+      if (gt.passed || gt.hit) continue
+      const sc = gateScale(gt.y)
+      const half = (w / 2) * sc
+      // No gold line between buoys — gap is the gate.
+      drawBuoy(gt.cx - half, gt.y, sc, bi++)
+      drawBuoy(gt.cx + half, gt.y, sc, bi++)
     }
     if (ferryArt) {
       ferryArt.setPosition(boatX, boatY).setVisible(true)
@@ -989,14 +1085,15 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const beginSeg = () => {
     boatX = GAME_W / 2
-    boatY = GAME_H - 100
     gateI = 0
     segDone = false
     steerWho = coop ? (seg - 1) % 2 : 0
     gates = []
+    // Stagger from slightly above horizon; drift toward boat while scaling up.
+    const spacing = 36
     for (let i = 0; i < FERRY_GATES; i++) {
       gates.push({
-        y: GAME_H - 140 - i * 36,
+        y: HORIZON_Y - i * spacing,
         cx: GAME_W / 2 + Phaser.Math.Between(-80, 80),
         passed: false,
         hit: false,
@@ -1017,6 +1114,7 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const tick = (_t: number, dt: number) => {
     if (finished) return
+    if (pause.frozen()) return
     const cur = FERRY_CUR[seg - 1]!
     boatX += (Math.sin(scene.time.now / 800) * cur) * (dt / 1000)
     const h = heldLR()
@@ -1035,11 +1133,13 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
     if (steerL) boatX -= 200 * (dt / 1000)
     if (steerR) boatX += 200 * (dt / 1000)
     boatX = Phaser.Math.Clamp(boatX, 40, GAME_W - 40)
-    boatY -= 28 * (dt / 1000)
 
+    // Gates drift from horizon toward fixed boat (same ~28px/s approach as old boat climb).
+    const approach = 28 * (dt / 1000)
     const w = FERRY_W[seg - 1]!
     for (const gt of gates) {
       if (gt.passed || gt.hit) continue
+      gt.y += approach
       if (Math.abs(boatY - gt.y) < 10) {
         if (Math.abs(boatX - gt.cx) <= w / 2 - 8) {
           gt.passed = true
@@ -1067,21 +1167,31 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   const onKey = (e: KeyboardEvent) => {
+    if (pause.frozen()) return
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') boatX -= 20
     if (e.code === 'ArrowRight' || e.code === 'KeyD') boatX += 20
   }
   const onTap = (p: Phaser.Input.Pointer) => {
+    if (pause.frozen()) return
     boatX = Phaser.Math.Clamp(p.x, 40, GAME_W - 40)
   }
 
   const destroy = () => {
     finished = true
+    pause.destroy()
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
     scene.input.off('pointerdown', onTap)
     ui.root.destroy(true)
     resolve(res)
   }
+
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      res.good = 0
+      destroy()
+    },
+  })
 
   scene.events.on('update', tick)
   scene.input.keyboard?.on('keydown', onKey)
@@ -1092,7 +1202,7 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
 
 // ── 5→6 砌回憶 ───────────────────────────────────────────────────────────
 
-const MEM_N = [6, 8, 10] as const
+const MEM_N = [18, 24, 30] as const  // fix-play-8: was [6,8,10]
 const MEM_PREVIEW = [5000, 4000, 3000] as const
 const MEM_COLORS = [0xe08060, 0x60a0e0, 0x70c070, 0xe0c050, 0xc070c0, 0x70c0c0, 0xe09090, 0x90a0e0, 0xa0e090, 0xe0b070]
 
@@ -1282,7 +1392,7 @@ export function memoryPicsGame(scene: Phaser.Scene): Mini<RoundResult> {
 
 const STEALTH_DARK = [1600, 1200, 900] as const
 const STEALTH_ROOMS = 3
-const STEALTH_CROSS = 4
+const STEALTH_CROSS = 12  // fix-play-8: was 4
 
 export function stealthGame(scene: Phaser.Scene): Mini<RoundResult> {
   ensureMgTex(scene, 'mg-cone', '/art/minigames/searchlight-cone.png')
@@ -1619,7 +1729,7 @@ export function coffeeTrayGame(scene: Phaser.Scene): Mini<RoundResult> {
 // ── 9→10 合照 ────────────────────────────────────────────────────────────
 
 const PHOTO_CD = [3000, 2000, 1500] as const
-const PHOTO_POSES = [3, 4, 5] as const
+const PHOTO_POSES = [10, 12, 14] as const  // fix-play-8: was [3,4,5]
 const POSE_DIRS = ['←', '→', '↑', '↓'] as const
 const POSE_KEYS = ['left', 'right', 'up', 'down'] as const
 
