@@ -42,8 +42,6 @@ export class PracticeScene extends Phaser.Scene {
   private playing = false
   private scroll = 0
   private readonly visibleRows = 9
-  private activeMini: MiniDone | null = null
-  private abortPlay: (() => void) | null = null
   private chrome: Phaser.GameObjects.GameObject[] = []
   private dragY0 = 0
   private dragScroll0 = 0
@@ -56,8 +54,6 @@ export class PracticeScene extends Phaser.Scene {
 
   create() {
     this.playing = false
-    this.activeMini = null
-    this.abortPlay = null
     this.cursor = 0
     this.scroll = 0
     this.listDragged = false
@@ -365,30 +361,15 @@ export class PracticeScene extends Phaser.Scene {
       return
     }
 
-    this.activeMini = mini
-    let aborted = false
-    this.abortPlay = () => {
-      aborted = true
-    }
-    await Promise.race([
-      mini.done.catch(() => null),
-      new Promise<null>((resolve) => {
-        const check = () => {
-          if (aborted || !this.scene.isActive()) resolve(null)
-          else this.time.delayedCall(120, check)
-        }
-        check()
-      }),
-    ])
+    // Pause 「退出」 destroys the mini and resolves done; Esc opens pause (not abort).
+    await mini.done.catch(() => null)
     releaseMinigamePads(pads)
     try {
       mini.destroy()
     } catch {
       /* */
     }
-    this.activeMini = null
-    this.abortPlay = null
-    if (!this.scene.isActive() || aborted) return
+    if (!this.scene.isActive()) return
     this.playing = false
     this.setChromeVisible(true)
     for (const tx of this.listTexts) tx.setVisible(true)
