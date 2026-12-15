@@ -136,7 +136,7 @@ function frame(scene: Phaser.Scene, title: string, dim = 0.72) {
   const bar = scene.add.rectangle(GAME_W / 2 - 108, GAME_H - 72, 0, 6, 0xffc040).setOrigin(0, 0.5)
   root.add([t, hint, barBg, bar])
   attachTextPill(scene, hint, root)
-  return { root, title: t, hint, bar }
+  return { root, title: t, hint, bar, barBg }
 }
 
 /** Segment status label with readable dark pill (art-wire-8 follow-up). */
@@ -579,14 +579,7 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   const coop = twoP(scene)
   ui.hint.setText(coop ? '兩人一齊移傘遮琪寶寶' : isTouchDevice() ? '左右拖／撳半邊移傘' : '←→ 移傘，遮雨／葉／枝')
   wireMgBackdrop(scene, ui.root, 'umbrella-bg', '/art/mini2/umbrella-bg.jpg')
-  for (const [k, url] of [
-    ['leaf', '/art/mini2/leaf.png'],
-    ['branch', '/art/mini2/branch.png'],
-    ['wind-4f', '/art/fx/wind-4f.png'],
-  ] as const) {
-    if (!scene.textures.exists(k)) scene.load.image(k, url)
-  }
-  if (scene.load.isLoading()) scene.load.start()
+  // leaf / branch / branch-2 / wind-4f preloaded in BootScene (artWire8).
 
   const g = scene.add.graphics()
   const label = segLabel(scene, ui.root)
@@ -752,9 +745,17 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
       done: false,
     }
     if (kind !== 'rain') {
-      const key = kind === 'leaf' ? 'leaf' : 'branch'
+      // fix-play-8b: branch / branch-2 random pick.
+      const key =
+        kind === 'leaf'
+          ? 'leaf'
+          : scene.textures.exists('branch-2') && Math.random() < 0.5
+            ? 'branch-2'
+            : 'branch'
       if (scene.textures.exists(key)) {
-        drop.img = scene.add.image(x, drop.y, key).setDisplaySize(kind === 'leaf' ? 18 : 36, kind === 'leaf' ? 12 : 12)
+        drop.img = scene.add
+          .image(x, drop.y, key)
+          .setDisplaySize(kind === 'leaf' ? 18 : 36, kind === 'leaf' ? 14 : 14)
         ui.root.add(drop.img)
       }
     }
@@ -1147,19 +1148,7 @@ const FERRY_DURATION_MS = MG_TARGET_MS // ~120s; 2P same as 1P
 const FERRY_HEARTS = 3
 
 export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
-  // Optional art (Doubao/Gemini may still be painting).
-  for (const [k, url] of [
-    ['float-crate', '/art/mini2/float-crate.png'],
-    ['float-log', '/art/mini2/float-log.png'],
-    ['wave', '/art/mini2/wave.png'],
-    ['ferry', '/art/mini2/ferry.png'],
-  ] as const) {
-    if (!scene.textures.exists(k)) {
-      scene.load.image(k, url)
-    }
-  }
-  if (scene.load.isLoading()) scene.load.start()
-
+  // float-crate / float-log / wave / ferry preloaded in BootScene (artWire8).
   const ui = frame(scene, TRANSIT_META.ferry.name, 0.5)
   const coop = twoP(scene)
   ui.hint.setText(
@@ -1172,12 +1161,19 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
   wireMgBackdrop(scene, ui.root, 'ferry-bg', '/art/mini2/ferry-bg.jpg')
   const g = scene.add.graphics()
   const label = segLabel(scene, ui.root)
-  const BOAT_Y = 0.85 * GAME_H
+  // fix-play-8b: boat ≥24px above progress bar; hint/bar must not cover boat.
+  const BOAT_H = 40
+  const BOAT_Y = GAME_H - 72 - 24 - BOAT_H / 2 // ≈ GAME_H - 116
   const HORIZON_Y = 0.58 * GAME_H
   const DRAW_MIN_Y = SEG_LABEL_Y + 28
+  const barY = BOAT_Y + BOAT_H / 2 + 24 // progress bar sits 24px under boat bottom
+  const hintY = Math.min(GAME_H - 14, barY + 22)
+  ui.bar.setY(barY)
+  ui.barBg.setY(barY)
+  ui.hint.setY(hintY)
 
   const ferryArt = scene.textures.exists('ferry')
-    ? scene.add.image(GAME_W / 2, BOAT_Y, 'ferry').setOrigin(0.5).setDisplaySize(52, 40)
+    ? scene.add.image(GAME_W / 2, BOAT_Y, 'ferry').setOrigin(0.5).setDisplaySize(72, BOAT_H)
     : null
   ui.root.add(g)
   if (ferryArt) ui.root.add(ferryArt)
@@ -1199,6 +1195,12 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
     passed: boolean
     img?: Phaser.GameObjects.Image
   }
+  type Pending = { kind: HazardKind; x: number; at: number; ring?: Phaser.GameObjects.Graphics }
+
+  const FERRY_GRACE_MS = 5000
+  const FERRY_WARN_MS = 800
+  const FERRY_INVULN_MS = 1500
+  const FERRY_EASY_GAP_MS = 1600
 
   let boatX = GAME_W / 2
   let hearts = FERRY_HEARTS
@@ -1206,7 +1208,8 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
   let jumping = false
   let jumpT = 0
   let hazards: Hazard[] = []
-  let spawnIn = 800
+  let pending: Pending[] = []
+  let spawnIn = FERRY_GRACE_MS
   let startedAt = 0
   let finished = false
   let flash = 0
@@ -1219,6 +1222,11 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
     return 0.4 + t * 0.9
   }
 
+  const clearPending = () => {
+    for (const p of pending) p.ring?.destroy()
+    pending = []
+  }
+
   const resetRun = () => {
     boatX = GAME_W / 2
     hearts = FERRY_HEARTS
@@ -1227,7 +1235,8 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
     jumpT = 0
     for (const h of hazards) h.img?.destroy()
     hazards = []
-    spawnIn = 600
+    clearPending()
+    spawnIn = FERRY_GRACE_MS
     startedAt = scene.time.now
     flash = 0
     finished = false
@@ -1252,6 +1261,19 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
     g.clear()
     const elapsed = Math.max(0, scene.time.now - startedAt)
     const left = Math.max(0, FERRY_DURATION_MS - elapsed)
+    // Warning rings at drop points (water white circles).
+    for (const p of pending) {
+      if (!p.ring) {
+        p.ring = scene.add.graphics()
+        ui.root.add(p.ring)
+      }
+      const pulse = 0.45 + 0.35 * Math.sin(scene.time.now / 90)
+      p.ring.clear()
+      p.ring.lineStyle(2, 0xffffff, pulse)
+      p.ring.strokeEllipse(p.x, HORIZON_Y + 6, p.kind === 'wave' ? 120 : 48, 18)
+      p.ring.fillStyle(0xffffff, 0.12 * pulse)
+      p.ring.fillEllipse(p.x, HORIZON_Y + 6, p.kind === 'wave' ? 100 : 36, 12)
+    }
     for (const h of hazards) {
       if (h.passed) {
         h.img?.setVisible(false)
@@ -1297,8 +1319,8 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
   const hurt = (why: string) => {
     if (scene.time.now < invulnUntil || finished) return
     hearts--
-    invulnUntil = scene.time.now + 1000
-    flash = 1000
+    invulnUntil = scene.time.now + FERRY_INVULN_MS
+    flash = FERRY_INVULN_MS
     SFX.blip(180)
     floatText(scene, boatX, BOAT_Y - 36, why, '#ff8a6a', { size: 13, dur: 500 })
     if (hearts <= 0) {
@@ -1307,18 +1329,33 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
     }
   }
 
-  const spawnHazard = () => {
+  const queueHazard = () => {
     const elapsed = scene.time.now - startedAt
+    if (elapsed < FERRY_GRACE_MS) {
+      spawnIn = FERRY_GRACE_MS - elapsed
+      return
+    }
     const roll = Math.random()
-    // Wave rarer early; denser later via interval only.
-    let kind: HazardKind = roll < 0.38 ? 'crate' : roll < 0.7 ? 'log' : 'wave'
-    const x =
-      kind === 'wave'
-        ? GAME_W / 2
-        : Phaser.Math.Between(70, GAME_W - 70)
-    hazards.push({ kind, x, y: HORIZON_Y - 10, w: 20, h: 20, passed: false })
-    const baseGap = kind === 'wave' ? 2200 : 1100
-    spawnIn = mgInterval(baseGap, elapsed) + Phaser.Math.Between(-120, 180)
+    const kind: HazardKind = roll < 0.38 ? 'crate' : roll < 0.7 ? 'log' : 'wave'
+    const x = kind === 'wave' ? GAME_W / 2 : Phaser.Math.Between(70, GAME_W - 70)
+    pending.push({ kind, x, at: scene.time.now + FERRY_WARN_MS })
+    // Easy segment: ≤1 hazard / 1.6s; later tiers tighten via mgInterval.
+    const baseGap = kind === 'wave' ? Math.max(FERRY_EASY_GAP_MS, 2200) : FERRY_EASY_GAP_MS
+    spawnIn = Math.max(FERRY_EASY_GAP_MS, mgInterval(baseGap, elapsed) + Phaser.Math.Between(-80, 120))
+  }
+
+  const releasePending = () => {
+    const now = scene.time.now
+    const keep: Pending[] = []
+    for (const p of pending) {
+      if (now < p.at) {
+        keep.push(p)
+        continue
+      }
+      p.ring?.destroy()
+      hazards.push({ kind: p.kind, x: p.x, y: HORIZON_Y - 10, w: 20, h: 20, passed: false })
+    }
+    pending = keep
   }
 
   const endAll = (ok: boolean) => {
@@ -1364,7 +1401,8 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
     }
 
     spawnIn -= dt
-    if (spawnIn <= 0) spawnHazard()
+    if (spawnIn <= 0) queueHazard()
+    releasePending()
 
     const approach = mgScale(55, elapsed) * (dt / 1000)
     for (const hz of hazards) {
@@ -1423,6 +1461,7 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
     scene.input.keyboard?.off('keydown', onKey)
     scene.input.off('pointerdown', onTap)
     for (const h of hazards) h.img?.destroy()
+    clearPending()
     ui.root.destroy(true)
     resolve(res)
   }

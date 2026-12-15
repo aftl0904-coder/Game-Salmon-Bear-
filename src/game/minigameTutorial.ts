@@ -191,9 +191,9 @@ export function showPartyTutorial(
   root.add([title, how])
 
   // controls-3p-1: three columns 📱｜⌨️｜🎮 — active platform gold + leftmost.
-  // 「操作」must sit ≥6px above the header row (no overlap with 📱／⌨️／🎮).
-  const opTitleY = 80
-  const headerY = 104 // ≥ opTitleY + 11/2 + 14/2 + 6
+  // fix-play-8b: 「操作」≥8px below howto subtitle; ≥6px above header row.
+  const opTitleY = Math.max(80, 68 + 10 + 8) // howto center 68, ~14px font → bottom ~75; +8 → 83
+  const headerY = opTitleY + 24 // ≥ opTitleY + 11/2 + 14/2 + 6
   const colOrder: InputFace[] =
     face === 'touch'
       ? ['touch', 'keyboard', 'gamepad']
@@ -376,7 +376,8 @@ export function showPartyTutorial(
   const hintBtn = scene.add
     .rectangle(hintX, hintY, chipW, chipH, 0x1a1420, 0.95)
     .setStrokeStyle(2, 0xffe08a)
-  const fingerY = Math.max(demoTop + 10, hintY - Math.min(24, demoH * 0.28))
+  // fix-play-8b: 「▼撳呢度」must stay inside demo frame (not over the top border line).
+  const fingerY = Math.max(demoTop + 16, hintY - Math.min(22, demoH * 0.26))
   const finger = scene.add
     .text(hintX, fingerY, '▼ 撳呢度', {
       fontFamily: FONT_UI,

@@ -633,9 +633,10 @@ export class BootScene extends Phaser.Scene {
     })
     // fix-play-8 §8e: optional vacuum boss sheet (3 frames) + wind FX / pillar.
     // Missing files stay unloaded; MallScrubber / Stage6World fall back.
+    // fix-play-8b: sheet is 751×160 → three 250×160 frames (idle / suck / hurt).
     this.load.spritesheet('vacuum-boss-3f', '/art/boss/vacuum-boss-3f.png', {
-      frameWidth: 112,
-      frameHeight: 80,
+      frameWidth: 250,
+      frameHeight: 160,
     })
     this.load.image('wind-4f', '/art/fx/wind-4f.png')
     this.load.image('wind-pillar', '/art/boss/wind-pillar.png')

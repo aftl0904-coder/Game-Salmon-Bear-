@@ -387,7 +387,7 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
       fontSize: `${PROMPT_SIZE}px`,
       color: '#fff6e0',
       align: 'center',
-      wordWrap: { width: PROMPT_WRAP },
+      wordWrap: { width: PROMPT_WRAP, useAdvancedWrap: true },
     })
     .setOrigin(0.5, 0)
   const status = scene.add
@@ -434,7 +434,7 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
         fontFamily: FONT_UI,
         fontSize: `${CHOICE_SIZE}px`,
         color: '#ffffff',
-        wordWrap: { width: choiceW - 28 },
+        wordWrap: { width: choiceW - 28, useAdvancedWrap: true },
         align: 'center',
       })
       .setOrigin(0.5)
@@ -713,11 +713,16 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     const segLabel = qi < 3 ? '普通題' : qi < 6 ? '難題' : '地產題'
     progress.setText(`第 ${qi + 1}／${round.length}　${segLabel}`)
     prompt.setFontSize(`${PROMPT_SIZE}px`)
-    prompt.setWordWrapWidth(PROMPT_WRAP)
+    prompt.setWordWrapWidth(PROMPT_WRAP, true)
     prompt.setText(q.prompt)
-    // Shrink slightly if more than ~3 lines would overflow the board.
-    if (prompt.height > panelH - 36) {
-      prompt.setFontSize('16px')
+    // fix-play-8b: shrink until ≤3 lines (min 18px); Chinese needs advanced wrap.
+    for (let size = PROMPT_SIZE; size >= 18; size -= 2) {
+      prompt.setFontSize(`${size}px`)
+      prompt.setWordWrapWidth(PROMPT_WRAP, true)
+      const wrapped =
+        typeof prompt.getWrappedText === 'function' ? prompt.getWrappedText() : [q.prompt]
+      const lines = Array.isArray(wrapped) ? wrapped.length : Math.ceil(prompt.height / (size * 1.25))
+      if (lines <= 3 && prompt.height <= panelH - 36) break
     }
     status.setText(twoP ? '左右紅掣搶答！' : '撳右邊紅掣搶答！')
     paintQuizArt(1, false, 'none')

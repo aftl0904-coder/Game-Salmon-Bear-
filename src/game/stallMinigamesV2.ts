@@ -76,7 +76,7 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   const touch = isTouchDevice()
   ui.hint.setText(touch ? '記住熄咗邊盞，再撳返著' : '記住熄咗邊盞，撳／方向揀，攻擊打著')
   wireMgBackdrop(scene, ui.root, 'stall-bg', '/art/mini2/stall-bg.jpg')
-  // fix-play-8 §6: full-screen dim above BG.
+  // fix-play-8b: full-screen dim between BG and lanterns (alpha 0.55).
   const nightDim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.55).setOrigin(0)
   ui.root.addAt(nightDim, Math.min(2, ui.root.list.length))
   const cx = GAME_W / 2
@@ -86,10 +86,16 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   ui.root.add([g, label])
   attachTextPill(scene, label, ui.root)
 
-  // fix-play-8 §6: lantern display ×1.4 (was 36×54).
+  // fix-play-8b: lantern display ×1.4 (was 36×54 → 50×76).
   const LANTERN_W = 50
   const LANTERN_H = 76
-  const GLOW_R = (Math.max(LANTERN_W, LANTERN_H) / 2) * 1.2
+  const GLOW_R = (Math.max(LANTERN_W, LANTERN_H) / 2) * 1.15
+  const LANTERN_AURA: Record<string, number> = {
+    'lantern-red': 0xff6040,
+    'lantern-yellow': 0xffd060,
+    'lantern-pink': 0xff80b0,
+    'lantern-blue': 0x60a0ff,
+  }
 
   let seg = 1
   let phase: 'watch' | 'pick' | 'pause' | 'end' = 'watch'
@@ -120,13 +126,34 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   const lanternImgs: Phaser.GameObjects.Image[] = []
+  const auraCircles: Phaser.GameObjects.Arc[] = []
   const hasWireLanterns = LANTERN_KEYS.every((k) => scene.textures.exists(k))
+  const ensureAura = (idx: number, key: string) => {
+    const color = LANTERN_AURA[key] ?? 0xffc040
+    while (auraCircles.length <= idx) {
+      const a = scene.add.circle(0, 0, GLOW_R, color, 0.35)
+      // Insert just above nightDim so aura sits under lantern images.
+      const dimIdx = ui.root.list.indexOf(nightDim)
+      ui.root.addAt(a, Math.max(0, dimIdx + 1 + auraCircles.length))
+      scene.tweens.add({
+        targets: a,
+        scaleX: { from: 0.92, to: 1.1 },
+        scaleY: { from: 0.92, to: 1.1 },
+        duration: 1200 + auraCircles.length * 90,
+        yoyo: true,
+        repeat: -1,
+        ease: 'Sine.easeInOut',
+      })
+      auraCircles.push(a)
+    }
+    return auraCircles[idx]!
+  }
   const drawLantern = (x: number, y: number, on: boolean, focus: boolean, idx: number) => {
-    // Soft white glow behind each lantern.
-    g.fillStyle(0xffffff, 0.25).fillCircle(x, y, GLOW_R)
-    // art-wire-8 + fix-play-8 §6: coloured lantern stills at ×1.4.
+    // fix-play-8b: no white wash — own-colour aura behind lantern (depth lower than img).
     if (hasWireLanterns) {
       const key = LANTERN_KEYS[idx % LANTERN_KEYS.length]!
+      const aura = ensureAura(idx, key)
+      aura.setPosition(x, y).setFillStyle(LANTERN_AURA[key] ?? 0xffc040, on ? 0.35 : 0.12).setVisible(true)
       while (lanternImgs.length <= idx) {
         const img = scene.add.image(0, 0, key).setDisplaySize(LANTERN_W, LANTERN_H)
         ui.root.add(img)

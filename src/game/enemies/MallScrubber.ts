@@ -225,11 +225,16 @@ export class MallScrubber extends Enemy {
     this.hp = this.maxHp = DIRECTOR_HP
     this.setOrigin(0.5, 1)
     applyScrubberPose(this, 'idle')
-    // fix-play-8 §8e: vacuum art faces left toward players entering from the left.
-    if (bootKey === VACUUM_BOSS) this.setFlipX(true)
+    // fix-play-8b: vacuum-boss-3f faces left in art — no initial flip; scale 0.5 → ~125×80.
     const body = this.body as Phaser.Physics.Arcade.Body
     body.allowGravity = false
-    body.setSize(BODY_HALF * 2, 58).setOffset(8, 20)
+    if (bootKey === VACUUM_BOSS) {
+      this.setScale(0.5)
+      // Chassis sits on the right half of the 250×160 frame (hose to the left); leave hose out.
+      body.setSize(120, 100).setOffset(110, 55)
+    } else {
+      body.setSize(BODY_HALF * 2, 58).setOffset(8, 20)
+    }
     this.warnGraphic = scene.add.graphics().setDepth(DEPTH.HAZARD + 2)
     this.marker = scene.add
       .text(x, this.y - 100, '', { fontFamily: FONT_UI, fontSize: '16px', color: '#fff2bb', stroke: '#42200b', strokeThickness: 4 })
@@ -428,9 +433,19 @@ export class MallScrubber extends Enemy {
     this.hooks6.bossEvent('weak')
   }
 
+  private useVacuumArt() {
+    return this.texture.key === VACUUM_BOSS
+  }
+
+  /** Vacuum sheet faces left; scrubber sheet faces right — flip rules differ. */
+  private applyFaceFlip() {
+    if (this.useVacuumArt()) this.setFlipX(this.dir > 0)
+    else this.setFlipX(this.dir < 0)
+  }
+
   private faceTarget(target: Hero) {
     this.dir = (Math.sign(target.x - this.x) || -1) as 1 | -1
-    this.setFlipX(this.dir < 0)
+    this.applyFaceFlip()
   }
 
   private safeForAll(heroes: Hero[], x0: number, x1: number, warnMs: number) {
@@ -471,7 +486,7 @@ export class MallScrubber extends Enemy {
     this.endX = Phaser.Math.Clamp(this.x + this.dir * CHARGE_MAX_DIST, left, right)
     if (Math.abs(this.endX - this.x) < 30) {
       this.dir = (-this.dir) as 1 | -1
-      this.setFlipX(this.dir < 0)
+      this.applyFaceFlip()
       this.endX = Phaser.Math.Clamp(this.x + this.dir * CHARGE_MAX_DIST, left, right)
     }
     if (Math.abs(this.endX - this.x) < 30) {
@@ -488,7 +503,7 @@ export class MallScrubber extends Enemy {
       const toLeft = this.x - left
       const toRight = right - this.x
       this.dir = (toRight >= toLeft ? 1 : -1) as 1 | -1
-      this.setFlipX(this.dir < 0)
+      this.applyFaceFlip()
       this.endX = Phaser.Math.Clamp(this.x + this.dir * CHARGE_MAX_DIST, left, right)
     }
     this.repositionStreak = 0
@@ -877,7 +892,7 @@ export class MallScrubber extends Enemy {
       if (Math.abs(this.x - this.endX) < 0.5) {
         // 180° turn + return charge 140px
         this.dir = (-this.dir) as 1 | -1
-        this.setFlipX(this.dir < 0)
+        this.applyFaceFlip()
         this.hitHeroes = new WeakSet()
         this.setAct('charge-return')
       }

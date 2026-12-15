@@ -987,18 +987,14 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   const BLOCK_W = 36
   const BLOCK_H = 18
 
-  // Optional wood block texture (may be missing).
-  if (!scene.textures.exists('tilt-block') && !scene.textures.exists('m2-tilt-block')) {
-    scene.load.image('tilt-block', '/art/mini2/tilt-block.png')
-    scene.load.start()
-  }
+  // tilt-block preloaded in BootScene (artWire8) — never mid-game load.start.
 
   const tiltBg = addMgBgCover(scene, MINI2_ART.tiltBg.key, MINI2_ART.tiltBg.url, -1)
   const tiltDim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.25).setOrigin(0)
   const g = scene.add.graphics()
   const dyn = scene.add.graphics()
   const label = scene.add.text(cx, cy - 92, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  ui.root.add([tiltBg, tiltDim, g, dyn, label])
+  ui.root.add([tiltBg, tiltDim, g, label])
   attachTextPill(scene, label, ui.root)
 
   type Pt = { x: number; y: number }
@@ -1079,7 +1075,8 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
     const out: Block[] = []
     for (let i = 0; i < n; i++) {
       let placed: Block | null = null
-      for (let tries = 0; tries < 80; tries++) {
+      let fallback: Block | null = null
+      for (let tries = 0; tries < 120; tries++) {
         const cand: Block = {
           x: Phaser.Math.FloatBetween(-HALF_W + 28, HALF_W - 28),
           y: Phaser.Math.FloatBetween(-HALF_H + 20, HALF_H - 20),
@@ -1090,12 +1087,19 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
         if (Math.hypot(cand.x - goal.x, cand.y - goal.y) < 40) continue
         if (avoid.some((p) => Math.hypot(cand.x - p.x, cand.y - p.y) < 36)) continue
         if (out.some((b) => Math.hypot(cand.x - b.x, cand.y - b.y) < 40)) continue
+        if (!fallback) fallback = cand
         const trial = [...out, cand]
         if (!pathClear(trial, goal)) continue
         placed = cand
         break
       }
-      if (placed) out.push(placed)
+      // fix-play-8b: never leave round 2+ empty — prefer path-clear, else any clear of start/goal/pits.
+      out.push(placed ?? fallback ?? {
+        x: (i % 2 === 0 ? -1 : 1) * (48 + i * 12),
+        y: (i % 2 === 0 ? 1 : -1) * 28,
+        w: BLOCK_W,
+        h: BLOCK_H,
+      })
     }
     return out
   }
@@ -1178,6 +1182,8 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
         .setDepth(ui.root.depth)
     : null
   if (boardArt) ui.root.add(boardArt)
+  // fix-play-8b: dyn (fallback blocks / pits / traps) must sit ABOVE boardArt, not under it.
+  ui.root.add(dyn)
   const goalArt = scene.textures.exists(MINI2_ART.tiltGoal.key)
     ? scene.add.image(cx, cy, MINI2_ART.tiltGoal.key).setDisplaySize(HOLE_R * 2.2, HOLE_R * 2.2).setVisible(false)
     : null
@@ -1194,11 +1200,12 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
       trapArts.push(img)
     }
   }
-  const blockTex = scene.textures.exists('tilt-block')
-    ? 'tilt-block'
-    : scene.textures.exists('m2-tilt-block')
-      ? 'm2-tilt-block'
-      : null
+  const resolveBlockTex = () =>
+    scene.textures.exists('tilt-block')
+      ? 'tilt-block'
+      : scene.textures.exists('m2-tilt-block')
+        ? 'm2-tilt-block'
+        : null
   const blockArts: Phaser.GameObjects.Image[] = []
 
   const draw = () => {
@@ -1253,19 +1260,19 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
       )
       boardArt.setAngle(boardSkewX * 4)
     }
-    // Wood blocks (round 2+).
+    // Wood blocks (round 2+). Resolve tex each frame in case Boot finished late.
+    const blockTex = resolveBlockTex()
     for (let i = 0; i < blocks.length; i++) {
       const b = blocks[i]!
       const px = cx + b.x
       const py = cy + b.y
-      const tex = blockTex && scene.textures.exists(blockTex) ? blockTex : null
-      if (tex) {
+      if (blockTex) {
         while (blockArts.length <= i) {
-          const img = scene.add.image(0, 0, tex).setVisible(false)
+          const img = scene.add.image(0, 0, blockTex).setVisible(false)
           ui.root.add(img)
           blockArts.push(img)
         }
-        blockArts[i]!.setTexture(tex).setPosition(px, py).setDisplaySize(b.w, b.h).setVisible(true)
+        blockArts[i]!.setTexture(blockTex).setPosition(px, py).setDisplaySize(b.w, b.h).setVisible(true)
       } else {
         dyn.fillStyle(0x9a6a3a, 1).fillRoundedRect(px - b.w / 2, py - b.h / 2, b.w, b.h, 4)
         dyn.lineStyle(1, 0x6a4020, 0.9).strokeRoundedRect(px - b.w / 2, py - b.h / 2, b.w, b.h, 4)

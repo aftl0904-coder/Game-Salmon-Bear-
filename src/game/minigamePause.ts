@@ -61,17 +61,6 @@ export function wireMinigamePause(scene: Phaser.Scene, opts: Opts): MinigamePaus
     SFX.blip(480)
     const root = scene.add.container(0, 0).setScrollFactor(0).setDepth(depth)
     root.add(scene.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x000000, 0.55))
-    root.add(
-      scene.add
-        .text(GAME_W / 2, GAME_H / 2 - 110, '暫停', {
-          fontFamily: FONT_UI,
-          fontSize: '22px',
-          color: '#ffe08a',
-          stroke: '#2a1408',
-          strokeThickness: 4,
-        })
-        .setOrigin(0.5),
-    )
 
     type Hit = { x: number; y: number; w: number; h: number; go: () => void }
     const hits: Hit[] = []
@@ -86,6 +75,19 @@ export function wireMinigamePause(scene: Phaser.Scene, opts: Opts): MinigamePaus
 
     const gap = btnH + 10
     const y0 = GAME_H / 2 - gap * 1.5
+    // fix-play-8b: 「暫停」above first button with ≥16px gap (never covered by 繼續).
+    const titleY = y0 - btnH / 2 - 16 - 14
+    root.add(
+      scene.add
+        .text(GAME_W / 2, titleY, '暫停', {
+          fontFamily: FONT_UI,
+          fontSize: '22px',
+          color: '#ffe08a',
+          stroke: '#2a1408',
+          strokeThickness: 4,
+        })
+        .setOrigin(0.5),
+    )
     mk(GAME_W / 2, y0, '繼續', 0x2a6a3a, () => {
       SFX.blip(640)
       closeOverlay()

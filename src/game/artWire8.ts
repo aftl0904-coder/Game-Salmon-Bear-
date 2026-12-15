@@ -25,6 +25,15 @@ export const ART_WIRE_8: ReadonlyArray<{ key: string; url: string }> = [
   { key: 'lantern-yellow', url: '/art/mini2/lantern-yellow.png' },
   { key: 'lantern-pink', url: '/art/mini2/lantern-pink.png' },
   { key: 'lantern-blue', url: '/art/mini2/lantern-blue.png' },
+  // fix-play-8b: hazard / prop stills (Boot preload — never mid-game load.start)
+  { key: 'leaf', url: '/art/mini2/leaf.png' },
+  { key: 'branch', url: '/art/mini2/branch.png' },
+  { key: 'branch-2', url: '/art/mini2/branch-2.png' },
+  { key: 'tilt-block', url: '/art/mini2/tilt-block.png' },
+  { key: 'float-crate', url: '/art/mini2/float-crate.png' },
+  { key: 'float-log', url: '/art/mini2/float-log.png' },
+  { key: 'wave', url: '/art/mini2/wave.png' },
+  { key: 'wind-4f', url: '/art/fx/wind-4f.png' },
   // Shop
   { key: 'shop-bg', url: '/art/shop/shop-bg.jpg' },
   { key: 'panel-dark', url: '/art/ui2/panel-dark.png' },
