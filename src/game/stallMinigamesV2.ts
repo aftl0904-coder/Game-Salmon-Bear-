@@ -126,34 +126,22 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   const lanternImgs: Phaser.GameObjects.Image[] = []
-  const auraCircles: Phaser.GameObjects.Arc[] = []
-  const hasWireLanterns = LANTERN_KEYS.every((k) => scene.textures.exists(k))
-  const ensureAura = (idx: number, key: string) => {
-    const color = LANTERN_AURA[key] ?? 0xffc040
-    while (auraCircles.length <= idx) {
-      const a = scene.add.circle(0, 0, GLOW_R, color, 0.35)
-      // Insert just above nightDim so aura sits under lantern images.
-      const dimIdx = ui.root.list.indexOf(nightDim)
-      ui.root.addAt(a, Math.max(0, dimIdx + 1 + auraCircles.length))
-      scene.tweens.add({
-        targets: a,
-        scaleX: { from: 0.92, to: 1.1 },
-        scaleY: { from: 0.92, to: 1.1 },
-        duration: 1200 + auraCircles.length * 90,
-        yoyo: true,
-        repeat: -1,
-        ease: 'Sine.easeInOut',
-      })
-      auraCircles.push(a)
-    }
-    return auraCircles[idx]!
+  const auraGfx = scene.add.graphics()
+  // Keep aura graphics just above the dim, under lantern sprites.
+  {
+    const dimIdx = ui.root.list.indexOf(nightDim)
+    ui.root.addAt(auraGfx, Math.max(0, dimIdx + 1))
   }
+  const wireLanternsReady = () => LANTERN_KEYS.every((k) => scene.textures.exists(k))
   const drawLantern = (x: number, y: number, on: boolean, focus: boolean, idx: number) => {
-    // fix-play-8b: no white wash — own-colour aura behind lantern (depth lower than img).
-    if (hasWireLanterns) {
+    // fix-play-8b: no white wash — own-colour aura behind lantern (drawn under sprites).
+    if (wireLanternsReady()) {
       const key = LANTERN_KEYS[idx % LANTERN_KEYS.length]!
-      const aura = ensureAura(idx, key)
-      aura.setPosition(x, y).setFillStyle(LANTERN_AURA[key] ?? 0xffc040, on ? 0.35 : 0.12).setVisible(true)
+      const color = LANTERN_AURA[key] ?? 0xffc040
+      const breath = 0.92 + 0.08 * Math.sin(scene.time.now / 420 + idx)
+      const alpha = (on ? 0.35 : 0.12) * breath
+      auraGfx.fillStyle(color, alpha)
+      auraGfx.fillCircle(x, y, GLOW_R)
       while (lanternImgs.length <= idx) {
         const img = scene.add.image(0, 0, key).setDisplaySize(LANTERN_W, LANTERN_H)
         ui.root.add(img)
@@ -164,9 +152,10 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
       img
         .setPosition(x, y)
         .setDisplaySize(LANTERN_W, LANTERN_H)
-        .setAlpha(on ? 1 : 0.35)
-        .setTint(on ? 0xffffff : 0x666666)
+        .setAlpha(on ? 1 : 0.4)
+        .clearTint()
         .setVisible(true)
+      ui.root.bringToTop(img)
       if (focus) g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(x - 28, y - 40, 56, 80, 6)
       return
     }
@@ -195,12 +184,15 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const draw = () => {
     g.clear()
+    auraGfx.clear()
     for (const img of lanternImgs) img.setVisible(false)
     const spots = layout(outs.length)
     for (let i = 0; i < spots.length; i++) {
       const on = phase === 'watch' ? !outs[i] : !!lit[i]
       drawLantern(spots[i]!.x, spots[i]!.y, on, phase === 'pick' && i === cursor, i)
     }
+    // Selection box above lanterns.
+    ui.root.bringToTop(g)
     const need = LANTERN_OUT[seg - 1]!
     label.setText(
       phase === 'watch'
