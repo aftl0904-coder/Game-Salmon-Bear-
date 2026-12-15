@@ -33,6 +33,8 @@ import {
   flagMamaFrame,
   flagPlayerFrame,
   setSheetFrame,
+  wireMgBackdrop,
+  attachTextPill,
 } from './minigameArt'
 import {
   bindGamePointer,
@@ -65,6 +67,7 @@ function frame(scene: Phaser.Scene, title: string, dim = 0.72) {
   const barBg = scene.add.rectangle(GAME_W / 2, 52, 220, 10, 0x2a1a10).setStrokeStyle(2, 0xc8902a)
   const bar = scene.add.rectangle(GAME_W / 2 - 108, 52, 0, 6, 0xffc040).setOrigin(0, 0.5)
   root.add([t, hint, barBg, bar])
+  attachTextPill(scene, hint, root)
   return { root, title: t, hint, bar, barBg }
 }
 
@@ -153,6 +156,7 @@ export function shakeHoney(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, '搖勻啲蜂蜜！')
   const touch = isTouchDevice()
   ui.hint.setText(touch ? '左右交替跟拍（← →）' : '← → 交替跟拍（空白＝跟當前邊）')
+  wireMgBackdrop(scene, ui.root, 'honeyshop-bg', '/art/mini2/honeyshop-bg.jpg')
   const jarKey = scene.textures.exists('cs-jar-real') ? 'cs-jar-real' : 'coin'
   const jar = scene.add.image(GAME_W / 2, GAME_H / 2 + 30, jarKey).setOrigin(0.5, 0.85).setScale(3)
   ui.root.add(jar)
@@ -534,6 +538,7 @@ export function pourGame(
     })
     .setOrigin(1, 0.5)
   ui.root.add([pourBg, pourDim, g, mould, jugSpr, doneSpr, uncle, medalBadge, label, lineHint, holdHint])
+  attachTextPill(scene, label, ui.root)
 
   const SEG_TOL = [0.15, 0.1, 0.07] as const
   const SEG_FLOW = [1.0, 1.3, 1.6] as const
@@ -721,6 +726,7 @@ export function timingGame(scene: Phaser.Scene, title: string, verb: string, rou
   const g = scene.add.graphics()
   const label = scene.add.text(cx, cy - 58, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   ui.root.add([fireBg, fireDim, ...(stove ? [stove] : []), ...(wok ? [wok] : []), g, label])
+  attachTextPill(scene, label, ui.root)
 
   let round = 1
   let pos = 0
@@ -888,6 +894,7 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   const dyn = scene.add.graphics()
   const label = scene.add.text(cx, cy - 92, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   ui.root.add([tiltBg, tiltDim, g, dyn, label])
+  attachTextPill(scene, label, ui.root)
 
   type Pt = { x: number; y: number }
   let round = 1
@@ -2120,6 +2127,8 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
     pickHint.setY(hintY)
   }
   ui.root.add([memBg, memDim, g, label, pickHint])
+  attachTextPill(scene, label, ui.root)
+  attachTextPill(scene, pickHint, ui.root)
 
   let seg = 1
   let cages: MemoryItem[] = []

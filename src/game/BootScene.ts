@@ -37,6 +37,7 @@ import { preloadPropArt, bindFloorAliases } from './propArt'
 import { preloadPropArt6, bindArtProps6Pickups } from './propArt6'
 import { applyMini2Nearest, preloadMini2Art } from './minigameArt'
 import { ART_WIRE_7, preloadArtWire7, applyArtWire7Nearest } from './artWire7'
+import { preloadArtWire8, applyArtWire8Nearest } from './artWire8'
 import { preloadShopIcons } from './mallDecor'
 import {
   BAKE_RES_FACTOR,
@@ -678,6 +679,8 @@ export class BootScene extends Phaser.Scene {
     preloadMini2Art(this)
     // art-wire-7 again at end — second queue pass if an early start drained the list.
     preloadArtWire7(this)
+    // art-wire-8: minigame BGs/props, shop décor, tip/warning signs.
+    preloadArtWire8(this)
   }
 
   private wire7Retries = 0
@@ -751,6 +754,7 @@ export class BootScene extends Phaser.Scene {
     // art-wire-6: jars + coin-spin after FX/cel so Manus sheets win.
     bindArtProps6Pickups(this)
     applyArtWire7Nearest(this)
+    applyArtWire8Nearest(this)
     this.bakeCastTextures()
     this.thickenPropOutlines()
     this.hardenSeamTiles()

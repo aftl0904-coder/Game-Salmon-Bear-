@@ -86,8 +86,15 @@ export class GachaScene extends Phaser.Scene {
   private titleMain: Phaser.GameObjects.Text | null = null
   private titleSub: Phaser.GameObjects.Text | null = null
 
+  /** art-wire-8: practice mode returns here instead of worldmap; skip save side-effects. */
+  private practiceReturn = false
+
   constructor() {
     super('gacha')
+  }
+
+  init(data?: { practiceReturn?: boolean }) {
+    this.practiceReturn = !!(data?.practiceReturn || this.registry.get('practiceReturn'))
   }
 
   create() {
@@ -551,7 +558,7 @@ export class GachaScene extends Phaser.Scene {
     this.skipBtn?.destroy()
     this.skipBtn = null
     this.prompt.setVisible(false)
-    const result = gradeResult(this.good, this.total, 'timing', skipped, MEDAL_ID)
+    const result = gradeResult(this.good, this.total, 'timing', skipped, this.practiceReturn ? undefined : MEDAL_ID)
     this.lastGrade = result.skipped ? 'bronze' : result.grade
     await showGradeResult(this, result, { title: '扭蛋' })
     this.beginCharmReveal()
@@ -571,7 +578,8 @@ export class GachaScene extends Phaser.Scene {
       this.showGoldCharmPick()
       return
     }
-    this.spinToCharm(rollCharm())
+    // Practice: show a random charm without locking it onto the run.
+    this.spinToCharm(this.practiceReturn ? CHARMS[Math.floor(Math.random() * CHARMS.length)]! : rollCharm())
   }
 
   /** Destroy leftover charm / grade Text so gold pick only shows the two cards' copy. */
@@ -830,7 +838,7 @@ export class GachaScene extends Phaser.Scene {
       console.warn('[gacha-pick] commit blocked', { phase: this.phase, hasPick: !!p })
       return
     }
-    const charm = setActiveCharm((idx === 0 ? p.a : p.b).id)
+    const charm = this.practiceReturn ? (idx === 0 ? p.a : p.b) : setActiveCharm((idx === 0 ? p.a : p.b).id)
     p.autoTimer?.remove(false)
     p.autoTimer = null
     try {
@@ -840,14 +848,14 @@ export class GachaScene extends Phaser.Scene {
     }
     this.charmPick = null
     this.pendingConfirm = null
-    rememberCharm(charm.id)
+    if (!this.practiceReturn) rememberCharm(charm.id)
     releaseMinigamePads(this.padsRoot)
     this.padsRoot = mountMinigamePads(this, 'confirm')
     this.reveal(charm)
   }
 
   private spinToCharm(charm: CharmDef) {
-    rememberCharm(charm.id)
+    if (!this.practiceReturn) rememberCharm(charm.id)
     const W = GAME_W
     const H = GAME_H
     const finalFrame = Math.max(0, CHARMS.findIndex((c) => c.id === charm.id))
@@ -928,6 +936,13 @@ export class GachaScene extends Phaser.Scene {
   private leave() {
     this.phase = 'done'
     this.cameras.main.fadeOut(280, 0, 0, 0)
-    this.time.delayedCall(320, () => this.scene.start('worldmap', { from: 1, to: 1, next: 'play' }))
+    this.time.delayedCall(320, () => {
+      if (this.practiceReturn) {
+        this.registry.remove('practiceReturn')
+        this.scene.start('practice')
+        return
+      }
+      this.scene.start('worldmap', { from: 1, to: 1, next: 'play' })
+    })
   }
 }

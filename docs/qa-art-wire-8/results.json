@@ -1,0 +1,237 @@
+[
+  {
+    "kind": "menu",
+    "ok": true
+  },
+  {
+    "kind": "textures",
+    "tex": {
+      "umbrella-bg": true,
+      "kite-bg": true,
+      "ferry-bg": true,
+      "album-bg": true,
+      "stealth-bg": true,
+      "counter-bg": true,
+      "stall-bg": true,
+      "honeyshop-bg": true,
+      "umbrella": true,
+      "kite": true,
+      "ferry": true,
+      "cutting-board": true,
+      "lantern-red": true,
+      "shop-bg": true,
+      "panel-dark": true,
+      "gear-heart": true,
+      "weapon-sword": true,
+      "sign-board": true,
+      "sign-hanging": true,
+      "sign-warning": true
+    }
+  },
+  {
+    "kind": "practice",
+    "id": "transit-umbrella",
+    "ok": true,
+    "idx": 4,
+    "name": "撐傘送熊下山"
+  },
+  {
+    "kind": "shot",
+    "name": "a1-umbrella",
+    "size": 161034
+  },
+  {
+    "kind": "practice",
+    "id": "transit-kite",
+    "ok": true,
+    "idx": 6,
+    "name": "放風箏過海"
+  },
+  {
+    "kind": "shot",
+    "name": "a2-kite",
+    "size": 132645
+  },
+  {
+    "kind": "practice",
+    "id": "transit-ferry",
+    "ok": true,
+    "idx": 8,
+    "name": "渡海小輪"
+  },
+  {
+    "kind": "shot",
+    "name": "a3-ferry",
+    "size": 67369
+  },
+  {
+    "kind": "practice",
+    "id": "transit-memory-pics",
+    "ok": true,
+    "idx": 10,
+    "name": "砌回憶"
+  },
+  {
+    "kind": "shot",
+    "name": "a4-album",
+    "size": 295481
+  },
+  {
+    "kind": "practice",
+    "id": "transit-stealth",
+    "ok": true,
+    "idx": 14,
+    "name": "避燈潛入"
+  },
+  {
+    "kind": "shot",
+    "name": "a5-stealth",
+    "size": 152862
+  },
+  {
+    "kind": "practice",
+    "id": "stall-sashimi",
+    "ok": true,
+    "idx": 9,
+    "name": "切刺身"
+  },
+  {
+    "kind": "shot",
+    "name": "a6-sashimi",
+    "size": 263512
+  },
+  {
+    "kind": "practice",
+    "id": "stall-recipe",
+    "ok": true,
+    "idx": 15,
+    "name": "配方配對"
+  },
+  {
+    "kind": "shot",
+    "name": "a7-recipe",
+    "size": 237836
+  },
+  {
+    "kind": "practice",
+    "id": "stall-lantern",
+    "ok": true,
+    "idx": 5,
+    "name": "夜市揀燈籠"
+  },
+  {
+    "kind": "shot",
+    "name": "a8-lantern",
+    "size": 324151
+  },
+  {
+    "kind": "practice",
+    "id": "stall-shake",
+    "ok": true,
+    "idx": 20,
+    "name": "搖蜜糖"
+  },
+  {
+    "kind": "shot",
+    "name": "a9-shake",
+    "size": 23803
+  },
+  {
+    "kind": "shop",
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "name": "c-shop",
+    "size": 224454
+  },
+  {
+    "kind": "shot",
+    "name": "d-e-stage1-signs",
+    "size": 289398
+  },
+  {
+    "kind": "shot",
+    "name": "d-e-stage6-signs",
+    "size": 349657
+  },
+  {
+    "kind": "practice",
+    "id": "gacha",
+    "ok": true,
+    "idx": 0,
+    "name": "扭蛋"
+  },
+  {
+    "kind": "gacha-check",
+    "scenes": [
+      "play",
+      "UIScene",
+      "gacha"
+    ],
+    "texts": [
+      "！",
+      "風機",
+      "茶餐廳",
+      "鞋店",
+      "電器",
+      "手袋",
+      "書店",
+      "服飾",
+      "玩具",
+      "咖啡",
+      "扶手電梯",
+      "→",
+      "P",
+      "存檔點",
+      "會員中心・搶答",
+      "存檔點",
+      "存檔點",
+      "↑ 入維修房",
+      "商場地滑，提早放手停步。",
+      "盾兵擋正面，繞去後面打。"
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "f-gacha",
+    "size": 11067
+  },
+  {
+    "kind": "practice",
+    "id": "bike-cage-chase",
+    "ok": true,
+    "idx": 12,
+    "name": "追籠車"
+  },
+  {
+    "kind": "chase-check",
+    "scenes": [
+      "practice",
+      "UIScene",
+      "pause"
+    ],
+    "texts": [
+      "小遊戲練習",
+      "練習唔影響金幣／存檔／進度　↑↓／滑動 揀　空白 開始　Esc 返",
+      "共 23 個　Esc＝返主選單",
+      "▶ 1. 扭蛋",
+      "  2. 舉旗大賽",
+      "  3. 單車上斜",
+      "  4. 倒雞蛋仔漿",
+      "  5. 撐傘送熊下山",
+      "  6. 夜市揀燈籠",
+      "  7. 放風箏過海",
+      "  8. 斜板滾波",
+      "  9. 渡海小輪",
+      "↑",
+      "↓",
+      "返回"
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "f-bike-cage-chase",
+    "size": 332956
+  }
+]
