@@ -30,6 +30,7 @@ import {
   addMgSheetSprite,
   setSheetFrame,
   wireMgBackdrop,
+  attachTextPill,
 } from './minigameArt'
 
 export type TransitId =
@@ -131,7 +132,18 @@ function frame(scene: Phaser.Scene, title: string, dim = 0.72) {
   const barBg = scene.add.rectangle(GAME_W / 2, GAME_H - 72, 220, 10, 0x2a1a10).setStrokeStyle(2, 0xc8902a)
   const bar = scene.add.rectangle(GAME_W / 2 - 108, GAME_H - 72, 0, 6, 0xffc040).setOrigin(0, 0.5)
   root.add([t, hint, barBg, bar])
+  attachTextPill(scene, hint, root)
   return { root, title: t, hint, bar }
+}
+
+/** Segment status label with readable dark pill (art-wire-8 follow-up). */
+function segLabel(scene: Phaser.Scene, root: Phaser.GameObjects.Container, y = SEG_LABEL_Y) {
+  const label = scene.add
+    .text(GAME_W / 2, y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' })
+    .setOrigin(0.5)
+  root.add(label)
+  attachTextPill(scene, label, root)
+  return label
 }
 
 function finishRound(res: RoundResult, kind: MiniKind, medalId: string): RoundResult {
@@ -195,10 +207,10 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   const medalBadge = scene.textures.exists('mg-medal-bike')
     ? scene.add.image(GAME_W - 52, 86, 'mg-medal-bike').setDisplaySize(36, 36).setAlpha(0.9)
     : scene.add.circle(GAME_W - 52, 86, 16, 0xc8902a, 0.9)
-  const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
+  const label = segLabel(scene, ui.root)
   const bikeArtSprs: Phaser.GameObjects.Image[] = []
   const bikeSprs: Phaser.GameObjects.Container[] = []
-  ui.root.add([g, medalBadge, label])
+  ui.root.add([g, medalBadge])
 
   const total = CLIMB_PER_SEG * 3
   const res: RoundResult = { good: 0, total }
@@ -547,11 +559,11 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   ui.hint.setText(coop ? '兩人一齊移傘遮熊' : isTouchDevice() ? '左右拖／撳半邊移傘' : '←→ 移傘，遮住雨點')
   wireMgBackdrop(scene, ui.root, 'umbrella-bg', '/art/mini2/umbrella-bg.jpg')
   const g = scene.add.graphics()
-  const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
+  const label = segLabel(scene, ui.root)
   const umbArt = scene.textures.exists('umbrella')
     ? scene.add.image(GAME_W / 2, GAME_H / 2, 'umbrella').setOrigin(0.5, 0.85).setDisplaySize(84, 72)
     : null
-  ui.root.add([g, label])
+  ui.root.add(g)
   if (umbArt) ui.root.add(umbArt)
 
   const total = UMB_RAIN[0]! + UMB_RAIN[1]! + UMB_RAIN[2]!
@@ -569,9 +581,9 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const draw = () => {
     g.clear()
-    // hill
-    g.fillStyle(0x3a5040, 1).fillTriangle(0, 80, GAME_W, 200, GAME_W, GAME_H - 80)
-    g.fillStyle(0x2a3a30, 1).fillRect(0, GAME_H - 80, GAME_W, 80)
+    // art-wire-8 follow-up: no solid hill fill over BG — keep a 3px path line only.
+    g.lineStyle(3, 0x2a3a30, 0.95)
+    g.lineBetween(0, 80, GAME_W, 200)
     // basket + bear
     g.fillStyle(0x8a6030, 1).fillRoundedRect(basketX - 28, GAME_H / 2 + 40, 56, 36, 6)
     g.fillStyle(0xe0a060, 1).fillCircle(basketX, GAME_H / 2 + 36, 14)
@@ -706,9 +718,9 @@ export function kiteGame(scene: Phaser.Scene): Mini<RoundResult> {
   ui.hint.setText(coop ? '兩隻風箏，任一過海就得' : isTouchDevice() ? '上下半邊移風箏' : '↑↓ 移風箏避開海鷗')
   wireMgBackdrop(scene, ui.root, 'kite-bg', '/art/mini2/kite-bg.jpg')
   const g = scene.add.graphics()
-  const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
+  const label = segLabel(scene, ui.root)
   const kiteArts: Phaser.GameObjects.Image[] = []
-  ui.root.add([g, label])
+  ui.root.add(g)
 
   const total = KITE_BIRDS[0]! + KITE_BIRDS[1]! + KITE_BIRDS[2]!
   const res: RoundResult = { good: 0, total }
@@ -726,9 +738,10 @@ export function kiteGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const draw = () => {
     g.clear()
-    g.fillStyle(0x1a3048, 1).fillRect(0, GAME_H / 2 + 40, GAME_W, GAME_H / 2)
-    g.fillStyle(0xc8b080, 1).fillRect(0, GAME_H / 2 + 36, 70, 50)
-    g.fillStyle(0xc8b080, 1).fillRect(GAME_W - 70, GAME_H / 2 + 36, 70, 50)
+    // art-wire-8 follow-up: hide old sea / pier fills so kite-bg shows (hitboxes unchanged).
+    g.fillStyle(0x1a3048, 0).fillRect(0, GAME_H / 2 + 40, GAME_W, GAME_H / 2)
+    g.fillStyle(0xc8b080, 0).fillRect(0, GAME_H / 2 + 36, 70, 50)
+    g.fillStyle(0xc8b080, 0).fillRect(GAME_W - 70, GAME_H / 2 + 36, 70, 50)
     for (const img of kiteArts) img.setVisible(false)
     let ki = 0
     for (const k of kites) {
@@ -932,11 +945,11 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
   ui.hint.setText(coop ? '每段換人掌舵' : isTouchDevice() ? '左右移船過閘' : '←→ 轉舵過浮標門')
   wireMgBackdrop(scene, ui.root, 'ferry-bg', '/art/mini2/ferry-bg.jpg')
   const g = scene.add.graphics()
-  const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
+  const label = segLabel(scene, ui.root)
   const ferryArt = scene.textures.exists('ferry')
     ? scene.add.image(GAME_W / 2, GAME_H - 100, 'ferry').setOrigin(0.5).setDisplaySize(48, 36)
     : null
-  ui.root.add([g, label])
+  ui.root.add(g)
   if (ferryArt) ui.root.add(ferryArt)
 
   const total = FERRY_GATES * 3
@@ -954,7 +967,8 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const draw = () => {
     g.clear()
-    g.fillStyle(0x1a3858, 1).fillRect(0, 90, GAME_W, GAME_H - 90)
+    // art-wire-8 follow-up: hide old water fill so ferry-bg shows; keep gate markers.
+    g.fillStyle(0x1a3858, 0).fillRect(0, 90, GAME_W, GAME_H - 90)
     const w = FERRY_W[seg - 1]!
     for (const gt of gates) {
       g.fillStyle(0xe05050, 1).fillCircle(gt.cx - w / 2, gt.y, 8)
@@ -1089,8 +1103,8 @@ export function memoryPicsGame(scene: Phaser.Scene): Mini<RoundResult> {
   ui.hint.setText(coop ? '輪流擺一張' : isTouchDevice() ? '撳圖放去光標位' : '←→揀，攻擊鍵放')
   wireMgBackdrop(scene, ui.root, 'album-bg', '/art/mini2/album-bg.jpg')
   const g = scene.add.graphics()
-  const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  ui.root.add([g, label])
+  const label = segLabel(scene, ui.root)
+  ui.root.add(g)
 
   const total = MEM_N[0]! + MEM_N[1]! + MEM_N[2]!
   const res: RoundResult = { good: 0, total }
@@ -1277,8 +1291,8 @@ export function stealthGame(scene: Phaser.Scene): Mini<RoundResult> {
   ui.hint.setText(coop ? '燈移開先行；中燈只自己重來' : isTouchDevice() ? '暗位先撳前行' : '暗位撳攻擊鍵前進')
   wireMgBackdrop(scene, ui.root, 'stealth-bg', '/art/mini2/stealth-bg.jpg')
   const g = scene.add.graphics()
-  const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  ui.root.add([g, label])
+  const label = segLabel(scene, ui.root)
+  ui.root.add(g)
 
   const total = STEALTH_ROOMS * STEALTH_CROSS
   const res: RoundResult = { good: 0, total }
@@ -1297,12 +1311,13 @@ export function stealthGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const draw = () => {
     g.clear()
-    g.fillStyle(0x0a0810, 1).fillRect(40, 120, GAME_W - 80, 160)
+    // art-wire-8 follow-up: soften panels so stealth-bg reads through.
+    g.fillStyle(0x0a0810, 0.35).fillRect(40, 120, GAME_W - 80, 160)
     g.lineStyle(2, 0x4a4050, 1).strokeRect(40, 120, GAME_W - 80, 160)
     // rooms markers
     for (let i = 0; i < STEALTH_ROOMS; i++) {
       const x = 80 + i * ((GAME_W - 160) / 2)
-      g.fillStyle(i + 1 === room ? 0x3a3050 : 0x1a1828, 1).fillRect(x, 140, 100, 120)
+      g.fillStyle(i + 1 === room ? 0x3a3050 : 0x1a1828, 0.5).fillRect(x, 140, 100, 120)
     }
     const coneAlpha = lit ? 0.55 : warn ? 0.25 : 0.05
     g.fillStyle(0xfff0a0, coneAlpha)
@@ -1428,8 +1443,8 @@ export function coffeeTrayGame(scene: Phaser.Scene): Mini<RoundResult> {
   const coop = twoP(scene)
   ui.hint.setText(coop ? '一人一杯，扶穩落樓' : isTouchDevice() ? '左右扶平托盤' : '←→ 扶平，唔好瀉')
   const g = scene.add.graphics()
-  const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  ui.root.add([g, label])
+  const label = segLabel(scene, ui.root)
+  ui.root.add(g)
   // art-wire-5: #204 Manus chars instead of stick-figure circles (visual only).
   const charA = scene.textures.exists('aw5-char-lunbo-idle')
     ? scene.add.image(0, 0, 'aw5-char-lunbo-idle', 0).setOrigin(0.5, 1).setVisible(false)
@@ -1637,7 +1652,7 @@ export function photoGame(scene: Phaser.Scene): Mini<RoundResult> {
   if (camArt) ui.root.add(camArt)
   if (polaroid) ui.root.add(polaroid)
   const g = scene.add.graphics()
-  const label = scene.add.text(GAME_W / 2, SEG_LABEL_Y, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
+  const label = segLabel(scene, ui.root)
   const lunboPose = addMgSheetSprite(
     scene,
     PHOTO_ART.lunbo.key,
@@ -1671,7 +1686,7 @@ export function photoGame(scene: Phaser.Scene): Mini<RoundResult> {
     90,
     0,
   )
-  ui.root.add([g, label, lunboPose, kiboboPose, pupuPose])
+  ui.root.add([g, lunboPose, kiboboPose, pupuPose])
 
   const total = PHOTO_POSES[0]! + PHOTO_POSES[1]! + PHOTO_POSES[2]!
   const res: RoundResult = { good: 0, total }

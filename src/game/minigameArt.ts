@@ -452,3 +452,50 @@ export function addMgImageFit(
   }
   return img
 }
+
+/** art-wire-8 follow-up: semi-transparent rounded pill behind seg/hint text (layout unchanged). */
+export function paintTextPill(g: Phaser.GameObjects.Graphics, text: Phaser.GameObjects.Text, pad = 6) {
+  g.clear()
+  if (!text.visible || !text.active || !text.text) return
+  const w = text.width
+  const h = text.height
+  if (w <= 0 || h <= 0) return
+  const left = text.x - w * text.originX - pad
+  const top = text.y - h * text.originY - pad
+  g.fillStyle(0x000000, 0.45)
+  g.fillRoundedRect(left, top, w + pad * 2, h + pad * 2, 6)
+}
+
+/** Insert a pill graphic behind `text` inside `root`; refreshes on every setText. */
+export function attachTextPill(
+  scene: Phaser.Scene,
+  text: Phaser.GameObjects.Text,
+  root: Phaser.GameObjects.Container,
+  pad = 6,
+): Phaser.GameObjects.Graphics {
+  const bg = scene.add.graphics()
+  const i = root.list.indexOf(text)
+  if (i >= 0) root.addAt(bg, i)
+  else root.add(bg)
+  const refresh = () => paintTextPill(bg, text, pad)
+  const prev = text.setText.bind(text)
+  text.setText = ((value: string | string[]) => {
+    const out = prev(value)
+    refresh()
+    return out
+  }) as typeof text.setText
+  const prevY = text.setY.bind(text)
+  text.setY = ((y: number) => {
+    const out = prevY(y)
+    refresh()
+    return out
+  }) as typeof text.setY
+  const prevPos = text.setPosition.bind(text)
+  text.setPosition = ((x: number, y?: number) => {
+    const out = prevPos(x, y as number)
+    refresh()
+    return out
+  }) as typeof text.setPosition
+  refresh()
+  return bg
+}

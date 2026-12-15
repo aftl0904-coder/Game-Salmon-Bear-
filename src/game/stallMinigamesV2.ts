@@ -21,6 +21,7 @@ import {
   addMgSheetSprite,
   setSheetFrame,
   wireMgBackdrop,
+  attachTextPill,
 } from './minigameArt'
 
 const LANTERN_KEYS = ['lantern-red', 'lantern-yellow', 'lantern-pink', 'lantern-blue'] as const
@@ -43,6 +44,7 @@ function frame(scene: Phaser.Scene, title: string, dim = 0.72) {
   const barBg = scene.add.rectangle(GAME_W / 2, GAME_H - 72, 220, 10, 0x2a1a10).setStrokeStyle(2, 0xc8902a)
   const bar = scene.add.rectangle(GAME_W / 2 - 108, GAME_H - 72, 0, 6, 0xffc040).setOrigin(0, 0.5)
   root.add([t, hint, barBg, bar])
+  attachTextPill(scene, hint, root)
   return { root, title: t, hint, bar }
 }
 
@@ -78,6 +80,7 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   const g = scene.add.graphics()
   const label = scene.add.text(cx, 104, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   ui.root.add([g, label])
+  attachTextPill(scene, label, ui.root)
 
   let seg = 1
   let phase: 'watch' | 'pick' | 'pause' | 'end' = 'watch'
@@ -326,7 +329,8 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
   const boardUrl = scene.textures.exists('cutting-board')
     ? '/art/mini2/cutting-board.png'
     : SASHIMI_ART.board.url
-  const board = addMgImageFit(scene, boardKey, boardUrl, cx, cy + 28, 70, 0.5)
+  // Board under salmon; sized after salmon (displayWidth = salmonW × 1.15).
+  const board = addMgImageFit(scene, boardKey, boardUrl, cx, cy + 18, 70, 0.5)
   const plate = usePlate
     ? addMgImageFit(scene, 'sashimi-plate', '/art/mini2/sashimi-plate.png', cx, cy + 16, 90, 0.5).setVisible(false)
     : null
@@ -343,6 +347,23 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
         48,
         0,
       ).setOrigin(0.5, 0.5)
+  const syncCuttingBoard = () => {
+    if (!board.active) return
+    const salmonW = Math.max(48, swim.displayWidth || 72)
+    const wantW = salmonW * 1.15
+    const tex = scene.textures.exists(boardKey)
+      ? (scene.textures.get(boardKey).getSourceImage() as HTMLImageElement)
+      : null
+    const aspect = tex ? (tex.width || 1) / (tex.height || 1) : 1.4
+    board.setDisplaySize(wantW, wantW / aspect)
+    board.setPosition(cx, cy + 18)
+    board.setDepth(-1)
+    swim.setDepth(0)
+  }
+  syncCuttingBoard()
+  scene.load.once(`filecomplete-image-${boardKey}`, syncCuttingBoard)
+  scene.load.once(`filecomplete-image-salmon-whole`, syncCuttingBoard)
+  scene.load.once(Phaser.Loader.Events.COMPLETE, syncCuttingBoard)
   const halves = addMgImageFit(scene, SASHIMI_ART.halves.key, SASHIMI_ART.halves.url, cx, cy + 8, 64, 0.5).setVisible(false)
   const sliceSpr = addMgImageFit(scene, SASHIMI_ART.slice.key, SASHIMI_ART.slice.url, cx - 90, cy - 40, 36, 0.5).setVisible(false)
   const knife = addMgImageFit(
@@ -367,6 +388,8 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
   )
   ui.root.add([g, board, swim, halves, sliceSpr, knife, chef, label])
   if (plate) ui.root.add(plate)
+  attachTextPill(scene, label, ui.root)
+  syncCuttingBoard()
 
   let seg = 1
   let slice = 0
@@ -388,7 +411,9 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
       scene.textures.exists('sashimi-plate') ||
       scene.textures.exists('salmon-whole')
     const cutting = hasArt && !showDonePlate
-    board.setVisible(cutting && !useSalmon)
+    // art-wire-8 follow-up: board always under salmon while cutting (was hidden when salmon-whole exists).
+    board.setVisible(cutting)
+    if (cutting) syncCuttingBoard()
     plate?.setVisible(!!showDonePlate && usePlate)
     swim.setVisible(cutting && (useSalmon || slice === 0))
     halves.setVisible(cutting && slice > 0 && !useSalmon)
@@ -551,6 +576,7 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
     .text(cx, poolY + 18 + 24, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#8ad0ff' })
     .setOrigin(0.5)
   ui.root.add([g, label, hintTxt])
+  attachTextPill(scene, label, ui.root)
 
   let seg = 1
   let target: RecipeShape[] = []
