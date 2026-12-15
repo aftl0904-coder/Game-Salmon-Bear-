@@ -274,10 +274,9 @@ export class PracticeScene extends Phaser.Scene {
   }
 
   private goMenu = () => {
-    if (this.playing) {
-      this.stopActiveMini()
-      return
-    }
+    // fix-play-8 §2: while a mini is playing, Esc opens that mini's pause overlay
+    // (wireMinigamePause) — do NOT abort here. Quit from pause destroys the mini.
+    if (this.playing) return
     this.scene.start('menu')
   }
 
