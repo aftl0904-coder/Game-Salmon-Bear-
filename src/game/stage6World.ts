@@ -6,7 +6,7 @@ import { burst } from './fx'
 import { FONT_UI } from './ui/fonts'
 import { GAME_W, GAME_H } from './display'
 import { drawMallProp } from './mallDecor'
-import { type Solid } from './engine/terrain'
+import { appendTerrainSolid, type Solid } from './engine/terrain'
 import { AW6, aw6MallPropKey } from './propArt6'
 import { ensureArtWire7 } from './artWire7'
 
@@ -110,8 +110,17 @@ export class Stage6World {
   private vignette: Phaser.GameObjects.Rectangle | null = null
   private fanGfx: Phaser.GameObjects.Container | null = null
   private fanBlades: Phaser.GameObjects.Graphics | null = null
+  /** Ground fans to the right of boss (fix-play-8 §8e); replaces ceiling fan. */
+  private groundFans: Array<{
+    root: Phaser.GameObjects.Container
+    windFx: Phaser.GameObjects.Image | Phaser.GameObjects.Graphics | null
+  }> = []
+  /** Wind-pillar cover solids — stand on downwind (right) side to ignore headwind. */
+  private windPillars: Array<{ x0: number; x1: number; top: number }> = []
   fanOn = false
   private fanSpin = 0
+  /** Pulse clock for 3s on / 2s off headwind. */
+  private windPulseT = 0
   private junkUnlockX = 0
   private teachSlipX0: number | null = null
   private teachSlipX1: number | null = null
@@ -474,43 +483,123 @@ export class Stage6World {
     }
   }
 
+  /**
+   * fix-play-8 §8e: remove ceiling center fan; place 2 ground fans RIGHT of boss,
+   * rotated to sit on ground facing left, with fx/wind-4f.png blowing left.
+   * Also 2 wind pillars as solid standable cover (downwind / right side ignores wind).
+   */
   private buildBossFan() {
     const s = this.ctx.scene
-    const c = s.add.container(4960, this.ctx.floorY - 150).setDepth(DEPTH.PROP - 6)
-    // art-wire-5: Manus 2-frame fan (fallback procedural).
-    if (s.textures.exists('aw5-boss-fan')) {
-      const img = s.add.image(0, 0, 'aw5-boss-fan', 0).setOrigin(0.5)
-      img.setDisplaySize(110, 110)
-      c.add(img)
-      c.add(s.add.text(0, 62, '風機', { fontFamily: FONT_UI, fontSize: '11px', color: '#c0d0e0' }).setOrigin(0.5))
-      this.fanGfx = c
-      this.fanBlades = null
-      let fanFr = 0
-      s.time.addEvent({
-        delay: 120,
-        loop: true,
-        callback: () => {
-          if (!img.active) return
-          fanFr = fanFr === 0 ? 1 : 0
-          img.setFrame(fanFr)
-        },
-      })
-      return
+    const floor = this.ctx.floorY
+    // Boss arena ~4640–5280; fans sit to the right of typical scrubber spawn (~5000+).
+    const fanXs = [5080, 5220]
+    this.groundFans = []
+    this.fanGfx = null
+    this.fanBlades = null
+    for (const fx of fanXs) {
+      const root = s.add.container(fx, floor).setDepth(DEPTH.PROP + 2)
+      if (s.textures.exists('aw5-boss-fan')) {
+        // Angle 90°: stand on ground, face left (blow toward arena).
+        const img = s.add.image(0, -28, 'aw5-boss-fan', 0).setOrigin(0.5).setAngle(90)
+        img.setDisplaySize(72, 72)
+        root.add(img)
+        let fanFr = 0
+        s.time.addEvent({
+          delay: 120,
+          loop: true,
+          callback: () => {
+            if (!img.active) return
+            fanFr = fanFr === 0 ? 1 : 0
+            img.setFrame(fanFr)
+          },
+        })
+      } else {
+        const g = s.add.graphics()
+        g.fillStyle(0x3a4450, 1).fillCircle(0, -28, 28)
+        g.lineStyle(2, 0x90a0b0, 1).strokeCircle(0, -28, 28)
+        g.fillStyle(0x202830, 1).fillCircle(0, -28, 6)
+        root.add(g)
+      }
+      root.add(
+        s.add
+          .text(0, -64, '風機', { fontFamily: FONT_UI, fontSize: '10px', color: '#c0d0e0' })
+          .setOrigin(0.5),
+      )
+      let windFx: Phaser.GameObjects.Image | Phaser.GameObjects.Graphics | null = null
+      if (s.textures.exists('wind-4f')) {
+        windFx = s.add
+          .image(-40, -36, 'wind-4f')
+          .setOrigin(1, 0.5)
+          .setDisplaySize(96, 40)
+          .setFlipX(true)
+          .setAlpha(0)
+        root.add(windFx)
+      } else {
+        const wg = s.add.graphics().setAlpha(0)
+        wg.lineStyle(2, 0xa8d8ff, 0.7)
+        for (let i = 0; i < 4; i++) wg.lineBetween(-12, -44 + i * 8, -88, -48 + i * 8)
+        root.add(wg)
+        windFx = wg
+      }
+      this.groundFans.push({ root, windFx })
     }
-    const g = s.add.graphics()
-    g.fillStyle(0x3a4450, 1).fillCircle(0, 0, 48)
-    g.lineStyle(3, 0x90a0b0, 1).strokeCircle(0, 0, 48)
-    g.fillStyle(0x202830, 1).fillCircle(0, 0, 10)
-    c.add(g)
-    const blades = s.add.graphics()
-    c.add(blades)
-    c.add(s.add.text(0, 58, '風機', { fontFamily: FONT_UI, fontSize: '11px', color: '#c0d0e0' }).setOrigin(0.5))
-    this.fanGfx = c
-    this.fanBlades = blades
+    // Keep fanGfx alias for destroy() compatibility (first fan root).
+    this.fanGfx = this.groundFans[0]?.root ?? null
+
+    // Wind pillars — solid cover; standing on their right (downwind) ignores wind.
+    const pillarSpecs = [
+      { x: 4860, w: 36, h: 78 },
+      { x: 4980, w: 36, h: 78 },
+    ]
+    this.windPillars = []
+    for (const p of pillarSpecs) {
+      const top = floor - p.h
+      if (s.textures.exists('wind-pillar')) {
+        const img = s.add
+          .image(p.x, floor, 'wind-pillar')
+          .setOrigin(0.5, 1)
+          .setDisplaySize(p.w + 8, p.h)
+          .setDepth(DEPTH.PROP + 1)
+        void img
+      } else {
+        // Beige tall rect placeholder until boss/wind-pillar.png ships.
+        const g = s.add.graphics().setDepth(DEPTH.PROP + 1)
+        g.fillStyle(0xd4c4a8, 1).fillRoundedRect(p.x - p.w / 2, top, p.w, p.h, 3)
+        g.lineStyle(2, 0xa89070, 1).strokeRoundedRect(p.x - p.w / 2, top, p.w, p.h, 3)
+        g.fillStyle(0xc8b898, 1).fillRect(p.x - p.w / 2 + 6, top + 10, p.w - 12, p.h - 20)
+      }
+      const solid: Solid = {
+        x0: p.x - p.w / 2,
+        x1: p.x + p.w / 2,
+        top,
+        oneWay: false,
+        kind: 'step',
+      }
+      appendTerrainSolid(solid)
+      this.windPillars.push({ x0: solid.x0, x1: solid.x1, top })
+    }
   }
 
   setFan(on: boolean) {
     this.fanOn = on
+  }
+
+  /** fix-play-8 §8e: 3s on / 2s off pulse while fanOn. */
+  windPulseActive(): boolean {
+    if (!this.fanOn) return false
+    const cycle = this.windPulseT % 5000
+    return cycle < 3000
+  }
+
+  /** True when hero stands on the downwind (right) face of a wind pillar — shelter. */
+  inPillarShelter(heroX: number, heroY: number): boolean {
+    for (const p of this.windPillars) {
+      // Right / downwind side of pillar (within ~28px), feet near pillar top or floor.
+      if (heroX >= p.x1 - 2 && heroX <= p.x1 + 28 && heroY >= p.top - 4 && heroY <= this.ctx.floorY + 6) {
+        return true
+      }
+    }
+    return false
   }
 
   updateMood(leadX: number) {
@@ -545,9 +634,27 @@ export class Stage6World {
     return 1
   }
 
-  headwindMul(heroX: number, movingRight: boolean): number {
-    if (!this.fanOn || !movingRight || heroX < 4600) return 1
-    return 0.45
+  /**
+   * fix-play-8 §8e: while pulse on + moving right → speed ×0.6; pillar shelter ignores.
+   * Jumping is handled by caller (skip when airborne).
+   */
+  headwindMul(heroX: number, movingRight: boolean, heroY?: number): number {
+    if (!this.windPulseActive() || heroX < 4600) return 1
+    if (heroY != null && this.inPillarShelter(heroX, heroY)) return 1
+    if (this.inPillarShelter(heroX, this.ctx.floorY)) return 1
+    if (!movingRight) return 1
+    return 0.6
+  }
+
+  /**
+   * fix-play-8 §8e: idle push left 40px/s while pulse on (same 1P/2P).
+   * Returns world-X delta for this frame; 0 when sheltered / pulse off / left of arena.
+   */
+  headwindIdlePush(heroX: number, dt: number, heroY?: number): number {
+    if (!this.windPulseActive() || heroX < 4600) return 0
+    const y = heroY ?? this.ctx.floorY
+    if (this.inPillarShelter(heroX, y)) return 0
+    return -40 * Math.min(Math.max(dt, 0), 50) / 1000
   }
 
 
@@ -728,6 +835,14 @@ export class Stage6World {
 
 
   private tickMallExtras(dt: number, heroes: Player[]) {
+    // fix-play-8 §8e: advance wind pulse + show wind FX while on.
+    if (this.fanOn) this.windPulseT += dt
+    else this.windPulseT = 0
+    const pulse = this.windPulseActive()
+    for (const f of this.groundFans) {
+      if (!f.windFx) continue
+      if ('setAlpha' in f.windFx) f.windFx.setAlpha(pulse ? 0.85 : 0)
+    }
     for (const z of this.slips) {
       let hot = false
       for (const h of heroes) {
@@ -855,7 +970,9 @@ export class Stage6World {
     for (const j of this.junk) j.root.destroy()
     this.moodWash?.destroy()
     this.vignette?.destroy()
-    this.fanGfx?.destroy()
+    for (const f of this.groundFans) f.root.destroy(true)
+    this.groundFans = []
+    this.fanGfx = null
     this.escRoot?.destroy(true)
     this.escRoot = null
     this.escStepsGfx = null

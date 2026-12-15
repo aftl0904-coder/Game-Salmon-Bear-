@@ -517,7 +517,10 @@ export class BootScene extends Phaser.Scene {
         k.startsWith('load-flower') ||
         k === 'load-sparkle' ||
         k === 'badge-frame-wood' ||
-        k === 'sparkle'
+        k === 'sparkle' ||
+        // fix-play-8 §8e placeholders (ship when art ready).
+        k === 'vacuum-boss-3f' ||
+        k === 'wind-pillar'
       ) {
         // Optional — continue without substitute art.
       }
@@ -628,6 +631,14 @@ export class BootScene extends Phaser.Scene {
       frameWidth: 112,
       frameHeight: 80,
     })
+    // fix-play-8 §8e: optional vacuum boss sheet (3 frames) + wind FX / pillar.
+    // Missing files stay unloaded; MallScrubber / Stage6World fall back.
+    this.load.spritesheet('vacuum-boss-3f', '/art/boss/vacuum-boss-3f.png', {
+      frameWidth: 112,
+      frameHeight: 80,
+    })
+    this.load.image('wind-4f', '/art/fx/wind-4f.png')
+    this.load.image('wind-pillar', '/art/boss/wind-pillar.png')
     this.load.spritesheet('c2-blower', '/art/c2/blower-sheet.png', {
       frameWidth: 48,
       frameHeight: 40,

@@ -193,6 +193,7 @@ import {
   setTerrain,
   appendTerrainSolid,
   groundTopBelow,
+  isOverPit,
   pitDeathY,
   solidTopAt,
   supportTopAt,
@@ -1995,6 +1996,9 @@ export class GameScene extends Phaser.Scene {
         body.allowGravity = true
         continue
       }
+      const ramp = Stage6World.rampY(LANE_FLOOR_Y, h.x)
+      // fix-play-8 §8b: never yank onto the ramp from far below/above (false teleport).
+      if (Math.abs(h.y - ramp) > 36) continue
       const against =
         h === this.boy
           ? (this.keyA.isDown || this.padAxis(this.pad1, true) < -0.45 || TouchInput.isDown('left')) &&
@@ -2006,7 +2010,6 @@ export class GameScene extends Phaser.Scene {
       // Walking against: steerHero already applies walk−60 (min 20). Skip belt add;
       // manually integrate X because Arcade+prev sync freezes sprite.x on the ramp.
       if (against && body && !h.laneJumping) {
-        const ramp = Stage6World.rampY(LANE_FLOOR_Y, h.x)
         const nx = Phaser.Math.Clamp(h.x + (body.velocity.x * dt) / 1000, ESCALATOR.x0, ESCALATOR.x1)
         const ny = Stage6World.rampY(LANE_FLOOR_Y, nx)
         h.laneJumping = false
@@ -2021,7 +2024,6 @@ export class GameScene extends Phaser.Scene {
         continue
       }
       // Idle / walk-with: glue feet + belt position nudge (no lasting belt velocity).
-      const ramp = Stage6World.rampY(LANE_FLOOR_Y, h.x)
       if (!h.laneJumping || (body && body.velocity.y >= -20)) {
         h.laneJumping = false
         h.setY(ramp)
@@ -2873,6 +2875,26 @@ export class GameScene extends Phaser.Scene {
     for (const h of heroes) {
       if (h.y > deathY) {
         if (this.ended || !this.started) continue
+        const half = 8
+        // fix-play-8 §8b: except real pit death, never teleport the player (X jump).
+        // Deep fall over solid ground → plant in place; only pits use respawnXFor.
+        const overPit = terrainEnabled() && isOverPit(h.x, half)
+        if (!overPit) {
+          const top =
+            (terrainEnabled() ? groundTopBelow(h.x, LANE_FLOOR_Y + 40, half) : null) ?? LANE_FLOOR_Y
+          h.laneJumping = false
+          h.setY(top)
+          h.setVelocity(0, 0)
+          const body = h.body as Phaser.Physics.Arcade.Body | null
+          body?.reset(h.x, top)
+          if (body) {
+            body.allowGravity = true
+            body.setGravity(0, 0)
+            body.blocked.down = true
+            body.blocked.none = false
+          }
+          continue
+        }
         const respawnX = this.respawnXFor(h.x)
         if (!canTakeDamage(h, this.time.now)) {
           // Still in i-frames: no damage, but never leave the hero falling forever.
@@ -4593,7 +4615,8 @@ export class GameScene extends Phaser.Scene {
         'aw5-shop-coffee',
         'aw5-shop-plant',
       ]
-      ;[930, 1100, 1290, 1480, 1620, 1760].forEach((x, i) => {
+      // fix-play-8 §8a: coffee was on pit lip / raised marble bay (x≈1620) — feet on LANE_FLOOR_Y like other shops.
+      ;[930, 1100, 1290, 1480, 1688, 1760].forEach((x, i) => {
         const key = aw5Shops[i]!
         if (!this.textures.exists(key)) return
         const img = this.add.image(x, f, key).setOrigin(0.5, 1).setDepth(DEPTH.PROP + 2)
@@ -4707,7 +4730,8 @@ export class GameScene extends Phaser.Scene {
           }
         }
         if (this.textures.exists('mall-kiosk')) {
-          const x = placeAt(1580, 28)
+          // fix-play-8 §8a: was preferred 1580 (marble platform / pit lip) — feet on LANE_FLOOR_Y open floor.
+          const x = placeAt(1020, 28)
           if (x != null) {
             this.add.image(x, f, 'mall-kiosk').setOrigin(0.5, 1).setDisplaySize(56, 64).setDepth(DEPTH.PROP)
           }
@@ -4773,18 +4797,23 @@ export class GameScene extends Phaser.Scene {
       ensureArtWire7(this, placeMallGroundDeco)
       // C5 escalator visual is built when Stage6World constructs (see buildEscalatorVisual).
       // art-wire-6 APPEND #1/#4: only Stage6World escalator art — no second prop, no plant on ramp.
-      // APPEND #4 (e): stagger labels — 扶手電梯 near feet; 上層 tip only after crest (see tickStage6).
-      // Tip above ramp feet so enemies / coins won't cover the label.
-      this.add
-        .text((ESCALATOR.x0 + ESCALATOR.x1) / 2, f - 56, '扶手電梯', {
-          fontFamily: FONT_UI,
-          fontSize: '12px',
-          color: '#1a2430',
-          backgroundColor: '#d8e8f8',
-          padding: { x: 4, y: 2 },
-        })
-        .setOrigin(0.5)
-        .setDepth(DEPTH.SIGN)
+      // APPEND #4 (e): stagger labels — 上層 tip only after crest (see tickStage6).
+      // fix-play-8 §8d: raise「扶手電梯」above mid-ramp; keep clear of phone pad band (~GAME_H-96).
+      {
+        const escMidX = (ESCALATOR.x0 + ESCALATOR.x1) / 2
+        const midRamp = Stage6World.rampY(f, escMidX)
+        const escLabelY = Math.min(midRamp - 52, GAME_H - 96 - 48)
+        this.add
+          .text(escMidX, escLabelY, '扶手電梯', {
+            fontFamily: FONT_UI,
+            fontSize: '12px',
+            color: '#1a2430',
+            backgroundColor: '#d8e8f8',
+            padding: { x: 4, y: 2 },
+          })
+          .setOrigin(0.5)
+          .setDepth(DEPTH.SIGN)
+      }
       this.escalatorArrow = this.add
         .text(ESCALATOR.x1 + 18, f - ESCALATOR.h1 - 20, '→', {
           fontFamily: FONT_UI,
@@ -5648,9 +5677,8 @@ export class GameScene extends Phaser.Scene {
     }
     // E5: elevator removed — was same-floor cutscene only (no new area). Escalator kept.
     // playElevatorRide / checkElevator retained in stage6World for possible reuse.
-    // Trainer/director fan OR scrubber P3 floor-blower (work-order M3).
+    // Scrubber floor-blower (E8) + fix-play-8 §8e arena ground-fan pulse headwind.
     const dir = this.queen
-    const fanActs = dir instanceof SecurityDirector && (dir.act === 'windup' || dir.act === 'stalk' || dir.act === 'intro')
     const scrubber =
       dir && (dir as { species?: string }).species === 'mall-scrubber'
         ? (dir as MallScrubber)
@@ -5658,8 +5686,9 @@ export class GameScene extends Phaser.Scene {
           ? dir
           : null
     const blower = !!scrubber && scrubber.isBlowerBlasting()
-    this.s6world?.setFan((!!fanActs || blower) && this.bossOn)
-    if (this.s6world && this.bossOn && (fanActs || blower)) {
+    // Arena headwind runs whenever boss is on (pulse gated inside headwindMul / idlePush).
+    this.s6world?.setFan(this.bossOn && this.mall && !this.exhibit)
+    if (this.s6world && this.bossOn) {
       for (const h of [this.boy, this.girl]) {
         if (!h?.alive) continue
         const body = h.body as Phaser.Physics.Arcade.Body | null
@@ -5667,10 +5696,16 @@ export class GameScene extends Phaser.Scene {
         if (blower && scrubber) {
           // E8: into-wind (toward boss / with blast) walk ×0.5; leeward unchanged.
           if (scrubber.intoWind(body.velocity.x, h.x)) body.setVelocityX(body.velocity.x * 0.5)
-        } else {
-          const movingRight = body.velocity.x > 12
-          const mul = this.s6world.headwindMul(h.x, movingRight)
-          if (mul < 0.99) body.setVelocityX(body.velocity.x * mul)
+        }
+        // fix-play-8 §8e: pulse headwind + idle push; jumping unaffected; pillar shelter.
+        if (h.laneJumping) continue
+        const movingRight = body.velocity.x > 12
+        const mul = this.s6world.headwindMul(h.x, movingRight, h.y)
+        if (mul < 0.99) body.setVelocityX(body.velocity.x * mul)
+        const push = this.s6world.headwindIdlePush(h.x, dt, h.y)
+        if (push !== 0) {
+          h.setX(h.x + push)
+          body.updateFromGameObject()
         }
       }
     }
@@ -6735,6 +6770,11 @@ export class GameScene extends Phaser.Scene {
     // T3_ESCALATOR: invisible slope matching the B→C ramp (mall only).
     // Keep flat ground under the ramp so jump-off still has a landing surface.
     if (this.mall && !this.exhibit) solids.push(Stage6World.escalatorSolid(floor))
+    // fix-play-8 §8b: keep a continuous upper-deck plank after escalator crest so walking
+    // right never drops through a hole (false pit → teleport). Bridge 2240→2320 at h=70.
+    if (this.mall && !this.exhibit) {
+      solids.push({ x0: 2240, x1: 2320, top: floor - 70, oneWay: true, kind: 'platform' })
+    }
     // Moving planks: the Solid object is shared with engine/terrain, so moving x0/x1 moves the floor.
     this.movers = []
     for (const mp of ST.movingPlatforms ?? []) {
@@ -7388,12 +7428,55 @@ export class GameScene extends Phaser.Scene {
         this.add.circle(x + 10, top - 26, 18, 0xffc070, 0.18).setDepth(DEPTH.PROP - 1).setBlendMode(Phaser.BlendModes.ADD)
         this.tweens.add({ targets: lamp, angle: { from: -3, to: 3 }, duration: 1600, yoyo: true, repeat: -1, ease: 'Sine.inOut' })
       }
-      // art-wire-6 APPEND #4 (e): mall membership sign sits low so it won't stack on 扶手電梯／上層 tip.
-      const signY = this.mall && !this.exhibit && isStall ? top - 52 : top - 74
-      this.add
-        .text(x + (isStall ? 30 : 10), signY, isStall ? st.sign : '存檔點', { fontFamily: FONT_UI, fontSize: '11px', color: '#2a1a10', backgroundColor: '#f7e7c0', padding: { x: 3, y: 1 } })
-        .setOrigin(0.5)
-        .setDepth(DEPTH.SIGN)
+      // fix-play-8 §8c: stall「會員中心・搶答」uses sign-hanging like tip boards; clear of shop signs.
+      const placeStallHanging = () => {
+        if (!isStall || !this.textures.exists('sign-hanging')) return false
+        const label = this.add
+          .text(0, 0, st.sign, {
+            fontFamily: FONT_UI,
+            fontSize: '11px',
+            color: '#2a1004',
+            stroke: '#f6e2b0',
+            strokeThickness: 3,
+            align: 'center',
+          })
+          .setOrigin(0.5)
+          .setDepth(DEPTH.SIGN + 1)
+        const boardW = label.width + 32 + 6
+        const boardH = (label.height + 22 + 6) / 0.75
+        // Sit above cart; nudge clear of mall shop signboards (~f-100 at corridor xs).
+        let tipY = top - 78
+        let sx = x + 30
+        const shopSignXs = [610, 760, 930, 1100, 1290, 1480, 1620, 1760]
+        const shopHalf = 40
+        if (shopSignXs.some((sx0) => Math.abs(sx - sx0) < shopHalf + boardW / 2 + 8)) {
+          sx += boardW * 0.55 + 12
+          tipY = Math.min(tipY, top - 96)
+        }
+        const board = this.add.image(sx, tipY, 'sign-hanging').setOrigin(0.5, 1).setDepth(DEPTH.SIGN)
+        board.setDisplaySize(boardW, boardH)
+        enablePixelSprite(board)
+        label.setPosition(sx, tipY - boardH * 0.375)
+        return true
+      }
+      if (isStall && !placeStallHanging()) {
+        // Late-load hanging board (Boot may still be packing art-wire-8).
+        ensureArtWire8(this, () => {
+          placeStallHanging()
+        })
+      } else if (!isStall) {
+        // Plain save plaque.
+        this.add
+          .text(x + 10, top - 74, '存檔點', {
+            fontFamily: FONT_UI,
+            fontSize: '11px',
+            color: '#2a1a10',
+            backgroundColor: '#f7e7c0',
+            padding: { x: 3, y: 1 },
+          })
+          .setOrigin(0.5)
+          .setDepth(DEPTH.SIGN)
+      }
     }
   }
 
