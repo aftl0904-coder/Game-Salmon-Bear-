@@ -335,7 +335,7 @@ export class BikeScene extends Phaser.Scene {
       .text(12, 26, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#ff9a3a', stroke: '#1a0e06', strokeThickness: 3 })
       .setDepth(51)
     this.add
-      .text(W - 6, 26, 'Start／Enter　略過', { fontFamily: FONT_UI, fontSize: '9px', color: '#fff', backgroundColor: '#00000066', padding: { x: 4, y: 2 } })
+      .text(W - 6, 26, 'Esc／Start　暫停', { fontFamily: FONT_UI, fontSize: '9px', color: '#fff', backgroundColor: '#00000066', padding: { x: 4, y: 2 } })
       .setOrigin(1, 0)
       .setDepth(51)
     const titleMsg = this.chase

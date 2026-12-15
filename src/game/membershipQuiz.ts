@@ -868,7 +868,7 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   }
 
   const onScenePointer = (pointer: Phaser.Input.Pointer) => {
-    if (killed) return
+    if (killed || pause.frozen()) return
     const { x, y } = pointerUI(pointer)
     if (phase === 'buzz') {
       const dx1 = x - p1Buzz.x
@@ -922,12 +922,8 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   }
 
   const onKeyDown = (ev: KeyboardEvent) => {
-    if (killed || ev.repeat) return
+    if (killed || ev.repeat || pause.frozen()) return
     const code = ev.code
-    if (code === 'Escape') {
-      finish(resultNow())
-      return
-    }
     if (phase === 'buzz') {
       if (code === 'Enter' || code === 'Space' || code === 'KeyJ' || code === 'KeyZ') tryBuzz('boy')
       else if (
@@ -1078,6 +1074,11 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   }, 50)
 
   const origDestroy = () => {
+    try {
+      pause.destroy()
+    } catch {
+      /* */
+    }
     clearInterval(timer)
     cleanup()
   }
@@ -1088,25 +1089,39 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   const pause = wireMinigamePause(scene, {
     onQuit: () => {
       if (killed) return
+      correct = 0
+      coins = 0
       killed = true
-      try {
-        pause.destroy()
-      } catch {
-        /* */
-      }
       origDestroy()
-      resolve({ ...resultNow(), correct: 0, wrong: resultNow().wrong })
+      resolve({ ...resultNow(), good: 0, correct: 0, coins: 0 })
     },
     onRestart: () => {
+      if (killed) return
+      coins = 0
       correct = 0
       wrong = 0
       skipped = 0
       qi = 0
-      nextQuestion()
+      purse.boy = 0
+      purse.girl = 0
+      pendingNextAt = 0
+      pendingRivalAt = 0
+      answering = null
+      onlyWho = null
+      lockedChoices = false
+      clearHardFlash()
+      hideScoreCards()
+      setChoicesVisible(false)
+      paintQuizArt(0, false, 'none')
       refreshCoin()
+      nextQuestion()
     },
     onHowto: () =>
-      showPauseHowto(scene, opts?.title ?? '會員搶答', ['先撳搶答', '再揀答案']),
+      showPauseHowto(scene, opts?.title ?? '金魚眼搶答', [
+        '紅掣／攻擊搶答',
+        '↑↓揀答案再攻擊確定',
+        '或者直接撳 A–D',
+      ]),
   })
 
   const api = {

@@ -190,6 +190,7 @@ export class GachaScene extends Phaser.Scene {
     void this.runTutorialThenReady()
 
     const firePointer = (p: Phaser.Input.Pointer) => {
+      if (this.pauseCtl?.frozen()) return
       if (this.time.now < this.inputReadyAt) return
       // Gold pick: cards + ←→／確定 own input — never steal taps into a soft-lock.
       if (this.phase === 'charm' && this.charmPick) return
@@ -211,7 +212,12 @@ export class GachaScene extends Phaser.Scene {
     this.pauseCtl = wireMinigamePause(this, {
       onQuit: () => this.doSkip(),
       onRestart: () => this.scene.restart({ practiceReturn: this.practiceReturn }),
-      onHowto: () => showPauseHowto(this, '扭蛋', ['轉盤轉緊時對準目標撳停']),
+      onHowto: () =>
+        showPauseHowto(this, '扭蛋', [
+          '轉盤轉緊時對準目標撳停',
+          '愈後面轉愈快、目標愈窄',
+          '跳過／退出＝銅級，仍然有符咒',
+        ]),
     })
     this.events.once('shutdown', () => {
       this.pauseCtl?.destroy()
@@ -220,8 +226,9 @@ export class GachaScene extends Phaser.Scene {
 
     const fireKey = (e: KeyboardEvent) => {
       if (e.repeat) return
-      if (this.time.now < this.inputReadyAt) return
       if (e.code === 'Escape') return // pause overlay handles Esc
+      if (this.pauseCtl?.frozen()) return
+      if (this.time.now < this.inputReadyAt) return
       // Gold pick: arrows move focus; Enter/Space confirm (handled below / in update).
       if (this.phase === 'charm' && this.charmPick) {
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') {

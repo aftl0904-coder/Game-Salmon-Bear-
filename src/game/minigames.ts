@@ -2750,12 +2750,12 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   }
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.repeat) return
+    if (e.repeat || pause.frozen()) return
     const it = KEYMAP[e.code]
     if (it) pickAnimal(it)
   }
   const onTap = (p: Phaser.Input.Pointer) => {
-    if (phase !== 'match') return
+    if (phase !== 'match' || pause.frozen()) return
     const wx = typeof p.worldX === 'number' ? p.worldX : p.x / 2
     const wy = typeof p.worldY === 'number' ? p.worldY : p.y / 2
     for (let i = 0; i < MEMORY_ITEMS.length; i++) {
@@ -2841,7 +2841,12 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
       finished = false
       beginSeg()
     },
-    onHowto: () => showPauseHowto(scene, '記住每個籠', ['記籠入邊隻再配']),
+    onHowto: () =>
+      showPauseHowto(scene, '記住每個籠', [
+        '先睇清楚邊隻入邊個籠',
+        '再按 ↑蜜 ↓蘋 ←魚 →花 配對',
+        '手機撳底排答案',
+      ]),
   })
 
   return {
@@ -3073,7 +3078,7 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
     belt.push(spawn(Phaser.Math.Between(0, 1) ? CLAW_X0 + 4 : CLAW_X1 - 4))
   }
   const drop = () => {
-    if (finished || state !== 'idle' || scene.time.now < armedAt || left <= 0) return
+    if (finished || pause.frozen() || state !== 'idle' || scene.time.now < armedAt || left <= 0) return
     state = 'down'
     stateT = 0
     SFX.blip(520)
@@ -3159,6 +3164,7 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
   }
   let prevP2Drop = false
   const onKeyDown = (e: KeyboardEvent) => {
+    if (pause.frozen()) return
     keys.add(e.code)
     // controls-3p-1: Z／Space／J 落爪；2P 亦可用 Period
     if (['Space', 'KeyF', 'KeyJ', 'KeyK', 'KeyZ', 'Period'].includes(e.code) && !e.repeat) drop()
@@ -3223,7 +3229,12 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
       drawClaw()
       labelText()
     },
-    onHowto: () => showPauseHowto(scene, '舊機夾公仔', ['移爪落落夾公仔']),
+    onHowto: () =>
+      showPauseHowto(scene, '舊機夾公仔', [
+        '←→ 移爪　↑↓ 調深度',
+        '攻擊鍵落爪夾獎品',
+        '三段時間內盡量夾',
+      ]),
   })
   return {
     done,
