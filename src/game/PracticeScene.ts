@@ -280,21 +280,6 @@ export class PracticeScene extends Phaser.Scene {
     this.scene.start('menu')
   }
 
-  private stopActiveMini() {
-    try {
-      this.activeMini?.destroy()
-    } catch {
-      /* */
-    }
-    this.activeMini = null
-    this.abortPlay?.()
-    this.abortPlay = null
-    releaseMinigamePads(null)
-    setPhoneCombatPadsVisible(this, false)
-    this.playing = false
-    this.scene.restart()
-  }
-
   private async launchSelected() {
     if (this.playing) return
     const entry = this.entries[this.cursor]
