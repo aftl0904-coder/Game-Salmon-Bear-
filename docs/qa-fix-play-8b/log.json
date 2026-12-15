@@ -1,0 +1,472 @@
+[
+  {
+    "kind": "boot",
+    "textures": {
+      "leaf": true,
+      "branch": true,
+      "branch-2": true,
+      "tilt-block": true,
+      "float-crate": true,
+      "float-log": false,
+      "wave": false,
+      "ferry": true,
+      "vacuum-boss-3f": true
+    }
+  },
+  {
+    "kind": "launch",
+    "id": "transit-umbrella",
+    "ok": true,
+    "idx": 4,
+    "name": "撐傘送熊下山"
+  },
+  {
+    "kind": "shot",
+    "name": "umbrella-t05s",
+    "size": 254334
+  },
+  {
+    "kind": "shot",
+    "name": "umbrella-t30s",
+    "size": 254374
+  },
+  {
+    "kind": "umbrella-art",
+    "keys": [
+      "wind-4f",
+      "branch-2",
+      "leaf",
+      "branch"
+    ]
+  },
+  {
+    "kind": "launch",
+    "id": "transit-ferry",
+    "ok": true,
+    "idx": 8,
+    "name": "渡海小輪"
+  },
+  {
+    "kind": "shot",
+    "name": "ferry-t05s",
+    "size": 197863
+  },
+  {
+    "kind": "shot",
+    "name": "ferry-t15s",
+    "size": 197978
+  },
+  {
+    "kind": "shot",
+    "name": "ferry-t30s",
+    "size": 197913
+  },
+  {
+    "kind": "ferry-hud",
+    "hearts": null,
+    "art": []
+  },
+  {
+    "kind": "launch",
+    "id": "stall-tilt",
+    "ok": true,
+    "idx": 7,
+    "name": "斜板滾波"
+  },
+  {
+    "kind": "tilt-round",
+    "round": 2
+  },
+  {
+    "kind": "shot",
+    "name": "tilt-round2",
+    "size": 287832
+  },
+  {
+    "kind": "tilt-round",
+    "round": 3
+  },
+  {
+    "kind": "shot",
+    "name": "tilt-round3",
+    "size": 288597
+  },
+  {
+    "kind": "launch",
+    "id": "stall-lantern",
+    "ok": true,
+    "idx": 5,
+    "name": "夜市揀燈籠"
+  },
+  {
+    "kind": "shot",
+    "name": "lantern-watch",
+    "size": 205683
+  },
+  {
+    "kind": "shot",
+    "name": "lantern-pick",
+    "size": 205683
+  },
+  {
+    "kind": "launch",
+    "id": "stall-goldfish",
+    "ok": true,
+    "idx": 11,
+    "name": "會員搶答"
+  },
+  {
+    "kind": "shot",
+    "name": "quiz-long-1",
+    "size": 408774
+  },
+  {
+    "kind": "shot",
+    "name": "quiz-long-2",
+    "size": 408804
+  },
+  {
+    "kind": "shot",
+    "name": "quiz-long-3",
+    "size": 409090
+  },
+  {
+    "kind": "shot",
+    "name": "pause-title",
+    "size": 412441
+  },
+  {
+    "kind": "boss-info",
+    "ok": false,
+    "keys": [
+      "stage-palette-sky-6",
+      "goal3d",
+      "anim-lunbo",
+      "anim-lunbo",
+      "story-mall-far",
+      "story-factory-far",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-marble",
+      "s6-floor-cracked",
+      "s6-floor-cracked"
+    ],
+    "queen": null
+  },
+  {
+    "kind": "shot",
+    "name": "boss-idle-debug",
+    "size": 349664
+  },
+  {
+    "kind": "shot",
+    "name": "boss-suck-debug",
+    "size": 349615
+  },
+  {
+    "kind": "shot",
+    "name": "boss-hurt-debug",
+    "size": 349657
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s00",
+    "size": 465664
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s01",
+    "size": 468537
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s02",
+    "size": 458322
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s03",
+    "size": 450698
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s04",
+    "size": 445781
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s05",
+    "size": 445527
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s06",
+    "size": 448169
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s07",
+    "size": 434654
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s08",
+    "size": 422396
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s09",
+    "size": 403162
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s10",
+    "size": 422523
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s11",
+    "size": 432560
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s12",
+    "size": 431642
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s13",
+    "size": 427993
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s14",
+    "size": 430197
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s15",
+    "size": 423774
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s16",
+    "size": 408062
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s17",
+    "size": 404527
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s18",
+    "size": 415055
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s19",
+    "size": 423087
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s20",
+    "size": 424859
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s21",
+    "size": 425416
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s22",
+    "size": 430702
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s23",
+    "size": 424817
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s24",
+    "size": 413770
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s25",
+    "size": 409572
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s26",
+    "size": 409891
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s27",
+    "size": 428779
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s28",
+    "size": 428415
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s29",
+    "size": 423111
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s30",
+    "size": 402434
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s31",
+    "size": 404548
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s32",
+    "size": 411169
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s33",
+    "size": 421143
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s34",
+    "size": 429475
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s35",
+    "size": 430759
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s36",
+    "size": 428378
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s37",
+    "size": 415790
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s38",
+    "size": 404525
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s39",
+    "size": 413124
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s40",
+    "size": 425234
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s41",
+    "size": 430916
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s42",
+    "size": 425932
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s43",
+    "size": 425526
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s44",
+    "size": 412957
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s45",
+    "size": 430754
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s46",
+    "size": 429645
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s47",
+    "size": 421960
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s48",
+    "size": 411983
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s49",
+    "size": 404520
+  },
+  {
+    "kind": "mall-walk",
+    "samples": 50,
+    "maxDx": 255,
+    "teleports": 5,
+    "first": {
+      "x": 268,
+      "y": 286,
+      "scroll": 0,
+      "vx": 105,
+      "dx": 0,
+      "t": 0.5
+    },
+    "last": {
+      "x": 1376,
+      "y": 287,
+      "scroll": 1049,
+      "vx": 0,
+      "dx": 0,
+      "t": 25
+    }
+  }
+]

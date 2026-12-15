@@ -1421,6 +1421,7 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKeyDown)
     scene.input.keyboard?.off('keyup', onKeyUp)
+    scene.registry.remove('__tilt')
     ui.root.destroy(true)
     resolve(res)
   }
@@ -1456,6 +1457,19 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   newRound()
   draw()
   drawDyn()
+  // QA / pause helpers: advance rounds without re-opening the scene.
+  scene.registry.set('__tilt', {
+    getRound: () => round,
+    gotoRound: (n: number) => {
+      if (finished) return
+      round = Phaser.Math.Clamp(Math.floor(n), 1, rounds)
+      settle = 0
+      dropped = false
+      newRound()
+      draw()
+      drawDyn()
+    },
+  })
   return { done, destroy }
 }
 

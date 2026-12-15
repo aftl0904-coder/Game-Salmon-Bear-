@@ -37,7 +37,7 @@ import { preloadPropArt, bindFloorAliases } from './propArt'
 import { preloadPropArt6, bindArtProps6Pickups } from './propArt6'
 import { applyMini2Nearest, preloadMini2Art } from './minigameArt'
 import { ART_WIRE_7, preloadArtWire7, applyArtWire7Nearest } from './artWire7'
-import { preloadArtWire8, applyArtWire8Nearest } from './artWire8'
+import { ART_WIRE_8, preloadArtWire8, applyArtWire8Nearest } from './artWire8'
 import { preloadShopIcons } from './mallDecor'
 import {
   BAKE_RES_FACTOR,
@@ -696,6 +696,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   private wire7Retries = 0
+  private wire8Retries = 0
 
   private onAssetsReady() {
     if (this.finishing) return
@@ -711,6 +712,22 @@ export class BootScene extends Phaser.Scene {
           if (!this.textures.exists(key)) this.load.image(key, url)
         }
         preloadArtWire7(this)
+        this.load.once(Phaser.Loader.Events.COMPLETE, () => this.onAssetsReady())
+        this.load.start()
+      })
+      return
+    }
+    // fix-play-8b: same race for late art-wire-8 stills (leaf/branch/float-*/wave…).
+    const missing8 = ART_WIRE_8.filter(({ key }) => !this.textures.exists(key))
+    if (missing8.length > 0 && this.wire8Retries < 2) {
+      this.wire8Retries++
+      console.log('[boot] art-wire-8 retry', this.wire8Retries, 'missing', missing8.map((m) => m.key))
+      this.time.delayedCall(0, () => {
+        if (this.finishing) return
+        for (const { key, url } of missing8) {
+          if (!this.textures.exists(key)) this.load.image(key, url)
+        }
+        preloadArtWire8(this)
         this.load.once(Phaser.Loader.Events.COMPLETE, () => this.onAssetsReady())
         this.load.start()
       })
