@@ -33,7 +33,8 @@ export const ART_WIRE_8: ReadonlyArray<{ key: string; url: string }> = [
   { key: 'float-crate', url: '/art/mini2/float-crate.png' },
   { key: 'float-log', url: '/art/mini2/float-log.png' },
   { key: 'wave', url: '/art/mini2/wave.png' },
-  { key: 'wind-4f', url: '/art/fx/wind-4f.png' },
+  // wind-4f is queued in BootScene.queueRestAssets — do not re-queue here
+  // (duplicate loader keys stall Phaser COMPLETE and skip later wire-8 stills).
   // Shop
   { key: 'shop-bg', url: '/art/shop/shop-bg.jpg' },
   { key: 'panel-dark', url: '/art/ui2/panel-dark.png' },

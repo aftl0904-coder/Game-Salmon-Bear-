@@ -1335,9 +1335,37 @@ export function ferryGame(scene: Phaser.Scene): Mini<RoundResult> {
       spawnIn = FERRY_GRACE_MS - elapsed
       return
     }
+    // Easy (~first 40s): crates/logs only, spawn away from boat so AFK keeps ≥1 heart
+    // through the 30s acceptance window; waves come in mid/hard.
+    const easy = elapsed < 40_000
     const roll = Math.random()
-    const kind: HazardKind = roll < 0.38 ? 'crate' : roll < 0.7 ? 'log' : 'wave'
-    const x = kind === 'wave' ? GAME_W / 2 : Phaser.Math.Between(70, GAME_W - 70)
+    const kind: HazardKind = easy
+      ? roll < 0.55
+        ? 'crate'
+        : 'log'
+      : roll < 0.38
+        ? 'crate'
+        : roll < 0.7
+          ? 'log'
+          : 'wave'
+    let x: number
+    if (kind === 'wave') {
+      x = GAME_W / 2
+    } else {
+      // Keep drop point clear of boat hitbox (log half-width ≈58 + 16 pad).
+      const avoid = 110
+      const lo = 70
+      const hi = GAME_W - 70
+      const leftHi = Math.max(lo, boatX - avoid)
+      const rightLo = Math.min(hi, boatX + avoid)
+      if (leftHi > lo + 20 && (rightLo >= hi - 20 || Math.random() < 0.5)) {
+        x = Phaser.Math.Between(lo, leftHi)
+      } else if (rightLo < hi - 20) {
+        x = Phaser.Math.Between(rightLo, hi)
+      } else {
+        x = boatX < GAME_W / 2 ? hi - 20 : lo + 20
+      }
+    }
     pending.push({ kind, x, at: scene.time.now + FERRY_WARN_MS })
     // Easy segment: ≤1 hazard / 1.6s; later tiers tighten via mgInterval.
     const baseGap = kind === 'wave' ? Math.max(FERRY_EASY_GAP_MS, 2200) : FERRY_EASY_GAP_MS

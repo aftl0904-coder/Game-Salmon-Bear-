@@ -1460,6 +1460,12 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   // QA / pause helpers: advance rounds without re-opening the scene.
   scene.registry.set('__tilt', {
     getRound: () => round,
+    get blocks() {
+      return blocks
+    },
+    get pits() {
+      return pits
+    },
     gotoRound: (n: number) => {
       if (finished) return
       round = Phaser.Math.Clamp(Math.floor(n), 1, rounds)

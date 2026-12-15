@@ -1,0 +1,22 @@
+{
+  "samples": 50,
+  "maxDx": 59,
+  "teleports": 0,
+  "first": {
+    "x": 272,
+    "y": 286,
+    "scroll": 0,
+    "vx": 105,
+    "dx": 0,
+    "t": 0.5
+  },
+  "last": {
+    "x": 1489,
+    "y": 264,
+    "scroll": 1167,
+    "vx": 0,
+    "dx": 0,
+    "t": 25
+  },
+  "method": "Playwright keyboard.down(KeyD), sample every 0.5s wall-clock, no body.reset"
+}

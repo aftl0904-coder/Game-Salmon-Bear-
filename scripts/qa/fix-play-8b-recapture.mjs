@@ -112,21 +112,36 @@ async function launch(page, id) {
   await quitMini(page)
   await toMenu(page)
   await openPractice(page)
-  await page.evaluate((want) => {
+  await page.waitForFunction(
+    () => (window.__SAKE_GAME__?.scene?.getScene?.('practice')?.entries?.length ?? 0) > 0,
+    null,
+    { timeout: 15000 },
+  )
+  await page.waitForTimeout(300)
+  const info = await page.evaluate((want) => {
     const sc = window.__SAKE_GAME__.scene.getScene('practice')
+    if (!sc?.entries?.length) return { ok: false, reason: 'no-entries' }
     const idx = sc.entries.findIndex((e) => e.id === want)
+    if (idx < 0) return { ok: false, reason: 'missing', want }
     sc.cursor = idx
     sc.scroll = Math.max(0, idx - 4)
-    sc.refreshList?.()
+    try {
+      sc.refreshList?.()
+    } catch {
+      /* list text may not be ready */
+    }
+    return { ok: true, idx, name: sc.entries[idx]?.name }
   }, id)
+  push({ kind: 'launch', id, ...info })
+  if (!info.ok) return false
   await page.keyboard.press('Enter')
-  await page.waitForTimeout(400)
+  await page.waitForTimeout(500)
   for (let i = 0; i < 10; i++) {
     await page.keyboard.press('Enter')
-    await page.waitForTimeout(120)
+    await page.waitForTimeout(140)
   }
   await clickGame(page, GW / 2, GH / 2)
-  await page.waitForTimeout(400)
+  await page.waitForTimeout(500)
   return playing(page)
 }
 

@@ -89,12 +89,13 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   // fix-play-8b: lantern display ×1.4 (was 36×54 → 50×76).
   const LANTERN_W = 50
   const LANTERN_H = 76
-  const GLOW_R = (Math.max(LANTERN_W, LANTERN_H) / 2) * 1.15
+  // Smaller than lantern so the sprite colour reads clearly (no white wash disc).
+  const GLOW_R = (Math.max(LANTERN_W, LANTERN_H) / 2) * 0.85
   const LANTERN_AURA: Record<string, number> = {
-    'lantern-red': 0xff6040,
-    'lantern-yellow': 0xffd060,
-    'lantern-pink': 0xff80b0,
-    'lantern-blue': 0x60a0ff,
+    'lantern-red': 0xff4020,
+    'lantern-yellow': 0xffc020,
+    'lantern-pink': 0xff4090,
+    'lantern-blue': 0x3080ff,
   }
 
   let seg = 1
@@ -138,10 +139,10 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
     if (wireLanternsReady()) {
       const key = LANTERN_KEYS[idx % LANTERN_KEYS.length]!
       const color = LANTERN_AURA[key] ?? 0xffc040
-      const breath = 0.92 + 0.08 * Math.sin(scene.time.now / 420 + idx)
-      const alpha = (on ? 0.35 : 0.12) * breath
+      const breath = 0.94 + 0.06 * Math.sin(scene.time.now / 420 + idx)
+      const alpha = (on ? 0.35 : 0.1) * breath
       auraGfx.fillStyle(color, alpha)
-      auraGfx.fillCircle(x, y, GLOW_R)
+      auraGfx.fillCircle(x, y + 6, GLOW_R)
       while (lanternImgs.length <= idx) {
         const img = scene.add.image(0, 0, key).setDisplaySize(LANTERN_W, LANTERN_H)
         ui.root.add(img)

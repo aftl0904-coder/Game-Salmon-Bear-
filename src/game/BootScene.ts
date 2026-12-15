@@ -718,20 +718,29 @@ export class BootScene extends Phaser.Scene {
       return
     }
     // fix-play-8b: same race for late art-wire-8 stills (leaf/branch/float-*/wave…).
+    // Only queue keys that are missing AND not already in the loader list — never
+    // call preloadArtWire8 again (re-queue throws / stalls COMPLETE).
     const missing8 = ART_WIRE_8.filter(({ key }) => !this.textures.exists(key))
-    if (missing8.length > 0 && this.wire8Retries < 2) {
+    if (missing8.length > 0 && this.wire8Retries < 4) {
       this.wire8Retries++
       console.log('[boot] art-wire-8 retry', this.wire8Retries, 'missing', missing8.map((m) => m.key))
       this.time.delayedCall(0, () => {
         if (this.finishing) return
         for (const { key, url } of missing8) {
-          if (!this.textures.exists(key)) this.load.image(key, url)
+          if (this.textures.exists(key)) continue
+          try {
+            this.load.image(key, url)
+          } catch (e) {
+            console.warn('[boot] art-wire-8 skip', key, e)
+          }
         }
-        preloadArtWire8(this)
         this.load.once(Phaser.Loader.Events.COMPLETE, () => this.onAssetsReady())
-        this.load.start()
+        if (!this.load.isLoading()) this.load.start()
       })
       return
+    }
+    if (missing8.length > 0) {
+      console.warn('[boot] art-wire-8 still missing after retries', missing8.map((m) => m.key))
     }
     // QA: ?holdLoading=1 keeps the poster up for screenshots / bee loops.
     const holdLoading =

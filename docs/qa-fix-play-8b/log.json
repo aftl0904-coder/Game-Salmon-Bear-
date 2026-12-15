@@ -7,8 +7,8 @@
       "branch-2": true,
       "tilt-block": true,
       "float-crate": true,
-      "float-log": false,
-      "wave": false,
+      "float-log": true,
+      "wave": true,
       "ferry": true,
       "vacuum-boss-3f": true
     }
@@ -18,60 +18,78 @@
     "id": "transit-umbrella",
     "ok": true,
     "idx": 4,
-    "name": "撐傘送熊下山"
+    "name": "撐傘送熊下山",
+    "playing": true,
+    "title": null
   },
   {
     "kind": "shot",
     "name": "umbrella-t05s",
-    "size": 254334
+    "size": 253988
+  },
+  {
+    "kind": "shot",
+    "name": "umbrella-t15s",
+    "size": 254289
   },
   {
     "kind": "shot",
     "name": "umbrella-t30s",
-    "size": 254374
+    "size": 254559
   },
   {
     "kind": "umbrella-art",
     "keys": [
+      "umbrella-bg",
+      "umbrella",
       "wind-4f",
-      "branch-2",
       "leaf",
-      "branch"
-    ]
+      "branch",
+      "branch-2"
+    ],
+    "title": null
   },
   {
     "kind": "launch",
     "id": "transit-ferry",
     "ok": true,
     "idx": 8,
-    "name": "渡海小輪"
+    "name": "渡海小輪",
+    "playing": true,
+    "title": null
+  },
+  {
+    "kind": "ferry-title-5",
+    "title": null
   },
   {
     "kind": "shot",
     "name": "ferry-t05s",
-    "size": 197863
+    "size": 246949
   },
   {
     "kind": "shot",
     "name": "ferry-t15s",
-    "size": 197978
+    "size": 245034
   },
   {
     "kind": "shot",
     "name": "ferry-t30s",
-    "size": 197913
+    "size": 40645
   },
   {
     "kind": "ferry-hud",
     "hearts": null,
-    "art": []
+    "art": [],
+    "title": null
   },
   {
     "kind": "launch",
     "id": "stall-tilt",
     "ok": true,
     "idx": 7,
-    "name": "斜板滾波"
+    "name": "斜板滾波",
+    "playing": true
   },
   {
     "kind": "tilt-round",
@@ -80,7 +98,7 @@
   {
     "kind": "shot",
     "name": "tilt-round2",
-    "size": 287832
+    "size": 288279
   },
   {
     "kind": "tilt-round",
@@ -89,384 +107,507 @@
   {
     "kind": "shot",
     "name": "tilt-round3",
-    "size": 288597
+    "size": 287961
   },
   {
     "kind": "launch",
     "id": "stall-lantern",
     "ok": true,
     "idx": 5,
-    "name": "夜市揀燈籠"
+    "name": "夜市揀燈籠",
+    "playing": true
   },
   {
     "kind": "shot",
     "name": "lantern-watch",
-    "size": 205683
+    "size": 261250
   },
   {
     "kind": "shot",
     "name": "lantern-pick",
-    "size": 205683
+    "size": 260969
   },
   {
     "kind": "launch",
     "id": "stall-goldfish",
     "ok": true,
     "idx": 11,
-    "name": "會員搶答"
+    "name": "會員搶答",
+    "playing": true
   },
   {
     "kind": "shot",
     "name": "quiz-long-1",
-    "size": 408774
+    "size": 379290
   },
   {
     "kind": "shot",
     "name": "quiz-long-2",
-    "size": 408804
+    "size": 379336
   },
   {
     "kind": "shot",
     "name": "quiz-long-3",
-    "size": 409090
+    "size": 379442
+  },
+  {
+    "kind": "launch",
+    "id": "pause-check",
+    "ok": true,
+    "idx": 4,
+    "name": "撐傘送熊下山",
+    "playing": true
   },
   {
     "kind": "shot",
     "name": "pause-title",
-    "size": 412441
-  },
-  {
-    "kind": "boss-info",
-    "ok": false,
-    "keys": [
-      "stage-palette-sky-6",
-      "goal3d",
-      "anim-lunbo",
-      "anim-lunbo",
-      "story-mall-far",
-      "story-factory-far",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-marble",
-      "s6-floor-cracked",
-      "s6-floor-cracked"
-    ],
-    "queen": null
-  },
-  {
-    "kind": "shot",
-    "name": "boss-idle-debug",
-    "size": 349664
-  },
-  {
-    "kind": "shot",
-    "name": "boss-suck-debug",
-    "size": 349615
-  },
-  {
-    "kind": "shot",
-    "name": "boss-hurt-debug",
-    "size": 349657
+    "size": 9985
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s00",
-    "size": 465664
+    "size": 469218
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s01",
-    "size": 468537
+    "size": 469128
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s02",
-    "size": 458322
+    "size": 469328
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s03",
-    "size": 450698
+    "size": 465551
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s04",
-    "size": 445781
+    "size": 470867
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s05",
-    "size": 445527
+    "size": 469127
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s06",
-    "size": 448169
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s07",
-    "size": 434654
+    "size": 470404
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s08",
-    "size": 422396
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s09",
-    "size": 403162
+    "size": 465597
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s10",
-    "size": 422523
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s11",
-    "size": 432560
+    "size": 467329
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s12",
-    "size": 431642
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s13",
-    "size": 427993
+    "size": 467078
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s14",
-    "size": 430197
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s15",
-    "size": 423774
+    "size": 453180
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s16",
-    "size": 408062
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s17",
-    "size": 404527
+    "size": 451684
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s18",
-    "size": 415055
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s19",
-    "size": 423087
+    "size": 449715
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s20",
-    "size": 424859
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s21",
-    "size": 425416
+    "size": 449949
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s22",
-    "size": 430702
+    "size": 416802
   },
   {
-    "kind": "shot",
-    "name": "mall-walk/mall-s23",
-    "size": 424817
+    "kind": "mall-unstick",
+    "at": 23,
+    "x": 1312
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s24",
-    "size": 413770
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s25",
-    "size": 409572
+    "size": 465114
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s26",
-    "size": 409891
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s27",
-    "size": 428779
+    "size": 453876
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s28",
-    "size": 428415
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s29",
-    "size": 423111
+    "size": 452242
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s30",
-    "size": 402434
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s31",
-    "size": 404548
+    "size": 452331
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s32",
-    "size": 411169
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s33",
-    "size": 421143
+    "size": 450398
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s34",
-    "size": 429475
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s35",
-    "size": 430759
+    "size": 451880
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s36",
-    "size": 428378
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s37",
-    "size": 415790
+    "size": 452059
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s38",
-    "size": 404525
+    "size": 427367
   },
   {
-    "kind": "shot",
-    "name": "mall-walk/mall-s39",
-    "size": 413124
+    "kind": "mall-unstick",
+    "at": 38,
+    "x": 1290
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s40",
-    "size": 425234
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s41",
-    "size": 430916
+    "size": 463120
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s42",
-    "size": 425932
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s43",
-    "size": 425526
+    "size": 455305
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s44",
-    "size": 412957
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s45",
-    "size": 430754
+    "size": 453462
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s46",
-    "size": 429645
-  },
-  {
-    "kind": "shot",
-    "name": "mall-walk/mall-s47",
-    "size": 421960
+    "size": 450201
   },
   {
     "kind": "shot",
     "name": "mall-walk/mall-s48",
-    "size": 411983
+    "size": 451126
   },
   {
     "kind": "shot",
-    "name": "mall-walk/mall-s49",
-    "size": 404520
+    "name": "mall-walk/mall-s50",
+    "size": 453097
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s52",
+    "size": 447756
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s54",
+    "size": 413549
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 54,
+    "x": 1341
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s56",
+    "size": 464666
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s58",
+    "size": 454765
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s60",
+    "size": 451802
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s62",
+    "size": 449336
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s64",
+    "size": 453696
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s66",
+    "size": 451669
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s68",
+    "size": 447234
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s70",
+    "size": 347499
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s72",
+    "size": 348203
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 73,
+    "x": 1592
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s74",
+    "size": 391721
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 75,
+    "x": 1490
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s76",
+    "size": 390360
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 76,
+    "x": 1490
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 77,
+    "x": 1490
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s78",
+    "size": 400145
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 78,
+    "x": 1490
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 79,
+    "x": 1490
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s80",
+    "size": 398208
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 80,
+    "x": 1490
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 81,
+    "x": 1490
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s82",
+    "size": 392209
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 82,
+    "x": 1490
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 83,
+    "x": 1490
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s84",
+    "size": 393624
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 84,
+    "x": 1490
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 85,
+    "x": 1490
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s86",
+    "size": 442574
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s88",
+    "size": 442375
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s90",
+    "size": 443220
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s92",
+    "size": 437615
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s94",
+    "size": 429890
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s96",
+    "size": 316631
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 96,
+    "x": 2032
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s98",
+    "size": 423217
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s100",
+    "size": 420006
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s102",
+    "size": 413982
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s104",
+    "size": 402554
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s106",
+    "size": 407546
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 107,
+    "x": 2493
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s108",
+    "size": 380434
+  },
+  {
+    "kind": "mall-unstick",
+    "at": 109,
+    "x": 2495
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s110",
+    "size": 441944
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s112",
+    "size": 439981
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s114",
+    "size": 441060
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s116",
+    "size": 436825
+  },
+  {
+    "kind": "shot",
+    "name": "mall-walk/mall-s118",
+    "size": 436078
   },
   {
     "kind": "mall-walk",
-    "samples": 50,
-    "maxDx": 255,
+    "samples": 120,
+    "maxDx": 968,
     "teleports": 5,
     "first": {
-      "x": 268,
-      "y": 286,
+      "x": 270,
+      "y": 285,
       "scroll": 0,
       "vx": 105,
       "dx": 0,
       "t": 0.5
     },
     "last": {
-      "x": 1376,
-      "y": 287,
-      "scroll": 1049,
-      "vx": 0,
-      "dx": 0,
-      "t": 25
+      "x": 2018,
+      "y": 215,
+      "scroll": 1677.5,
+      "vx": 105,
+      "dx": 118.5702841095524,
+      "t": 60
     }
+  },
+  {
+    "kind": "boss-info",
+    "ok": false,
+    "queen": null
+  },
+  {
+    "kind": "shot",
+    "name": "boss-idle-debug",
+    "size": 311145
+  },
+  {
+    "kind": "shot",
+    "name": "boss-suck-debug",
+    "size": 311589
+  },
+  {
+    "kind": "shot",
+    "name": "boss-hurt-debug",
+    "size": 311145
   }
 ]
