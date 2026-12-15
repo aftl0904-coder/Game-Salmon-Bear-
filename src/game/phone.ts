@@ -108,7 +108,8 @@ function onOrient(e: DeviceOrientationEvent) {
   tiltYv = ang === 270 || ang === -90 ? gamma : -gamma
 }
 
-/** Start listening (Android needs no permission; iOS asks once — must run inside a tap). */
+/** Start listening (Android needs no permission; iOS asks once — must run inside a tap).
+ *  fix-play-8 §4e: also request DeviceOrientationEvent permission (iOS 13+). */
 export async function startMotion(): Promise<boolean> {
   if (motionOn) return true
   try {
@@ -120,7 +121,19 @@ export async function startMotion(): Promise<boolean> {
   } catch {
     return false
   }
-  if (typeof window.DeviceMotionEvent === 'undefined') return false
+  try {
+    const DO = DeviceOrientationEvent as unknown as { requestPermission?: () => Promise<string> }
+    if (typeof DO?.requestPermission === 'function') {
+      const r = await DO.requestPermission()
+      if (r !== 'granted') {
+        // Still attach motion if granted; orientation optional for shake games.
+      }
+    }
+  } catch {
+    /* ignore orientation permission errors */
+  }
+  if (typeof window.DeviceMotionEvent === 'undefined' && typeof window.DeviceOrientationEvent === 'undefined')
+    return false
   window.addEventListener('devicemotion', onMotion)
   window.addEventListener('deviceorientation', onOrient)
   motionOn = true

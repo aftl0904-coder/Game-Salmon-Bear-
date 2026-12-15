@@ -14,6 +14,7 @@ import {
   addMgSheetSprite,
   setSheetFrame,
 } from './minigameArt'
+import { wireMinigamePause, showPauseHowto } from './minigamePause'
 
 type Q = {
   id: string
@@ -296,9 +297,13 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
 
   // fix-play-7: centred dark panel (ui2/panel-dark or 0.75 dim); stays on-screen.
   const panelW = Math.min(420, GAME_W - 48)
-  const panelH = 110
+  // fix-play-8 §7: taller board for ×1.3 prompt (≤3 lines).
+  const panelH = 132
   const panelX = Math.round((GAME_W - panelW) / 2)
-  const panelY = 58
+  const panelY = 52
+  const PROMPT_WRAP = panelW - 32 // ≥16px inset each side
+  const PROMPT_SIZE = 20 // 15 × 1.3
+  const CHOICE_SIZE = 18 // 14 × 1.3
   const panel = scene.add.graphics()
   if (scene.textures.exists('ui2-panel-dark')) {
     const plate = scene.add
@@ -375,14 +380,14 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   const progress = scene.add
     .text(GAME_W / 2, 48, '', { fontFamily: FONT_UI, fontSize: '14px', color: '#9ec8e0' })
     .setOrigin(0.5)
-  // fix-play-7: question ≥14px, answers ≥13px; wrap inside panel.
+  // fix-play-8 §7: prompt ×1.3, wrap with ≥16px side inset, max 3 lines.
   const prompt = scene.add
-    .text(panelX + panelW / 2, panelY + 12, '', {
+    .text(panelX + panelW / 2, panelY + 10, '', {
       fontFamily: FONT_UI,
-      fontSize: '15px',
+      fontSize: `${PROMPT_SIZE}px`,
       color: '#fff6e0',
       align: 'center',
-      wordWrap: { width: panelW - 28 },
+      wordWrap: { width: PROMPT_WRAP },
     })
     .setOrigin(0.5, 0)
   const status = scene.add
@@ -408,11 +413,11 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     root.add(podium)
   }
 
-  // A–D above the judge strip (hit box ≥44 tall for touch; visual row compact).
-  const choiceY0 = 168
-  const choiceGap = 32
-  const choiceH = 36
-  const choiceHit = 44
+  // A–D below panel; taller rows so ×1.3 answers never overlap / cover prompt.
+  const choiceY0 = panelY + panelH + 22
+  const choiceGap = 42
+  const choiceH = 40
+  const choiceHit = 48
   const choiceW = GAME_W - 140
   const choiceBtns: Phaser.GameObjects.Container[] = []
   const choiceLabels: Phaser.GameObjects.Text[] = []
@@ -427,7 +432,7 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     const tx = scene.add
       .text(GAME_W / 2, y, '', {
         fontFamily: FONT_UI,
-        fontSize: '14px',
+        fontSize: `${CHOICE_SIZE}px`,
         color: '#ffffff',
         wordWrap: { width: choiceW - 28 },
         align: 'center',
@@ -707,7 +712,13 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
     resetBuzzLooks()
     const segLabel = qi < 3 ? '普通題' : qi < 6 ? '難題' : '地產題'
     progress.setText(`第 ${qi + 1}／${round.length}　${segLabel}`)
+    prompt.setFontSize(`${PROMPT_SIZE}px`)
+    prompt.setWordWrapWidth(PROMPT_WRAP)
     prompt.setText(q.prompt)
+    // Shrink slightly if more than ~3 lines would overflow the board.
+    if (prompt.height > panelH - 36) {
+      prompt.setFontSize('16px')
+    }
     status.setText(twoP ? '左右紅掣搶答！' : '撳右邊紅掣搶答！')
     paintQuizArt(1, false, 'none')
     paintChoices(q)
@@ -1014,6 +1025,7 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   // Wall-clock interval — GameScene may freeze scene.time while storyIntro/minigames run.
   const timer = setInterval(() => {
     if (killed) return
+    if (pause.frozen()) return
     if (hardFlashUntil && wallNow() >= hardFlashUntil) {
       hardFlashUntil = 0
       clearHardFlash()
@@ -1073,11 +1085,40 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   nextQuestion()
   refreshCoin()
 
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      if (killed) return
+      killed = true
+      try {
+        pause.destroy()
+      } catch {
+        /* */
+      }
+      origDestroy()
+      resolve({ ...resultNow(), correct: 0, wrong: resultNow().wrong })
+    },
+    onRestart: () => {
+      correct = 0
+      wrong = 0
+      skipped = 0
+      qi = 0
+      nextQuestion()
+      refreshCoin()
+    },
+    onHowto: () =>
+      showPauseHowto(scene, opts?.title ?? '會員搶答', ['先撳搶答', '再揀答案']),
+  })
+
   const api = {
     done,
     destroy: () => {
       if (killed) return
       killed = true
+      try {
+        pause.destroy()
+      } catch {
+        /* */
+      }
       origDestroy()
       resolve(resultNow())
     },

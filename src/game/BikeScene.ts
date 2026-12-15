@@ -10,6 +10,7 @@ import meta from '../../data/anim/map-bike.json'
 import { saveTransitionCoins } from './run'
 import { gradeResult, showGradeResult, showSegmentBanner } from './minigameFramework'
 import { showTutorial } from './minigames'
+import { wireMinigamePause, showPauseHowto, type MinigamePauseCtl } from './minigamePause'
 
 /**
  * 單車追逐 — auto-scrolling ride between any two stages (destination + song come from `to`; art is shared).
@@ -141,6 +142,7 @@ export class BikeScene extends Phaser.Scene {
   private chase = false
   /** art-wire-8: practice mode — return to PracticeScene; skip coin/save side-effects. */
   private practiceReturn = false
+  private pauseCtl: MinigamePauseCtl | null = null
   private chaseJunkTotal = 0
   private chaseJunkHit = 0
   private chaseBaseMul = 1
@@ -357,11 +359,24 @@ export class BikeScene extends Phaser.Scene {
       for (const [d, kind] of COURSE) this.spawn(kind, d)
     }
 
-    kb.on('keydown-ENTER', this.skipAll, this)
-    kb.on('keydown-ESC', this.skipAll, this)
+    // fix-play-8 §2: Esc／Start → 暫停框（唔再直接略過）.
+    this.pauseCtl = wireMinigamePause(this, {
+      onQuit: () => this.skipAll(),
+      onRestart: () => {
+        this.scene.restart({ to: this.toStage, practiceReturn: this.practiceReturn })
+      },
+      onHowto: () =>
+        showPauseHowto(
+          this,
+          this.chase ? '追籠車' : '踩單車',
+          this.chase
+            ? ['↑↓ 轉線避障', '攻擊鍵踩快']
+            : ['跳過障礙', '攻擊鍵踩快'],
+        ),
+    })
     this.events.once('shutdown', () => {
-      kb.off('keydown-ENTER', this.skipAll, this)
-      kb.off('keydown-ESC', this.skipAll, this)
+      this.pauseCtl?.destroy()
+      this.pauseCtl = null
     })
     // pads-hide: combat pads stay off; minigame pads mount after tutorial.
     // fix-play-2：單車追逐／追籠車教學頁（20 格之一）。
@@ -551,7 +566,7 @@ export class BikeScene extends Phaser.Scene {
 
   update(_t: number, dtMs: number) {
     if (this.finished) return
-    if (TouchInput.justPressed('start')) return this.skipAll()
+    if (this.pauseCtl?.frozen()) return
     const dt = Math.min(dtMs, 50) / 1000
     const now = this.time.now
     if (this.chase) this.tickChaseLane(dt)

@@ -23,7 +23,7 @@ import {
   wireMgBackdrop,
   attachTextPill,
 } from './minigameArt'
-import { wireMinigamePause } from './minigamePause'
+import { wireMinigamePause, showPauseHowto } from './minigamePause'
 
 const LANTERN_KEYS = ['lantern-red', 'lantern-yellow', 'lantern-pink', 'lantern-blue'] as const
 
@@ -310,6 +310,14 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
       res.good = 0
       destroy()
     },
+    onRestart: () => {
+      seg = 1
+      res.good = 0
+      finished = false
+      beginSeg()
+    },
+    onHowto: () =>
+      showPauseHowto(scene, '夜市揀燈籠', ['睇清楚熄咗邊幾盞', '再揀返啱嘅燈籠']),
   })
   const finish = () => {
     finished = true
@@ -506,13 +514,17 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.repeat) return
+    if (e.repeat || pause.frozen()) return
     if (['Space', 'KeyF', 'KeyJ', 'KeyK', 'Enter'].includes(e.code)) cut()
   }
-  const onTap = () => cut()
+  const onTap = () => {
+    if (pause.frozen()) return
+    cut()
+  }
 
   const tick = (_t: number, dt: number) => {
     if (finished) return
+    if (pause.frozen()) return
     if (settle > 0) {
       settle -= dt
       if (settle <= 0) {
@@ -552,6 +564,7 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
     if (gone) return
     gone = true
     finished = true
+    try { pause.destroy() } catch { /* */ }
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
     scene.input.off('pointerdown', onTap)
@@ -573,6 +586,27 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
   scene.input.on('pointerdown', onTap)
   scene.events.on('update', tick)
   beginSeg()
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      res.good = 0
+      destroy()
+    },
+    onRestart: () => {
+      seg = 1
+      res.good = 0
+      finished = false
+      gone = false
+      showDonePlate = false
+      beginSeg()
+    },
+    onHowto: () =>
+      showPauseHowto(scene, '切刺身', [
+        '標記掃到中線就落刀',
+        '手機撳畫面／電腦撳攻擊鍵',
+        '太早太遲都唔計',
+      ]),
+  })
+
   return { done, destroy }
 }
 
@@ -760,7 +794,7 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.repeat || phase !== 'play') return
+    if (e.repeat || phase !== 'play' || pause.frozen()) return
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
       cursor = pool.length ? (cursor + pool.length - 1) % pool.length : 0
       draw()
@@ -774,7 +808,7 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
     }
   }
   const onTap = (p: Phaser.Input.Pointer) => {
-    if (phase !== 'play') return
+    if (phase !== 'play' || pause.frozen()) return
     for (let i = 0; i < pool.length; i++) {
       const s = poolPos(i)
       if (Math.abs(p.x - s.x) <= 28 && Math.abs(p.y - s.y) <= 28) {
@@ -797,6 +831,7 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const tick = (_t: number, dt: number) => {
     if (finished) return
+    if (pause.frozen()) return
     if (phase === 'pause') {
       phaseT += dt
       if (phaseT >= 700) {
@@ -825,6 +860,7 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
     if (gone) return
     gone = true
     finished = true
+    try { pause.destroy() } catch { /* */ }
     phase = 'end'
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
@@ -846,6 +882,26 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
   scene.input.on('pointerdown', onTap)
   scene.events.on('update', tick)
   beginSeg()
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      res.good = 0
+      destroy()
+    },
+    onRestart: () => {
+      seg = 1
+      res.good = 0
+      finished = false
+      gone = false
+      beginSeg()
+    },
+    onHowto: () =>
+      showPauseHowto(scene, '配方配對', [
+        '←→揀符號　攻擊放入空位',
+        'H／Select／長按空位睇提示',
+        '照配方次序放入啱嘅符號',
+      ]),
+  })
+
   return { done, destroy }
 }
 

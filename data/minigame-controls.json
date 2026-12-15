@@ -199,8 +199,8 @@
       "actions": [
         {
           "action": "傾斜",
-          "phone": "左下 ←↑↓→",
-          "keyboard": "WASD",
+          "phone": "斜部機（唔得就左下箭咀）",
+          "keyboard": "方向鍵／WASD",
           "gamepad": "左棍／十字",
           "hold": false
         }
@@ -231,14 +231,14 @@
         },
         {
           "action": "跳",
-          "phone": "右下「確定」",
-          "keyboard": "Z",
+          "phone": "右下「跳」",
+          "keyboard": "↑／Z／空白",
           "gamepad": "A",
           "hold": false
         }
       ],
       "twoPlayer": null,
-      "howTo": "撳掣過海避浪",
+      "howTo": "左右移船、撳跳過浪",
       "demoHint": "confirm",
       "demoArt": "idle"
     },
