@@ -1,0 +1,311 @@
+[
+  {
+    "kind": "launch",
+    "id": "stall-flag",
+    "ok": true,
+    "idx": 1,
+    "name": "舉旗大賽"
+  },
+  {
+    "kind": "launch-state",
+    "id": "stall-flag",
+    "playing": true,
+    "titles": [
+      "小遊戲練習",
+      "練習唔影響金幣／存檔／進度　↑↓／滑動 揀　空白 開始　Esc 返",
+      "共 23 個　Esc＝返主選單",
+      "  1. 扭蛋",
+      "▶ 2. 舉旗大賽",
+      "  3. 單車上斜",
+      "  4. 倒雞蛋仔漿",
+      "  5. 撐傘送熊下山",
+      "  6. 夜市揀燈籠",
+      "  7. 放風箏過海",
+      "  8. 斜板滾波",
+      "  9. 渡海小輪"
+    ]
+  },
+  {
+    "kind": "flag-playing",
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "name": "flag-cmd",
+    "size": 520435
+  },
+  {
+    "kind": "shot",
+    "name": "flag-raise-red",
+    "size": 523724
+  },
+  {
+    "kind": "shot",
+    "name": "flag-lower-blue",
+    "size": 523724
+  },
+  {
+    "kind": "flag-stats-mid",
+    "line": "[flag-stats] rounds=40 move=9 stay=1 movePct=90% red=4 blue=6"
+  },
+  {
+    "kind": "flag-stats-mid",
+    "line": "[flag-stats] rounds=40 move=9 stay=1 movePct=90% red=4 blue=6"
+  },
+  {
+    "kind": "flag-stats-mid",
+    "line": "[flag-stats] rounds=40 move=9 stay=1 movePct=90% red=4 blue=6"
+  },
+  {
+    "kind": "flag-stats-mid",
+    "line": "[flag-stats] rounds=40 move=16 stay=4 movePct=80% red=10 blue=10"
+  },
+  {
+    "kind": "flag-stats",
+    "line": "[flag-stats] rounds=40 move=16 stay=4 movePct=80% red=10 blue=10",
+    "consoleLines": [
+      "[flag-stats] rounds=40 move=9 stay=1 movePct=90% red=4 blue=6",
+      "[flag-stats] rounds=40 move=16 stay=4 movePct=80% red=10 blue=10"
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "flag-stats-console",
+    "size": 520774
+  },
+  {
+    "kind": "flag-movePct",
+    "pct": 80,
+    "pass": true
+  },
+  {
+    "kind": "launch",
+    "id": "transit-bike-climb",
+    "ok": true,
+    "idx": 2,
+    "name": "單車上斜"
+  },
+  {
+    "kind": "launch-state",
+    "id": "transit-bike-climb",
+    "playing": true,
+    "titles": [
+      "小遊戲練習",
+      "練習唔影響金幣／存檔／進度　↑↓／滑動 揀　空白 開始　Esc 返",
+      "共 23 個　Esc＝返主選單",
+      "  1. 扭蛋",
+      "  2. 舉旗大賽",
+      "▶ 3. 單車上斜",
+      "  4. 倒雞蛋仔漿",
+      "  5. 撐傘送熊下山",
+      "  6. 夜市揀燈籠",
+      "  7. 放風箏過海",
+      "  8. 斜板滾波",
+      "  9. 渡海小輪"
+    ]
+  },
+  {
+    "kind": "bike-playing",
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "name": "bike-rock",
+    "size": 384456
+  },
+  {
+    "kind": "bike-success",
+    "sec": 90.181,
+    "titles": [
+      "小遊戲練習",
+      "練習唔影響金幣／存檔／進度　↑↓／滑動 揀　空白 開始　Esc 返",
+      "共 23 個　Esc＝返主選單",
+      "  1. 扭蛋",
+      "  2. 舉旗大賽",
+      "▶ 3. 單車上斜",
+      "  4. 倒雞蛋仔漿",
+      "  5. 撐傘送熊下山"
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "bike-success",
+    "size": 41274
+  },
+  {
+    "kind": "launch",
+    "id": "transit-bike-climb",
+    "ok": true,
+    "idx": 2,
+    "name": "單車上斜"
+  },
+  {
+    "kind": "launch-state",
+    "id": "transit-bike-climb",
+    "playing": true,
+    "titles": [
+      "小遊戲練習",
+      "練習唔影響金幣／存檔／進度　↑↓／滑動 揀　空白 開始　Esc 返",
+      "共 23 個　Esc＝返主選單",
+      "  1. 扭蛋",
+      "  2. 舉旗大賽",
+      "▶ 3. 單車上斜",
+      "  4. 倒雞蛋仔漿",
+      "  5. 撐傘送熊下山",
+      "  6. 夜市揀燈籠",
+      "  7. 放風箏過海",
+      "  8. 斜板滾波",
+      "  9. 渡海小輪"
+    ]
+  },
+  {
+    "kind": "bike-afk-playing",
+    "ok": true
+  },
+  {
+    "kind": "bike-afk-fail",
+    "sec": 90.042
+  },
+  {
+    "kind": "shot",
+    "name": "bike-afk-fail",
+    "size": 41274
+  },
+  {
+    "kind": "launch",
+    "id": "transit-bike-climb",
+    "ok": true,
+    "idx": 2,
+    "name": "單車上斜"
+  },
+  {
+    "kind": "launch-state",
+    "id": "transit-bike-climb",
+    "playing": true,
+    "titles": [
+      "小遊戲練習",
+      "練習唔影響金幣／存檔／進度　↑↓／滑動 揀　空白 開始　Esc 返",
+      "共 23 個　Esc＝返主選單",
+      "  1. 扭蛋",
+      "  2. 舉旗大賽",
+      "▶ 3. 單車上斜",
+      "  4. 倒雞蛋仔漿",
+      "  5. 撐傘送熊下山",
+      "  6. 夜市揀燈籠",
+      "  7. 放風箏過海",
+      "  8. 斜板滾波",
+      "  9. 渡海小輪"
+    ]
+  },
+  {
+    "kind": "bike-nojump-playing",
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "name": "bike-hit-rock",
+    "size": 382441
+  },
+  {
+    "kind": "bike-hit-rock"
+  },
+  {
+    "kind": "launch",
+    "id": "transit-umbrella",
+    "ok": true,
+    "idx": 4,
+    "name": "撐傘送熊下山"
+  },
+  {
+    "kind": "launch-state",
+    "id": "transit-umbrella",
+    "playing": true,
+    "titles": [
+      "小遊戲練習",
+      "練習唔影響金幣／存檔／進度　↑↓／滑動 揀　空白 開始　Esc 返",
+      "共 23 個　Esc＝返主選單",
+      "  1. 扭蛋",
+      "  2. 舉旗大賽",
+      "  3. 單車上斜",
+      "  4. 倒雞蛋仔漿",
+      "▶ 5. 撐傘送熊下山",
+      "  6. 夜市揀燈籠",
+      "  7. 放風箏過海",
+      "  8. 斜板滾波",
+      "  9. 渡海小輪"
+    ]
+  },
+  {
+    "kind": "umb-playing",
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "name": "umb-puddle",
+    "size": 262119
+  },
+  {
+    "kind": "shot",
+    "name": "umb-branch-stun",
+    "size": 278187
+  },
+  {
+    "kind": "shot",
+    "name": "umb-cloud",
+    "size": 264346
+  },
+  {
+    "kind": "shot",
+    "name": "umb-wind",
+    "size": 278106
+  },
+  {
+    "kind": "umb-end",
+    "sec": 41.179,
+    "titles": [
+      "小遊戲練習",
+      "練習唔影響金幣／存檔／進度　↑↓／滑動 揀　空白 開始　Esc 返",
+      "共 23 個　Esc＝返主選單",
+      "  1. 扭蛋",
+      "  2. 舉旗大賽",
+      "  3. 單車上斜",
+      "  4. 倒雞蛋仔漿",
+      "▶ 5. 撐傘送熊下山"
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "umb-success",
+    "size": 41265
+  },
+  {
+    "kind": "launch",
+    "id": "transit-umbrella",
+    "ok": true,
+    "idx": 4,
+    "name": "撐傘送熊下山"
+  },
+  {
+    "kind": "launch-state",
+    "id": "transit-umbrella",
+    "playing": true,
+    "titles": [
+      "小遊戲練習",
+      "練習唔影響金幣／存檔／進度　↑↓／滑動 揀　空白 開始　Esc 返",
+      "共 23 個　Esc＝返主選單",
+      "  1. 扭蛋",
+      "  2. 舉旗大賽",
+      "  3. 單車上斜",
+      "  4. 倒雞蛋仔漿",
+      "▶ 5. 撐傘送熊下山",
+      "  6. 夜市揀燈籠",
+      "  7. 放風箏過海",
+      "  8. 斜板滾波",
+      "  9. 渡海小輪"
+    ]
+  },
+  {
+    "kind": "umb-afk-playing",
+    "ok": true
+  }
+]

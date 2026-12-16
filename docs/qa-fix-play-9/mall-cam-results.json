@@ -1,0 +1,67 @@
+[
+  {
+    "kind": "shot",
+    "name": "mall-cam-1",
+    "size": 465059
+  },
+  {
+    "kind": "shot",
+    "name": "pupu-step-1",
+    "size": 443300
+  },
+  {
+    "kind": "shot",
+    "name": "mall-cam-2",
+    "size": 306450
+  },
+  {
+    "kind": "shot",
+    "name": "pupu-step-2",
+    "size": 395182
+  },
+  {
+    "kind": "shot",
+    "name": "mall-cam-3",
+    "size": 372706
+  },
+  {
+    "kind": "shot",
+    "name": "pupu-step-3",
+    "size": 213950
+  },
+  {
+    "kind": "shot",
+    "name": "mall-cam-4",
+    "size": 277747
+  },
+  {
+    "kind": "reached-boss-door",
+    "boyX": 4555,
+    "bossFight": false
+  },
+  {
+    "kind": "shot",
+    "name": "pupu-teleport-smoke",
+    "size": 340563
+  },
+  {
+    "kind": "shot",
+    "name": "mall-cam-5",
+    "size": 342198
+  },
+  {
+    "kind": "summary",
+    "samples": 125,
+    "outOfBand": 77,
+    "maxScreenX": 399,
+    "minScreenX": 172,
+    "maxDScroll": 350,
+    "bigJump": 7,
+    "lastBoyX": 4555,
+    "band": [
+      160,
+      380
+    ],
+    "pass": false
+  }
+]

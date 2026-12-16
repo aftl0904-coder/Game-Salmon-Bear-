@@ -997,24 +997,26 @@ export class GameScene extends Phaser.Scene {
     }
     // 1P explore: hard-clamp boy into the safe screen band every frame.
     // stopFollow so deadzone/lerp cannot leave the boy past 「換／絕」 pads.
+    // Drop temporary encounter locks (keep full world bounds) — only bossFight
+    // may lock the room. HD preRender clampX would otherwise undo setScroll.
     if (!this.camHardScroll) {
       cam.stopFollow()
+      cam.setDeadzone(0, 0)
       this.camHardScroll = true
     }
+    cam.setBounds(0, 0, WORLD_W, WORLD_H)
     const minSX = GameScene.CAM_BOY_MIN_SX
     const maxSX = GameScene.CAM_BOY_MAX_SX
-    const viewW = cam.width || GAME_W
-    let scroll = this.boy.x - Phaser.Math.Clamp(this.boy.x - cam.scrollX, minSX, maxSX)
-    const b = cam.getBounds()
-    const minScroll = b ? b.x : 0
-    const maxScroll = b ? Math.max(minScroll, b.right - viewW) : Math.max(0, WORLD_W - viewW)
-    scroll = Phaser.Math.Clamp(scroll, minScroll, maxScroll)
-    const sx = this.boy.x - scroll
-    if (sx > maxSX) scroll = this.boy.x - maxSX
-    else if (sx < minSX) scroll = this.boy.x - minSX
-    scroll = Math.max(minScroll, scroll)
-    this.camTarget.setPosition(Math.round(scroll + viewW / 2), WORLD_H / 2)
-    cam.setScroll(scroll, cam.scrollY)
+    let wantScroll = this.boy.x - Phaser.Math.Clamp(this.boy.x - cam.scrollX, minSX, maxSX)
+    wantScroll = Phaser.Math.Clamp(wantScroll, 0, Math.max(0, WORLD_W - GAME_W))
+    let sx = this.boy.x - wantScroll
+    if (sx > maxSX) wantScroll = Math.max(0, this.boy.x - maxSX)
+    else if (sx < minSX) wantScroll = Math.min(Math.max(0, WORLD_W - GAME_W), this.boy.x - minSX)
+    wantScroll = Math.round(wantScroll)
+    this.camTarget.setPosition(wantScroll + GAME_W / 2, WORLD_H / 2)
+    // Direct write — setScroll alone can be overridden later in the same tick.
+    cam.scrollX = wantScroll
+    cam.setScroll(wantScroll, cam.scrollY)
   }
 
   /** Keep both heroes inside the current screen; camera only advances with the pair mid. */

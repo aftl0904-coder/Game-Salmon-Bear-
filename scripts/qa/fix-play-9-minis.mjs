@@ -279,33 +279,67 @@ await clickGame(page, GW / 2, GH / 2)
   if (!ok) {
     push({ kind: 'bike-success-skip', reason: 'not-playing' })
   } else {
+    await clickGame(page, GW / 2, GH / 2)
+    await page.evaluate(() => window.__SAKE_TOUCH__?.set?.('attack', true))
+    await page.keyboard.down('KeyZ')
+    await page.keyboard.down('Space')
     const t0 = Date.now()
     let rockShot = false
-    await page.keyboard.down('Space')
     for (let i = 0; i < 400; i++) {
       if (i % 8 === 0) {
+        await page.evaluate(() => window.__SAKE_TOUCH__?.set?.('attack', false))
+        await page.keyboard.up('KeyZ')
         await page.keyboard.up('Space')
         await page.keyboard.press('ArrowUp')
+        await page.evaluate(() => {
+          window.__SAKE_TOUCH__?.set?.('jump', true)
+          window.__SAKE_TOUCH__?.pulse?.('jump')
+        })
+        await page.waitForTimeout(80)
+        await page.evaluate(() => window.__SAKE_TOUCH__?.set?.('jump', false))
+        await page.evaluate(() => window.__SAKE_TOUCH__?.set?.('attack', true))
+        await page.keyboard.down('KeyZ')
         await page.keyboard.down('Space')
       }
       await page.waitForTimeout(250)
       const titles = await titleOf(page)
-      if (!rockShot && titles.some((t) => t.includes('撞石') || t.includes('跳過') || t.includes('側風'))) {
+      const prog = await page.evaluate(() => {
+        const texts = []
+        const walk = (o, d = 0) => {
+          if (!o || d > 12) return
+          if (typeof o.text === 'string') texts.push(o.text)
+          if (o.list) for (const c of o.list) walk(c, d + 1)
+        }
+        for (const s of window.__SAKE_GAME__?.scene?.getScenes?.(true) || []) {
+          if (s?.children?.list) for (const c of s.children.list) walk(c)
+        }
+        const m = texts.find((t) => /進度\s*\d+/.test(t))
+        return m || null
+      })
+      if (i % 20 === 0) push({ kind: 'bike-progress', prog, sec: (Date.now() - t0) / 1000 })
+      if (!rockShot && titles.some((t) => t.includes('撞石') || t.includes('跳過'))) {
         await shot(page, 'bike-rock')
         rockShot = true
       }
-      if (titles.some((t) => t.includes('到斜頂') || t.includes('時間到'))) {
+      if (titles.some((t) => t.includes('到斜頂'))) {
         const sec = (Date.now() - t0) / 1000
-        push({ kind: 'bike-success', sec, titles: titles.slice(0, 8) })
+        push({ kind: 'bike-success', sec, titles: titles.slice(0, 8), prog })
+        await shot(page, 'bike-success')
+        break
+      }
+      if (titles.some((t) => t.includes('時間到') || t.includes('未到頂'))) {
+        push({ kind: 'bike-fail-timeout', sec: (Date.now() - t0) / 1000, prog })
         await shot(page, 'bike-success')
         break
       }
       if (Date.now() - t0 > 95000) {
-        push({ kind: 'bike-timeout-watch', titles: titles.slice(0, 8) })
+        push({ kind: 'bike-timeout-watch', titles: titles.slice(0, 8), prog })
         await shot(page, 'bike-success')
         break
       }
     }
+    await page.evaluate(() => window.__SAKE_TOUCH__?.set?.('attack', false))
+    await page.keyboard.up('KeyZ')
     await page.keyboard.up('Space')
     if (!rockShot) await shot(page, 'bike-rock')
   }
@@ -334,7 +368,9 @@ await clickGame(page, GW / 2, GH / 2)
   const ok = await launch(page, 'transit-bike-climb')
   push({ kind: 'bike-nojump-playing', ok })
   if (ok) {
-    await page.keyboard.down('Space')
+    await clickGame(page, GW / 2, GH / 2)
+    await page.evaluate(() => window.__SAKE_TOUCH__?.set?.('attack', true))
+    await page.keyboard.down('KeyZ')
     let hit = false
     for (let i = 0; i < 80; i++) {
       await page.waitForTimeout(250)
@@ -346,7 +382,8 @@ await clickGame(page, GW / 2, GH / 2)
         break
       }
     }
-    await page.keyboard.up('Space')
+    await page.evaluate(() => window.__SAKE_TOUCH__?.set?.('attack', false))
+    await page.keyboard.up('KeyZ')
     if (!hit) await shot(page, 'bike-hit-rock')
   }
 }
@@ -356,21 +393,35 @@ await clickGame(page, GW / 2, GH / 2)
   const ok = await launch(page, 'transit-umbrella')
   push({ kind: 'umb-playing', ok })
   if (ok) {
+    await clickGame(page, GW / 2, GH / 2)
     const t0 = Date.now()
     const flags = { cloud: false, wind: false, stun: false, puddle: false }
+    await page.evaluate(() => window.__SAKE_TOUCH__?.set?.('right', true))
     await page.keyboard.down('KeyD')
     for (let i = 0; i < 500; i++) {
       if (i % 10 === 0) {
-        await page.keyboard.up('KeyD')
         await page.keyboard.press('Space')
-        await page.keyboard.down('KeyD')
+        await page.evaluate(() => {
+          window.__SAKE_TOUCH__?.pulse?.('jump')
+          window.__SAKE_TOUCH__?.set?.('jump', true)
+        })
+        await page.waitForTimeout(60)
+        await page.evaluate(() => window.__SAKE_TOUCH__?.set?.('jump', false))
       }
       if (i % 25 === 12) {
+        await page.evaluate(() => {
+          window.__SAKE_TOUCH__?.set?.('right', false)
+          window.__SAKE_TOUCH__?.set?.('left', true)
+        })
         await page.keyboard.up('KeyD')
         await page.keyboard.down('KeyA')
         await page.waitForTimeout(300)
         await page.keyboard.up('KeyA')
         await page.keyboard.down('KeyD')
+        await page.evaluate(() => {
+          window.__SAKE_TOUCH__?.set?.('left', false)
+          window.__SAKE_TOUCH__?.set?.('right', true)
+        })
       }
       await page.waitForTimeout(200)
       const titles = await titleOf(page)
@@ -390,14 +441,20 @@ await clickGame(page, GW / 2, GH / 2)
         await shot(page, 'umb-puddle')
         flags.puddle = true
       }
-      if (titles.some((t) => t.includes('到山腳') || t.includes('淋濕透'))) {
+      if (titles.some((t) => t.includes('到山腳'))) {
         push({ kind: 'umb-end', sec: (Date.now() - t0) / 1000, titles: titles.slice(0, 8) })
+        await shot(page, 'umb-success')
+        break
+      }
+      if (titles.some((t) => t.includes('淋濕透'))) {
+        push({ kind: 'umb-wet-fail-during-run', sec: (Date.now() - t0) / 1000 })
         await shot(page, 'umb-success')
         break
       }
       if (Date.now() - t0 > 130000) break
     }
     await page.keyboard.up('KeyD')
+    await page.evaluate(() => window.__SAKE_TOUCH__?.set?.('right', false))
     for (const [k, v] of Object.entries(flags)) {
       if (!v)
         await shot(
@@ -413,6 +470,7 @@ await clickGame(page, GW / 2, GH / 2)
   const ok = await launch(page, 'transit-umbrella')
   push({ kind: 'umb-afk-playing', ok })
   if (ok) {
+    await clickGame(page, GW / 2, GH / 2)
     const t0 = Date.now()
     while (Date.now() - t0 < 45000) {
       await page.waitForTimeout(500)

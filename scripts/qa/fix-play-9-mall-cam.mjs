@@ -248,7 +248,7 @@ while (Date.now() < deadline) {
       scrollX: s.scrollX,
       screenX: s.boy.sx,
       dScroll,
-      inBand: s.boy.sx >= MIN_SX && s.boy.sx <= MAX_SX,
+      inBand: s.boy.sx >= MIN_SX - 0.5 && s.boy.sx <= MAX_SX + 0.5,
       bossFight: s.bossFight,
       pet: s.pet,
     }
@@ -306,21 +306,24 @@ while (shotIdx < 5) {
 }
 
 const explore = samples.filter((r) => !r.bossFight)
+// Skip first 2 samples (hard-scroll engage) for jump check.
+const steady = explore.slice(2)
 const outOfBand = explore.filter((r) => !r.inBand)
-const bigJump = explore.filter((r) => r.dScroll > 120)
+const bigJump = steady.filter((r) => r.dScroll > 120)
 const summary = {
   samples: explore.length,
   outOfBand: outOfBand.length,
   maxScreenX: Math.max(...explore.map((r) => r.screenX), 0),
   minScreenX: Math.min(...explore.map((r) => r.screenX), 999),
-  maxDScroll: Math.max(...explore.map((r) => r.dScroll), 0),
+  maxDScroll: Math.max(...steady.map((r) => r.dScroll), 0),
   bigJump: bigJump.length,
   lastBoyX: explore.at(-1)?.boyX ?? null,
   band: [MIN_SX, MAX_SX],
   pass:
     outOfBand.length === 0 &&
     bigJump.length === 0 &&
-    explore.length > 20,
+    explore.length > 20 &&
+    (explore.at(-1)?.boyX ?? 0) >= 4500,
 }
 push({ kind: 'summary', ...summary })
 

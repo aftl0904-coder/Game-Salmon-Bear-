@@ -192,8 +192,8 @@ function heldLR(): { l: boolean; r: boolean; u: boolean; d: boolean } {
 // ── 1→2 單車上斜（fix-play-9 E：90s／回滾／石／側風）────────────────────
 
 const BIKE_LIMIT_MS = 90_000
-const BIKE_CLIMB_LEN = 450 // px along slope; continuous mash ≈ 75s to top
-const BIKE_PEDAL_PPS = BIKE_CLIMB_LEN / 75 // ~6 px/s while pedaling
+const BIKE_CLIMB_LEN = 450 // px along slope; continuous mash ≈ 72s to top (~70–80 with rocks)
+const BIKE_PEDAL_PPS = BIKE_CLIMB_LEN / 72
 const BIKE_ROLL_PPS = 30
 const BIKE_WIND_PPS = 60
 const BIKE_IDLE_MS = 1000

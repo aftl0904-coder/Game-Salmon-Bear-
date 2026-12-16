@@ -1944,7 +1944,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     const total = moveAsks + stayAsks
     const movePct = total ? Math.round((1000 * moveAsks) / total) / 10 : 0
     console.log(
-      `[flag-stats] rounds=${rounds} move=${moveAsks} stay=${stayAsks} movePct=${movePct}% red=${redAsks} blue=${blueAsks}`,
+      `[flag-stats] dealt=${total}/${rounds} move=${moveAsks} stay=${stayAsks} movePct=${movePct}% red=${redAsks} blue=${blueAsks}`,
     )
   }
 
