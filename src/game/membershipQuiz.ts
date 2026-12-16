@@ -582,14 +582,24 @@ export function goldfishQuiz(scene: Phaser.Scene, opts?: GoldfishQuizOpts): Mini
   }
 
   const cleanup = () => {
+    // fix-play-8c: clear wall-clock schedules + listeners before tearing down UI.
+    pendingNextAt = 0
+    pendingRivalAt = 0
+    hardFlashUntil = 0
     scene.input.keyboard?.off('keydown', onKeyDown)
     scene.input.keyboard?.off('keyup', onKeyUp)
     scene.input.off('pointerdown', onScenePointer)
     for (const k of keys) {
       try { k.destroy() } catch { /* ignore */ }
     }
+    keys = []
     hardFlash?.destroy()
     hardFlash = null
+    try {
+      scene.tweens?.killTweensOf?.(root)
+    } catch {
+      /* */
+    }
     try {
       root.setVisible(false)
       root.setActive(false)

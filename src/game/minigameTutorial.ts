@@ -376,17 +376,18 @@ export function showPartyTutorial(
   const hintBtn = scene.add
     .rectangle(hintX, hintY, chipW, chipH, 0x1a1420, 0.95)
     .setStrokeStyle(2, 0xffe08a)
-  // fix-play-8b: 「▼撳呢度」must stay inside demo frame (not over the top border line).
-  const fingerY = Math.max(demoTop + 16, hintY - Math.min(22, demoH * 0.26))
+  // fix-play-8c: 「▼撳呢度」origin bottom-center; ≥6px clear above chip gold stroke.
+  // Do NOT clamp to demoTop+18 — that lands the tip on the chip border.
+  const chipTop = hintY - chipH / 2
   const finger = scene.add
-    .text(hintX, fingerY, '▼ 撳呢度', {
+    .text(hintX, chipTop - 8, '▼ 撳呢度', {
       fontFamily: FONT_UI,
-      fontSize: '12px',
+      fontSize: '11px',
       color: '#ffb040',
       stroke: '#2a1408',
-      strokeThickness: 3,
+      strokeThickness: 2,
     })
-    .setOrigin(0.5)
+    .setOrigin(0.5, 1)
   root.add([hintBtn, hintLbl, finger])
 
   // Gacha: draw a spinning wheel + green target; pulse「停！」when needle is in zone.
@@ -507,13 +508,29 @@ export function showPartyTutorial(
       // One-shot: drop listeners before resolve so the same tap cannot hit 圖解.
       unbindPtr?.()
       unbindPtr = null
-      scene.events.off('update', demoTick)
-      scene.events.off('update', inputTick)
-      scene.input.keyboard?.off('keydown', onKey)
+      try {
+        scene.events.off('update', demoTick)
+        scene.events.off('update', inputTick)
+        scene.input.keyboard?.off('keydown', onKey)
+      } catch {
+        /* scene may be tearing down */
+      }
+      // fix-play-8c: kill demo tweens tied to this card before destroy.
+      try {
+        scene.tweens?.killTweensOf?.(finger)
+        scene.tweens?.killTweensOf?.(hintBtn)
+        scene.tweens?.killTweensOf?.(dollSpr)
+      } catch {
+        /* */
+      }
       freezeGamePointer(300)
       console.log(r === 'play' ? '[mg] start' : '[mg] skip', source)
       markSeen(brief.id)
-      root.destroy(true)
+      try {
+        if (root.active) root.destroy(true)
+      } catch {
+        /* ignore */
+      }
       // Clear pause JustDown so Enter／Space from this card cannot open PauseScene.
       try {
         ;(scene as { resetPauseKeys?: () => void }).resetPauseKeys?.()
@@ -525,7 +542,8 @@ export function showPartyTutorial(
       if (r === 'play') {
         setTimeout(() => resolve(r), 280)
       } else {
-        resolve(r)
+        // Defer skip too so Esc JustDown cannot open pause the same frame.
+        setTimeout(() => resolve(r), 0)
       }
     }
 

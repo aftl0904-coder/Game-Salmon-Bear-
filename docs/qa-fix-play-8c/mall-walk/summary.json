@@ -1,0 +1,93 @@
+{
+  "samples": 89,
+  "maxDx": 315,
+  "teleports": 4,
+  "teleportSamples": [
+    {
+      "x": 639,
+      "y": 286,
+      "scroll": 284,
+      "vx": 105,
+      "story": false,
+      "alive": true,
+      "coffeeDone": false,
+      "hp": 12,
+      "dx": 272,
+      "t": 1,
+      "wallMs": 895
+    },
+    {
+      "x": 1923.0875454247162,
+      "y": 246.30185001640612,
+      "scroll": 1595.5,
+      "vx": 105,
+      "story": false,
+      "alive": true,
+      "coffeeDone": true,
+      "hp": 12,
+      "dx": 206.08754542471615,
+      "t": 13,
+      "wallMs": 974
+    },
+    {
+      "x": 2744,
+      "y": 286,
+      "scroll": 2408.5,
+      "vx": 105,
+      "story": false,
+      "alive": true,
+      "coffeeDone": true,
+      "hp": 12,
+      "dx": 251,
+      "t": 21,
+      "wallMs": 800
+    },
+    {
+      "x": 4426,
+      "y": 287,
+      "scroll": 4063.5,
+      "vx": 105,
+      "story": false,
+      "alive": true,
+      "coffeeDone": true,
+      "hp": 12,
+      "dx": 315,
+      "t": 43,
+      "wallMs": 951
+    }
+  ],
+  "first": {
+    "x": 367,
+    "y": 286,
+    "scroll": 24.5,
+    "vx": 107.12625000000001,
+    "story": false,
+    "alive": true,
+    "coffeeDone": false,
+    "hp": 12,
+    "dx": 0,
+    "t": 0.5,
+    "wallMs": 972
+  },
+  "last": {
+    "x": 4688,
+    "y": 287,
+    "scroll": 4640,
+    "vx": 0,
+    "story": true,
+    "alive": true,
+    "coffeeDone": true,
+    "hp": 12,
+    "dx": 72,
+    "t": 44.5,
+    "wallMs": 894
+  },
+  "reachedDoor": true,
+  "quizDone": true,
+  "quizAnswers": 10,
+  "jumpPresses": 32,
+  "attackPresses": 26,
+  "pageErrors": 0,
+  "method": "KeyD hold; KeyW/KeyF ~1.5s; quiz Start + qaBuzzAndAnswer; grace+nudge on softlock",
+  "note": "teleports = |dx|>200 samples (includes gap nudges); quiz completed via Start+qaBuzzAndAnswer"
+}

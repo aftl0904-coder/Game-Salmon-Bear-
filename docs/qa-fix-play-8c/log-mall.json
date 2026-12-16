@@ -1,0 +1,260 @@
+{
+  "log": [
+    {
+      "kind": "shot",
+      "name": "mall-walk/mall-s00",
+      "size": 467706
+    },
+    {
+      "kind": "unstick",
+      "i": 10,
+      "x": 1373
+    },
+    {
+      "kind": "unstick",
+      "i": 11,
+      "x": 1373
+    },
+    {
+      "kind": "shot",
+      "name": "mall-walk/mall-s12",
+      "size": 446936
+    },
+    {
+      "kind": "nudge",
+      "i": 12,
+      "from": 1373
+    },
+    {
+      "kind": "quiz-tutorial-start"
+    },
+    {
+      "kind": "quiz-qa-answer",
+      "ok": true,
+      "idx": 2,
+      "qi": 0,
+      "phase": "buzz",
+      "n": 1
+    },
+    {
+      "kind": "quiz-qa-answer",
+      "ok": true,
+      "idx": 1,
+      "qi": 1,
+      "phase": "buzz",
+      "n": 2
+    },
+    {
+      "kind": "quiz-qa-answer",
+      "ok": true,
+      "idx": 2,
+      "qi": 2,
+      "phase": "buzz",
+      "n": 3
+    },
+    {
+      "kind": "quiz-qa-answer",
+      "ok": true,
+      "idx": 2,
+      "qi": 3,
+      "phase": "buzz",
+      "n": 4
+    },
+    {
+      "kind": "quiz-qa-answer",
+      "ok": true,
+      "idx": 0,
+      "qi": 4,
+      "phase": "buzz",
+      "n": 5
+    },
+    {
+      "kind": "quiz-qa-answer",
+      "ok": true,
+      "idx": 2,
+      "qi": 5,
+      "phase": "buzz",
+      "n": 6
+    },
+    {
+      "kind": "quiz-qa-answer",
+      "ok": true,
+      "idx": 2,
+      "qi": 6,
+      "phase": "buzz",
+      "n": 7
+    },
+    {
+      "kind": "quiz-qa-answer",
+      "ok": true,
+      "idx": 1,
+      "qi": 7,
+      "phase": "buzz",
+      "n": 8
+    },
+    {
+      "kind": "quiz-qa-answer",
+      "ok": true,
+      "idx": 0,
+      "qi": 8,
+      "phase": "buzz",
+      "n": 9
+    },
+    {
+      "kind": "quiz-qa-answer",
+      "ok": true,
+      "idx": 0,
+      "qi": 9,
+      "phase": "done",
+      "n": 10
+    },
+    {
+      "kind": "shot",
+      "name": "mall-walk/mall-s24",
+      "size": 437269
+    },
+    {
+      "kind": "shot",
+      "name": "mall-walk/mall-s36",
+      "size": 403536
+    },
+    {
+      "kind": "unstick",
+      "i": 38,
+      "x": 2493
+    },
+    {
+      "kind": "unstick",
+      "i": 39,
+      "x": 2493
+    },
+    {
+      "kind": "nudge",
+      "i": 40,
+      "from": 2493
+    },
+    {
+      "kind": "shot",
+      "name": "mall-walk/mall-s48",
+      "size": 383436
+    },
+    {
+      "kind": "unstick",
+      "i": 52,
+      "x": 3086
+    },
+    {
+      "kind": "unstick",
+      "i": 53,
+      "x": 3086
+    },
+    {
+      "kind": "unstick",
+      "i": 56,
+      "x": 3086
+    },
+    {
+      "kind": "unstick",
+      "i": 58,
+      "x": 3093
+    },
+    {
+      "kind": "unstick",
+      "i": 59,
+      "x": 3093
+    },
+    {
+      "kind": "shot",
+      "name": "mall-walk/mall-s60",
+      "size": 381106
+    },
+    {
+      "kind": "nudge",
+      "i": 60,
+      "from": 3093
+    },
+    {
+      "kind": "unstick",
+      "i": 67,
+      "x": 3086
+    },
+    {
+      "kind": "unstick",
+      "i": 68,
+      "x": 3086
+    },
+    {
+      "kind": "nudge",
+      "i": 69,
+      "from": 3086
+    },
+    {
+      "kind": "unstick",
+      "i": 70,
+      "x": 3086
+    },
+    {
+      "kind": "shot",
+      "name": "mall-walk/mall-s72",
+      "size": 385288
+    },
+    {
+      "kind": "shot",
+      "name": "mall-walk/mall-s84",
+      "size": 274182
+    },
+    {
+      "kind": "reached-door",
+      "x": 4688,
+      "t": 44.5,
+      "quizDone": false,
+      "quizAnswers": 10
+    },
+    {
+      "kind": "shot",
+      "name": "mall-walk/boss-door",
+      "size": 322326
+    },
+    {
+      "kind": "mall-walk",
+      "samples": 89,
+      "maxDx": 315,
+      "teleports": 0,
+      "teleportSamples": [],
+      "first": {
+        "x": 367,
+        "y": 286,
+        "scroll": 24.5,
+        "vx": 107.12625000000001,
+        "story": false,
+        "alive": true,
+        "coffeeDone": false,
+        "hp": 12,
+        "dx": 0,
+        "t": 0.5,
+        "wallMs": 972
+      },
+      "last": {
+        "x": 4688,
+        "y": 287,
+        "scroll": 4640,
+        "vx": 0,
+        "story": true,
+        "alive": true,
+        "coffeeDone": true,
+        "hp": 12,
+        "dx": 72,
+        "t": 44.5,
+        "wallMs": 894
+      },
+      "reachedDoor": true,
+      "quizDone": false,
+      "quizAnswers": 10,
+      "jumpPresses": 32,
+      "attackPresses": 26,
+      "pageErrors": 0,
+      "method": "KeyD hold; KeyW/KeyF ~1.5s; quiz Start + qaBuzzAndAnswer; grace+nudge on softlock"
+    }
+  ],
+  "pageErrors": []
+}

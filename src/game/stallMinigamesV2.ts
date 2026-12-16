@@ -17,6 +17,7 @@ import { gradeResult, showSegmentBanner, TIMING_WINDOWS_MS, type MiniKind } from
 import type { Mini, RoundResult } from './minigames'
 import {
   SASHIMI_ART,
+  addMgBg,
   addMgImageFit,
   addMgSheetSprite,
   setSheetFrame,
@@ -75,16 +76,40 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, '夜市揀燈籠')
   const touch = isTouchDevice()
   ui.hint.setText(touch ? '記住熄咗邊盞，再撳返著' : '記住熄咗邊盞，撳／方向揀，攻擊打著')
-  wireMgBackdrop(scene, ui.root, 'stall-bg', '/art/mini2/stall-bg.jpg')
-  // fix-play-8b: full-screen dim between BG and lanterns (alpha 0.55).
-  const nightDim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.55).setOrigin(0)
-  ui.root.addAt(nightDim, Math.min(2, ui.root.list.length))
+  // fix-play-8c: do NOT use wireMgBackdrop here — it softens frame dim to 0.25 and
+  // can leave the night veil under / covered by the BG. Manual order:
+  // frameDim (input catch) → stall-bg → nightDim(0.55) → lanterns / aura / UI.
+  {
+    const frameDim = ui.root.list[0] as Phaser.GameObjects.Rectangle | undefined
+    if (frameDim && typeof frameDim.setFillStyle === 'function') {
+      // Keep interactive full-screen catcher; visual darkening is nightDim only.
+      frameDim.setFillStyle(0x0c0806, 0.01)
+    }
+  }
+  const stallBg = addMgBg(scene, 'stall-bg', '/art/mini2/stall-bg.jpg', 0)
+  ui.root.addAt(stallBg, 1)
+  // fix-play-8c: full-screen veil alpha 0.55 ABOVE stall-bg, BELOW lanterns/aura.
+  // Do NOT use fillColor 0 — Phaser/WebGL can treat colour 0 as “no fill”.
+  const nightDim = scene.add
+    .rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x050508, 0.55)
+    .setScrollFactor(0)
+  // Mute BG art a touch so lanterns read clearly through the 0.55 veil.
+  stallBg.setTint(0x8890a0)
+  ui.root.addAt(nightDim, 2)
+  const pinNightDim = () => {
+    if (!nightDim.active || !ui.root.active) return
+    const bi = ui.root.list.indexOf(stallBg)
+    if (bi < 0) return
+    if (ui.root.list.indexOf(nightDim) !== bi + 1) ui.root.moveTo(nightDim, bi + 1)
+  }
+  pinNightDim()
   const cx = GAME_W / 2
   const cy = GAME_H / 2 + 10
   const g = scene.add.graphics()
   const label = scene.add.text(cx, 104, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   ui.root.add([g, label])
   attachTextPill(scene, label, ui.root)
+  pinNightDim()
 
   // fix-play-8b: lantern display ×1.4 (was 36×54 → 50×76).
   const LANTERN_W = 50
@@ -128,8 +153,9 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const lanternImgs: Phaser.GameObjects.Image[] = []
   const auraGfx = scene.add.graphics()
-  // Keep aura graphics just above the dim, under lantern sprites.
+  // Aura under lantern sprites, above nightDim.
   {
+    pinNightDim()
     const dimIdx = ui.root.list.indexOf(nightDim)
     ui.root.addAt(auraGfx, Math.max(0, dimIdx + 1))
   }
@@ -156,7 +182,11 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
         .setAlpha(on ? 1 : 0.4)
         .clearTint()
         .setVisible(true)
+      pinNightDim()
+      // Lanterns above aura + dim; selection stroke stays on graphics above.
+      ui.root.bringToTop(auraGfx)
       ui.root.bringToTop(img)
+      ui.root.bringToTop(g)
       if (focus) g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(x - 28, y - 40, 56, 80, 6)
       return
     }
@@ -313,11 +343,18 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   let gone = false
+  let endTimer: Phaser.Time.TimerEvent | null = null
   const destroy = () => {
     if (gone) return
     gone = true
     finished = true
     phase = 'end'
+    try {
+      endTimer?.remove(false)
+    } catch {
+      /* */
+    }
+    endTimer = null
     pause.destroy()
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
@@ -346,7 +383,18 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
     ui.title.setText(res.good >= res.total ? '夜市又亮返！' : res.good > 0 ? `著返 ${res.good} 盞` : '下次再試過')
     SFX.sparkle()
     Object.assign(res, finishRound(res, 'memory', 'lantern'))
-    scene.time.delayedCall(800, destroy)
+    try {
+      if (scene.sys?.isActive?.() && scene.time) {
+        endTimer = scene.time.delayedCall(800, () => {
+          endTimer = null
+          destroy()
+        })
+      } else {
+        window.setTimeout(destroy, 800)
+      }
+    } catch {
+      window.setTimeout(destroy, 800)
+    }
   }
 
   scene.input.keyboard?.on('keydown', onKey)

@@ -137,13 +137,32 @@ export function showGradeResult(
 
   return new Promise((resolve) => {
     let gone = false
+    let autoTimer: Phaser.Time.TimerEvent | null = null
     const end = () => {
       if (gone) return
       gone = true
       scene.input.off('pointerdown', end)
       scene.input.keyboard?.off('keydown', onKey)
       scene.events.off('update', tick)
-      root.destroy(true)
+      // fix-play-8c: clear auto-dismiss timer before destroy (skip/Enter can race it).
+      try {
+        if (autoTimer) {
+          autoTimer.remove(false)
+          autoTimer = null
+        }
+      } catch {
+        /* scene.time may already be tearing down */
+      }
+      try {
+        if (root.active) root.destroy(true)
+      } catch {
+        /* ignore */
+      }
+      try {
+        ;(scene as { resetPauseKeys?: () => void }).resetPauseKeys?.()
+      } catch {
+        /* */
+      }
       resolve()
     }
     const onKey = () => end()
@@ -153,7 +172,18 @@ export function showGradeResult(
     scene.input.once('pointerdown', end)
     scene.input.keyboard?.once('keydown', onKey)
     scene.events.on('update', tick)
-    scene.time.delayedCall(2800, end)
+    try {
+      if (scene.sys?.isActive?.() && scene.time) {
+        autoTimer = scene.time.delayedCall(2800, () => {
+          autoTimer = null
+          end()
+        })
+      } else {
+        window.setTimeout(end, 2800)
+      }
+    } catch {
+      window.setTimeout(end, 2800)
+    }
   })
 }
 
@@ -190,10 +220,23 @@ export function showSegmentBanner(scene: Phaser.Scene, seg: 1 | 2 | 3): Promise<
     .setScrollFactor(0)
     .setDepth(DEPTH.UI + 275)
   return new Promise((r) => {
-    scene.time.delayedCall(700, () => {
-      t.destroy()
+    const finish = () => {
+      try {
+        if (t.active) t.destroy()
+      } catch {
+        /* */
+      }
       r()
-    })
+    }
+    try {
+      if (scene.sys?.isActive?.() && scene.time) {
+        scene.time.delayedCall(700, finish)
+      } else {
+        window.setTimeout(finish, 700)
+      }
+    } catch {
+      window.setTimeout(finish, 700)
+    }
   })
 }
 

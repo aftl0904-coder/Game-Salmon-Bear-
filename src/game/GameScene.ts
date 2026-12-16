@@ -7759,16 +7759,30 @@ export class GameScene extends Phaser.Scene {
       console.log('[mg] start', 'stall-resume-after-party')
       this.scene.resume('play')
     }
-    if (this.ended) {
+    if (this.ended || !this.sys?.isActive?.()) {
       console.log('[mg] skip', 'stall-aborted-ended')
+      if (this.storyIntro === activeGate) this.storyIntro = null
+      try {
+        this.physics.resume()
+      } catch {
+        /* */
+      }
       return
     }
     const after = (coins: number, pts: number, split?: { boy: number; girl: number }) => {
       if (this.storyIntro === activeGate) this.storyIntro = null
-      if (this.ended || !this.scene.isActive()) return
-      this.physics.resume()
+      if (this.ended || !this.sys?.isActive?.()) return
+      try {
+        this.physics.resume()
+      } catch {
+        /* world may be gone */
+      }
       this.resetPauseKeys()
-      this.drinkCoffee()
+      try {
+        this.drinkCoffee()
+      } catch (err) {
+        console.warn('[mg] drinkCoffee after stall', err)
+      }
       // fix-2p-1 #1: remove stage-1 flag-stall 「（待補）」placeholder toast.
       if (pts > 0) {
         this.killBonus += pts
@@ -7784,7 +7798,17 @@ export class GameScene extends Phaser.Scene {
     }
     const medal = this.stallMedal(st.game)
     if (choice === 'skip') {
-      if (medal) await this.stallGradeBanner(gradeResult(0, 12, medal.kind, true, medal.id))
+      // fix-play-8c: grade banner + Enter must not crash if timers/scene tear down mid-skip.
+      try {
+        if (medal && this.sys?.isActive?.()) {
+          await this.stallGradeBanner(gradeResult(0, 12, medal.kind, true, medal.id))
+        }
+      } catch (err) {
+        console.warn('[mg] stallGradeBanner skip failed', err)
+      }
+      // Hold pause gate longer — Esc skip + Enter (grade dismiss) must not open PauseScene.
+      this.resetPauseKeys()
+      this.pauseReadyAt = Math.max(this.pauseReadyAt, this.time.now + 900)
       after(0, 0)
       return
     }
