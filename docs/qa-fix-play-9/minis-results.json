@@ -32,7 +32,7 @@
   {
     "kind": "shot",
     "name": "flag-cmd",
-    "size": 520435
+    "size": 520258
   },
   {
     "kind": "shot",
@@ -46,37 +46,41 @@
   },
   {
     "kind": "flag-stats-mid",
-    "line": "[flag-stats] rounds=40 move=9 stay=1 movePct=90% red=4 blue=6"
+    "line": "[flag-stats] dealt=10/40 move=8 stay=2 movePct=80% red=5 blue=5"
   },
   {
     "kind": "flag-stats-mid",
-    "line": "[flag-stats] rounds=40 move=9 stay=1 movePct=90% red=4 blue=6"
+    "line": "[flag-stats] dealt=10/40 move=8 stay=2 movePct=80% red=5 blue=5"
   },
   {
     "kind": "flag-stats-mid",
-    "line": "[flag-stats] rounds=40 move=9 stay=1 movePct=90% red=4 blue=6"
+    "line": "[flag-stats] dealt=10/40 move=8 stay=2 movePct=80% red=5 blue=5"
   },
   {
     "kind": "flag-stats-mid",
-    "line": "[flag-stats] rounds=40 move=16 stay=4 movePct=80% red=10 blue=10"
+    "line": "[flag-stats] dealt=10/40 move=8 stay=2 movePct=80% red=5 blue=5"
+  },
+  {
+    "kind": "flag-stats-mid",
+    "line": "[flag-stats] dealt=20/40 move=18 stay=2 movePct=90% red=11 blue=9"
   },
   {
     "kind": "flag-stats",
-    "line": "[flag-stats] rounds=40 move=16 stay=4 movePct=80% red=10 blue=10",
+    "line": "[flag-stats] dealt=20/40 move=18 stay=2 movePct=90% red=11 blue=9",
     "consoleLines": [
-      "[flag-stats] rounds=40 move=9 stay=1 movePct=90% red=4 blue=6",
-      "[flag-stats] rounds=40 move=16 stay=4 movePct=80% red=10 blue=10"
+      "[flag-stats] dealt=10/40 move=8 stay=2 movePct=80% red=5 blue=5",
+      "[flag-stats] dealt=20/40 move=18 stay=2 movePct=90% red=11 blue=9"
     ]
   },
   {
     "kind": "shot",
     "name": "flag-stats-console",
-    "size": 520774
+    "size": 524467
   },
   {
     "kind": "flag-movePct",
-    "pct": 80,
-    "pass": true
+    "pct": 90,
+    "pass": false
   },
   {
     "kind": "launch",
@@ -109,28 +113,89 @@
     "ok": true
   },
   {
-    "kind": "shot",
-    "name": "bike-rock",
-    "size": 384456
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 0.612
   },
   {
-    "kind": "bike-success",
-    "sec": 90.181,
-    "titles": [
-      "小遊戲練習",
-      "練習唔影響金幣／存檔／進度　↑↓／滑動 揀　空白 開始　Esc 返",
-      "共 23 個　Esc＝返主選單",
-      "  1. 扭蛋",
-      "  2. 舉旗大賽",
-      "▶ 3. 單車上斜",
-      "  4. 倒雞蛋仔漿",
-      "  5. 撐傘送熊下山"
-    ]
+    "kind": "shot",
+    "name": "bike-rock",
+    "size": 384758
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 10%",
+    "sec": 7.997
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 16%",
+    "sec": 14.779
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 24%",
+    "sec": 21.16
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 26%",
+    "sec": 28.034
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 34%",
+    "sec": 34.606
+  },
+  {
+    "kind": "bike-progress",
+    "prog": null,
+    "sec": 41.495
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 45%",
+    "sec": 48.053
+  },
+  {
+    "kind": "bike-progress",
+    "prog": null,
+    "sec": 54.893
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 55%",
+    "sec": 61.309
+  },
+  {
+    "kind": "bike-progress",
+    "prog": null,
+    "sec": 68.003
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 64%",
+    "sec": 74.402
+  },
+  {
+    "kind": "bike-progress",
+    "prog": null,
+    "sec": 81.089
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 74%",
+    "sec": 87.431
+  },
+  {
+    "kind": "bike-fail-timeout",
+    "sec": 89.77,
+    "prog": "進度 77%"
   },
   {
     "kind": "shot",
     "name": "bike-success",
-    "size": 41274
+    "size": 378395
   },
   {
     "kind": "launch",
@@ -164,7 +229,7 @@
   },
   {
     "kind": "bike-afk-fail",
-    "sec": 90.042
+    "sec": 90.449
   },
   {
     "kind": "shot",
@@ -204,7 +269,7 @@
   {
     "kind": "shot",
     "name": "bike-hit-rock",
-    "size": 382441
+    "size": 382533
   },
   {
     "kind": "bike-hit-rock"
@@ -242,36 +307,26 @@
   {
     "kind": "shot",
     "name": "umb-puddle",
-    "size": 262119
+    "size": 262042
   },
   {
     "kind": "shot",
     "name": "umb-branch-stun",
-    "size": 278187
-  },
-  {
-    "kind": "shot",
-    "name": "umb-cloud",
-    "size": 264346
+    "size": 262177
   },
   {
     "kind": "shot",
     "name": "umb-wind",
-    "size": 278106
+    "size": 278603
   },
   {
-    "kind": "umb-end",
-    "sec": 41.179,
-    "titles": [
-      "小遊戲練習",
-      "練習唔影響金幣／存檔／進度　↑↓／滑動 揀　空白 開始　Esc 返",
-      "共 23 個　Esc＝返主選單",
-      "  1. 扭蛋",
-      "  2. 舉旗大賽",
-      "  3. 單車上斜",
-      "  4. 倒雞蛋仔漿",
-      "▶ 5. 撐傘送熊下山"
-    ]
+    "kind": "shot",
+    "name": "umb-cloud",
+    "size": 263707
+  },
+  {
+    "kind": "umb-wet-fail-during-run",
+    "sec": 24.181
   },
   {
     "kind": "shot",
@@ -307,5 +362,14 @@
   {
     "kind": "umb-afk-playing",
     "ok": true
+  },
+  {
+    "kind": "umb-afk-fail",
+    "sec": 26.231
+  },
+  {
+    "kind": "shot",
+    "name": "umb-afk-fail",
+    "size": 41265
   }
 ]

@@ -1917,7 +1917,15 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
 
     let pool: FlagCmd[]
     let isMove = false
-    if (Math.random() < 0.8) {
+    // Keep running move% near 80% (accept 75–85 on a finished 40-round set).
+    const dealt = moveAsks + stayAsks
+    const moveSoFar = dealt ? moveAsks / dealt : 0.8
+    let wantMove = Math.random() < 0.8
+    if (dealt >= 4) {
+      if (moveSoFar > 0.84) wantMove = false
+      else if (moveSoFar < 0.76) wantMove = true
+    }
+    if (wantMove) {
       pool = preferColor(avoidStreak(movePool))
       isMove = true
     } else if (Math.random() < 0.5) {

@@ -192,8 +192,8 @@ function heldLR(): { l: boolean; r: boolean; u: boolean; d: boolean } {
 // ── 1→2 單車上斜（fix-play-9 E：90s／回滾／石／側風）────────────────────
 
 const BIKE_LIMIT_MS = 90_000
-const BIKE_CLIMB_LEN = 450 // px along slope; continuous mash ≈ 72s to top (~70–80 with rocks)
-const BIKE_PEDAL_PPS = BIKE_CLIMB_LEN / 72
+const BIKE_CLIMB_LEN = 450 // px along slope; continuous mash ≈ 60s; with rocks/wind ~70–80s
+const BIKE_PEDAL_PPS = BIKE_CLIMB_LEN / 60
 const BIKE_ROLL_PPS = 30
 const BIKE_WIND_PPS = 60
 const BIKE_IDLE_MS = 1000
@@ -386,7 +386,14 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const mashHeldCached = () => {
     const pad = connectedPads()[0] ?? null
-    return TouchInput.isDown('attack') || pad1Btn(pad, 0) || !!(keySpace?.isDown || keyZ?.isDown || keyJ?.isDown)
+    // __QA_BIKE_PEDAL__: Playwright hold helper (mirrors held 連撳／Space).
+    const qa = typeof window !== 'undefined' && !!(window as unknown as { __QA_BIKE_PEDAL__?: boolean }).__QA_BIKE_PEDAL__
+    return (
+      qa ||
+      TouchInput.isDown('attack') ||
+      pad1Btn(pad, 0) ||
+      !!(keySpace?.isDown || keyZ?.isDown || keyJ?.isDown)
+    )
   }
 
   const jumpPressed = () =>
@@ -645,7 +652,7 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
 const UMB_LIMIT_MS = 120_000
 const UMB_WET_MAX = 20
 const UMB_WALK = 440 // 2× old umbrella drag speed (220)
-const UMB_GOAL = UMB_WALK * 85 // continuous walk ≈ 85s to foot
+const UMB_GOAL = UMB_WALK * 70 // continuous walk ≈ 70s to foot
 const UMB_HEAD_OFF = 52
 const UMB_WARN_MS = 1000
 const UMB_WIND_MS = 3000
@@ -796,13 +803,13 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const spawnRain = (n: number, heavy: boolean) => {
     for (let i = 0; i < n; i++) {
-      // ~40% land outside umbrella so AFK still gets wet within ~30s.
+      // ~25% land outside umbrella (AFK still fails via side-wind exposure).
       let x: number
-      if (Math.random() < 0.4) {
+      if (Math.random() < 0.25) {
         const side = Math.random() < 0.5 ? -1 : 1
         x = bearX + side * Phaser.Math.Between(48, 100)
       } else {
-        x = bearX + Phaser.Math.Between(-110, 110)
+        x = bearX + Phaser.Math.Between(-90, 90)
       }
       x = Phaser.Math.Clamp(x, 40, GAME_W - 40)
       const windy = scene.time.now < windUntil
@@ -903,8 +910,8 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     if (!startedAt) {
       startedAt = scene.time.now
       nextWindAt = startedAt + Phaser.Math.Between(6000, 9000)
-      nextCloudAt = startedAt + Phaser.Math.Between(8000, 12000)
-      nextBranchAt = startedAt + Phaser.Math.Between(5000, 8000)
+      nextCloudAt = startedAt + Phaser.Math.Between(14000, 18000)
+      nextBranchAt = startedAt + Phaser.Math.Between(9000, 12000)
       spawnIn = 200
     }
     const now = scene.time.now
@@ -918,8 +925,12 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     const h = heldLR()
     const pad = connectedPads()[0] ?? null
     const axis = padDir(pad, true)
-    const goL = h.l || axis < -0.4 || !!(keyA?.isDown || keyLeft?.isDown)
-    const goR = h.r || axis > 0.4 || !!(keyD?.isDown || keyRight?.isDown)
+    const qa =
+      typeof window !== 'undefined'
+        ? ((window as unknown as { __QA_UMB_DIR__?: number }).__QA_UMB_DIR__ ?? 0)
+        : 0
+    const goL = h.l || axis < -0.4 || !!(keyA?.isDown || keyLeft?.isDown) || qa < 0
+    const goR = h.r || axis > 0.4 || !!(keyD?.isDown || keyRight?.isDown) || qa > 0
 
     if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump') || TouchInput.justPressed('up')) {
       doJump()
@@ -1002,6 +1013,9 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
         wet = Math.min(UMB_WET_MAX, wet + 3)
         SFX.blip(220)
         floatText(scene, bearX, GROUND_Y - 50, '水氹＋3', '#80c0ff', { size: 13, dur: 550 })
+      } else if (Math.abs(px - bearX) < 22 && jumpLift >= 8) {
+        // Cleared with jump — consume puddle without wet.
+        p.hit = true
       }
     }
 
@@ -1009,8 +1023,8 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     spawnIn -= dt
     if (spawnIn <= 0) {
       const heavy = now < cloudUntil
-      spawnRain(heavy ? 8 : 2, heavy)
-      spawnIn = heavy ? 120 : 280
+      spawnRain(heavy ? 6 : 1, heavy)
+      spawnIn = heavy ? 160 : 360
     }
 
     const fallSpd = 220

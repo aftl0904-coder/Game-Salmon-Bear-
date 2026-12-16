@@ -952,6 +952,26 @@ export class GameScene extends Phaser.Scene {
     this.cameras.main.startFollow(this.camTarget, true, sm, sm)
     this.cameras.main.setDeadzone(CAMERA.deadZonePx.x, CAMERA.deadZonePx.y)
     this.registry.set('cameraJson', CAMERA)
+    // Re-assert 1P band after HD preRender/clamp — prevents one-frame lag overshoot.
+    this.events.on(Phaser.Scenes.Events.POST_UPDATE, this.reassertBoyCamBand, this)
+    this.events.on(Phaser.Scenes.Events.PRE_RENDER, this.reassertBoyCamBand, this)
+  }
+
+  /** fix-play-9 A: last-chance clamp after camera systems run. */
+  private reassertBoyCamBand() {
+    if (!this.camHardScroll || !this.boy || this.bossFight) return
+    if (this.girl?.active) return
+    const cam = this.cameras.main
+    const minSX = GameScene.CAM_BOY_MIN_SX
+    const maxSX = GameScene.CAM_BOY_MAX_SX
+    const viewX = cam.worldView?.x ?? cam.scrollX
+    const sx = this.boy.x - viewX
+    if (sx <= maxSX && sx >= minSX) return
+    let want = sx > maxSX ? this.boy.x - maxSX : this.boy.x - minSX
+    want = Phaser.Math.Clamp(Math.round(want), 0, Math.max(0, WORLD_W - GAME_W))
+    cam.setBounds(0, 0, WORLD_W, WORLD_H)
+    cam.scrollX = want
+    cam.setScroll(want, cam.scrollY)
   }
 
   /**
@@ -1007,16 +1027,23 @@ export class GameScene extends Phaser.Scene {
     cam.setBounds(0, 0, WORLD_W, WORLD_H)
     const minSX = GameScene.CAM_BOY_MIN_SX
     const maxSX = GameScene.CAM_BOY_MAX_SX
-    let wantScroll = this.boy.x - Phaser.Math.Clamp(this.boy.x - cam.scrollX, minSX, maxSX)
+    // Prefer worldView (HD-aware) over raw scrollX when measuring boy screen-x.
+    const viewX = cam.worldView?.x ?? cam.scrollX
+    let wantScroll = this.boy.x - Phaser.Math.Clamp(this.boy.x - viewX, minSX, maxSX)
     wantScroll = Phaser.Math.Clamp(wantScroll, 0, Math.max(0, WORLD_W - GAME_W))
     let sx = this.boy.x - wantScroll
     if (sx > maxSX) wantScroll = Math.max(0, this.boy.x - maxSX)
     else if (sx < minSX) wantScroll = Math.min(Math.max(0, WORLD_W - GAME_W), this.boy.x - minSX)
     wantScroll = Math.round(wantScroll)
-    this.camTarget.setPosition(wantScroll + GAME_W / 2, WORLD_H / 2)
-    // Direct write — setScroll alone can be overridden later in the same tick.
+    const midX = wantScroll + GAME_W / 2
+    this.camTarget.setPosition(midX, WORLD_H / 2)
+    // HD cameras: centerOnX writes scroll via dispW and clampX (see hd.ts).
+    if (typeof (cam as Phaser.Cameras.Scene2D.Camera & { centerOnX?: (x: number) => unknown }).centerOnX === 'function') {
+      ;(cam as Phaser.Cameras.Scene2D.Camera & { centerOnX: (x: number) => unknown }).centerOnX(midX)
+    } else {
+      cam.setScroll(wantScroll, cam.scrollY)
+    }
     cam.scrollX = wantScroll
-    cam.setScroll(wantScroll, cam.scrollY)
   }
 
   /** Keep both heroes inside the current screen; camera only advances with the pair mid. */
