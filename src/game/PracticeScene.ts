@@ -327,7 +327,9 @@ export class PracticeScene extends Phaser.Scene {
         ? '撳住'
         : entry.id.includes('sashimi')
           ? '落刀'
-          : undefined,
+          : entry.id.includes('umbrella')
+            ? '跳'
+            : undefined,
       ...(entry.id === 'stall-pour' ? { confirmX: GAME_W - 58, confirmY: GAME_H - 46 } : {}),
     })
     setPhoneCombatPadsVisible(this, false)

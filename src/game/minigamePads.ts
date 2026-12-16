@@ -225,9 +225,11 @@ export function padLayoutFor(id: string): PadLayout {
     case 'recipe':
     case 'claw':
       return 'lr-confirm'
+    case 'umbrella':
+      // fix-play-9 F: ←→ walk + 跳 (confirm renamed); no ↑↓ cluttering the path.
+      return 'lr-confirm'
     case 'tilt':
     case 'memory':
-    case 'umbrella':
     case 'kite':
     case 'ferry':
     case 'memory-pics':

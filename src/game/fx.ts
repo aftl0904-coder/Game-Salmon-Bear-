@@ -95,6 +95,38 @@ export function impactRing(
   })
 }
 
+/** fix-play-9 C: at most 3 concurrent floating labels; oldest fades out immediately. */
+const LIVE_FLOATS: Phaser.GameObjects.Text[] = []
+const MAX_LIVE_FLOATS = 3
+
+function pruneFloats() {
+  for (let i = LIVE_FLOATS.length - 1; i >= 0; i--) {
+    const t = LIVE_FLOATS[i]!
+    if (!t.active) LIVE_FLOATS.splice(i, 1)
+  }
+}
+
+function retireOldestFloat(scene: Phaser.Scene) {
+  pruneFloats()
+  while (LIVE_FLOATS.length >= MAX_LIVE_FLOATS) {
+    const old = LIVE_FLOATS.shift()
+    if (!old || !old.active) continue
+    scene.tweens.killTweensOf(old)
+    scene.tweens.add({
+      targets: old,
+      alpha: 0,
+      duration: 120,
+      onComplete: () => {
+        try {
+          old.destroy()
+        } catch {
+          /* */
+        }
+      },
+    })
+  }
+}
+
 export function floatText(
   scene: Phaser.Scene,
   x: number,
@@ -103,6 +135,7 @@ export function floatText(
   color = '#ff3333',
   opts: { size?: number; rise?: number; dur?: number } = {},
 ) {
+  retireOldestFloat(scene)
   const t = scene.add
     .text(x, y, msg, {
       fontFamily: FONT_UI,
@@ -113,13 +146,18 @@ export function floatText(
     })
     .setOrigin(0.5)
     .setDepth(DEPTH.FX)
+  LIVE_FLOATS.push(t)
   scene.tweens.add({
     targets: t,
     y: y - (opts.rise ?? 36),
     alpha: 0,
     scale: 1.15,
     duration: opts.dur ?? 450,
-    onComplete: () => t.destroy(),
+    onComplete: () => {
+      const i = LIVE_FLOATS.indexOf(t)
+      if (i >= 0) LIVE_FLOATS.splice(i, 1)
+      t.destroy()
+    },
   })
   return t
 }

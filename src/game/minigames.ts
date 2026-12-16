@@ -1492,8 +1492,6 @@ const FLAG_LABEL: Record<FlagCmd, string> = {
   'trap-blue': '藍旗唔好郁',
 }
 
-const FLAG_CMDS: FlagCmd[] = ['raise-red', 'lower-red', 'raise-blue', 'lower-blue', 'trap-red', 'trap-blue']
-
 /** Reaction window for round `r` (1-based); fix-play-7: +1000ms → 2200 / 1900 / 1700. */
 export function flagWindowMs(round: number): number {
   const seg = Math.min(3, Math.ceil(Math.max(1, round) / 4))
@@ -1502,7 +1500,6 @@ export function flagWindowMs(round: number): number {
 
 /** Inter-round prep; fix-play-7: +2000ms. */
 const FLAG_GAP_MS = [2500, 2420, 2360] as const
-const FLAG_FAKE_RATE = [0.1, 0.25, 0.4] as const
 /** fix-play-7: pre-match countdown digit hold. */
 const FLAG_COUNTDOWN_MS = 700
 
@@ -1636,6 +1633,14 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
   let finished = false
   let howtoGone = false
   let kickHowtoFn: (() => void) | null = null
+  // fix-play-9 D: command stats for balance / 「要郁」 ratio.
+  let lastCmd: FlagCmd | null = null
+  let lastCmdStreak = 0
+  let redAsks = 0
+  let blueAsks = 0
+  let moveAsks = 0
+  let stayAsks = 0
+  let refDemoUntil = 0
 
   // art-wire-4 sizes: fit under timer (y≈52); pads at bottom must not cover feet.
   const PLAYER_Y = 268
@@ -1645,17 +1650,24 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
   const REF_H = Math.round(96 * 1.25)
   const p1Mood: { v: 'none' | 'ok' | 'bad' } = { v: 'none' }
   const p2Mood: { v: 'none' | 'ok' | 'bad' } = { v: 'none' }
-  const mamaSpr = addMgSheetSprite(
-    scene,
-    FLAG_ART.mama.key,
-    FLAG_ART.mama.url,
-    FLAG_ART.mama.fw,
-    FLAG_ART.mama.fh,
-    cx,
-    REF_Y,
-    REF_H,
-    0,
-  )
+  // fix-play-9 D: prefer Boot-preloaded referee sheet + hero anims + flag-red/blue.
+  const useRef3 =
+    scene.textures.exists('flag-referee-3f') &&
+    !!(scene.textures.get('flag-referee-3f').frameTotal > 1)
+  const mamaSpr = useRef3
+    ? scene.add.sprite(cx, REF_Y, 'flag-referee-3f', 0).setDisplaySize(Math.round(REF_H * 0.7), REF_H)
+    : addMgSheetSprite(
+        scene,
+        FLAG_ART.mama.key,
+        FLAG_ART.mama.url,
+        FLAG_ART.mama.fw,
+        FLAG_ART.mama.fh,
+        cx,
+        REF_Y,
+        REF_H,
+        0,
+      )
+  // Player sheets (game hero sheets when Manus art present).
   const p1Spr = addMgSheetSprite(
     scene,
     FLAG_ART.lunbo.key,
@@ -1680,15 +1692,28 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
         0,
       )
     : null
-  // fix-play-5: Manus sheets paint red on screen-right; flip so 紅＝畫面左（同紅掣）.
-  mamaSpr.setFlipX(true)
+  if (!useRef3) mamaSpr.setFlipX(true)
   p1Spr.setFlipX(true)
   if (p2Spr) p2Spr.setFlipX(true)
+  const flagRedImg = scene.textures.exists('flag-red')
+    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(28, 36).setOrigin(0.15, 1)
+    : null
+  const flagBlueImg = scene.textures.exists('flag-blue')
+    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(28, 36).setOrigin(0.85, 1)
+    : null
+  const flagRed2 = twoP && scene.textures.exists('flag-red')
+    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(28, 36).setOrigin(0.15, 1)
+    : null
+  const flagBlue2 = twoP && scene.textures.exists('flag-blue')
+    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(28, 36).setOrigin(0.85, 1)
+    : null
   ui.root.add([mamaSpr, p1Spr])
   if (p2Spr) ui.root.add(p2Spr)
+  for (const f of [flagRedImg, flagBlueImg, flagRed2, flagBlue2]) if (f) ui.root.add(f)
 
   const hasFlagArt = () =>
-    scene.textures.exists(FLAG_ART.mama.key) && scene.textures.exists(FLAG_ART.lunbo.key)
+    useRef3 ||
+    (scene.textures.exists(FLAG_ART.mama.key) && scene.textures.exists(FLAG_ART.lunbo.key))
 
   /** Procedural fallback if Manus sheets not yet cached. */
   const drawBearer = (x: number, y: number, pl: FlagPlayer, scale: number) => {
@@ -1733,6 +1758,24 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     g.fillStyle(0x2868e0, 1).fillTriangle(x + 26 * s, blueY, x + 26 * s, blueY + 20 * s, x + 50 * s, blueY + 9 * s)
   }
 
+  const placeFlags = (
+    pl: FlagPlayer,
+    px: number,
+    py: number,
+    redImg: Phaser.GameObjects.Image | null,
+    blueImg: Phaser.GameObjects.Image | null,
+  ) => {
+    // Raised = above head; lowered = at waist.
+    if (redImg) {
+      redImg.setVisible(true)
+      redImg.setPosition(px - 22, pl.red ? py - PLAYER_H * 0.55 : py - PLAYER_H * 0.18)
+    }
+    if (blueImg) {
+      blueImg.setVisible(true)
+      blueImg.setPosition(px + 22, pl.blue ? py - PLAYER_H * 0.55 : py - PLAYER_H * 0.18)
+    }
+  }
+
   const drawScene = () => {
     g.clear()
     const art = hasFlagArt()
@@ -1740,13 +1783,29 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     p1Spr.setVisible(art)
     if (p2Spr) p2Spr.setVisible(art)
     if (art) {
-      const shouting = phase === 'play' && !!cmd && !cmd.startsWith('trap')
-      setSheetFrame(mamaSpr, flagMamaFrame(refRed, refBlue, shouting))
+      if (useRef3 && 'setFrame' in mamaSpr) {
+        const demo = scene.time.now < refDemoUntil
+        let fr = 0
+        if (demo && cmd === 'raise-red') fr = 1
+        else if (demo && cmd === 'raise-blue') fr = 2
+        else if (demo && cmd === 'lower-red') fr = 1
+        else if (demo && cmd === 'lower-blue') fr = 2
+        ;(mamaSpr as Phaser.GameObjects.Sprite).setFrame(fr)
+      } else {
+        const shouting = phase === 'play' && !!cmd && !cmd.startsWith('trap')
+        setSheetFrame(mamaSpr as Phaser.GameObjects.Image, flagMamaFrame(refRed, refBlue, shouting))
+      }
       setSheetFrame(p1Spr, flagPlayerFrame(p1.red, p1.blue, p1Mood.v))
       if (p2 && p2Spr) setSheetFrame(p2Spr, flagPlayerFrame(p2.red, p2.blue, p2Mood.v))
+      // Prefer discrete flag sprites when loaded — no graphics people/flags.
+      if (flagRedImg || flagBlueImg) {
+        placeFlags(p1, twoP ? cx - 110 : cx, PLAYER_Y, flagRedImg, flagBlueImg)
+        if (p2) placeFlags(p2, cx + 110, PLAYER_Y, flagRed2, flagBlue2)
+      }
       return
     }
-    // procedural fallback
+    for (const f of [flagRedImg, flagBlueImg, flagRed2, flagBlue2]) f?.setVisible(false)
+    // procedural fallback only when Boot art missing
     g.fillStyle(0x1a2838, 1).fillRect(24, 64, GAME_W - 48, 150)
     g.fillStyle(0x3a2a1c, 1).fillRect(24, 200, GAME_W - 48, 90)
     g.fillStyle(0x2a1c12, 1).fillRect(24, 280, GAME_W - 48, 16)
@@ -1787,8 +1846,10 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
   }
 
   const setRefFromCmd = (c: FlagCmd | null) => {
+    // fix-play-9 D: demo pose 0.6s then return to idle (frame 0).
+    refDemoUntil = scene.time.now + 600
     if (!c || c.startsWith('trap')) {
-      // Fake: referee holds still (keeps current demo pose as "don't move" cue = no change)
+      // Trap / already-so: hold still (idle).
       return
     }
     if (c === 'raise-red') refRed = true
@@ -1823,11 +1884,68 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
       forced = null
       return c
     }
-    const seg = Math.min(3, Math.ceil(round / 4))
-    const fake = FLAG_FAKE_RATE[seg - 1] ?? 0
-    if (Math.random() < fake) return Math.random() < 0.5 ? 'trap-red' : 'trap-blue'
-    const real = FLAG_CMDS.filter((c) => !c.startsWith('trap'))
-    return real[Phaser.Math.Between(0, real.length - 1)]!
+    // fix-play-9 D: ~80% must-change; ~20% reaction (half already-so, half trap).
+    // Never same cmd 3× in a row; keep red/blue asks within ±2.
+    const redUp = p1.red
+    const blueUp = p1.blue
+    const movePool: FlagCmd[] = []
+    if (!redUp) movePool.push('raise-red')
+    else movePool.push('lower-red')
+    if (!blueUp) movePool.push('raise-blue')
+    else movePool.push('lower-blue')
+    const stayPool: FlagCmd[] = []
+    // 「已經係咁」— command matches current state → correct = don't move.
+    stayPool.push(redUp ? 'raise-red' : 'lower-red')
+    stayPool.push(blueUp ? 'raise-blue' : 'lower-blue')
+    const trapPool: FlagCmd[] = ['trap-red', 'trap-blue']
+
+    const preferColor = (pool: FlagCmd[]): FlagCmd[] => {
+      if (Math.abs(redAsks - blueAsks) <= 2) return pool
+      if (redAsks > blueAsks + 2) {
+        const blueOnly = pool.filter((c) => c.includes('blue'))
+        return blueOnly.length ? blueOnly : pool
+      }
+      const redOnly = pool.filter((c) => c.includes('red'))
+      return redOnly.length ? redOnly : pool
+    }
+
+    const avoidStreak = (pool: FlagCmd[]): FlagCmd[] => {
+      if (lastCmdStreak < 2 || !lastCmd) return pool
+      const filtered = pool.filter((c) => c !== lastCmd)
+      return filtered.length ? filtered : pool
+    }
+
+    let pool: FlagCmd[]
+    let isMove = false
+    if (Math.random() < 0.8) {
+      pool = preferColor(avoidStreak(movePool))
+      isMove = true
+    } else if (Math.random() < 0.5) {
+      pool = preferColor(avoidStreak(stayPool))
+      isMove = false
+    } else {
+      pool = preferColor(avoidStreak(trapPool))
+      isMove = false
+    }
+    const c = pool[Phaser.Math.Between(0, pool.length - 1)]!
+    if (c === lastCmd) lastCmdStreak++
+    else {
+      lastCmd = c
+      lastCmdStreak = 1
+    }
+    if (c.includes('red')) redAsks++
+    if (c.includes('blue')) blueAsks++
+    if (isMove) moveAsks++
+    else stayAsks++
+    return c
+  }
+
+  const logFlagStats = () => {
+    const total = moveAsks + stayAsks
+    const movePct = total ? Math.round((1000 * moveAsks) / total) / 10 : 0
+    console.log(
+      `[flag-stats] rounds=${rounds} move=${moveAsks} stay=${stayAsks} movePct=${movePct}% red=${redAsks} blue=${blueAsks}`,
+    )
   }
 
   const playerOk = (pl: FlagPlayer): boolean => {
@@ -2305,6 +2423,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
       pollPads()
       const left = Math.max(0, windowMs - (scene.time.now - windowStart))
       timerBar.width = 216 * (left / windowMs)
+      drawScene()
       if (left <= 0) land()
     }
   }
@@ -2349,6 +2468,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
       ui.title.setText(p1.score >= 9 ? '全程啱晒！' : p1.score > 0 ? `得分 ${p1.score}` : '下次再試過')
     }
     SFX.sparkle()
+    logFlagStats()
     Object.assign(res, finishRound(res, 'reaction', 'flag'))
     scene.time.delayedCall(1100, destroy)
   }

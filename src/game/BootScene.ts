@@ -634,6 +634,15 @@ export class BootScene extends Phaser.Scene {
     // fix-play-8 §8e: optional vacuum boss sheet (3 frames) + wind FX / pillar.
     // Missing files stay unloaded; MallScrubber / Stage6World fall back.
     // fix-play-8b: sheet is 751×160 → three 250×160 frames (idle / suck / hurt).
+    // fix-play-9 D/E: flag race referee sheet + flags; bike climb stone (Boot, not mid-game load).
+    // 192×80 → three equal frames (idle / red-up / blue-up).
+    this.load.spritesheet('flag-referee-3f', '/art/mini2/flag-referee-3f.png', {
+      frameWidth: Math.floor(192 / 3),
+      frameHeight: 80,
+    })
+    this.load.image('flag-red', '/art/mini2/flag-red.png')
+    this.load.image('flag-blue', '/art/mini2/flag-blue.png')
+    this.load.image('climb-stone', '/art/mini2/climb-stone.png')
     this.load.spritesheet('vacuum-boss-3f', '/art/boss/vacuum-boss-3f.png', {
       frameWidth: 250,
       frameHeight: 160,

@@ -74,15 +74,15 @@
         {
           "action": "踩踏",
           "phone": "右下「連撳」",
-          "keyboard": "Z／J",
+          "keyboard": "空白／Z／J",
           "gamepad": "A",
-          "hold": false
+          "hold": true
         },
         {
-          "action": "左右",
-          "phone": "左下 ←→",
-          "keyboard": "←→",
-          "gamepad": "十字 ←→",
+          "action": "跳（過石）",
+          "phone": "右下「跳」",
+          "keyboard": "↑／W",
+          "gamepad": "B",
           "hold": false
         }
       ],
@@ -90,12 +90,12 @@
         {
           "action": "2P踩踏",
           "phone": "右下「連撳」",
-          "keyboard": "→／.",
-          "gamepad": "B",
-          "hold": false
+          "keyboard": "空白",
+          "gamepad": "A",
+          "hold": true
         }
       ],
-      "howTo": "連撳踩單車上斜",
+      "howTo": "連撳上斜；停踩會向後碌；跳過石頭；側風要揸住連撳。90 秒內到頂。",
       "demoHint": "mash",
       "demoArt": "bike"
     },
@@ -123,22 +123,22 @@
       "medalId": "umbrella",
       "actions": [
         {
-          "action": "左移",
-          "phone": "左下 ←",
-          "keyboard": "A／←",
-          "gamepad": "十字 ←",
-          "hold": false
+          "action": "左右行",
+          "phone": "左下 ←→",
+          "keyboard": "A D／←→",
+          "gamepad": "十字 ←→",
+          "hold": true
         },
         {
-          "action": "右移",
-          "phone": "左下 →",
-          "keyboard": "D／→",
-          "gamepad": "十字 →",
+          "action": "跳（水氹）",
+          "phone": "右下「跳」",
+          "keyboard": "空白／↑",
+          "gamepad": "A",
           "hold": false
         }
       ],
       "twoPlayer": null,
-      "howTo": "左右走收雨點",
+      "howTo": "左右行，傘永遠跟頭；跳過水氹；避開樹枝；側風要向逆風行。淋濕滿 20 就失敗。",
       "demoHint": "left",
       "demoArt": "idle"
     },

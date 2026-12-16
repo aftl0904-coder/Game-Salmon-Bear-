@@ -582,9 +582,13 @@ export class GameScene extends Phaser.Scene {
   private petJumpHoldMs = 0
   private petStuckMs = 0
   private petTeleporting = false
+  /** fix-play-9 B: ms spent off-camera before snap-back. */
+  private petOffCamMs = 0
   /** art-wire-3: play pupu-land once after touchdown. */
   private petLandUntil = 0
   private readonly petFootHalfW = 8
+  /** fix-play-9 B: max single hop height (px). */
+  private static readonly PET_MAX_JUMP_H = 90
   /**
    * fix-play-4: bottom transparent padding of anim-pupu frames (source px).
    * Measured once from the sheet; pet.y (origin 1) = supportTop + inset×scale so
@@ -948,6 +952,13 @@ export class GameScene extends Phaser.Scene {
     this.registry.set('cameraJson', CAMERA)
   }
 
+  /**
+   * fix-play-9 A: keep 1P boy screen-x in [160, GAME_W-260] outside boss arenas
+   * (right pad clears 「換」「絕」 pads). Push scroll immediately — no deadzone lag.
+   */
+  private static readonly CAM_BOY_MIN_SX = 160
+  private static readonly CAM_BOY_MAX_SX = GAME_W - 260
+
   /** 雙人：鏡頭跟中點；兩人可左右分邊，但唔准單獨行出畫面。 */
   private updateCameraFollow() {
     if (!this.camTarget || !this.boy) return
@@ -959,15 +970,32 @@ export class GameScene extends Phaser.Scene {
         Math.round(Phaser.Math.Clamp(midX, GAME_W / 2, WORLD_W - GAME_W / 2)),
         WORLD_H / 2,
       )
-    } else {
+      return
+    }
+    // Boss arena: keep classic look-ahead follow (bounds already locked to the room).
+    if (this.bossFight) {
       const face = this.boy.facing || 1
       const targetX = this.boy.x + face * ahead
       this.camTarget.setPosition(
-        // Clamp to half the 640px view (was 480 from the 960px era — hid the last 160px and the goal).
         Math.round(Phaser.Math.Clamp(targetX, GAME_W / 2, WORLD_W - GAME_W / 2)),
         WORLD_H / 2,
       )
+      return
     }
+    // 1P explore: hard-clamp boy into the safe screen band every frame.
+    const cam = this.cameras.main
+    const minSX = GameScene.CAM_BOY_MIN_SX
+    const maxSX = GameScene.CAM_BOY_MAX_SX
+    let scroll = cam.scrollX
+    const sx = this.boy.x - scroll
+    if (sx > maxSX) scroll = this.boy.x - maxSX
+    else if (sx < minSX) scroll = this.boy.x - minSX
+    const b = cam.getBounds()
+    const minScroll = b ? b.x : 0
+    const maxScroll = b ? Math.max(minScroll, b.right - GAME_W) : Math.max(0, WORLD_W - GAME_W)
+    scroll = Phaser.Math.Clamp(scroll, minScroll, maxScroll)
+    this.camTarget.setPosition(Math.round(scroll + GAME_W / 2), WORLD_H / 2)
+    if (Math.abs(cam.scrollX - scroll) > 0.01) cam.setScroll(scroll, cam.scrollY)
   }
 
   /** Keep both heroes inside the current screen; camera only advances with the pair mid. */
@@ -2482,15 +2510,17 @@ export class GameScene extends Phaser.Scene {
       .setDepth(DEPTH.FX + 4)
     pe.setData('blockHintText', label)
     const born = now
+    // fix-play-9 C: tip sits 24px above enemy head; stay left of 「換／絕」 pads (GAME_W-280).
+    const tipY = () => pe.y - Math.max(pe.displayHeight * 0.55, 40) - 24
     const clampTipX = (x: number) => {
-      // Keep full tip text inside the camera (Claude reject: left edge cut「先打。」).
       const half = Math.max(24, label.width * 0.5)
       const cam = this.cameras.main
       const minX = cam.scrollX + half + 10
-      const maxX = cam.scrollX + GAME_W - half - 10
-      return Phaser.Math.Clamp(x, minX, maxX)
+      const maxScreen = GAME_W - 280
+      const maxX = cam.scrollX + Math.min(GAME_W - half - 10, maxScreen)
+      return Phaser.Math.Clamp(x, minX, Math.max(minX, maxX))
     }
-    label.setX(clampTipX(pe.x))
+    label.setPosition(clampTipX(pe.x), tipY())
     const follow = () => {
       if (!label.active) {
         this.events.off(Phaser.Scenes.Events.UPDATE, follow)
@@ -2501,10 +2531,7 @@ export class GameScene extends Phaser.Scene {
         this.events.off(Phaser.Scenes.Events.UPDATE, follow)
         return
       }
-      label.setPosition(
-        clampTipX(pe.x),
-        pe.y - Math.max(48, pe.displayHeight * 0.55 + 8),
-      )
+      label.setPosition(clampTipX(pe.x), tipY())
       if (this.time.now - born >= 2000 && label.alpha >= 1) {
         this.tweens.add({
           targets: label,
@@ -3405,13 +3432,19 @@ export class GameScene extends Phaser.Scene {
       this.petGroundY(toX, pet.y)
     const width = Math.abs(toX - pet.x)
     const rise = Math.max(0, pet.y - landTop)
+    // fix-play-9 B: only one step (≤90px). Taller → snap beside owner instead of flying.
+    if (rise > GameScene.PET_MAX_JUMP_H) {
+      const owner = this.petOwner()
+      if (owner) this.teleportPetBesideOwner(owner)
+      return
+    }
     this.petLeap = {
       x0: pet.x,
       y0: pet.y,
       x1: toX,
       y1: landTop,
       dur: Math.min(520, 280 + width * 2.2),
-      arc: 22 + width * 0.18 + rise * 0.55,
+      arc: Math.min(GameScene.PET_MAX_JUMP_H, 22 + width * 0.18 + rise * 0.55),
       t: 0,
     }
     this.petJumping = true
@@ -3425,12 +3458,43 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  /** Fade out → snap beside owner on solid ground → fade in (anti-stuck). */
+  /** fix-play-9 B: 4-frame white smoke puff (~0.3s) at teleport. */
+  private playPetTeleportSmoke(x: number, y: number) {
+    const g = this.add.graphics().setDepth(DEPTH.FX + 6)
+    const state = { frame: 0 }
+    const radii = [6, 12, 18, 10]
+    const alphas = [0.85, 0.65, 0.4, 0.15]
+    const paint = () => {
+      g.clear()
+      const i = Math.min(3, state.frame)
+      g.fillStyle(0xffffff, alphas[i]!)
+      g.fillCircle(x, y - 8, radii[i]!)
+      g.fillStyle(0xe8f0ff, alphas[i]! * 0.7)
+      g.fillCircle(x - 8, y - 4, radii[i]! * 0.55)
+      g.fillCircle(x + 7, y - 6, radii[i]! * 0.5)
+    }
+    paint()
+    this.time.addEvent({
+      delay: 75,
+      repeat: 3,
+      callback: () => {
+        state.frame++
+        if (state.frame > 3) {
+          g.destroy()
+          return
+        }
+        paint()
+      },
+    })
+  }
+
+  /** Fade out → snap 80px behind owner on solid ground → smoke + fade in. */
   private teleportPetBesideOwner(owner: Hero) {
     const pet = this.pet
     if (!pet || this.petTeleporting) return
     this.petTeleporting = true
     this.petStuckMs = 0
+    this.petOffCamMs = 0
     this.petJumping = false
     this.petLeap = null
     this.tweens.killTweensOf(pet)
@@ -3441,17 +3505,17 @@ export class GameScene extends Phaser.Scene {
     this.tweens.add({
       targets: pet,
       alpha: 0,
-      duration: 180,
+      duration: 120,
       onComplete: () => {
         if (!this.pet || !owner.active) {
           this.petTeleporting = false
           return
         }
-        let tx = owner.x - owner.facing * PET_FOLLOW_BEHIND
+        // fix-play-9 B: always 80px behind owner on ground — never above his head.
+        let tx = owner.x - owner.facing * 80
         if (this.mode === '2p' && this.girl && Math.abs(tx - this.boy.x) < 56) {
-          tx = owner.x - owner.facing * (PET_FOLLOW_BEHIND + 40)
+          tx = owner.x - owner.facing * 100
         }
-        // Never teleport into a pit — slide to nearest solid under / beside owner.
         if (terrainEnabled()) {
           const half = this.petFootHalfW
           const probe = (x: number) =>
@@ -3470,8 +3534,10 @@ export class GameScene extends Phaser.Scene {
           }
         }
         const ty = this.petGroundY(tx, owner.y)
-        pet.setPosition(tx, ty)
-        body.reset(tx, ty)
+        // Cap Y so pupu never stands above owner's head.
+        const cappedY = Math.max(ty, owner.y - 4)
+        pet.setPosition(tx, cappedY)
+        body.reset(tx, cappedY)
         body.updateFromGameObject()
         body.allowGravity = false
         body.setGravity(0, 0)
@@ -3479,10 +3545,11 @@ export class GameScene extends Phaser.Scene {
         this.petJumping = false
         this.petJumpHoldMs = 0
         this.petLeap = null
+        this.playPetTeleportSmoke(tx, cappedY)
         this.tweens.add({
           targets: pet,
           alpha: 0.85,
-          duration: 220,
+          duration: 180,
           onComplete: () => {
             this.petTeleporting = false
             if (this.pet) this.pet.setAlpha(0.85)
@@ -3768,16 +3835,30 @@ export class GameScene extends Phaser.Scene {
       body.setGravity(0, 0)
     }
 
-    // Stuck > 2s → fade + reappear beside owner.
+    // fix-play-9 B: teleport if >1 screen away, or off-camera ≥1.5s, or stuck >2s.
     const gapX = Math.abs(followX - pet.x)
     const wantY = terrainEnabled() ? this.petGroundY(followX, g.y) : ownerAirborne ? g.y : laneY(g.lane)
     const gapY = Math.abs(wantY - pet.y)
     const cantFollow = blocked || gapX > 72 || (gapY > 48 && !this.petJumping && !ownerAirborne)
     if (cantFollow) this.petStuckMs += dt
     else this.petStuckMs = Math.max(0, this.petStuckMs - dt * 2)
-    if (this.petStuckMs >= 2000) {
+    const cam = this.cameras.main
+    const onCam =
+      pet.x > cam.scrollX - 20 &&
+      pet.x < cam.scrollX + GAME_W + 20 &&
+      pet.y > -40 &&
+      pet.y < GAME_H + 80
+    if (!onCam) this.petOffCamMs += dt
+    else this.petOffCamMs = 0
+    const tooFar = Math.abs(pet.x - g.x) > GAME_W
+    if (tooFar || this.petOffCamMs >= 1500 || this.petStuckMs >= 2000) {
       this.teleportPetBesideOwner(g)
       return
+    }
+    // Never float above owner's head while grounded.
+    if (!this.petJumping && !this.petLeap && pet.y < g.y - 8) {
+      pet.setY(Math.max(pet.y, g.y - 4))
+      body.reset(pet.x, pet.y)
     }
 
     const moving = movedX || Math.abs(dx) > 6 || this.petJumping
