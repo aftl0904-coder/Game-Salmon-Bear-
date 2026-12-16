@@ -1654,8 +1654,11 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
   const useRef3 =
     scene.textures.exists('flag-referee-3f') &&
     !!(scene.textures.get('flag-referee-3f').frameTotal > 1)
+  // Referee sheet frames are 187×160 — keep aspect when sizing to REF_H.
   const mamaSpr = useRef3
-    ? scene.add.sprite(cx, REF_Y, 'flag-referee-3f', 0).setDisplaySize(Math.round(REF_H * 0.7), REF_H)
+    ? scene.add
+        .sprite(cx, REF_Y, 'flag-referee-3f', 0)
+        .setDisplaySize(Math.round(REF_H * (187 / 160)), REF_H)
     : addMgSheetSprite(
         scene,
         FLAG_ART.mama.key,
@@ -1695,17 +1698,18 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
   if (!useRef3) mamaSpr.setFlipX(true)
   p1Spr.setFlipX(true)
   if (p2Spr) p2Spr.setFlipX(true)
+  // Native art ≈83–90×120; display scaled to hand size.
   const flagRedImg = scene.textures.exists('flag-red')
-    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(28, 36).setOrigin(0.15, 1)
+    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(28, 40).setOrigin(0.15, 1)
     : null
   const flagBlueImg = scene.textures.exists('flag-blue')
-    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(28, 36).setOrigin(0.85, 1)
+    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(30, 40).setOrigin(0.85, 1)
     : null
   const flagRed2 = twoP && scene.textures.exists('flag-red')
-    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(28, 36).setOrigin(0.15, 1)
+    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(28, 40).setOrigin(0.15, 1)
     : null
   const flagBlue2 = twoP && scene.textures.exists('flag-blue')
-    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(28, 36).setOrigin(0.85, 1)
+    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(30, 40).setOrigin(0.85, 1)
     : null
   ui.root.add([mamaSpr, p1Spr])
   if (p2Spr) ui.root.add(p2Spr)

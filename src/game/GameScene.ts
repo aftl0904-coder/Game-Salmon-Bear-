@@ -3639,8 +3639,40 @@ export class GameScene extends Phaser.Scene {
     }
   }
 
-  /** fix-play-9 B: 4-frame white smoke puff (~0.3s) at teleport. */
+  /** fix-play-9 B: 4-frame smoke puff (Boot `fx-smoke-4f`, ~0.3s) at teleport. */
   private playPetTeleportSmoke(x: number, y: number) {
+    if (this.textures.exists('fx-smoke-4f')) {
+      const spr = this.add
+        .sprite(x, y - 10, 'fx-smoke-4f', 0)
+        .setDepth(DEPTH.FX + 6)
+        .setOrigin(0.5, 0.85)
+        .setDisplaySize(64, 60)
+      if (!this.anims.exists('fx-smoke-4f-puff')) {
+        this.anims.create({
+          key: 'fx-smoke-4f-puff',
+          frames: this.anims.generateFrameNumbers('fx-smoke-4f', { start: 0, end: 3 }),
+          frameRate: 13, // 4 frames ≈ 0.3s
+          repeat: 0,
+        })
+      }
+      spr.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => {
+        try {
+          spr.destroy()
+        } catch {
+          /* */
+        }
+      })
+      spr.play('fx-smoke-4f-puff')
+      this.time.delayedCall(320, () => {
+        try {
+          if (spr.active) spr.destroy()
+        } catch {
+          /* */
+        }
+      })
+      return
+    }
+    // Fallback: procedural white puffs if sheet missing.
     const g = this.add.graphics().setDepth(DEPTH.FX + 6)
     const state = { frame: 0 }
     const radii = [6, 12, 18, 10]

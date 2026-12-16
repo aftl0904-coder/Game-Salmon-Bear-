@@ -371,8 +371,13 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
     const lead = leadAlongSlope(Math.min(1, climbProgress() + 0.12))
     const rx = lead.x + 40
     const ry = lead.y + 18
-    const img = scene.textures.exists('climb-stone')
-      ? scene.add.image(rx, ry, 'climb-stone').setDisplaySize(40, 28).setOrigin(0.5, 1)
+    const rockKey = scene.textures.exists('mini2-rock')
+      ? 'mini2-rock'
+      : scene.textures.exists('climb-stone')
+        ? 'climb-stone'
+        : null
+    const img = rockKey
+      ? scene.add.image(rx, ry, rockKey).setDisplaySize(45, 23).setOrigin(0.5, 1) // art 90×46
       : scene.add.circle(rx, ry - 10, 16, 0x6a5848, 1)
     ui.root.add(img)
     rock = { x: rx, y: ry, img, hit: false }
@@ -440,7 +445,10 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
         setSheetFrame(kiboboArt, pedalFrame)
       }
     }
-    if (rock && !rock.hit) rock.img.setPosition(rock.x, rock.y - (scene.textures.exists('climb-stone') ? 0 : 10))
+    if (rock && !rock.hit) {
+      const hasRockArt = scene.textures.exists('mini2-rock') || scene.textures.exists('climb-stone')
+      rock.img.setPosition(rock.x, rock.y - (hasRockArt ? 0 : 10))
+    }
     const leftSec = Math.max(0, Math.ceil((BIKE_LIMIT_MS - Math.max(0, scene.time.now - startedAt)) / 1000))
     timerTxt.setText(String(leftSec))
     timerTxt.setColor(leftSec <= 15 ? '#ff7070' : '#ffe08a')
@@ -716,7 +724,7 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   const puddles = [0.22, 0.42, 0.62, 0.82].map((u) => ({
     u,
     hit: false,
-    img: null as Phaser.GameObjects.Ellipse | null,
+    img: null as Phaser.GameObjects.Image | Phaser.GameObjects.Ellipse | null,
   }))
 
   let windFx: Phaser.GameObjects.Image | null = scene.textures.exists('wind-4f')
@@ -744,7 +752,18 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   let cloudX = GAME_W * 0.7
   let nextCloudAt = 0
   let umbAngle = 0
-  let starSpr: Phaser.GameObjects.Text | null = null
+  // fix-play-9: 3 yellow stars orbiting (no art yet) — graphics, not emoji text.
+  let stunStars: Phaser.GameObjects.Graphics | null = null
+  let stunStarAng = 0
+  let rainCloudImg: Phaser.GameObjects.Image | null = scene.textures.exists('mini2-rain-cloud')
+    ? scene.add
+        .image(cloudX, 78, 'mini2-rain-cloud')
+        .setOrigin(0.5, 0.5)
+        .setDisplaySize(220, 171)
+        .setVisible(false)
+        .setDepth(5)
+    : null
+  if (rainCloudImg) ui.root.add(rainCloudImg)
 
   type Drop = {
     x: number
@@ -767,7 +786,15 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   for (const p of puddles) {
     const x = 80 + p.u * (GAME_W - 160)
-    p.img = scene.add.ellipse(x, GROUND_Y + 4, 42, 14, 0x4a80a8, 0.45)
+    if (scene.textures.exists('mini2-puddle')) {
+      p.img = scene.add
+        .image(x, GROUND_Y + 6, 'mini2-puddle')
+        .setOrigin(0.5, 1)
+        .setDisplaySize(60, 26) // art 120×51
+        .setAlpha(0.95)
+    } else {
+      p.img = scene.add.ellipse(x, GROUND_Y + 4, 42, 14, 0x4a80a8, 0.45)
+    }
     ui.root.add(p.img)
   }
 
@@ -835,19 +862,26 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const draw = () => {
     g.clear()
-    // Black cloud
+    // Black cloud (Boot art has rain streaks; particles still spawn in tick)
     if (scene.time.now < cloudUntil) {
-      g.fillStyle(0x2a3040, 0.85).fillEllipse(cloudX, 70, 110, 40)
-      g.fillStyle(0x1a2030, 0.7).fillEllipse(cloudX - 30, 78, 70, 28)
+      if (rainCloudImg) {
+        rainCloudImg.setVisible(true).setPosition(cloudX, 78)
+      } else {
+        g.fillStyle(0x2a3040, 0.85).fillEllipse(cloudX, 70, 110, 40)
+        g.fillStyle(0x1a2030, 0.7).fillEllipse(cloudX - 30, 78, 70, 28)
+      }
       label.setText('黑雲大雨！衝過或等過')
-    } else if (scene.time.now < windWarnUntil) {
-      label.setText('側風嚟喇！')
-    } else if (scene.time.now < windUntil) {
-      label.setText('向逆風行擋雨！')
-    } else if (scene.time.now < stunUntil) {
-      label.setText('暈咗…')
     } else {
-      label.setText(`距離山腳 ${Math.floor(progress * 100)}%`)
+      rainCloudImg?.setVisible(false)
+      if (scene.time.now < windWarnUntil) {
+        label.setText('側風嚟喇！')
+      } else if (scene.time.now < windUntil) {
+        label.setText('向逆風行擋雨！')
+      } else if (scene.time.now < stunUntil) {
+        label.setText('暈咗…')
+      } else {
+        label.setText(`距離山腳 ${Math.floor(progress * 100)}%`)
+      }
     }
     const umbY = GROUND_Y - jumpLift - UMB_HEAD_OFF
     bearSpr.setPosition(bearX, GROUND_Y - jumpLift)
@@ -878,18 +912,28 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
       windFx.setPosition(GAME_W / 2, GROUND_Y - 40)
     }
     if (scene.time.now < stunUntil) {
-      if (!starSpr) {
-        starSpr = scene.add
-          .text(bearX, GROUND_Y - jumpLift - CHAR_SIZE - 8, '✩✩✩', {
-            fontFamily: FONT_UI,
-            fontSize: '14px',
-            color: '#ffe08a',
-          })
-          .setOrigin(0.5)
-        ui.root.add(starSpr)
+      if (!stunStars) {
+        stunStars = scene.add.graphics()
+        ui.root.add(stunStars)
       }
-      starSpr.setPosition(bearX, GROUND_Y - jumpLift - CHAR_SIZE - 8).setVisible(true)
-    } else if (starSpr) starSpr.setVisible(false)
+      stunStarAng += 0.18
+      const cx = bearX
+      const cy = GROUND_Y - jumpLift - CHAR_SIZE - 10
+      stunStars.clear()
+      for (let i = 0; i < 3; i++) {
+        const a = stunStarAng + (i * Math.PI * 2) / 3
+        const sx = cx + Math.cos(a) * 16
+        const sy = cy + Math.sin(a) * 8
+        // Small 5-point-ish yellow star (diamond + cross)
+        stunStars.fillStyle(0xffe040, 1)
+        stunStars.fillTriangle(sx, sy - 5, sx - 4, sy + 2, sx + 4, sy + 2)
+        stunStars.fillTriangle(sx, sy + 5, sx - 4, sy - 1, sx + 4, sy - 1)
+        stunStars.fillStyle(0xfff2a0, 1)
+        stunStars.fillCircle(sx, sy, 1.6)
+      }
+    } else if (stunStars) {
+      stunStars.clear()
+    }
 
     wetLabel.setText(`淋濕 ${wet}／${UMB_WET_MAX}`)
     wetLabel.setColor(wet >= 14 ? '#ff8080' : '#a0d0ff')
@@ -1078,7 +1122,8 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
     for (const b of branches) b.img.destroy()
-    starSpr?.destroy()
+    stunStars?.destroy()
+    rainCloudImg?.destroy()
     ui.root.destroy(true)
     resolve(res)
   }
