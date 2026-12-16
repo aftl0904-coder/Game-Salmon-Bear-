@@ -3,6 +3,7 @@ import Phaser from 'phaser'
 import { isGrounded } from './collision'
 import { enemyFsmLabel, type Creep } from '../enemyAi'
 import { FONT_UI } from '../ui/fonts'
+import { terrainEnabled, terrainSolids } from './terrain'
 
 type DebugHero = Phaser.Physics.Arcade.Sprite & {
   pose?: string
@@ -125,6 +126,23 @@ export class DebugOverlay {
         `${e.kind}/${e.species} L${e.lane ?? '?'}\n${enemyFsmLabel(e)}/${e.state} hp${e.hp}/${e.maxHp}\nv=(${vx.toFixed(0)},${vy.toFixed(0)})`,
         '#ffe08a',
       )
+    }
+
+    // fix-play-9 A2: draw engine terrain solids (platforms use custom collision, not arcade).
+    if (terrainEnabled()) {
+      const cam = this.scene.cameras.main
+      const viewL = (cam.worldView?.x ?? cam.scrollX) - 40
+      const viewR = viewL + (cam.displayWidth || 640) + 80
+      for (const s of terrainSolids()) {
+        if (s.x1 < viewL || s.x0 > viewR) continue
+        const col =
+          s.kind === 'platform' ? 0x44aaff : s.kind === 'slope' ? 0xaa66ff : 0x66ffaa
+        this.gfx.lineStyle(2, col, 0.85)
+        const y0 = s.top
+        const y1 = s.topEnd ?? s.top
+        this.gfx.lineBetween(s.x0, y0, s.x1, y1)
+        this.gfx.strokeRect(s.x0, Math.min(y0, y1) - 2, s.x1 - s.x0, 4)
+      }
     }
   }
 

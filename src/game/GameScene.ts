@@ -518,6 +518,13 @@ export class GameScene extends Phaser.Scene {
   private camTarget!: Phaser.GameObjects.Zone
   /** fix-play-9 A: 1P explore uses setScroll (no follow lag); restored for boss/2P. */
   private camHardScroll = false
+  /** fix-play-9 A1: active encounter / elev cam lock after pan settles. */
+  private encCamLock: { x0: number; x1: number } | null = null
+  /** True while cameras.main.pan is driving scroll into / out of a lock. */
+  private encCamPanning = false
+  /** Invisible encounter side walls (heroes + Pupu). */
+  private encWallSprites: Phaser.GameObjects.Rectangle[] = []
+  private encWallColliders: Phaser.Physics.Arcade.Collider[] = []
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys
   private keyA!: Phaser.Input.Keyboard.Key
   private keyS!: Phaser.Input.Keyboard.Key
@@ -957,8 +964,9 @@ export class GameScene extends Phaser.Scene {
     this.events.on(Phaser.Scenes.Events.PRE_RENDER, this.reassertBoyCamBand, this)
   }
 
-  /** fix-play-9 A: last-chance clamp after camera systems run. */
+  /** fix-play-9 A3: last-chance clamp after camera systems run (skipped while panning). */
   private reassertBoyCamBand() {
+    if (this.encCamPanning) return
     if (!this.camHardScroll || !this.boy || this.bossFight) return
     if (this.girl?.active) return
     const cam = this.cameras.main
@@ -968,22 +976,130 @@ export class GameScene extends Phaser.Scene {
     const sx = this.boy.x - viewX
     if (sx <= maxSX && sx >= minSX) return
     let want = sx > maxSX ? this.boy.x - maxSX : this.boy.x - minSX
-    want = Phaser.Math.Clamp(Math.round(want), 0, Math.max(0, WORLD_W - GAME_W))
-    cam.setBounds(0, 0, WORLD_W, WORLD_H)
+    const lock = this.encCamLock
+    if (lock) {
+      const maxScroll = Math.max(lock.x0, lock.x1 - GAME_W)
+      want = Phaser.Math.Clamp(Math.round(want), lock.x0, maxScroll)
+      cam.setBounds(lock.x0, 0, lock.x1 - lock.x0, WORLD_H)
+    } else {
+      want = Phaser.Math.Clamp(Math.round(want), 0, Math.max(0, WORLD_W - GAME_W))
+      cam.setBounds(0, 0, WORLD_W, WORLD_H)
+    }
     cam.scrollX = want
     cam.setScroll(want, cam.scrollY)
   }
 
   /**
-   * fix-play-9 A: keep 1P boy screen-x in [160, GAME_W-260] outside boss arenas
+   * fix-play-9 A3: keep 1P boy screen-x in [160, GAME_W-260] outside boss arenas
    * (right pad clears 「換」「絕」 pads). Push scroll immediately — no deadzone lag.
+   * A1: during encounter lock, scroll stays inside [x0,x1] (set via pan then setBounds).
    */
   private static readonly CAM_BOY_MIN_SX = 160
   private static readonly CAM_BOY_MAX_SX = GAME_W - 260
+  /** ~0.6s per brief; 800ms keeps typical mall lock pan ≤120px / 0.25s. */
+  private static readonly ENC_CAM_PAN_MS = 800
+
+  /** fix-play-9 A2 QA: list terrain solids (engine, not arcade). */
+  terrainSolidsForQa(): Array<{ x0: number; x1: number; top: number; kind: string; oneWay: boolean }> {
+    return terrainSolids().map((s) => ({
+      x0: s.x0,
+      x1: s.x1,
+      top: s.top,
+      kind: s.kind,
+      oneWay: s.oneWay,
+    }))
+  }
+
+  /** fix-play-9 A1: pan into lock, then setBounds + side walls. */
+  beginEncounterCamLock(x0: number, x1: number) {
+    const cam = this.cameras.main
+    this.clearEncWalls()
+    this.encCamLock = null
+    this.encCamPanning = true
+    this.camHardScroll = false
+    cam.stopFollow()
+    cam.setDeadzone(0, 0)
+    // Keep full-world bounds so pan can travel into the arena.
+    cam.setBounds(0, 0, WORLD_W, WORLD_H)
+    const mid = (x0 + x1) / 2
+    const cy = cam.worldView?.centerY ?? WORLD_H / 2
+    cam.pan(mid, cy, GameScene.ENC_CAM_PAN_MS, 'Sine.easeInOut', true, (_c, progress) => {
+      if (progress < 1) return
+      if (!this.sys?.settings || this.sys.isActive?.() === false) return
+      cam.setBounds(x0, 0, Math.max(GAME_W, x1 - x0), WORLD_H)
+      this.encCamLock = { x0, x1 }
+      this.encCamPanning = false
+      this.buildEncWalls(x0, x1)
+      // Resume hard-scroll band inside the lock.
+      this.camHardScroll = true
+    })
+  }
+
+  /** fix-play-9 A1: clear walls, restore world bounds, pan 0.6s back to boy. */
+  endEncounterCamLock() {
+    const cam = this.cameras.main
+    this.clearEncWalls()
+    this.encCamLock = null
+    this.encCamPanning = true
+    this.camHardScroll = false
+    cam.stopFollow()
+    cam.setDeadzone(0, 0)
+    cam.setBounds(0, 0, WORLD_W, WORLD_H)
+    const boyX = this.boy?.x ?? cam.worldView?.centerX ?? GAME_W / 2
+    const mid = Phaser.Math.Clamp(boyX, GAME_W / 2, WORLD_W - GAME_W / 2)
+    const cy = cam.worldView?.centerY ?? WORLD_H / 2
+    cam.pan(mid, cy, GameScene.ENC_CAM_PAN_MS, 'Sine.easeInOut', true, (_c, progress) => {
+      if (progress < 1) return
+      if (!this.sys?.settings || this.sys.isActive?.() === false) return
+      this.encCamPanning = false
+      this.camHardScroll = true
+    })
+  }
+
+  private buildEncWalls(x0: number, x1: number) {
+    this.clearEncWalls()
+    const mk = (wx: number) => {
+      const wall = this.add.rectangle(wx, WORLD_H / 2, 20, WORLD_H * 2, 0x000000, 0)
+      wall.setVisible(false)
+      this.physics.add.existing(wall, true)
+      const body = wall.body as Phaser.Physics.Arcade.StaticBody
+      body.updateFromGameObject()
+      this.encWallSprites.push(wall)
+      for (const h of [this.boy, this.girl]) {
+        if (!h) continue
+        this.encWallColliders.push(this.physics.add.collider(h, wall))
+      }
+      if (this.pet) this.encWallColliders.push(this.physics.add.collider(this.pet, wall))
+    }
+    // Match encounter clamp: keep heroes inside the on-screen band at arena edges.
+    mk(Math.max(x0 + 40, x0 + 160))
+    mk(Math.min(x1 - 40, x1 - 260))
+  }
+
+  private clearEncWalls() {
+    for (const c of this.encWallColliders) {
+      try {
+        c.destroy()
+      } catch {
+        /* */
+      }
+    }
+    this.encWallColliders = []
+    for (const w of this.encWallSprites) {
+      try {
+        w.destroy()
+      } catch {
+        /* */
+      }
+    }
+    this.encWallSprites = []
+  }
 
   /** 雙人：鏡頭跟中點；兩人可左右分邊，但唔准單獨行出畫面。 */
   private updateCameraFollow() {
     if (!this.camTarget || !this.boy) return
+    // A1: let pan tween own the scroll; do not fight it.
+    if (this.encCamPanning) return
     const ahead = CAMERA.lookAheadPx
     const cam = this.cameras.main
     const sm = CAMERA.vertical.smoothing
@@ -1015,29 +1131,41 @@ export class GameScene extends Phaser.Scene {
       )
       return
     }
-    // 1P explore: hard-clamp boy into the safe screen band every frame.
-    // stopFollow so deadzone/lerp cannot leave the boy past 「換／絕」 pads.
-    // Drop temporary encounter locks (keep full world bounds) — only bossFight
-    // may lock the room. HD preRender clampX would otherwise undo setScroll.
+    // 1P explore / encounter-lock: hard-clamp boy into the safe screen band every frame.
     if (!this.camHardScroll) {
       cam.stopFollow()
       cam.setDeadzone(0, 0)
       this.camHardScroll = true
     }
-    cam.setBounds(0, 0, WORLD_W, WORLD_H)
+    const lock = this.encCamLock
+    if (lock) {
+      cam.setBounds(lock.x0, 0, Math.max(GAME_W, lock.x1 - lock.x0), WORLD_H)
+    } else {
+      cam.setBounds(0, 0, WORLD_W, WORLD_H)
+    }
     const minSX = GameScene.CAM_BOY_MIN_SX
     const maxSX = GameScene.CAM_BOY_MAX_SX
-    // Prefer worldView (HD-aware) over raw scrollX when measuring boy screen-x.
     const viewX = cam.worldView?.x ?? cam.scrollX
     let wantScroll = this.boy.x - Phaser.Math.Clamp(this.boy.x - viewX, minSX, maxSX)
-    wantScroll = Phaser.Math.Clamp(wantScroll, 0, Math.max(0, WORLD_W - GAME_W))
+    if (lock) {
+      const maxScroll = Math.max(lock.x0, lock.x1 - GAME_W)
+      wantScroll = Phaser.Math.Clamp(wantScroll, lock.x0, maxScroll)
+    } else {
+      wantScroll = Phaser.Math.Clamp(wantScroll, 0, Math.max(0, WORLD_W - GAME_W))
+    }
     let sx = this.boy.x - wantScroll
-    if (sx > maxSX) wantScroll = Math.max(0, this.boy.x - maxSX)
-    else if (sx < minSX) wantScroll = Math.min(Math.max(0, WORLD_W - GAME_W), this.boy.x - minSX)
+    if (sx > maxSX) {
+      wantScroll = lock
+        ? Phaser.Math.Clamp(this.boy.x - maxSX, lock.x0, Math.max(lock.x0, lock.x1 - GAME_W))
+        : Math.max(0, this.boy.x - maxSX)
+    } else if (sx < minSX) {
+      wantScroll = lock
+        ? Phaser.Math.Clamp(this.boy.x - minSX, lock.x0, Math.max(lock.x0, lock.x1 - GAME_W))
+        : Math.min(Math.max(0, WORLD_W - GAME_W), this.boy.x - minSX)
+    }
     wantScroll = Math.round(wantScroll)
     const midX = wantScroll + GAME_W / 2
     this.camTarget.setPosition(midX, WORLD_H / 2)
-    // HD cameras: centerOnX writes scroll via dispW and clampX (see hd.ts).
     if (typeof (cam as Phaser.Cameras.Scene2D.Camera & { centerOnX?: (x: number) => unknown }).centerOnX === 'function') {
       ;(cam as Phaser.Cameras.Scene2D.Camera & { centerOnX: (x: number) => unknown }).centerOnX(midX)
     } else {
@@ -1139,6 +1267,11 @@ export class GameScene extends Phaser.Scene {
       this.shakeHandler = null
     }
     this.prayIcon = null
+    this.clearEncWalls()
+    this.encCamLock = null
+    this.encCamPanning = false
+    this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.reassertBoyCamBand, this)
+    this.events.off(Phaser.Scenes.Events.PRE_RENDER, this.reassertBoyCamBand, this)
     // Must clear drawDebug before Phaser destroys the Graphics — otherwise
     // World.postUpdate still calls debugGraphic.clear() on undefined.
     this.resetPhysicsDebug(false)
@@ -6840,12 +6973,8 @@ export class GameScene extends Phaser.Scene {
               }
             }
           },
-          setCameraBounds: (x0, x1) => {
-            this.cameras.main.setBounds(x0, 0, x1 - x0, WORLD_H)
-          },
-          clearCameraBounds: () => {
-            this.cameras.main.setBounds(0, 0, WORLD_W, WORLD_H)
-          },
+          setCameraBounds: (x0, x1) => this.beginEncounterCamLock(x0, x1),
+          clearCameraBounds: () => this.endEncounterCamLock(),
         },
         ST.floodZones ?? [],
         ST.elevatorArena ?? null,
@@ -6896,14 +7025,11 @@ export class GameScene extends Phaser.Scene {
     for (const pl of [...ST.platforms, ...(ST.shelves ?? [])]) {
       solids.push({ x0: pl.x, x1: pl.x + pl.w, top: floor - pl.h, oneWay: true, kind: 'platform' })
     }
-    // T3_ESCALATOR: invisible slope matching the B→C ramp (mall only).
+    // T3_ESCALATOR: slope matching the B→C ramp (mall only; visual = escalator art).
     // Keep flat ground under the ramp so jump-off still has a landing surface.
     if (this.mall && !this.exhibit) solids.push(Stage6World.escalatorSolid(floor))
-    // fix-play-8 §8b: keep a continuous upper-deck plank after escalator crest so walking
-    // right never drops through a hole (false pit → teleport). Bridge 2240→2320 at h=70.
-    if (this.mall && !this.exhibit) {
-      solids.push({ x0: 2240, x1: 2320, top: floor - 70, oneWay: true, kind: 'platform' })
-    }
+    // fix-play-9 A2: upper-deck continuity lives in stage6.json platforms (with visuals).
+    // Removed the orphan invisible bridge solid at 2240–2320.
     // Moving planks: the Solid object is shared with engine/terrain, so moving x0/x1 moves the floor.
     this.movers = []
     for (const mp of ST.movingPlatforms ?? []) {
@@ -7074,19 +7200,28 @@ export class GameScene extends Phaser.Scene {
     for (const pl of ST.platforms) {
       const top = floor - pl.h
       // art-wire-6 APPEND #4 (b/d): mall/warehouse platforms = floor-tile body + wood lip (not solid white).
-      // Skip drawing a stair-stack over the escalator bay — collision stays; visual is the escalator only.
-      const onEscalatorBay =
-        this.mall && !this.exhibit && pl.x < ESCALATOR.x1 + 20 && pl.x + pl.w > ESCALATOR.x0 - 20
-      if (onEscalatorBay) continue
+      // fix-play-9 A2: never skip drawing the whole plank when it only overlaps the escalator —
+      // draw only the overhang past the crest so collision always has matching art.
+      let drawX = pl.x
+      let drawW = pl.w
+      if (this.mall && !this.exhibit) {
+        const overlapsEsc =
+          pl.x < ESCALATOR.x1 + 20 && pl.x + pl.w > ESCALATOR.x0 - 20
+        if (overlapsEsc) {
+          drawX = Math.max(pl.x, ESCALATOR.x1)
+          drawW = pl.x + pl.w - drawX
+          if (drawW <= 4) continue // fully under escalator art — no orphan lip
+        }
+      }
       const floorTex =
         this.mall && !this.exhibit
-          ? this.mallFloorKey(pl.x)
+          ? this.mallFloorKey(drawX)
           : this.exhibit || this.lab || this.vault || this.rainTower
-            ? this.warehouseFloorKey(pl.x)
+            ? this.warehouseFloorKey(drawX)
             : null
       if (floorTex && this.textures.exists(floorTex) && pl.h > 12) {
         const body = this.add
-          .tileSprite(pl.x, top, pl.w, pl.h, floorTex)
+          .tileSprite(drawX, top, drawW, pl.h, floorTex)
           .setOrigin(0, 0)
           .setDepth(DEPTH.SHADOW + 3)
         enablePixelSprite(body as unknown as Phaser.GameObjects.Image)
@@ -7094,19 +7229,19 @@ export class GameScene extends Phaser.Scene {
       if (woodTex) {
         // APPEND accept (b): thicker wood lip so platforms never read as solid cream slabs.
         const lipH = this.mall || this.exhibit ? Math.max(plankH, 12) : plankH
-        const plank = this.add.tileSprite(pl.x, top, pl.w, lipH, woodTex).setOrigin(0, 0).setDepth(DEPTH.SHADOW + 4)
+        const plank = this.add.tileSprite(drawX, top, drawW, lipH, woodTex).setOrigin(0, 0).setDepth(DEPTH.SHADOW + 4)
         enablePixelSprite(plank as unknown as Phaser.GameObjects.Image)
       } else if (!(floorTex && this.textures.exists(floorTex))) {
-        g.fillStyle(0x8a5a30, 1).fillRect(pl.x, top, pl.w, 8)
+        g.fillStyle(0x8a5a30, 1).fillRect(drawX, top, drawW, 8)
       }
       if (barkPlank) {
         // Branch: vines tie it up to the canopy.
-        g.fillStyle(0x3a5a22, 1).fillRect(pl.x + 6, 30, 2, top - 30).fillRect(pl.x + pl.w - 8, 30, 2, top - 30)
-        g.fillStyle(0x6a9a3a, 1).fillRect(pl.x + 6, 30, 1, top - 30).fillRect(pl.x + pl.w - 8, 30, 1, top - 30)
+        g.fillStyle(0x3a5a22, 1).fillRect(drawX + 6, 30, 2, top - 30).fillRect(drawX + drawW - 8, 30, 2, top - 30)
+        g.fillStyle(0x6a9a3a, 1).fillRect(drawX + 6, 30, 1, top - 30).fillRect(drawX + drawW - 8, 30, 1, top - 30)
       } else if (woodTex) {
-        g.fillStyle(0x12100c, 1).fillRect(pl.x - 1, top - 1, pl.w + 2, 1).fillRect(pl.x - 1, top + plankH, pl.w + 2, 1)
+        g.fillStyle(0x12100c, 1).fillRect(drawX - 1, top - 1, drawW + 2, 1).fillRect(drawX - 1, top + plankH, drawW + 2, 1)
         // Rope posts so the plank reads as hanging, not floating.
-        g.fillStyle(0x3a2616, 1).fillRect(pl.x + 3, top + plankH, 2, 10).fillRect(pl.x + pl.w - 5, top + plankH, 2, 10)
+        g.fillStyle(0x3a2616, 1).fillRect(drawX + 3, top + plankH, 2, 10).fillRect(drawX + drawW - 5, top + plankH, 2, 10)
       }
     }
     // Bracket fungus shelves on the trunk wall (stage 2) — only reachable by gliding.
@@ -7287,9 +7422,11 @@ export class GameScene extends Phaser.Scene {
     })
 
     for (const s of ST.signs ?? []) {
-      const top = groundTopBelow(s.x, LANE_FLOOR_Y - 60, 6) ?? LANE_FLOOR_Y
+      // fix-play-9 A2: tip boards hang from open air — measure from base floor, not
+      // raised platforms, so collision tops never line up with the plank.
+      const top = LANE_FLOOR_Y
       // ui-kit-1 J: lift tips above phone「蹲」pad band (~GAME_H-96).
-      let tipY = Math.min(top - 36, LANE_FLOOR_Y - 100)
+      let tipY = Math.min(top - 48, LANE_FLOOR_Y - 120)
       let x = s.x
       const label = this.add
         .text(x, tipY, s.text, {
@@ -7349,6 +7486,9 @@ export class GameScene extends Phaser.Scene {
         const board = this.add.image(x, tipY, 'sign-hanging').setOrigin(0.5, 1).setDepth(DEPTH.SIGN)
         board.setDisplaySize(boardW, boardH)
         board.setData('tipLabel', label)
+        // fix-play-9 A2: hanging tips are art only — never arcade / terrain bodies.
+        board.setData('decoOnly', true)
+        board.setData('noBody', true)
         this.levelTipBoards.push(board)
         enablePixelSprite(board)
       } else {
@@ -7573,17 +7713,19 @@ export class GameScene extends Phaser.Scene {
           .setDepth(DEPTH.SIGN + 1)
         const boardW = label.width + 32 + 6
         const boardH = (label.height + 22 + 6) / 0.75
-        // Sit above cart; nudge clear of mall shop signboards (~f-100 at corridor xs).
-        let tipY = top - 78
+        // fix-play-9 A2: pure decoration — high above feet; never a collision body.
+        let tipY = top - 118
         let sx = x + 30
         const shopSignXs = [610, 760, 930, 1100, 1290, 1480, 1620, 1760]
         const shopHalf = 40
         if (shopSignXs.some((sx0) => Math.abs(sx - sx0) < shopHalf + boardW / 2 + 8)) {
           sx += boardW * 0.55 + 12
-          tipY = Math.min(tipY, top - 96)
+          tipY = Math.min(tipY, top - 130)
         }
         const board = this.add.image(sx, tipY, 'sign-hanging').setOrigin(0.5, 1).setDepth(DEPTH.SIGN)
         board.setDisplaySize(boardW, boardH)
+        board.setData('decoOnly', true)
+        board.setData('noBody', true)
         enablePixelSprite(board)
         label.setPosition(sx, tipY - boardH * 0.375)
         return true
@@ -10749,14 +10891,11 @@ export class GameScene extends Phaser.Scene {
             }
           }
         },
-        setCameraBounds: (x0, x1) => {
-          this.cameras.main.setBounds(x0, 0, x1 - x0, WORLD_H)
-        },
-        clearCameraBounds: () => {
-          this.cameras.main.setBounds(0, 0, WORLD_W, WORLD_H)
-        },
+        setCameraBounds: (x0, x1) => this.beginEncounterCamLock(x0, x1),
+        clearCameraBounds: () => this.endEncounterCamLock(),
         onQuietStart: () => setBgmDucked(true),
         onQuietEnd: () => setBgmDucked(false),
+        pet: () => (this.pet?.active ? this.pet : null),
       })
       this.encounters.push(ctrl)
     }

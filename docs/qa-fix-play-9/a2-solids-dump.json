@@ -1,0 +1,138 @@
+{
+  "solids": [
+    {
+      "x0": 1130,
+      "x1": 1226,
+      "top": 247,
+      "kind": "platform",
+      "oneWay": true
+    },
+    {
+      "x0": 1320,
+      "x1": 1420,
+      "top": 233,
+      "kind": "platform",
+      "oneWay": true
+    },
+    {
+      "x0": 1380,
+      "x1": 1470,
+      "top": 259,
+      "kind": "step",
+      "oneWay": false
+    },
+    {
+      "x0": 1860,
+      "x1": 1980,
+      "top": 281,
+      "kind": "slope",
+      "oneWay": true
+    },
+    {
+      "x0": 1984,
+      "x1": 2160,
+      "top": 215,
+      "kind": "platform",
+      "oneWay": true
+    },
+    {
+      "x0": 2160,
+      "x1": 2240,
+      "top": 215,
+      "kind": "platform",
+      "oneWay": true
+    },
+    {
+      "x0": 2240,
+      "x1": 2320,
+      "top": 215,
+      "kind": "platform",
+      "oneWay": true
+    },
+    {
+      "x0": 2300,
+      "x1": 2390,
+      "top": 257,
+      "kind": "platform",
+      "oneWay": true
+    },
+    {
+      "x0": 2500,
+      "x1": 2580,
+      "top": 257,
+      "kind": "step",
+      "oneWay": false
+    },
+    {
+      "x0": 2760,
+      "x1": 2840,
+      "top": 239,
+      "kind": "platform",
+      "oneWay": true
+    },
+    {
+      "x0": 2900,
+      "x1": 2970,
+      "top": 207,
+      "kind": "platform",
+      "oneWay": true
+    },
+    {
+      "x0": 3700,
+      "x1": 3780,
+      "top": 241,
+      "kind": "platform",
+      "oneWay": true
+    },
+    {
+      "x0": 3920,
+      "x1": 3990,
+      "top": 213,
+      "kind": "platform",
+      "oneWay": true
+    },
+    {
+      "x0": 4842,
+      "x1": 4878,
+      "top": 207,
+      "kind": "step",
+      "oneWay": false
+    },
+    {
+      "x0": 4962,
+      "x1": 4998,
+      "top": 207,
+      "kind": "step",
+      "oneWay": false
+    }
+  ],
+  "staticBodies": 91,
+  "orphanArcade": [],
+  "hanging": [
+    {
+      "x": 300,
+      "y": 165,
+      "hasBody": false,
+      "decoOnly": true
+    },
+    {
+      "x": 800,
+      "y": 165,
+      "hasBody": false,
+      "decoOnly": true
+    },
+    {
+      "x": 2010,
+      "y": 165,
+      "hasBody": false,
+      "decoOnly": true
+    },
+    {
+      "x": 1586.9,
+      "y": 155,
+      "hasBody": false,
+      "decoOnly": true
+    }
+  ],
+  "floor": 286
+}

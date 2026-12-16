@@ -1,0 +1,97 @@
+[
+  {
+    "kind": "shot",
+    "name": "a2-debug-entry",
+    "size": 470625
+  },
+  {
+    "kind": "shot",
+    "name": "a2-debug-quiz",
+    "size": 436161
+  },
+  {
+    "kind": "shot",
+    "name": "a2-debug-pillar",
+    "size": 432742
+  },
+  {
+    "kind": "solids-dump",
+    "hanging": 4,
+    "orphanArcade": 0,
+    "terrainN": 15
+  },
+  {
+    "kind": "shot",
+    "name": "a2-jump-quiz-sign",
+    "size": 440032
+  },
+  {
+    "kind": "shot",
+    "name": "a2-jump-pillar-sign",
+    "size": 432516
+  },
+  {
+    "kind": "jump-under-sign",
+    "jumpQuiz": {
+      "yBefore": 286,
+      "apexY": 221,
+      "yAfter": 286,
+      "boyX": 1480,
+      "stuckOnTip": false
+    },
+    "jumpPillar": {
+      "yBefore": 286,
+      "apexY": 221,
+      "yAfter": 217,
+      "boyX": 2010,
+      "stuckOnTip": false
+    }
+  },
+  {
+    "kind": "shot",
+    "name": "a1-cam-lock-enter",
+    "size": 398056
+  },
+  {
+    "kind": "shot",
+    "name": "a1-cam-locked",
+    "size": 397559
+  },
+  {
+    "kind": "shot",
+    "name": "a1-cam-unlock",
+    "size": 381064
+  },
+  {
+    "kind": "summary",
+    "samples": 141,
+    "outOfBand": 0,
+    "maxScreenX": 474.90528462921475,
+    "minScreenX": 187,
+    "bigJump": 0,
+    "hadLock": true,
+    "hadPan": true,
+    "lastBoyX": 3271,
+    "shots": {
+      "shotLockEnter": true,
+      "shotLocked": true,
+      "shotUnlock": true
+    },
+    "jumpQuiz": {
+      "yBefore": 286,
+      "apexY": 221,
+      "yAfter": 286,
+      "boyX": 1480,
+      "stuckOnTip": false
+    },
+    "jumpPillar": {
+      "yBefore": 286,
+      "apexY": 221,
+      "yAfter": 217,
+      "boyX": 2010,
+      "stuckOnTip": false
+    },
+    "hangingNoBody": true,
+    "pass": true
+  }
+]

@@ -48,6 +48,8 @@ export type EncounterHooks = {
   clearCameraBounds: () => void
   onQuietStart?: () => void
   onQuietEnd?: () => void
+  /** Optional Pupu — clamp inside lock with heroes. */
+  pet?: () => Phaser.Physics.Arcade.Sprite | null
 }
 
 const STUCK_MS = 8000
@@ -126,18 +128,47 @@ export class EncounterController {
       return
     }
 
-    // Keep heroes inside while locked (reuse boss clamp pattern).
+    // Keep heroes + Pupu inside while locked.
+    // fix-play-9 A1: walls at ±40, but also keep boy screen-x in [160, GAME_W-260]
+    // when the camera is pinned to arena edges (hi = x1-260, lo = x0+160).
     if (this.phase !== 'cleared') {
+      const lo = Math.max(this.def.x0 + 40, this.def.x0 + 160)
+      const hi = Math.min(this.def.x1 - 40, this.def.x1 - 260)
       for (const h of this.hooks.heroes()) {
         if (!h.alive) continue
-        const x = Phaser.Math.Clamp(h.x, this.def.x0 + 14, this.def.x1 - 14)
+        const x = Phaser.Math.Clamp(h.x, lo, hi)
         if (x !== h.x) {
           h.x = x
           const body = h.body as Phaser.Physics.Arcade.Body | null
+          if (body) {
+            if (body.velocity.x < 0 && h.x <= lo) body.velocity.x = 0
+            if (body.velocity.x > 0 && h.x >= hi) body.velocity.x = 0
+          }
+        }
+      }
+      const pet = this.hooks.pet?.()
+      if (pet?.active) {
+        const px = Phaser.Math.Clamp(pet.x, lo, hi)
+        if (px !== pet.x) {
+          pet.x = px
+          const body = pet.body as Phaser.Physics.Arcade.Body | null
+          if (body) {
+            if (body.velocity.x < 0 && pet.x <= lo) body.velocity.x = 0
+            if (body.velocity.x > 0 && pet.x >= hi) body.velocity.x = 0
+          }
+        }
+      }
+      // Pull encounter enemies back into [x0, x1] if they leave.
+      for (const e of this.hooks.liveTagged()) {
+        if (!e.active) continue
+        const ex = Phaser.Math.Clamp(e.x, this.def.x0 + 8, this.def.x1 - 8)
+        if (ex !== e.x) {
+          e.x = ex
+          const body = e.body as Phaser.Physics.Arcade.Body | null
           if (body) body.velocity.x = 0
         }
       }
-      // fix-play-7: 45s softlock escape while any hero still alive.
+      // fix-play-7 / fix-play-9 A1: 45s softlock escape while any hero still alive.
       this.lockElapsed += dt
       if (
         !this.forceCleared &&
@@ -232,22 +263,24 @@ export class EncounterController {
   private spawnWave(idx: number) {
     const wave = this.def.waves[idx]
     if (!wave) return
-    const cam = this.hooks.scene.cameras.main
     const side = wave.side
     let stagger = 0
+    // fix-play-9 A1: spawn inside [x0, x1] (never off-screen outside the lock).
     for (const homeX of wave.from) {
       const def = this.roster.find((r) => r.x === homeX)
       if (!def) continue
       const enterX =
         side === 'R'
-          ? Math.min(this.def.x1 - 8, cam.scrollX + (cam.displayWidth || GAME_W) + 40 + stagger * 36)
-          : Math.max(this.def.x0 + 8, cam.scrollX - 40 - stagger * 36)
+          ? Math.min(this.def.x1 - 40, Math.max(this.def.x0 + 40, this.def.x1 - 48 - stagger * 40))
+          : Math.max(this.def.x0 + 40, Math.min(this.def.x1 - 40, this.def.x0 + 48 + stagger * 40))
       stagger++
       const e = this.hooks.spawn(def.species, enterX, def.elite, def.product)
       if (e) {
         e.setData('encounter', true)
         e.setData('encounterHomeX', homeX)
         e.setFlipX(side === 'R')
+        // Snap into bounds immediately if spawn helper nudged outside.
+        e.x = Phaser.Math.Clamp(e.x, this.def.x0 + 8, this.def.x1 - 8)
         this.stuckSince.set(e, 0)
       }
     }

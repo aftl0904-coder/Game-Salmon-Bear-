@@ -7,7 +7,6 @@ import Phaser from 'phaser'
 import { LANE_FLOOR_Y } from './engine/lanes'
 import { DEPTH } from './engine/depth'
 import { floatText } from './fx'
-import { GAME_W } from './display'
 import { FONT_UI } from './ui/fonts'
 import { setBgmDucked } from './audio'
 
@@ -191,12 +190,26 @@ export class Stage10World {
     }
 
     if (this.elevPhase !== 'cleared') {
+      const lo = def.x0 + 40
+      const hi = def.x1 - 40
       for (const h of this.hooks.heroes()) {
         if (!h.alive) continue
-        const x = Phaser.Math.Clamp(h.x, def.x0 + 14, def.x1 - 14)
+        const x = Phaser.Math.Clamp(h.x, lo, hi)
         if (x !== h.x) {
           h.x = x
           const body = h.body as Phaser.Physics.Arcade.Body | null
+          if (body) {
+            if (body.velocity.x < 0 && h.x <= lo) body.velocity.x = 0
+            if (body.velocity.x > 0 && h.x >= hi) body.velocity.x = 0
+          }
+        }
+      }
+      for (const e of this.hooks.liveTagged()) {
+        if (!e.active) continue
+        const ex = Phaser.Math.Clamp(e.x, def.x0 + 8, def.x1 - 8)
+        if (ex !== e.x) {
+          e.x = ex
+          const body = e.body as Phaser.Physics.Arcade.Body | null
           if (body) body.velocity.x = 0
         }
       }
@@ -273,19 +286,20 @@ export class Stage10World {
     if (!this.elev) return
     const wave = this.elev.waves[idx]
     if (!wave) return
-    const cam = this.hooks.scene.cameras.main
     let stagger = 0
+    // fix-play-9 A1: spawn inside elev [x0,x1] (same as mall encounter).
     for (const species of wave.from) {
       const enterX =
         wave.side === 'R'
-          ? Math.min(this.elev.x1 - 8, cam.scrollX + (cam.displayWidth || GAME_W) + 40 + stagger * 36)
-          : Math.max(this.elev.x0 + 8, cam.scrollX - 40 - stagger * 36)
+          ? Math.min(this.elev.x1 - 40, Math.max(this.elev.x0 + 40, this.elev.x1 - 48 - stagger * 40))
+          : Math.max(this.elev.x0 + 40, Math.min(this.elev.x1 - 40, this.elev.x0 + 48 + stagger * 40))
       stagger++
       const e = this.hooks.spawn(species, enterX)
       if (e) {
         e.setData('encounter', true)
         e.setData('s10elev', true)
         e.setFlipX(wave.side === 'R')
+        e.x = Phaser.Math.Clamp(e.x, this.elev.x0 + 8, this.elev.x1 - 8)
       }
     }
   }
