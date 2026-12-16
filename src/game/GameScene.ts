@@ -516,6 +516,8 @@ export class GameScene extends Phaser.Scene {
   private goal!: Phaser.Physics.Arcade.Sprite
   private levelMap: LevelMapHandle | null = null
   private camTarget!: Phaser.GameObjects.Zone
+  /** fix-play-9 A: 1P explore uses setScroll (no follow lag); restored for boss/2P. */
+  private camHardScroll = false
   private cursors!: Phaser.Types.Input.Keyboard.CursorKeys
   private keyA!: Phaser.Input.Keyboard.Key
   private keyS!: Phaser.Input.Keyboard.Key
@@ -963,7 +965,17 @@ export class GameScene extends Phaser.Scene {
   private updateCameraFollow() {
     if (!this.camTarget || !this.boy) return
     const ahead = CAMERA.lookAheadPx
+    const cam = this.cameras.main
+    const sm = CAMERA.vertical.smoothing
+    const ensureFollow = () => {
+      if (this.camHardScroll) {
+        this.camHardScroll = false
+        cam.startFollow(this.camTarget, true, sm, sm)
+        cam.setDeadzone(CAMERA.deadZonePx.x, CAMERA.deadZonePx.y)
+      }
+    }
     if (this.girl && this.girl.active) {
+      ensureFollow()
       this.clampDuoToCamera()
       const midX = (this.boy.x + this.girl.x) / 2
       this.camTarget.setPosition(
@@ -974,6 +986,7 @@ export class GameScene extends Phaser.Scene {
     }
     // Boss arena: keep classic look-ahead follow (bounds already locked to the room).
     if (this.bossFight) {
+      ensureFollow()
       const face = this.boy.facing || 1
       const targetX = this.boy.x + face * ahead
       this.camTarget.setPosition(
@@ -983,19 +996,25 @@ export class GameScene extends Phaser.Scene {
       return
     }
     // 1P explore: hard-clamp boy into the safe screen band every frame.
-    const cam = this.cameras.main
+    // stopFollow so deadzone/lerp cannot leave the boy past 「換／絕」 pads.
+    if (!this.camHardScroll) {
+      cam.stopFollow()
+      this.camHardScroll = true
+    }
     const minSX = GameScene.CAM_BOY_MIN_SX
     const maxSX = GameScene.CAM_BOY_MAX_SX
-    let scroll = cam.scrollX
+    const viewW = cam.width || GAME_W
+    let scroll = this.boy.x - Phaser.Math.Clamp(this.boy.x - cam.scrollX, minSX, maxSX)
+    const b = cam.getBounds()
+    const minScroll = b ? b.x : 0
+    const maxScroll = b ? Math.max(minScroll, b.right - viewW) : Math.max(0, WORLD_W - viewW)
+    scroll = Phaser.Math.Clamp(scroll, minScroll, maxScroll)
     const sx = this.boy.x - scroll
     if (sx > maxSX) scroll = this.boy.x - maxSX
     else if (sx < minSX) scroll = this.boy.x - minSX
-    const b = cam.getBounds()
-    const minScroll = b ? b.x : 0
-    const maxScroll = b ? Math.max(minScroll, b.right - GAME_W) : Math.max(0, WORLD_W - GAME_W)
-    scroll = Phaser.Math.Clamp(scroll, minScroll, maxScroll)
-    this.camTarget.setPosition(Math.round(scroll + GAME_W / 2), WORLD_H / 2)
-    if (Math.abs(cam.scrollX - scroll) > 0.01) cam.setScroll(scroll, cam.scrollY)
+    scroll = Math.max(minScroll, scroll)
+    this.camTarget.setPosition(Math.round(scroll + viewW / 2), WORLD_H / 2)
+    cam.setScroll(scroll, cam.scrollY)
   }
 
   /** Keep both heroes inside the current screen; camera only advances with the pair mid. */

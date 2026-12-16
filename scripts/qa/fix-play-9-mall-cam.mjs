@@ -178,6 +178,9 @@ await page.evaluate(() => {
   s.physics?.resume?.()
   s.time.paused = false
   s.started = true
+  // Skip early mall gates so walk can reach light-pillar → boss door.
+  s.coffeeDone = true
+  s.registry?.set?.('coffeeDone', true)
 })
 await armAssist(page)
 await clickGame(page, GW / 2, GH / 2)
@@ -191,10 +194,10 @@ let pupuSmokeShot = false
 let prevScroll = null
 
 await page.keyboard.down('KeyD')
-const deadline = Date.now() + 180000
+const deadline = Date.now() + 240000
 let i = 0
 while (Date.now() < deadline) {
-  // Burst jump: hold W 450ms every ~1.2s
+  // Burst jump: hold W 450ms every ~1.2s; occasional attack to clear blockers.
   if (jumpPhase <= 0) {
     await page.keyboard.down('KeyW')
     await page.waitForTimeout(450)
@@ -203,6 +206,12 @@ while (Date.now() < deadline) {
   } else {
     await page.waitForTimeout(250)
     jumpPhase--
+  }
+  if (i % 5 === 0) {
+    await page.keyboard.press('KeyF')
+  }
+  if (i % 17 === 0) {
+    await page.keyboard.press('KeyW') // lane / step nudge
   }
 
   const texts = await allTexts(page)

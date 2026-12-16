@@ -2007,6 +2007,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     drawScene()
     drawBubble()
     refreshTags()
+    if (round === rounds || round % 10 === 0) logFlagStats()
   }
 
   const land = () => {
