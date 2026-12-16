@@ -10,3 +10,4 @@
 - 2026-12-12 22:10 Release: hotfix-gacha #216, loading-layout-1 #217, bgm-chip-1 #218, fix-play-4 #219
 - 2026-12-13 19:23 Release: fix-play-5 #220 (revert #219 + cutscene freeze, touch pads, flag sides, Pupu ground), controls-3p-1 #221
 - 2026-12-15 21:20 Release: loading-light-1 #222, fix-play-7 #223, fix-play-6 #224, art-wire-7 stack #225 (ui-kit-1, props-art-1, stage1-deco-1, mini-art-2), practice-touch-1 #226, bike-climb-1 #227, polish-2 #228, art-wire-8 #229 + Doubao/Gemini art
+- 2026-12-16 08:35 Release: fix-play-8 (+8b, 8c) #230 + Doubao/Gemini art (vacuum boss, wind pillar, tilt block, ferry hazards, leaf, branch)
