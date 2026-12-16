@@ -37,7 +37,7 @@ import { preloadPropArt, bindFloorAliases } from './propArt'
 import { preloadPropArt6, bindArtProps6Pickups } from './propArt6'
 import { applyMini2Nearest, preloadMini2Art } from './minigameArt'
 import { ART_WIRE_7, preloadArtWire7, applyArtWire7Nearest } from './artWire7'
-import { preloadArtWire8, applyArtWire8Nearest } from './artWire8'
+import { ART_WIRE_8, preloadArtWire8, applyArtWire8Nearest } from './artWire8'
 import { preloadShopIcons } from './mallDecor'
 import {
   BAKE_RES_FACTOR,
@@ -517,7 +517,10 @@ export class BootScene extends Phaser.Scene {
         k.startsWith('load-flower') ||
         k === 'load-sparkle' ||
         k === 'badge-frame-wood' ||
-        k === 'sparkle'
+        k === 'sparkle' ||
+        // fix-play-8 §8e placeholders (ship when art ready).
+        k === 'vacuum-boss-3f' ||
+        k === 'wind-pillar'
       ) {
         // Optional — continue without substitute art.
       }
@@ -628,6 +631,15 @@ export class BootScene extends Phaser.Scene {
       frameWidth: 112,
       frameHeight: 80,
     })
+    // fix-play-8 §8e: optional vacuum boss sheet (3 frames) + wind FX / pillar.
+    // Missing files stay unloaded; MallScrubber / Stage6World fall back.
+    // fix-play-8b: sheet is 751×160 → three 250×160 frames (idle / suck / hurt).
+    this.load.spritesheet('vacuum-boss-3f', '/art/boss/vacuum-boss-3f.png', {
+      frameWidth: 250,
+      frameHeight: 160,
+    })
+    this.load.image('wind-4f', '/art/fx/wind-4f.png')
+    this.load.image('wind-pillar', '/art/boss/wind-pillar.png')
     this.load.spritesheet('c2-blower', '/art/c2/blower-sheet.png', {
       frameWidth: 48,
       frameHeight: 40,
@@ -684,6 +696,7 @@ export class BootScene extends Phaser.Scene {
   }
 
   private wire7Retries = 0
+  private wire8Retries = 0
 
   private onAssetsReady() {
     if (this.finishing) return
@@ -703,6 +716,31 @@ export class BootScene extends Phaser.Scene {
         this.load.start()
       })
       return
+    }
+    // fix-play-8b: same race for late art-wire-8 stills (leaf/branch/float-*/wave…).
+    // Only queue keys that are missing AND not already in the loader list — never
+    // call preloadArtWire8 again (re-queue throws / stalls COMPLETE).
+    const missing8 = ART_WIRE_8.filter(({ key }) => !this.textures.exists(key))
+    if (missing8.length > 0 && this.wire8Retries < 4) {
+      this.wire8Retries++
+      console.log('[boot] art-wire-8 retry', this.wire8Retries, 'missing', missing8.map((m) => m.key))
+      this.time.delayedCall(0, () => {
+        if (this.finishing) return
+        for (const { key, url } of missing8) {
+          if (this.textures.exists(key)) continue
+          try {
+            this.load.image(key, url)
+          } catch (e) {
+            console.warn('[boot] art-wire-8 skip', key, e)
+          }
+        }
+        this.load.once(Phaser.Loader.Events.COMPLETE, () => this.onAssetsReady())
+        if (!this.load.isLoading()) this.load.start()
+      })
+      return
+    }
+    if (missing8.length > 0) {
+      console.warn('[boot] art-wire-8 still missing after retries', missing8.map((m) => m.key))
     }
     // QA: ?holdLoading=1 keeps the poster up for screenshots / bee loops.
     const holdLoading =

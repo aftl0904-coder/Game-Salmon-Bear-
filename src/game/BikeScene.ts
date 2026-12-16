@@ -10,6 +10,7 @@ import meta from '../../data/anim/map-bike.json'
 import { saveTransitionCoins } from './run'
 import { gradeResult, showGradeResult, showSegmentBanner } from './minigameFramework'
 import { showTutorial } from './minigames'
+import { wireMinigamePause, showPauseHowto, type MinigamePauseCtl } from './minigamePause'
 
 /**
  * 單車追逐 — auto-scrolling ride between any two stages (destination + song come from `to`; art is shared).
@@ -57,13 +58,13 @@ export const DEST_NAMES: Record<number, string> = {
 }
 const ROAD_Y = 316
 const SPEED = 230
-const LENGTH = 9000
+const LENGTH = 24000  // fix-play-8: was 9000
 /** ~40s chase at base speed (35–45s window). */
-const CHASE_LENGTH = 9200
+const CHASE_LENGTH = 24000  // fix-play-8: was 9200
 const G = 1500
 /** Chase lanes (上／中／下). */
 const LANE_YS = [ROAD_Y - 34, ROAD_Y, ROAD_Y + 34] as const
-const CHASE_OBS = [6, 9, 12] as const
+const CHASE_OBS = [18, 24, 30] as const  // fix-play-8: was [6,9,12]
 const CHASE_SPEED = [1.0, 1.2, 1.4] as const
 const WARN_S = 0.8
 const JUNK: Kind[] = ['trash', 'debris', 'box', 'cart']
@@ -141,6 +142,7 @@ export class BikeScene extends Phaser.Scene {
   private chase = false
   /** art-wire-8: practice mode — return to PracticeScene; skip coin/save side-effects. */
   private practiceReturn = false
+  private pauseCtl: MinigamePauseCtl | null = null
   private chaseJunkTotal = 0
   private chaseJunkHit = 0
   private chaseBaseMul = 1
@@ -333,7 +335,7 @@ export class BikeScene extends Phaser.Scene {
       .text(12, 26, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#ff9a3a', stroke: '#1a0e06', strokeThickness: 3 })
       .setDepth(51)
     this.add
-      .text(W - 6, 26, 'Start／Enter　略過', { fontFamily: FONT_UI, fontSize: '9px', color: '#fff', backgroundColor: '#00000066', padding: { x: 4, y: 2 } })
+      .text(W - 6, 26, 'Esc／Start　暫停', { fontFamily: FONT_UI, fontSize: '9px', color: '#fff', backgroundColor: '#00000066', padding: { x: 4, y: 2 } })
       .setOrigin(1, 0)
       .setDepth(51)
     const titleMsg = this.chase
@@ -357,11 +359,24 @@ export class BikeScene extends Phaser.Scene {
       for (const [d, kind] of COURSE) this.spawn(kind, d)
     }
 
-    kb.on('keydown-ENTER', this.skipAll, this)
-    kb.on('keydown-ESC', this.skipAll, this)
+    // fix-play-8 §2: Esc／Start → 暫停框（唔再直接略過）.
+    this.pauseCtl = wireMinigamePause(this, {
+      onQuit: () => this.skipAll(),
+      onRestart: () => {
+        this.scene.restart({ to: this.toStage, practiceReturn: this.practiceReturn })
+      },
+      onHowto: () =>
+        showPauseHowto(
+          this,
+          this.chase ? '追籠車' : '踩單車',
+          this.chase
+            ? ['↑↓ 轉線避障', '攻擊鍵踩快']
+            : ['跳過障礙', '攻擊鍵踩快'],
+        ),
+    })
     this.events.once('shutdown', () => {
-      kb.off('keydown-ENTER', this.skipAll, this)
-      kb.off('keydown-ESC', this.skipAll, this)
+      this.pauseCtl?.destroy()
+      this.pauseCtl = null
     })
     // pads-hide: combat pads stay off; minigame pads mount after tutorial.
     // fix-play-2：單車追逐／追籠車教學頁（20 格之一）。
@@ -551,7 +566,7 @@ export class BikeScene extends Phaser.Scene {
 
   update(_t: number, dtMs: number) {
     if (this.finished) return
-    if (TouchInput.justPressed('start')) return this.skipAll()
+    if (this.pauseCtl?.frozen()) return
     const dt = Math.min(dtMs, 50) / 1000
     const now = this.time.now
     if (this.chase) this.tickChaseLane(dt)

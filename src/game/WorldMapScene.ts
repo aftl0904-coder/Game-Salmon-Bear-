@@ -19,7 +19,9 @@ import { fitDisplayHeight } from './artWire7'
 const VERSES = versesRaw as unknown as Record<string, { text: string; ref: string }>
 /** How long the verse stays up before the trip starts on its own (any confirm key skips it).
  *  ui-kit-1 H: +2000ms vs prior 2600. */
-const VERSE_HOLD_MS = 4600
+/** fix-play-8 §9b: +1s vs prior 4600; first 2s ignore skip taps. */
+const VERSE_HOLD_MS = 5600
+const VERSE_NOSKIP_MS = 2000
 
 /**
  * SNES world map between stages. The party walks the dotted road from one place to the
@@ -164,12 +166,16 @@ export class MapScene extends Phaser.Scene {
       }
       this.add.text(x, y + 18, iconFor(i), { fontFamily: FONT_UI, fontSize: '20px', color: '#ffffff', stroke: '#1a0e06', strokeThickness: 2 }).setOrigin(0.5)
       if (i < data.to || (i === data.to && data.from > data.to)) {
-        if (this.textures.exists('marker-cleared')) {
-          const cleared = this.add.image(x + 12, y - 30, 'marker-cleared').setOrigin(0.5)
-          fitDisplayHeight(cleared, 18)
-        } else {
-          this.add.text(x + 10, y - 34, '★', { fontFamily: FONT_UI, fontSize: '18px', color: '#ffd76a', stroke: '#1a0e06', strokeThickness: 2 })
-        }
+        // fix-play-8 §9a: tiny gold star (~14px); no green check marker.
+        this.add
+          .text(x + 10, y - 32, '★', {
+            fontFamily: FONT_UI,
+            fontSize: '14px',
+            color: '#ffd76a',
+            stroke: '#1a0e06',
+            strokeThickness: 2,
+          })
+          .setOrigin(0.5)
       }
       if (i === data.to && open && this.textures.exists('marker-next')) {
         const nextMk = this.add.image(x, y - 40, 'marker-next').setOrigin(0.5)
@@ -386,17 +392,29 @@ export class MapScene extends Phaser.Scene {
       return
     }
     this.showVerse(to)
-    this.hint.setText(isPhonePlay() ? '略過' : 'A／Enter 繼續')
+    this.hint.setText(isPhonePlay() ? '讀經文…' : '讀經文…')
+    const armedAt = this.time.now + VERSE_NOSKIP_MS
+    this.time.delayedCall(VERSE_NOSKIP_MS, () => {
+      if (this.verseGo) this.hint.setText(isPhonePlay() ? '略過' : 'A／Enter 繼續')
+    })
     let done = false
     const go = () => {
       if (done) return
+      // fix-play-8 §9b: first 2s cannot skip — verse must fully appear.
+      if (this.time.now < armedAt) return
       done = true
       this.verseGo = null
       this.hint.setText(isPhonePlay() ? '略過' : 'A／Enter 略過')
       this.beginTravel(to)
     }
     this.verseGo = go
-    this.time.delayedCall(VERSE_HOLD_MS, go)
+    this.time.delayedCall(VERSE_HOLD_MS, () => {
+      if (!done) {
+        done = true
+        this.verseGo = null
+        this.beginTravel(to)
+      }
+    })
   }
 
   private showVerse(stage: number) {
@@ -408,8 +426,8 @@ export class MapScene extends Phaser.Scene {
     const body = wrapVerse(v.text, 24)
     this.verseText.setScale(1)
     this.verseText.setText(`${body}\n— ${v.ref}`)
-    // ui-kit-1 H: −15% vs prior 20px body (ref rides along).
-    this.verseText.setFontSize('17px')
+    // fix-play-8 §9b: another −15% vs prior 17px → ~14px.
+    this.verseText.setFontSize('14px')
     if (this.verseText.width > 560) this.verseText.setScale(560 / this.verseText.width)
     const w = Math.max(240, Math.min(560, this.verseText.displayWidth + 28))
     const h = this.verseText.displayHeight + 16

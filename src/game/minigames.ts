@@ -43,6 +43,8 @@ import {
   hitTestGame,
   pointerToGame,
 } from './fitCanvas'
+import { wireMinigamePause, showPauseHowto } from './minigamePause'
+import { MG_TARGET_MS, mgScale } from './mgDifficulty'
 
 export type { Page }
 
@@ -162,13 +164,14 @@ export function shakeHoney(scene: Phaser.Scene): Mini<RoundResult> {
   ui.root.add(jar)
   void startMotion()
   const BPM = [80, 100, 120] as const
-  const BEATS_PER_SEG = 4
+  const BEATS_PER_SEG = 60  // fix-play-8: was 4 (~111s across 3 segs)
   let seg = 1
   let beat = 0
   let expectLeft = true
   let nextBeatAt = 0
   let wobble = 0
   let finished = false
+  let startedShake = scene.time.now
   const res: RoundResult = { good: 0, total: BPM.length * BEATS_PER_SEG }
   let resolve!: (r: RoundResult) => void
   const done = new Promise<RoundResult>((r) => (resolve = r))
@@ -203,17 +206,21 @@ export function shakeHoney(scene: Phaser.Scene): Mini<RoundResult> {
     }
   }
   const onKey = (e: KeyboardEvent) => {
-    if (e.repeat) return
+    if (e.repeat || pause.frozen()) return
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') hit(true)
     if (e.code === 'ArrowRight' || e.code === 'KeyD') hit(false)
     if (['Space', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) hit(expectLeft)
   }
-  const onTap = (p: Phaser.Input.Pointer) => hit(p.x < GAME_W / 2)
+  const onTap = (p: Phaser.Input.Pointer) => {
+    if (pause.frozen()) return
+    hit(p.x < GAME_W / 2)
+  }
   scene.input.on('pointerdown', onTap)
   scene.input.keyboard?.on('keydown', onKey)
   let lastBuzz = 0
   const tick = () => {
     if (finished) return
+    if (pause.frozen()) return
     const e = takeShake()
     if (e > 8 && scene.time.now - lastBuzz > 160) {
       lastBuzz = scene.time.now
@@ -237,7 +244,8 @@ export function shakeHoney(scene: Phaser.Scene): Mini<RoundResult> {
         void showSegmentBanner(scene, seg as 1 | 2 | 3).then(() => scheduleBeat())
       }
     }
-    if (scene.time.now > 52000) finish()
+    // fix-play-8: allow full ~111s three-seg shake (was hard-capped at 52s).
+    if (scene.time.now - startedShake > MG_TARGET_MS + 20_000) finish()
   }
   const finish = () => {
     if (finished) return
@@ -256,6 +264,7 @@ export function shakeHoney(scene: Phaser.Scene): Mini<RoundResult> {
     if (gone) return
     gone = true
     finished = true
+    try { pause.destroy() } catch { /* */ }
     scene.events.off('update', tick)
     scene.input.off('pointerdown', onTap)
     scene.input.keyboard?.off('keydown', onKey)
@@ -263,6 +272,32 @@ export function shakeHoney(scene: Phaser.Scene): Mini<RoundResult> {
     resolve(res)
   }
   void showSegmentBanner(scene, 1).then(() => scheduleBeat())
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      res.good = 0
+      destroy()
+    },
+    onRestart: () => {
+      finished = false
+      gone = false
+      seg = 1
+      beat = 0
+      expectLeft = true
+      res.good = 0
+      wobble = 0
+      jar.setAngle(0)
+      startedShake = scene.time.now
+      ui.title.setText('搖勻啲蜂蜜！')
+      void showSegmentBanner(scene, 1).then(() => scheduleBeat())
+    },
+    onHowto: () =>
+      showPauseHowto(scene, '搖勻蜂蜜', [
+        '←→ 交替跟拍（空白＝跟當前邊）',
+        '手機：左右半邊／搖機',
+        '跟住節奏三個段落',
+      ]),
+  })
+
   return { done, destroy }
 }
 
@@ -447,7 +482,7 @@ function finishRound(res: RoundResult, kind: MiniKind, medalId: string): RoundRe
  */
 export function pourGame(
   scene: Phaser.Scene,
-  rounds = 3,
+  rounds = 12,  // fix-play-8: was 3
   opts?: { title?: string; liquid?: number },
 ): Mini<RoundResult> {
   const ui = frame(scene, opts?.title ?? '夾餅叔叔：倒啱啱滿')
@@ -630,8 +665,10 @@ export function pourGame(
   }
 
   let finished = false
+  let runStarted = started
   const tick = (_t: number, dt: number) => {
     if (finished) return
+    if (pause.frozen()) return
     if (settle > 0) {
       settle -= dt
       if (settle <= 0) {
@@ -666,10 +703,11 @@ export function pourGame(
       }
     }
     draw()
-    if (scene.time.now - started > 45000) finish()
+    if (scene.time.now - runStarted > 45000) finish()
   }
   let keyDown = false
   const onDown = (e: KeyboardEvent) => {
+    if (pause.frozen()) return
     if (['Space', 'KeyF', 'KeyJ', 'KeyK'].includes(e.code)) keyDown = true
   }
   const onUp = (e: KeyboardEvent) => {
@@ -684,12 +722,39 @@ export function pourGame(
     if (gone) return
     gone = true
     finished = true
+    pause.destroy()
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onDown)
     scene.input.keyboard?.off('keyup', onUp)
     ui.root.destroy(true)
     resolve(res)
   }
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      res.good = 0
+      destroy()
+    },
+    onRestart: () => {
+      finished = false
+      gone = false
+      round = 1
+      fill = 0
+      spilled = false
+      held = false
+      keyDown = false
+      settle = 0
+      res.good = 0
+      runStarted = scene.time.now
+      ui.title.setText(opts?.title ?? '夾餅叔叔：倒啱啱滿')
+      draw()
+    },
+    onHowto: () =>
+      showPauseHowto(scene, '倒漿', [
+        '撳住＝倒漿　放手＝停',
+        '倒到綠線就放手',
+        '瀉咗或者唔夠滿都唔計',
+      ]),
+  })
   const finish = () => {
     finished = true
     ui.title.setText(res.good >= rounds ? '全部啱啱好！' : res.good > 0 ? `整好 ${res.good} 底` : '下次再試過')
@@ -707,7 +772,7 @@ export function pourGame(
  * A pointer sweeps a red-green-red bar; press inside the green (第 3 關・蛋撻出爐,
  * later 第 5 關・落刀). The green band shrinks each round.
  */
-export function timingGame(scene: Phaser.Scene, title: string, verb: string, rounds = 4): Mini<RoundResult> {
+export function timingGame(scene: Phaser.Scene, title: string, verb: string, rounds = 36): Mini<RoundResult> {
   const ui = frame(scene, title)
   const touch = isTouchDevice()
   ui.hint.setText(touch ? `指針入到綠色就撳畫面${verb}` : `指針入到綠色就撳 攻擊鍵${verb}`)
@@ -759,7 +824,7 @@ export function timingGame(scene: Phaser.Scene, title: string, verb: string, rou
     ui.bar.width = (216 * (round - 1)) / rounds
   }
   const press = () => {
-    if (finished || settle > 0) return
+    if (finished || settle > 0 || pause.frozen()) return
     const hit = Math.abs(pos - centre) <= band / 2
     if (hit) {
       res.good++
@@ -775,6 +840,7 @@ export function timingGame(scene: Phaser.Scene, title: string, verb: string, rou
   }
   const tick = (_t: number, dt: number) => {
     if (finished) return
+    if (pause.frozen()) return
     if (settle > 0) {
       settle -= dt
       if (settle <= 0) {
@@ -785,7 +851,9 @@ export function timingGame(scene: Phaser.Scene, title: string, verb: string, rou
       draw()
       return
     }
-    const speed = 0.55 + round * 0.12
+    const elapsed = scene.time.now - started
+    // fix-play-8 §1b: phase-scale needle speed (+≤25% per tier from base).
+    const speed = mgScale(0.55 + Math.min(round, 12) * 0.08, elapsed)
     pos += dir * speed * (dt / 1000)
     if (pos > 1) {
       pos = 1
@@ -797,12 +865,16 @@ export function timingGame(scene: Phaser.Scene, title: string, verb: string, rou
     }
     if (anyPress()) press()
     draw()
-    if (scene.time.now - started > 25000) finish()
+    if (elapsed > MG_TARGET_MS + 15_000) finish()
   }
   const onKey = (e: KeyboardEvent) => {
+    if (pause.frozen()) return
     if (['Space', 'KeyF', 'KeyJ', 'KeyK', 'ArrowUp'].includes(e.code)) press()
   }
-  const onTap = () => press()
+  const onTap = () => {
+    if (pause.frozen()) return
+    press()
+  }
   scene.input.keyboard?.on('keydown', onKey)
   scene.input.on('pointerdown', onTap)
   scene.events.on('update', tick)
@@ -812,6 +884,7 @@ export function timingGame(scene: Phaser.Scene, title: string, verb: string, rou
     if (gone) return
     gone = true
     finished = true
+    try { pause.destroy() } catch { /* */ }
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
     scene.input.off('pointerdown', onTap)
@@ -828,6 +901,29 @@ export function timingGame(scene: Phaser.Scene, title: string, verb: string, rou
   }
   newRound()
   draw()
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      res.good = 0
+      destroy()
+    },
+    onRestart: () => {
+      finished = false
+      gone = false
+      round = 1
+      settle = 0
+      res.good = 0
+      ui.title.setText(title)
+      newRound()
+      draw()
+    },
+    onHowto: () =>
+      showPauseHowto(scene, title, [
+        `指針入到綠色就撳${verb}`,
+        '綠色帶會愈嚟愈窄',
+        '手機撳畫面／電腦撳攻擊鍵',
+      ]),
+  })
+
   return { done, destroy }
 }
 
@@ -873,7 +969,7 @@ export function tiltLayout(round: number, halfW: number, halfH: number, rand: (a
 /**
  * Tilt the phone (or hold a direction) to roll a ball across a tray into the glowing hole —
  * avoid the dark pits, which drop the ball and cost the round (第 4 關・開椰青嘅泰國人).
- * Each round the timer gets a little tighter.
+ * fix-play-8 §4: round 2+ wood blocks; round 3 trap holes = fail this attempt.
  */
 export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   const ui = frame(scene, '傾斜個電話，揈個波入窿！')
@@ -887,16 +983,22 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   const BALL_R = 8
   const HOLE_R = 16
   const PIT_R = 15
+  const MIN_SEP = 4 * BALL_R // ≥ 2 ball diameters between start / goal / traps
+  const BLOCK_W = 36
+  const BLOCK_H = 18
+
+  // tilt-block preloaded in BootScene (artWire8) — never mid-game load.start.
 
   const tiltBg = addMgBgCover(scene, MINI2_ART.tiltBg.key, MINI2_ART.tiltBg.url, -1)
   const tiltDim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x000000, 0.25).setOrigin(0)
   const g = scene.add.graphics()
   const dyn = scene.add.graphics()
   const label = scene.add.text(cx, cy - 92, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
-  ui.root.add([tiltBg, tiltDim, g, dyn, label])
+  ui.root.add([tiltBg, tiltDim, g, label])
   attachTextPill(scene, label, ui.root)
 
   type Pt = { x: number; y: number }
+  type Block = { x: number; y: number; w: number; h: number }
   let round = 1
   let bx = 0
   let by = 0
@@ -904,10 +1006,12 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   let vy = 0
   let hole: Pt = { x: 0, y: 0 }
   let pits: Pt[] = []
+  let blocks: Block[] = []
+  let traps: Pt[] = []
   let settle = 0
   let dropped = false
   const WRONG_HOLES = [2, 4, 6] as const
-  let roundMs = 12000
+  let roundMs = 40000 // fix-play-8: ~120s across 3 rounds
   let roundStart = scene.time.now
   const res: RoundResult = { good: 0, total: rounds }
   let resolve!: (r: RoundResult) => void
@@ -917,13 +1021,114 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   let boardSkewX = 0
   let boardSkewY = 0
 
+  const farEnough = (p: Pt, pts: Pt[], min: number) => pts.every((q) => Math.hypot(p.x - q.x, p.y - q.y) >= min)
+
+  const pathClear = (blks: Block[], goal: Pt): boolean => {
+    const cell = 10
+    const cols = Math.ceil((HALF_W * 2) / cell)
+    const rows = Math.ceil((HALF_H * 2) / cell)
+    const blocked = (x: number, y: number) =>
+      blks.some(
+        (b) => Math.abs(x - b.x) < b.w / 2 + BALL_R - 1 && Math.abs(y - b.y) < b.h / 2 + BALL_R - 1,
+      )
+    const key = (c: number, r: number) => r * cols + c
+    const toCell = (x: number, y: number) => ({
+      c: Phaser.Math.Clamp(Math.floor((x + HALF_W) / cell), 0, cols - 1),
+      r: Phaser.Math.Clamp(Math.floor((y + HALF_H) / cell), 0, rows - 1),
+    })
+    const start = toCell(0, 0)
+    const goalC = toCell(goal.x, goal.y)
+    const seen = new Uint8Array(cols * rows)
+    const q: number[] = [key(start.c, start.r)]
+    seen[q[0]!] = 1
+    const dirs = [
+      [1, 0],
+      [-1, 0],
+      [0, 1],
+      [0, -1],
+    ]
+    while (q.length) {
+      const cur = q.shift()!
+      const c = cur % cols
+      const r = (cur / cols) | 0
+      if (c === goalC.c && r === goalC.r) return true
+      const wx = -HALF_W + c * cell + cell / 2
+      const wy = -HALF_H + r * cell + cell / 2
+      if (blocked(wx, wy) && !(c === start.c && r === start.r)) continue
+      for (const [dc, dr] of dirs) {
+        const nc = c + dc!
+        const nr = r + dr!
+        if (nc < 0 || nr < 0 || nc >= cols || nr >= rows) continue
+        const nk = key(nc, nr)
+        if (seen[nk]) continue
+        const nx = -HALF_W + nc * cell + cell / 2
+        const ny = -HALF_H + nr * cell + cell / 2
+        if (blocked(nx, ny) && !(nc === goalC.c && nr === goalC.r)) continue
+        seen[nk] = 1
+        q.push(nk)
+      }
+    }
+    return false
+  }
+
+  const placeBlocks = (n: number, goal: Pt, avoid: Pt[]): Block[] => {
+    const out: Block[] = []
+    for (let i = 0; i < n; i++) {
+      let placed: Block | null = null
+      let fallback: Block | null = null
+      for (let tries = 0; tries < 120; tries++) {
+        const cand: Block = {
+          x: Phaser.Math.FloatBetween(-HALF_W + 28, HALF_W - 28),
+          y: Phaser.Math.FloatBetween(-HALF_H + 20, HALF_H - 20),
+          w: BLOCK_W,
+          h: BLOCK_H,
+        }
+        if (Math.hypot(cand.x, cand.y) < 40) continue
+        if (Math.hypot(cand.x - goal.x, cand.y - goal.y) < 40) continue
+        if (avoid.some((p) => Math.hypot(cand.x - p.x, cand.y - p.y) < 36)) continue
+        if (out.some((b) => Math.hypot(cand.x - b.x, cand.y - b.y) < 40)) continue
+        if (!fallback) fallback = cand
+        const trial = [...out, cand]
+        if (!pathClear(trial, goal)) continue
+        placed = cand
+        break
+      }
+      // fix-play-8b: never leave round 2+ empty — prefer path-clear, else any clear of start/goal/pits.
+      out.push(placed ?? fallback ?? {
+        x: (i % 2 === 0 ? -1 : 1) * (48 + i * 12),
+        y: (i % 2 === 0 ? 1 : -1) * 28,
+        w: BLOCK_W,
+        h: BLOCK_H,
+      })
+    }
+    return out
+  }
+
+  const placeTraps = (n: number, goal: Pt, avoid: Pt[]): Pt[] => {
+    const out: Pt[] = []
+    const anchors: Pt[] = [{ x: 0, y: 0 }, goal, ...avoid]
+    for (let i = 0; i < n; i++) {
+      let p: Pt = { x: 0, y: 0 }
+      for (let tries = 0; tries < 200; tries++) {
+        p = {
+          x: Phaser.Math.FloatBetween(-HALF_W + 24, HALF_W - 24),
+          y: Phaser.Math.FloatBetween(-HALF_H + 18, HALF_H - 18),
+        }
+        if (farEnough(p, [...anchors, ...out], MIN_SEP)) break
+      }
+      out.push(p)
+    }
+    return out
+  }
+
   const newRound = () => {
-    roundMs = 12000
+    roundMs = 40000
     bx = 0
     by = 0
     vx = 0
     vy = 0
     dropped = false
+    // Round 1: unchanged pit layout.
     const wantPits = WRONG_HOLES[Math.min(2, round - 1)] ?? 4
     const layout = tiltLayout(round, HALF_W, HALF_H)
     hole = layout.hole
@@ -934,6 +1139,16 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
       else break
     }
     if (pits.length > wantPits) pits.length = wantPits
+
+    blocks = []
+    traps = []
+    if (round >= 2) {
+      const nBlocks = Phaser.Math.Between(2, 3)
+      blocks = placeBlocks(nBlocks, hole, pits)
+    }
+    if (round >= 3) {
+      traps = placeTraps(2, hole, pits)
+    }
     roundStart = scene.time.now
     void showSegmentBanner(scene, Math.min(3, round) as 1 | 2 | 3)
   }
@@ -943,6 +1158,7 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
     ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right',
   }
   const onKeyDown = (e: KeyboardEvent) => {
+    if (pause.frozen()) return
     const k = KEYMAP[e.code]
     if (k) keys[k] = true
   }
@@ -966,10 +1182,32 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
         .setDepth(ui.root.depth)
     : null
   if (boardArt) ui.root.add(boardArt)
+  // fix-play-8b: dyn (fallback blocks / pits / traps) must sit ABOVE boardArt, not under it.
+  ui.root.add(dyn)
   const goalArt = scene.textures.exists(MINI2_ART.tiltGoal.key)
     ? scene.add.image(cx, cy, MINI2_ART.tiltGoal.key).setDisplaySize(HOLE_R * 2.2, HOLE_R * 2.2).setVisible(false)
     : null
   if (goalArt) ui.root.add(goalArt)
+  const trapArts: Phaser.GameObjects.Image[] = []
+  if (scene.textures.exists(MINI2_ART.tiltGoal.key)) {
+    for (let i = 0; i < 2; i++) {
+      const img = scene.add
+        .image(cx, cy, MINI2_ART.tiltGoal.key)
+        .setDisplaySize(HOLE_R * 2.2, HOLE_R * 2.2)
+        .setTint(0x401010)
+        .setVisible(false)
+      ui.root.add(img)
+      trapArts.push(img)
+    }
+  }
+  const resolveBlockTex = () =>
+    scene.textures.exists('tilt-block')
+      ? 'tilt-block'
+      : scene.textures.exists('m2-tilt-block')
+        ? 'm2-tilt-block'
+        : null
+  const blockArts: Phaser.GameObjects.Image[] = []
+
   const draw = () => {
     g.clear()
     if (!boardArt) {
@@ -990,8 +1228,30 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
     ? scene.add.image(cx, cy, ballKey).setDisplaySize(BALL_R * 2.4, BALL_R * 2.4).setVisible(false)
     : null
   if (ballArt) ui.root.add(ballArt)
+
+  const resolveBlockHit = (b: Block) => {
+    const hw = b.w / 2 + BALL_R
+    const hh = b.h / 2 + BALL_R
+    const dx = bx - b.x
+    const dy = by - b.y
+    if (Math.abs(dx) >= hw || Math.abs(dy) >= hh) return
+    const ox = hw - Math.abs(dx)
+    const oy = hh - Math.abs(dy)
+    if (ox < oy) {
+      bx = b.x + Math.sign(dx || 1) * hw
+      vx *= -0.45
+      if (Math.abs(vx) < 12) vx = 0
+    } else {
+      by = b.y + Math.sign(dy || 1) * hh
+      vy *= -0.45
+      if (Math.abs(vy) < 12) vy = 0
+    }
+  }
+
   const drawDyn = () => {
     dyn.clear()
+    for (const img of blockArts) img.setVisible(false)
+    for (const img of trapArts) img.setVisible(false)
     if (boardArt) {
       boardArt.setPosition(cx + boardSkewX * 5, cy + boardSkewY * 4)
       boardArt.setDisplaySize(
@@ -1000,6 +1260,24 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
       )
       boardArt.setAngle(boardSkewX * 4)
     }
+    // Wood blocks (round 2+). Resolve tex each frame in case Boot finished late.
+    const blockTex = resolveBlockTex()
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i]!
+      const px = cx + b.x
+      const py = cy + b.y
+      if (blockTex) {
+        while (blockArts.length <= i) {
+          const img = scene.add.image(0, 0, blockTex).setVisible(false)
+          ui.root.add(img)
+          blockArts.push(img)
+        }
+        blockArts[i]!.setTexture(blockTex).setPosition(px, py).setDisplaySize(b.w, b.h).setVisible(true)
+      } else {
+        dyn.fillStyle(0x9a6a3a, 1).fillRoundedRect(px - b.w / 2, py - b.h / 2, b.w, b.h, 4)
+        dyn.lineStyle(1, 0x6a4020, 0.9).strokeRoundedRect(px - b.w / 2, py - b.h / 2, b.w, b.h, 4)
+      }
+    }
     // Pits: dark holes + inner shadow (positions unchanged).
     for (const p of pits) {
       const px = cx + p.x
@@ -1007,6 +1285,16 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
       dyn.fillStyle(0x050308, 1).fillCircle(px, py, PIT_R)
       dyn.fillStyle(0x1a1018, 0.85).fillCircle(px - 2, py - 2, PIT_R * 0.72)
       dyn.lineStyle(2, 0x2a1a10, 1).strokeCircle(px, py, PIT_R)
+    }
+    // Trap holes (round 3): tinted goal art; falling in = fail this attempt.
+    for (let i = 0; i < traps.length; i++) {
+      const t = traps[i]!
+      if (trapArts[i]) {
+        trapArts[i]!.setVisible(true).setPosition(cx + t.x, cy + t.y).setDisplaySize(HOLE_R * 2.2, HOLE_R * 2.2)
+      } else {
+        dyn.fillStyle(0x401010, 1).fillCircle(cx + t.x, cy + t.y, HOLE_R)
+        dyn.lineStyle(2, 0x6a2020, 0.9).strokeCircle(cx + t.x, cy + t.y, HOLE_R)
+      }
     }
     const pulse = 1 + Math.sin(scene.time.now / 160) * 0.12
     if (goalArt) {
@@ -1048,6 +1336,7 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
 
   const tick = (_t: number, dt: number) => {
     if (finished) return
+    if (pause.frozen()) return
     if (settle > 0) {
       settle -= dt
       drawDyn()
@@ -1062,8 +1351,9 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
     const dtS = Math.min(0.05, dt / 1000)
     const padX = (TouchInput.isDown('right') ? 1 : 0) - (TouchInput.isDown('left') ? 1 : 0)
     const padY = (TouchInput.isDown('down') ? 1 : 0) - (TouchInput.isDown('up') ? 1 : 0)
-    let ix = (keys.right ? 1 : 0) - (keys.left ? 1 : 0) + padX + Phaser.Math.Clamp(tilt() / 16, -1, 1)
-    let iy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0) + padY + Phaser.Math.Clamp(tiltY() / 16, -1, 1)
+    // §4e: 20° = max tilt (DeviceOrientation); fallback arrows when no permission.
+    let ix = (keys.right ? 1 : 0) - (keys.left ? 1 : 0) + padX + Phaser.Math.Clamp(tilt() / 20, -1, 1)
+    let iy = (keys.down ? 1 : 0) - (keys.up ? 1 : 0) + padY + Phaser.Math.Clamp(tiltY() / 20, -1, 1)
     ix = Phaser.Math.Clamp(ix, -1, 1)
     iy = Phaser.Math.Clamp(iy, -1, 1)
     boardSkewX = boardSkewX * 0.85 + ix * 0.15
@@ -1097,14 +1387,28 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
       by = HALF_H - BALL_R
       vy *= -0.4
     }
+    for (const b of blocks) resolveBlockHit(b)
     if (Math.abs(ix) > 0.15 && scene.time.now % 5 < 1) buzz(6)
+    for (const t of traps) {
+      // Alan: trap hole = fail this attempt → advance / settle.
+      if (Math.hypot(bx - t.x, by - t.y) < HOLE_R - BALL_R * 0.5) {
+        SFX.potShatter()
+        buzz(40)
+        floatText(scene, cx + bx, cy + by - 20, '陷阱！失敗', '#ff8a6a', { size: 13, dur: 700 })
+        dropped = true
+        settle = 650
+        drawDyn()
+        return
+      }
+    }
     for (const p of pits) {
       if (Math.hypot(bx - p.x, by - p.y) < PIT_R - 2) return land(false)
     }
     if (Math.hypot(bx - hole.x, by - hole.y) < HOLE_R - BALL_R * 0.5) return land(true)
     drawDyn()
     if (scene.time.now - roundStart > roundMs) land(false)
-    if (scene.time.now - started > 32000) finish()
+    // Allow ~40s × 3 rounds (+ settle slack).
+    if (scene.time.now - started > 140000) finish()
   }
   scene.events.on('update', tick)
 
@@ -1113,12 +1417,35 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
     if (gone) return
     gone = true
     finished = true
+    pause.destroy()
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKeyDown)
     scene.input.keyboard?.off('keyup', onKeyUp)
+    scene.registry.remove('__tilt')
     ui.root.destroy(true)
     resolve(res)
   }
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      res.good = 0
+      destroy()
+    },
+    onRestart: () => {
+      round = 1
+      res.good = 0
+      finished = false
+      settle = 0
+      newRound()
+      draw()
+      drawDyn()
+    },
+    onHowto: () =>
+      showPauseHowto(scene, '斜板滾波', [
+        '斜部機／方向鍵滾鐵珠入真窿',
+        '第2次起有木積木會彈開珠',
+        '第3次有陷阱窿 — 跌落就呢次失敗',
+      ]),
+  })
   const finish = () => {
     finished = true
     ui.bar.width = 216
@@ -1130,6 +1457,25 @@ export function tiltGame(scene: Phaser.Scene, rounds = 3): Mini<RoundResult> {
   newRound()
   draw()
   drawDyn()
+  // QA / pause helpers: advance rounds without re-opening the scene.
+  scene.registry.set('__tilt', {
+    getRound: () => round,
+    get blocks() {
+      return blocks
+    },
+    get pits() {
+      return pits
+    },
+    gotoRound: (n: number) => {
+      if (finished) return
+      round = Phaser.Math.Clamp(Math.floor(n), 1, rounds)
+      settle = 0
+      dropped = false
+      newRound()
+      draw()
+      drawDyn()
+    },
+  })
   return { done, destroy }
 }
 
@@ -1175,7 +1521,7 @@ type FlagPlayer = {
 /**
  * flag-redo: 圖解→裁判遠／玩家近、紅左手藍右手、明確舉／放、2P 分分、叮啱錯反饋。
  */
-export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & {
+export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & {  // fix-play-8: was 12
   debug: () => {
     round: number
     score: number
@@ -1651,7 +1997,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
       .setOrigin(0.5)
       .setScrollFactor(0)
     howtoRoot.add([startBg, startTx])
-    // Also show 略過 so Enter／略過 can leave without playing.
+    // Also show 略過 so Esc／略過 can leave without playing.
     const skipBg = scene.add
       .rectangle(cx + 160, GAME_H - 56, 100, 44, 0x4a3020, 0.98)
       .setStrokeStyle(2, 0xffe08a)
@@ -1667,6 +2013,16 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
       .setOrigin(0.5)
       .setScrollFactor(0)
     howtoRoot.add([skipBg, skipTx])
+    // fix-play-8: mirror tutorial — Enter／Space 開始；Esc 略過.
+    howtoRoot.add(
+      scene.add
+        .text(cx, GAME_H - 22, 'Enter／Space 開始　Esc 略過', {
+          fontFamily: FONT_UI,
+          fontSize: '11px',
+          color: '#c8b090',
+        })
+        .setOrigin(0.5),
+    )
 
     let unbindHowto: (() => void) | null = null
     // 圖解頁出現頭 250ms 唔收任何 tap（承接 party 同一下 tap 嘅殘餘 event）。
@@ -1686,6 +2042,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
       freezeGamePointer(250)
       console.log('[mg] start', source)
       howtoRoot.destroy(true)
+      armFlagPause()
       // fix-play-7: big 3-2-1-開始 countdown before first round.
       phase = 'countdown'
       runFlagCountdown()
@@ -1746,8 +2103,9 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     const onHowtoKey = (e: KeyboardEvent) => {
       if (howtoGone || e.repeat) return
       if (performance.now() < howtoAcceptAt || gamePointerFrozen()) return
-      if (e.code === 'Escape' || e.code === 'Enter') skipHowto(`howto-key-${e.code}`)
-      else if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ')
+      // fix-play-8: Enter＝開始；only Escape skips (mirror tutorial).
+      if (e.code === 'Escape') skipHowto(`howto-key-${e.code}`)
+      else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ')
         kick(`howto-key-${e.code}`)
     }
     const howtoTick = () => {
@@ -1816,7 +2174,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   }
   let flagPadDomLive = true
   const onFlagPadDown = (ev: Event) => {
-    if (!flagPadDomLive || !touch || finished || phase === 'howto' || phase === 'end') return
+    if (!flagPadDomLive || !touch || finished || phase === 'howto' || phase === 'end' || pause.frozen()) return
     const { x: gx, y: gy } = pointerToGame(scene, { x: 0, y: 0, event: ev }, GAME_W, GAME_H)
     for (const p of padBtns) {
       if (!hitTestGame(gx, gy, p.x, p.y, p.w / 2, p.h / 2)) continue
@@ -1871,7 +2229,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   const prevPad = { up: false, down: false, y: false, a: false, p2up: false, p2down: false, p2y: false, p2a: false }
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.repeat || phase !== 'play') return
+    if (e.repeat || phase !== 'play' || pause.frozen()) return
     // P1
     if (e.code === 'KeyW' || e.code === 'ArrowUp') {
       if (!twoP || e.code === 'KeyW') setFlag(p1, 'red', true)
@@ -1887,7 +2245,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   }
 
   const pollPads = () => {
-    if (phase !== 'play') return
+    if (phase !== 'play' || pause.frozen()) return
     const p = connectedPads()[0] ?? null
     // fix-play-7: on phone, only dedicated 紅／藍 pads drive flags (not TouchInput ↑↓,
     // which used to yank every flag down when any pad was pressed).
@@ -1923,6 +2281,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
 
   const tick = () => {
     if (finished) return
+    if (pause.frozen()) return
     if (phase === 'howto' || phase === 'countdown') return
     if (phase === 'settle') {
       settle -= scene.game.loop.delta
@@ -1956,6 +2315,11 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
     gone = true
     finished = true
     phase = 'end'
+    try {
+      pause.destroy()
+    } catch {
+      /* */
+    }
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
     detachFlagPads()
@@ -1995,6 +2359,54 @@ export function flagRace(scene: Phaser.Scene, rounds = 12): Mini<RoundResult> & 
   refreshTags()
 
   refreshHud()
+
+  let pauseArmed = false
+  let pause: { frozen: () => boolean; destroy: () => void } = {
+    frozen: () => false,
+    destroy: () => {},
+  }
+  const armFlagPause = () => {
+    if (pauseArmed) return
+    pauseArmed = true
+    pause = wireMinigamePause(scene, {
+      onQuit: () => {
+        res.good = 0
+        p1.score = 0
+        if (p2) p2.score = 0
+        destroy()
+      },
+      onRestart: () => {
+        if (phase === 'howto' || phase === 'end') return
+        round = 1
+        p1.score = 0
+        p1.red = false
+        p1.blue = false
+        p1.pressed = false
+        if (p2) {
+          p2.score = 0
+          p2.red = false
+          p2.blue = false
+          p2.pressed = false
+        }
+        res.good = 0
+        finished = false
+        settle = 0
+        gapWait = 200
+        phase = 'gap'
+        cmd = null
+        forced = null
+        drawBubble()
+        drawScene()
+        refreshHud()
+      },
+      onHowto: () =>
+        showPauseHowto(scene, '舉旗大賽', [
+          controlsHint,
+          '跟裁判口令舉／放紅藍旗',
+          '時間條完之前要做啱',
+        ]),
+    })
+  }
 
   const api = {
     done,
@@ -2081,7 +2493,7 @@ export function memorySequence(len: number, rand: () => number = Math.random): M
 }
 
 const CAGE_WATCH_MS = [4000, 4000, 3000] as const
-const CAGE_N = [4, 6, 8] as const
+const CAGE_N = [12, 16, 20] as const  // fix-play-8: was [4,6,8]
 const CAGE_LABEL: Record<MemoryItem, string> = { honey: '蜜', apple: '蘋', fish: '魚', flower: '花' }
 
 /**
@@ -2365,12 +2777,12 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   }
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.repeat) return
+    if (e.repeat || pause.frozen()) return
     const it = KEYMAP[e.code]
     if (it) pickAnimal(it)
   }
   const onTap = (p: Phaser.Input.Pointer) => {
-    if (phase !== 'match') return
+    if (phase !== 'match' || pause.frozen()) return
     const wx = typeof p.worldX === 'number' ? p.worldX : p.x / 2
     const wy = typeof p.worldY === 'number' ? p.worldY : p.y / 2
     for (let i = 0; i < MEMORY_ITEMS.length; i++) {
@@ -2384,6 +2796,7 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
 
   const tick = (_t: number, dt: number) => {
     if (finished) return
+    if (pause.frozen()) return
     if (phase === 'watch') {
       phaseT += dt
       if (phaseT >= (CAGE_WATCH_MS[seg - 1] ?? 4000)) {
@@ -2415,6 +2828,11 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
     gone = true
     finished = true
     phase = 'end'
+    try {
+      pause.destroy()
+    } catch {
+      /* */
+    }
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
     scene.input.off('pointerdown', onTap)
@@ -2437,6 +2855,25 @@ export function memoryGame(scene: Phaser.Scene): Mini<RoundResult> & {
   let segBooted = false
   void showSegmentBanner(scene, 1).then(() => {
     if (!segBooted) beginSeg()
+  })
+
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      res.good = 0
+      destroy()
+    },
+    onRestart: () => {
+      seg = 1
+      res.good = 0
+      finished = false
+      beginSeg()
+    },
+    onHowto: () =>
+      showPauseHowto(scene, '記住每個籠', [
+        '先睇清楚邊隻入邊個籠',
+        '再按 ↑蜜 ↓蘋 ←魚 →花 配對',
+        '手機撳底排答案',
+      ]),
   })
 
   return {
@@ -2488,8 +2925,8 @@ export const CLAW_PRIZES: Record<PrizeKind, { tex: string; value: number; zone: 
   can: { tex: MINI2_ART.clawPrizeHoney.key, value: 1, zone: 10, weight: 18, label: '罐頭' },
   gold: { tex: MINI2_ART.clawPrizeBear.key, value: 12, zone: 15, weight: 4, label: '金龍蝦' },
 }
-export const CLAW_TIME_MS = 15000
-const CLAW_SEG_MS = [15000, 12000, 10000] as const
+export const CLAW_TIME_MS = 40000  // fix-play-8: was 15000
+const CLAW_SEG_MS = [40000, 36000, 32000] as const  // fix-play-8: was [15,12,10]s
 const CLAW_SHAKE = [0, 8, 16] as const
 const CLAW_X0 = 92
 const CLAW_X1 = 548
@@ -2668,7 +3105,7 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
     belt.push(spawn(Phaser.Math.Between(0, 1) ? CLAW_X0 + 4 : CLAW_X1 - 4))
   }
   const drop = () => {
-    if (finished || state !== 'idle' || scene.time.now < armedAt || left <= 0) return
+    if (finished || pause.frozen() || state !== 'idle' || scene.time.now < armedAt || left <= 0) return
     state = 'down'
     stateT = 0
     SFX.blip(520)
@@ -2676,6 +3113,7 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
 
   const tick = (_t: number, dt: number) => {
     if (finished) return
+    if (pause.frozen()) return
     flip += dt
     if (scene.time.now >= armedAt) left -= dt
     // Prizes ride the belt and bounce at the ends, so the drop has to be timed.
@@ -2753,6 +3191,7 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
   }
   let prevP2Drop = false
   const onKeyDown = (e: KeyboardEvent) => {
+    if (pause.frozen()) return
     keys.add(e.code)
     // controls-3p-1: Z／Space／J 落爪；2P 亦可用 Period
     if (['Space', 'KeyF', 'KeyJ', 'KeyK', 'KeyZ', 'Period'].includes(e.code) && !e.repeat) drop()
@@ -2767,6 +3206,11 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
     if (gone) return
     gone = true
     finished = true
+    try {
+      pause.destroy()
+    } catch {
+      /* */
+    }
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKeyDown)
     scene.input.keyboard?.off('keyup', onKeyUp)
@@ -2790,6 +3234,35 @@ export function clawGame(scene: Phaser.Scene, timeMs = CLAW_TIME_MS) {
   draw()
   drawClaw()
   labelText()
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      res.good = 0
+      destroy()
+    },
+    onRestart: () => {
+      seg = 1
+      res.good = 0
+      res.caught = 0
+      res.coins = 0
+      finished = false
+      left = CLAW_SEG_MS[0]!
+      shakeAmp = CLAW_SHAKE[0]!
+      segCaught = 0
+      segWins[0] = false
+      segWins[1] = false
+      segWins[2] = false
+      state = 'idle'
+      draw()
+      drawClaw()
+      labelText()
+    },
+    onHowto: () =>
+      showPauseHowto(scene, '舊機夾公仔', [
+        '←→ 移爪　↑↓ 調深度',
+        '攻擊鍵落爪夾獎品',
+        '三段時間內盡量夾',
+      ]),
+  })
   return {
     done,
     destroy,

@@ -17,12 +17,14 @@ import { gradeResult, showSegmentBanner, TIMING_WINDOWS_MS, type MiniKind } from
 import type { Mini, RoundResult } from './minigames'
 import {
   SASHIMI_ART,
+  addMgBg,
   addMgImageFit,
   addMgSheetSprite,
   setSheetFrame,
   wireMgBackdrop,
   attachTextPill,
 } from './minigameArt'
+import { wireMinigamePause, showPauseHowto } from './minigamePause'
 
 const LANTERN_KEYS = ['lantern-red', 'lantern-yellow', 'lantern-pink', 'lantern-blue'] as const
 
@@ -61,8 +63,8 @@ function ensureMgTex(scene: Phaser.Scene, key: string, url: string) {
 
 // ── 第3關：夜市揀燈籠 ────────────────────────────────────────────────────
 
-const LANTERN_N = [4, 6, 8] as const
-const LANTERN_OUT = [2, 3, 4] as const
+const LANTERN_N = [8, 10, 12] as const  // fix-play-8: was [4,6,8]
+const LANTERN_OUT = [10, 14, 18] as const  // fix-play-8: was [2,3,4]
 const LANTERN_WATCH = [4000, 3500, 3000] as const
 
 /**
@@ -74,13 +76,52 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, '夜市揀燈籠')
   const touch = isTouchDevice()
   ui.hint.setText(touch ? '記住熄咗邊盞，再撳返著' : '記住熄咗邊盞，撳／方向揀，攻擊打著')
-  wireMgBackdrop(scene, ui.root, 'stall-bg', '/art/mini2/stall-bg.jpg')
+  // fix-play-8c: do NOT use wireMgBackdrop here — it softens frame dim to 0.25 and
+  // can leave the night veil under / covered by the BG. Manual order:
+  // frameDim (input catch) → stall-bg → nightDim(0.55) → lanterns / aura / UI.
+  {
+    const frameDim = ui.root.list[0] as Phaser.GameObjects.Rectangle | undefined
+    if (frameDim && typeof frameDim.setFillStyle === 'function') {
+      // Keep interactive full-screen catcher; visual darkening is nightDim only.
+      frameDim.setFillStyle(0x0c0806, 0.01)
+    }
+  }
+  const stallBg = addMgBg(scene, 'stall-bg', '/art/mini2/stall-bg.jpg', 0)
+  ui.root.addAt(stallBg, 1)
+  // fix-play-8c: full-screen veil alpha 0.55 ABOVE stall-bg, BELOW lanterns/aura.
+  // Do NOT use fillColor 0 — Phaser/WebGL can treat colour 0 as “no fill”.
+  const nightDim = scene.add
+    .rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x050508, 0.55)
+    .setScrollFactor(0)
+  // Mute BG art a touch so lanterns read clearly through the 0.55 veil.
+  stallBg.setTint(0x8890a0)
+  ui.root.addAt(nightDim, 2)
+  const pinNightDim = () => {
+    if (!nightDim.active || !ui.root.active) return
+    const bi = ui.root.list.indexOf(stallBg)
+    if (bi < 0) return
+    if (ui.root.list.indexOf(nightDim) !== bi + 1) ui.root.moveTo(nightDim, bi + 1)
+  }
+  pinNightDim()
   const cx = GAME_W / 2
   const cy = GAME_H / 2 + 10
   const g = scene.add.graphics()
   const label = scene.add.text(cx, 104, '', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffe08a' }).setOrigin(0.5)
   ui.root.add([g, label])
   attachTextPill(scene, label, ui.root)
+  pinNightDim()
+
+  // fix-play-8b: lantern display ×1.4 (was 36×54 → 50×76).
+  const LANTERN_W = 50
+  const LANTERN_H = 76
+  // Smaller than lantern so the sprite colour reads clearly (no white wash disc).
+  const GLOW_R = (Math.max(LANTERN_W, LANTERN_H) / 2) * 0.85
+  const LANTERN_AURA: Record<string, number> = {
+    'lantern-red': 0xff4020,
+    'lantern-yellow': 0xffc020,
+    'lantern-pink': 0xff4090,
+    'lantern-blue': 0x3080ff,
+  }
 
   let seg = 1
   let phase: 'watch' | 'pick' | 'pause' | 'end' = 'watch'
@@ -100,8 +141,8 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
     const cols = n <= 4 ? 2 : n <= 6 ? 3 : 4
     const rows = Math.ceil(n / cols)
     const out: { x: number; y: number }[] = []
-    const gapX = 88
-    const gapY = 70
+    const gapX = 100
+    const gapY = 88
     const x0 = cx - ((cols - 1) * gapX) / 2
     const y0 = cy - ((rows - 1) * gapY) / 2 + 8
     for (let i = 0; i < n; i++) {
@@ -111,53 +152,78 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   const lanternImgs: Phaser.GameObjects.Image[] = []
-  const hasWireLanterns = LANTERN_KEYS.every((k) => scene.textures.exists(k))
+  const auraGfx = scene.add.graphics()
+  // Aura under lantern sprites, above nightDim.
+  {
+    pinNightDim()
+    const dimIdx = ui.root.list.indexOf(nightDim)
+    ui.root.addAt(auraGfx, Math.max(0, dimIdx + 1))
+  }
+  const wireLanternsReady = () => LANTERN_KEYS.every((k) => scene.textures.exists(k))
   const drawLantern = (x: number, y: number, on: boolean, focus: boolean, idx: number) => {
-    // art-wire-8: coloured lantern stills (same 36×54 footprint / hit targets).
-    if (hasWireLanterns) {
+    // fix-play-8b: no white wash — own-colour aura behind lantern (drawn under sprites).
+    if (wireLanternsReady()) {
       const key = LANTERN_KEYS[idx % LANTERN_KEYS.length]!
+      const color = LANTERN_AURA[key] ?? 0xffc040
+      const breath = 0.94 + 0.06 * Math.sin(scene.time.now / 420 + idx)
+      const alpha = (on ? 0.35 : 0.1) * breath
+      auraGfx.fillStyle(color, alpha)
+      auraGfx.fillCircle(x, y + 6, GLOW_R)
       while (lanternImgs.length <= idx) {
-        const img = scene.add.image(0, 0, key).setDisplaySize(36, 54)
+        const img = scene.add.image(0, 0, key).setDisplaySize(LANTERN_W, LANTERN_H)
         ui.root.add(img)
         lanternImgs.push(img)
       }
       const img = lanternImgs[idx]!
       if (img.texture.key !== key) img.setTexture(key)
-      img.setPosition(x, y).setDisplaySize(36, 54).setAlpha(on ? 1 : 0.35).setTint(on ? 0xffffff : 0x666666).setVisible(true)
-      if (focus) g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(x - 22, y - 28, 44, 56, 6)
+      img
+        .setPosition(x, y)
+        .setDisplaySize(LANTERN_W, LANTERN_H)
+        .setAlpha(on ? 1 : 0.4)
+        .clearTint()
+        .setVisible(true)
+      pinNightDim()
+      // Lanterns above aura + dim; selection stroke stays on graphics above.
+      ui.root.bringToTop(auraGfx)
+      ui.root.bringToTop(img)
+      ui.root.bringToTop(g)
+      if (focus) g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(x - 28, y - 40, 56, 80, 6)
       return
     }
     if (scene.textures.exists('aw5-night-lantern')) {
       while (lanternImgs.length <= idx) {
-        const img = scene.add.image(0, 0, 'aw5-night-lantern', 0).setDisplaySize(36, 54)
+        const img = scene.add.image(0, 0, 'aw5-night-lantern', 0).setDisplaySize(LANTERN_W, LANTERN_H)
         ui.root.add(img)
         lanternImgs.push(img)
       }
       const img = lanternImgs[idx]!
-      img.setPosition(x, y).setFrame(on ? 0 : 1).setVisible(true)
-      if (focus) g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(x - 22, y - 28, 44, 56, 6)
+      img.setPosition(x, y).setDisplaySize(LANTERN_W, LANTERN_H).setFrame(on ? 0 : 1).setVisible(true)
+      if (focus) g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(x - 28, y - 40, 56, 80, 6)
       return
     }
-    g.fillStyle(0x2a1a10, 1).fillRoundedRect(x - 18, y - 8, 36, 40, 6)
-    g.fillStyle(on ? 0xffc040 : 0x3a3028, 1).fillRoundedRect(x - 14, y - 4, 28, 28, 4)
+    g.fillStyle(0x2a1a10, 1).fillRoundedRect(x - 25, y - 12, LANTERN_W, 56, 6)
+    g.fillStyle(on ? 0xffc040 : 0x3a3028, 1).fillRoundedRect(x - 20, y - 6, 40, 40, 4)
     if (on) {
-      g.fillStyle(0xfff0a0, 0.7).fillCircle(x, y + 8, 8)
-      g.lineStyle(2, 0xffe08a, 0.9).strokeCircle(x, y + 8, 12)
+      g.fillStyle(0xfff0a0, 0.7).fillCircle(x, y + 10, 10)
+      g.lineStyle(2, 0xffe08a, 0.9).strokeCircle(x, y + 10, 14)
     } else {
-      g.fillStyle(0x1a1210, 0.8).fillCircle(x, y + 8, 6)
+      g.fillStyle(0x1a1210, 0.8).fillCircle(x, y + 10, 7)
     }
-    g.lineStyle(2, 0x8a7060, 1).lineBetween(x, y - 8, x, y - 18)
-    if (focus) g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(x - 20, y - 10, 40, 44, 6)
+    g.lineStyle(2, 0x8a7060, 1).lineBetween(x, y - 12, x, y - 24)
+    if (focus) g.lineStyle(2, 0x8ad0ff, 1).strokeRoundedRect(x - 28, y - 16, 56, 60, 6)
   }
 
   const draw = () => {
     g.clear()
+    auraGfx.clear()
     for (const img of lanternImgs) img.setVisible(false)
     const spots = layout(outs.length)
     for (let i = 0; i < spots.length; i++) {
       const on = phase === 'watch' ? !outs[i] : !!lit[i]
       drawLantern(spots[i]!.x, spots[i]!.y, on, phase === 'pick' && i === cursor, i)
     }
+    // Selection box above lanterns.
+    ui.root.bringToTop(g)
     const need = LANTERN_OUT[seg - 1]!
     label.setText(
       phase === 'watch'
@@ -221,7 +287,7 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.repeat || phase !== 'pick') return
+    if (e.repeat || phase !== 'pick' || pause.frozen()) return
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
       cursor = (cursor + outs.length - 1) % outs.length
       draw()
@@ -233,11 +299,11 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
     }
   }
   const onTap = (p: Phaser.Input.Pointer) => {
-    if (phase !== 'pick') return
+    if (phase !== 'pick' || pause.frozen()) return
     const spots = layout(outs.length)
     for (let i = 0; i < spots.length; i++) {
       const s = spots[i]!
-      if (Math.abs(p.x - s.x) <= 28 && Math.abs(p.y - s.y) <= 28) {
+      if (Math.abs(p.x - s.x) <= 32 && Math.abs(p.y - s.y) <= 40) {
         pickAt(i)
         return
       }
@@ -246,6 +312,7 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const tick = (_t: number, dt: number) => {
     if (finished) return
+    if (pause.frozen()) return
     if (phase === 'watch') {
       phaseT += dt
       // Mid-watch: snap outs dark
@@ -276,17 +343,39 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   let gone = false
+  let endTimer: Phaser.Time.TimerEvent | null = null
   const destroy = () => {
     if (gone) return
     gone = true
     finished = true
     phase = 'end'
+    try {
+      endTimer?.remove(false)
+    } catch {
+      /* */
+    }
+    endTimer = null
+    pause.destroy()
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
     scene.input.off('pointerdown', onTap)
     ui.root.destroy(true)
     resolve(res)
   }
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      res.good = 0
+      destroy()
+    },
+    onRestart: () => {
+      seg = 1
+      res.good = 0
+      finished = false
+      beginSeg()
+    },
+    onHowto: () =>
+      showPauseHowto(scene, '夜市揀燈籠', ['睇清楚熄咗邊幾盞', '再揀返啱嘅燈籠']),
+  })
   const finish = () => {
     finished = true
     phase = 'end'
@@ -294,7 +383,18 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
     ui.title.setText(res.good >= res.total ? '夜市又亮返！' : res.good > 0 ? `著返 ${res.good} 盞` : '下次再試過')
     SFX.sparkle()
     Object.assign(res, finishRound(res, 'memory', 'lantern'))
-    scene.time.delayedCall(800, destroy)
+    try {
+      if (scene.sys?.isActive?.() && scene.time) {
+        endTimer = scene.time.delayedCall(800, () => {
+          endTimer = null
+          destroy()
+        })
+      } else {
+        window.setTimeout(destroy, 800)
+      }
+    } catch {
+      window.setTimeout(destroy, 800)
+    }
   }
 
   scene.input.keyboard?.on('keydown', onKey)
@@ -306,7 +406,7 @@ export function lanternPickGame(scene: Phaser.Scene): Mini<RoundResult> {
 
 // ── 第5關：切刺身 ────────────────────────────────────────────────────────
 
-const SASHIMI_SLICES = [4, 5, 6] as const
+const SASHIMI_SLICES = [28, 34, 40] as const  // fix-play-8: was [4,5,6]
 const SASHIMI_GAP = [600, 480, 380] as const
 
 /** Beat-cut sashimi: press in the timing window on each mark. */
@@ -482,13 +582,17 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.repeat) return
+    if (e.repeat || pause.frozen()) return
     if (['Space', 'KeyF', 'KeyJ', 'KeyK', 'Enter'].includes(e.code)) cut()
   }
-  const onTap = () => cut()
+  const onTap = () => {
+    if (pause.frozen()) return
+    cut()
+  }
 
   const tick = (_t: number, dt: number) => {
     if (finished) return
+    if (pause.frozen()) return
     if (settle > 0) {
       settle -= dt
       if (settle <= 0) {
@@ -528,6 +632,7 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
     if (gone) return
     gone = true
     finished = true
+    try { pause.destroy() } catch { /* */ }
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
     scene.input.off('pointerdown', onTap)
@@ -549,12 +654,33 @@ export function sashimiCutGame(scene: Phaser.Scene): Mini<RoundResult> {
   scene.input.on('pointerdown', onTap)
   scene.events.on('update', tick)
   beginSeg()
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      res.good = 0
+      destroy()
+    },
+    onRestart: () => {
+      seg = 1
+      res.good = 0
+      finished = false
+      gone = false
+      showDonePlate = false
+      beginSeg()
+    },
+    onHowto: () =>
+      showPauseHowto(scene, '切刺身', [
+        '標記掃到中線就落刀',
+        '手機撳畫面／電腦撳攻擊鍵',
+        '太早太遲都唔計',
+      ]),
+  })
+
   return { done, destroy }
 }
 
 // ── 第8關：配方配對 ──────────────────────────────────────────────────────
 
-const RECIPE_SLOTS = [3, 4, 5] as const
+const RECIPE_SLOTS = [6, 8, 10] as const  // fix-play-8: was [3,4,5]
 const RECIPE_HINTS = [2, 1, 0] as const
 const RECIPE_SHAPES = ['○', '△', '□', '◇', '☆'] as const
 type RecipeShape = (typeof RECIPE_SHAPES)[number]
@@ -736,7 +862,7 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
   }
 
   const onKey = (e: KeyboardEvent) => {
-    if (e.repeat || phase !== 'play') return
+    if (e.repeat || phase !== 'play' || pause.frozen()) return
     if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
       cursor = pool.length ? (cursor + pool.length - 1) % pool.length : 0
       draw()
@@ -750,7 +876,7 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
     }
   }
   const onTap = (p: Phaser.Input.Pointer) => {
-    if (phase !== 'play') return
+    if (phase !== 'play' || pause.frozen()) return
     for (let i = 0; i < pool.length; i++) {
       const s = poolPos(i)
       if (Math.abs(p.x - s.x) <= 28 && Math.abs(p.y - s.y) <= 28) {
@@ -773,6 +899,7 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
 
   const tick = (_t: number, dt: number) => {
     if (finished) return
+    if (pause.frozen()) return
     if (phase === 'pause') {
       phaseT += dt
       if (phaseT >= 700) {
@@ -801,6 +928,7 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
     if (gone) return
     gone = true
     finished = true
+    try { pause.destroy() } catch { /* */ }
     phase = 'end'
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
@@ -822,6 +950,26 @@ export function recipeMatchGame(scene: Phaser.Scene): Mini<RoundResult> {
   scene.input.on('pointerdown', onTap)
   scene.events.on('update', tick)
   beginSeg()
+  const pause = wireMinigamePause(scene, {
+    onQuit: () => {
+      res.good = 0
+      destroy()
+    },
+    onRestart: () => {
+      seg = 1
+      res.good = 0
+      finished = false
+      gone = false
+      beginSeg()
+    },
+    onHowto: () =>
+      showPauseHowto(scene, '配方配對', [
+        '←→揀符號　攻擊放入空位',
+        'H／Select／長按空位睇提示',
+        '照配方次序放入啱嘅符號',
+      ]),
+  })
+
   return { done, destroy }
 }
 

@@ -122,15 +122,17 @@ function glowHero(scene: Phaser.Scene, sprite: Tintable | null | undefined) {
   const tint = setTint.bind(sprite)
   sprite.setTintMode?.(Phaser.TintModes.FILL)
   tint(HEAL_WHITE)
+  if (!scene.sys?.isActive?.() || !scene.time) return
   scene.time.delayedCall(GLOW_WHITE_MS, () => {
-    if (sprite.active === false) return
+    if (!scene.sys?.isActive?.() || sprite.active === false) return
     tint(HEAL_GOLD)
+    if (!scene.tweens) return
     scene.tweens.addCounter({
       from: 0,
       to: 1,
       duration: GLOW_GOLD_MS,
       onUpdate: (tw) => {
-        if (sprite.active === false) return
+        if (!scene.sys?.isActive?.() || sprite.active === false) return
         // Ease gold → clear by switching to multiply mid-way, then clear.
         const v = tw.getValue() ?? 0
         if (v < 0.55) tint(HEAL_GOLD)
@@ -140,7 +142,7 @@ function glowHero(scene: Phaser.Scene, sprite: Tintable | null | undefined) {
         }
       },
       onComplete: () => {
-        if (sprite.active === false) return
+        if (!scene.sys?.isActive?.() || sprite.active === false) return
         sprite.setTintMode?.(Phaser.TintModes.MULTIPLY)
         sprite.clearTint?.()
       },
@@ -224,7 +226,20 @@ export function playHealFx(scene: Phaser.Scene, target: HealFxTarget, opts: Heal
   const release = () => {
     activeFx = Math.max(0, activeFx - 1)
   }
-  scene.time.delayedCall(Math.max(NUM_DUR, CIRCLE_DUR, PILLAR_DUR, GLOW_WHITE_MS + GLOW_GOLD_MS) + 40, release)
+  if (scene.sys?.isActive?.() && scene.time) {
+    scene.time.delayedCall(
+      Math.max(NUM_DUR, CIRCLE_DUR, PILLAR_DUR, GLOW_WHITE_MS + GLOW_GOLD_MS) + 40,
+      () => {
+        if (!scene.sys?.isActive?.()) {
+          release()
+          return
+        }
+        release()
+      },
+    )
+  } else {
+    window.setTimeout(release, Math.max(NUM_DUR, CIRCLE_DUR, PILLAR_DUR, GLOW_WHITE_MS + GLOW_GOLD_MS) + 40)
+  }
 
   const feetY = target.feetY ?? target.y
   const chestY = target.y - 36

@@ -191,9 +191,9 @@ export function showPartyTutorial(
   root.add([title, how])
 
   // controls-3p-1: three columns 📱｜⌨️｜🎮 — active platform gold + leftmost.
-  // 「操作」must sit ≥6px above the header row (no overlap with 📱／⌨️／🎮).
-  const opTitleY = 80
-  const headerY = 104 // ≥ opTitleY + 11/2 + 14/2 + 6
+  // fix-play-8b: 「操作」≥8px below howto subtitle; ≥6px above header row.
+  const opTitleY = Math.max(80, 68 + 10 + 8) // howto center 68, ~14px font → bottom ~75; +8 → 83
+  const headerY = opTitleY + 24 // ≥ opTitleY + 11/2 + 14/2 + 6
   const colOrder: InputFace[] =
     face === 'touch'
       ? ['touch', 'keyboard', 'gamepad']
@@ -376,16 +376,18 @@ export function showPartyTutorial(
   const hintBtn = scene.add
     .rectangle(hintX, hintY, chipW, chipH, 0x1a1420, 0.95)
     .setStrokeStyle(2, 0xffe08a)
-  const fingerY = Math.max(demoTop + 10, hintY - Math.min(24, demoH * 0.28))
+  // fix-play-8c: 「▼撳呢度」origin bottom-center; ≥6px clear above chip gold stroke.
+  // Do NOT clamp to demoTop+18 — that lands the tip on the chip border.
+  const chipTop = hintY - chipH / 2
   const finger = scene.add
-    .text(hintX, fingerY, '▼ 撳呢度', {
+    .text(hintX, chipTop - 8, '▼ 撳呢度', {
       fontFamily: FONT_UI,
-      fontSize: '12px',
+      fontSize: '11px',
       color: '#ffb040',
       stroke: '#2a1408',
-      strokeThickness: 3,
+      strokeThickness: 2,
     })
-    .setOrigin(0.5)
+    .setOrigin(0.5, 1)
   root.add([hintBtn, hintLbl, finger])
 
   // Gacha: draw a spinning wheel + green target; pulse「停！」when needle is in zone.
@@ -506,13 +508,29 @@ export function showPartyTutorial(
       // One-shot: drop listeners before resolve so the same tap cannot hit 圖解.
       unbindPtr?.()
       unbindPtr = null
-      scene.events.off('update', demoTick)
-      scene.events.off('update', inputTick)
-      scene.input.keyboard?.off('keydown', onKey)
+      try {
+        scene.events.off('update', demoTick)
+        scene.events.off('update', inputTick)
+        scene.input.keyboard?.off('keydown', onKey)
+      } catch {
+        /* scene may be tearing down */
+      }
+      // fix-play-8c: kill demo tweens tied to this card before destroy.
+      try {
+        scene.tweens?.killTweensOf?.(finger)
+        scene.tweens?.killTweensOf?.(hintBtn)
+        scene.tweens?.killTweensOf?.(dollSpr)
+      } catch {
+        /* */
+      }
       freezeGamePointer(300)
       console.log(r === 'play' ? '[mg] start' : '[mg] skip', source)
       markSeen(brief.id)
-      root.destroy(true)
+      try {
+        if (root.active) root.destroy(true)
+      } catch {
+        /* ignore */
+      }
       // Clear pause JustDown so Enter／Space from this card cannot open PauseScene.
       try {
         ;(scene as { resetPauseKeys?: () => void }).resetPauseKeys?.()
@@ -524,7 +542,8 @@ export function showPartyTutorial(
       if (r === 'play') {
         setTimeout(() => resolve(r), 280)
       } else {
-        resolve(r)
+        // Defer skip too so Esc JustDown cannot open pause the same frame.
+        setTimeout(() => resolve(r), 0)
       }
     }
 
@@ -536,6 +555,17 @@ export function showPartyTutorial(
       SFX.blip(420)
       end('skip', 'party-btn-skip')
     })
+
+    // fix-play-8 §2a: footer hint for keyboard.
+    root.add(
+      scene.add
+        .text(GAME_W / 2, GAME_H - 18, 'Enter／Space 開始　Esc 略過', {
+          fontFamily: FONT_UI,
+          fontSize: '11px',
+          color: '#c8b090',
+        })
+        .setOrigin(0.5),
+    )
 
     // Returns true when a button consumed the gesture (one-shot unbind inside bindGamePointer).
     unbindPtr = bindGamePointer(scene, GAME_W, GAME_H, (x, y) => {
@@ -549,15 +579,14 @@ export function showPartyTutorial(
       return false
     })
 
-    // 鍵盤：Space／Z／J＝開始；Enter／Escape＝略過。
-    // 手掣：A＝開始；B＝略過（controls-3p-1）。
+    // fix-play-8 §2a: Enter／Space＝開始；Esc＝略過。手掣 A＝開始、B＝略過。
     // 讀 raw pad（唔靠 TouchInput.justPressed）——GameScene.update 會食咗 jump edge。
     let prevPadA = false
     let prevPadB = false
     const onKey = (e: KeyboardEvent) => {
       if (gone || e.repeat) return
-      if (e.code === 'Escape' || e.code === 'Enter') end('skip', `party-key-${e.code}`)
-      else if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ')
+      if (e.code === 'Escape') end('skip', `party-key-${e.code}`)
+      else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ')
         end('play', `party-key-${e.code}`)
     }
     const inputTick = () => {

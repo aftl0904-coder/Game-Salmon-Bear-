@@ -56,9 +56,10 @@ export function snapToGroundPlane(
  * so characters do not stick vibrating inside tiles.
  */
 export function resolveStick(
-  body: Phaser.Physics.Arcade.Body,
+  body: Phaser.Physics.Arcade.Body | null | undefined,
   opts: { wallDamp?: number; ceilKill?: boolean } = {},
 ) {
+  if (!body) return
   const wallDamp = opts.wallDamp ?? 0.35
   if (body.blocked.left && body.velocity.x < 0) body.velocity.x *= wallDamp
   if (body.blocked.right && body.velocity.x > 0) body.velocity.x *= wallDamp

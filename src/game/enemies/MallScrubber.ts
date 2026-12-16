@@ -104,6 +104,8 @@ type CleaningCart = {
 }
 
 const SCRUBBER_SHEET = 'c2-scrubber'
+/** fix-play-8 §8e: prefer boss/vacuum-boss-3f.png (idle/suck/hurt) when present. */
+const VACUUM_BOSS = 'vacuum-boss-3f'
 const BLOWER_SHEET = 'c2-blower'
 const ACID_PUDDLE = 'c2-acid-puddle'
 const ACID_DRIP = 'c2-acid-drip'
@@ -115,6 +117,15 @@ const SCRUBBER_FRAME: Record<Pose, number> = {
   spray: 8,
   defeated: 9,
 }
+/** vacuum-boss-3f frames: 0 idle / 1 suck / 2 hurt */
+const VACUUM_FRAME: Partial<Record<Pose, number>> = {
+  idle: 0,
+  warn: 1,
+  charge: 1,
+  recover: 0,
+  spray: 1,
+  defeated: 2,
+}
 const BLOWER_FRAME: Record<'off' | 'warn' | 'on' | 'stunned', number> = {
   off: 0,
   warn: 1,
@@ -123,6 +134,13 @@ const BLOWER_FRAME: Record<'off' | 'warn' | 'on' | 'stunned', number> = {
 }
 
 function applyScrubberPose(sprite: Phaser.GameObjects.Sprite, pose: Pose) {
+  // fix-play-8 §8e: vacuum-boss-3f when present; else c2-scrubber sheet. HP/attacks unchanged.
+  if (sprite.scene?.textures?.exists(VACUUM_BOSS)) {
+    const fr = VACUUM_FRAME[pose] ?? 0
+    if (sprite.texture.key !== VACUUM_BOSS) sprite.setTexture(VACUUM_BOSS, fr)
+    else sprite.setFrame(fr)
+    return true
+  }
   if (!sprite.scene?.textures?.exists(SCRUBBER_SHEET)) return false
   if (sprite.texture.key !== SCRUBBER_SHEET) sprite.setTexture(SCRUBBER_SHEET, SCRUBBER_FRAME[pose])
   else sprite.setFrame(SCRUBBER_FRAME[pose])
@@ -198,16 +216,25 @@ export class MallScrubber extends Enemy {
   private brushHitAt = new WeakMap<object, number>()
 
   constructor(scene: Phaser.Scene, x: number, x0: number, x1: number, hooks: Hooks) {
-    super(scene, x, hooks.floorY(), SCRUBBER_SHEET, SCRUBBER_FRAME.idle)
+    const bootKey = scene.textures.exists(VACUUM_BOSS) ? VACUUM_BOSS : SCRUBBER_SHEET
+    const bootFr = bootKey === VACUUM_BOSS ? 0 : SCRUBBER_FRAME.idle
+    super(scene, x, hooks.floorY(), bootKey, bootFr)
     this.hooks6 = hooks
     this.arenaX0 = x0
     this.arenaX1 = x1
     this.hp = this.maxHp = DIRECTOR_HP
     this.setOrigin(0.5, 1)
     applyScrubberPose(this, 'idle')
+    // fix-play-8b: vacuum-boss-3f faces left in art — no initial flip; scale 0.5 → ~125×80.
     const body = this.body as Phaser.Physics.Arcade.Body
     body.allowGravity = false
-    body.setSize(BODY_HALF * 2, 58).setOffset(8, 20)
+    if (bootKey === VACUUM_BOSS) {
+      this.setScale(0.5)
+      // Chassis sits on the right half of the 250×160 frame (hose to the left); leave hose out.
+      body.setSize(120, 100).setOffset(110, 55)
+    } else {
+      body.setSize(BODY_HALF * 2, 58).setOffset(8, 20)
+    }
     this.warnGraphic = scene.add.graphics().setDepth(DEPTH.HAZARD + 2)
     this.marker = scene.add
       .text(x, this.y - 100, '', { fontFamily: FONT_UI, fontSize: '16px', color: '#fff2bb', stroke: '#42200b', strokeThickness: 4 })
@@ -406,9 +433,19 @@ export class MallScrubber extends Enemy {
     this.hooks6.bossEvent('weak')
   }
 
+  private useVacuumArt() {
+    return this.texture.key === VACUUM_BOSS
+  }
+
+  /** Vacuum sheet faces left; scrubber sheet faces right — flip rules differ. */
+  private applyFaceFlip() {
+    if (this.useVacuumArt()) this.setFlipX(this.dir > 0)
+    else this.setFlipX(this.dir < 0)
+  }
+
   private faceTarget(target: Hero) {
     this.dir = (Math.sign(target.x - this.x) || -1) as 1 | -1
-    this.setFlipX(this.dir < 0)
+    this.applyFaceFlip()
   }
 
   private safeForAll(heroes: Hero[], x0: number, x1: number, warnMs: number) {
@@ -449,7 +486,7 @@ export class MallScrubber extends Enemy {
     this.endX = Phaser.Math.Clamp(this.x + this.dir * CHARGE_MAX_DIST, left, right)
     if (Math.abs(this.endX - this.x) < 30) {
       this.dir = (-this.dir) as 1 | -1
-      this.setFlipX(this.dir < 0)
+      this.applyFaceFlip()
       this.endX = Phaser.Math.Clamp(this.x + this.dir * CHARGE_MAX_DIST, left, right)
     }
     if (Math.abs(this.endX - this.x) < 30) {
@@ -466,7 +503,7 @@ export class MallScrubber extends Enemy {
       const toLeft = this.x - left
       const toRight = right - this.x
       this.dir = (toRight >= toLeft ? 1 : -1) as 1 | -1
-      this.setFlipX(this.dir < 0)
+      this.applyFaceFlip()
       this.endX = Phaser.Math.Clamp(this.x + this.dir * CHARGE_MAX_DIST, left, right)
     }
     this.repositionStreak = 0
@@ -814,11 +851,13 @@ export class MallScrubber extends Enemy {
     const heroes = [ctx.boy, ctx.girl].filter((h): h is Hero => !!h && h.active && h.alive !== false)
     if (this.act === 'intro') {
       this.setPose('idle')
-      if (this.scene.textures.exists(SCRUBBER_SHEET)) this.setFrame(Math.floor(this.elapsed / 280) % 2)
+      if (this.scene.textures.exists(VACUUM_BOSS)) this.setFrame(0)
+      else if (this.scene.textures.exists(SCRUBBER_SHEET)) this.setFrame(Math.floor(this.elapsed / 280) % 2)
       if (this.elapsed >= 900) this.setAct('scan')
     } else if (this.act === 'scan') {
       this.setPose('idle')
-      if (this.scene.textures.exists(SCRUBBER_SHEET)) this.setFrame(Math.floor(this.elapsed / 280) % 2)
+      if (this.scene.textures.exists(VACUUM_BOSS)) this.setFrame(0)
+      else if (this.scene.textures.exists(SCRUBBER_SHEET)) this.setFrame(Math.floor(this.elapsed / 280) % 2)
       if (heroes.length && this.elapsed >= 500) {
         const target = heroes.reduce((a, b) => (Math.abs(a.x - this.x) <= Math.abs(b.x - this.x) ? a : b))
         this.faceTarget(target)
@@ -853,7 +892,7 @@ export class MallScrubber extends Enemy {
       if (Math.abs(this.x - this.endX) < 0.5) {
         // 180° turn + return charge 140px
         this.dir = (-this.dir) as 1 | -1
-        this.setFlipX(this.dir < 0)
+        this.applyFaceFlip()
         this.hitHeroes = new WeakSet()
         this.setAct('charge-return')
       }

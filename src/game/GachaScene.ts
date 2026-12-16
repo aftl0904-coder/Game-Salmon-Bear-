@@ -17,6 +17,7 @@ import {
   type MiniGrade,
 } from './minigameFramework'
 import { showTutorial } from './minigames'
+import { wireMinigamePause, showPauseHowto, type MinigamePauseCtl } from './minigamePause'
 
 /**
  * 開局扭蛋 — minigame v1「停轉盤」時機技（docs/gdd/minigames-v1.md Claude 定案）.
@@ -88,6 +89,7 @@ export class GachaScene extends Phaser.Scene {
 
   /** art-wire-8: practice mode returns here instead of worldmap; skip save side-effects. */
   private practiceReturn = false
+  private pauseCtl: MinigamePauseCtl | null = null
 
   constructor() {
     super('gacha')
@@ -188,6 +190,7 @@ export class GachaScene extends Phaser.Scene {
     void this.runTutorialThenReady()
 
     const firePointer = (p: Phaser.Input.Pointer) => {
+      if (this.pauseCtl?.frozen()) return
       if (this.time.now < this.inputReadyAt) return
       // Gold pick: cards + ←→／確定 own input — never steal taps into a soft-lock.
       if (this.phase === 'charm' && this.charmPick) return
@@ -205,13 +208,27 @@ export class GachaScene extends Phaser.Scene {
         action()
       }
     }
+    // fix-play-8 §2: Esc／Start → 暫停（退出＝略過）.
+    this.pauseCtl = wireMinigamePause(this, {
+      onQuit: () => this.doSkip(),
+      onRestart: () => this.scene.restart({ practiceReturn: this.practiceReturn }),
+      onHowto: () =>
+        showPauseHowto(this, '扭蛋', [
+          '轉盤轉緊時對準目標撳停',
+          '愈後面轉愈快、目標愈窄',
+          '跳過／退出＝銅級，仍然有符咒',
+        ]),
+    })
+    this.events.once('shutdown', () => {
+      this.pauseCtl?.destroy()
+      this.pauseCtl = null
+    })
+
     const fireKey = (e: KeyboardEvent) => {
       if (e.repeat) return
+      if (e.code === 'Escape') return // pause overlay handles Esc
+      if (this.pauseCtl?.frozen()) return
       if (this.time.now < this.inputReadyAt) return
-      if (e.code === 'Escape') {
-        this.doSkip()
-        return
-      }
       // Gold pick: arrows move focus; Enter/Space confirm (handled below / in update).
       if (this.phase === 'charm' && this.charmPick) {
         if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
@@ -260,11 +277,8 @@ export class GachaScene extends Phaser.Scene {
   }
 
   update(_t: number, dt: number) {
+    if (this.pauseCtl?.frozen()) return
     if (this.phase === 'intro') {
-      if (TouchInput.justPressed('start') || TouchInput.justPressed('menu')) {
-        this.doSkip()
-        return
-      }
       if (
         TouchInput.justPressed('attack') ||
         TouchInput.justPressed('jump') ||
@@ -276,10 +290,6 @@ export class GachaScene extends Phaser.Scene {
     }
 
     if (this.phase === 'spin') {
-      if (TouchInput.justPressed('start') || TouchInput.justPressed('menu')) {
-        this.doSkip()
-        return
-      }
       const speed = SPEEDS_DEG[this.seg - 1] ?? 90
       for (const w of this.wheels) {
         if (w.stopped) continue
