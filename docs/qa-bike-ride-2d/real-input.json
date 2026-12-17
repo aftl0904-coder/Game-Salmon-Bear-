@@ -1,0 +1,45 @@
+{
+  "trials": [
+    {
+      "id": "A",
+      "label": "normal-8hz",
+      "pedalHz": 8,
+      "jumpEverySec": 1.5,
+      "finished": true,
+      "timedOut": false,
+      "elapsedSec": 117,
+      "progress": 1,
+      "crashes": 15,
+      "screenshot": "docs/qa-bike-ride-2d/trial-A.png"
+    },
+    {
+      "id": "B",
+      "label": "slow-3hz",
+      "pedalHz": 3,
+      "jumpEverySec": 1.5,
+      "finished": true,
+      "timedOut": false,
+      "elapsedSec": 143,
+      "progress": 1,
+      "crashes": 16,
+      "screenshot": "docs/qa-bike-ride-2d/trial-B.png"
+    },
+    {
+      "id": "C",
+      "label": "idle",
+      "pedalHz": 0,
+      "jumpEverySec": null,
+      "finished": false,
+      "timedOut": true,
+      "elapsedSec": 151.6,
+      "progress": 0.35,
+      "crashes": 4,
+      "screenshot": "docs/qa-bike-ride-2d/trial-C.png"
+    }
+  ],
+  "checks": {
+    "A_inBand": true,
+    "B_inBand": true,
+    "C_timeout": true
+  }
+}

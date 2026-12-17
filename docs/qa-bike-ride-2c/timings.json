@@ -1,0 +1,35 @@
+{
+  "normal": {
+    "sec": 117.1,
+    "progress": 1.0000668810182198,
+    "finished": true,
+    "timedOut": false
+  },
+  "idle": {
+    "sec": 150,
+    "progress": 0.35,
+    "finished": false,
+    "timedOut": true
+  },
+  "slow": {
+    "sec": 144.4,
+    "progress": 1.0001512656249578,
+    "finished": true,
+    "timedOut": false
+  },
+  "timingOk": {
+    "normalInBand": true,
+    "idleTimeout": true,
+    "slowInBand": true
+  },
+  "idleFlat": {
+    "delta": 138,
+    "expect": 138
+  },
+  "hill": {
+    "before": 15525,
+    "after": 15347,
+    "delta": -178,
+    "hillStart": 10867.5
+  }
+}
