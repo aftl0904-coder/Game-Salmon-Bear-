@@ -15,10 +15,10 @@
         "mtFootY": 296,
         "girlH": 79,
         "girlX": 211,
-        "handX": 225.5992,
-        "handY": 239.058752,
-        "umbHandleX": 225.5992,
-        "umbHandleY": 239.058752,
+        "handX": 230.544679,
+        "handY": 238.8335072,
+        "umbHandleX": 230.544679,
+        "umbHandleY": 238.8335072,
         "girlW": 52.14,
         "umbW": 93.852
       }
@@ -29,7 +29,7 @@
       "finished": false,
       "timedOut": false,
       "wetFail": true,
-      "elapsedSec": 23.4,
+      "elapsedSec": 23.3,
       "wet": 20,
       "progress": 0
     },
@@ -39,9 +39,9 @@
       "finished": false,
       "timedOut": false,
       "wetFail": true,
-      "elapsedSec": 61,
+      "elapsedSec": 62.7,
       "wet": 20,
-      "progress": 0.7666789743589705
+      "progress": 0.7890711538461476
     },
     {
       "id": "D",
@@ -49,8 +49,8 @@
       "finished": true,
       "timedOut": false,
       "wetFail": false,
-      "elapsedSec": 82,
-      "wet": 18,
+      "elapsedSec": 88,
+      "wet": 15,
       "progress": 1
     }
   ],
@@ -65,31 +65,31 @@
     {
       "kind": "shot",
       "name": "01-start",
-      "size": 250330
+      "size": 250573
     },
     {
       "kind": "shot",
       "name": "02-cloud-rain",
-      "size": 255262
+      "size": 254769
     },
     {
       "kind": "shot",
       "name": "05-puddle-jump",
-      "size": 247127
+      "size": 253908
     },
     {
       "kind": "shot",
       "name": "03-wind-tilt",
-      "size": 245863
+      "size": 246676
     },
     {
       "kind": "shot",
       "name": "04-branch-stun",
-      "size": 250034
+      "size": 245695
     },
     {
       "kind": "A-end",
-      "scrollX": 13655.719900000053,
+      "scrollX": 13654.845949999977,
       "progress": 1,
       "wet": 5,
       "elapsed": 105,
@@ -100,13 +100,13 @@
       "stunned": false,
       "windPhase": "idle",
       "windDir": -1,
-      "cloudCount": 1,
+      "cloudCount": 0,
       "jumpLift": 0,
       "umbAngle": 0,
       "moving": 1,
-      "tileSky": 1365.5719900000054,
-      "tileMt": 4096.715970000016,
-      "tileRoad": 13655.719900000053,
+      "tileSky": 1365.4845949999979,
+      "tileMt": 4096.453784999993,
+      "tileRoad": 13654.845949999977,
       "puddleAhead": null,
       "branchWarnAhead": false,
       "bracing": false,
@@ -116,17 +116,17 @@
       "mtFootY": 296,
       "girlX": 211,
       "girlH": 79,
-      "handX": 225.5992,
-      "handY": 239.058752,
-      "umbHandleX": 225.5992,
-      "umbHandleY": 239.058752,
+      "handX": 230.544679,
+      "handY": 238.8335072,
+      "umbHandleX": 230.544679,
+      "umbHandleY": 238.8335072,
       "girlW": 52.14,
       "umbW": 93.852
     },
     {
       "kind": "shot",
       "name": "06-finish",
-      "size": 255626
+      "size": 256209
     },
     {
       "id": "A",
@@ -143,10 +143,10 @@
         "mtFootY": 296,
         "girlH": 79,
         "girlX": 211,
-        "handX": 225.5992,
-        "handY": 239.058752,
-        "umbHandleX": 225.5992,
-        "umbHandleY": 239.058752,
+        "handX": 230.544679,
+        "handY": 238.8335072,
+        "umbHandleX": 230.544679,
+        "umbHandleY": 238.8335072,
         "girlW": 52.14,
         "umbW": 93.852
       }
@@ -154,7 +154,7 @@
     {
       "kind": "shot",
       "name": "trial-B",
-      "size": 254840
+      "size": 255423
     },
     {
       "id": "B",
@@ -162,14 +162,14 @@
       "finished": false,
       "timedOut": false,
       "wetFail": true,
-      "elapsedSec": 23.4,
+      "elapsedSec": 23.3,
       "wet": 20,
       "progress": 0
     },
     {
       "kind": "shot",
       "name": "trial-C",
-      "size": 250966
+      "size": 246074
     },
     {
       "id": "C",
@@ -177,14 +177,14 @@
       "finished": false,
       "timedOut": false,
       "wetFail": true,
-      "elapsedSec": 61,
+      "elapsedSec": 62.7,
       "wet": 20,
-      "progress": 0.7666789743589705
+      "progress": 0.7890711538461476
     },
     {
       "kind": "shot",
       "name": "trial-D",
-      "size": 266020
+      "size": 267935
     },
     {
       "id": "D",
@@ -192,8 +192,8 @@
       "finished": true,
       "timedOut": false,
       "wetFail": false,
-      "elapsedSec": 82,
-      "wet": 18,
+      "elapsedSec": 88,
+      "wet": 15,
       "progress": 1
     },
     {

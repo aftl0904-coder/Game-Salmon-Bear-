@@ -131,9 +131,12 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   root.add(girl)
 
   const umbKey = scene.textures.exists('umbrella') ? 'umbrella' : null
-  // Origin (0.5, 1) = umbrella handle tip; rotates around the hand.
+  // umbrella.png: J-tip sits near bottom-right (~0.81, 0.96), not centre.
+  // Origin = tip so rotation pivots on the hand.
+  const UMB_OX = 0.81
+  const UMB_OY = 0.96
   const umb = umbKey
-    ? scene.add.image(GIRL_X, feetY - GIRL_H * 0.45, umbKey).setOrigin(0.5, 1).setDepth(21)
+    ? scene.add.image(GIRL_X, feetY - GIRL_H * 0.45, umbKey).setOrigin(UMB_OX, UMB_OY).setDepth(21)
     : scene.add
         .triangle(GIRL_X, feetY - GIRL_H * 0.45, -36, 0, 36, 0, 0, -48, 0x4a80c0)
         .setOrigin(0.5, 1)
@@ -324,17 +327,21 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     const umbW = girlW * 1.8
     const umbH = umbW * (128 / 160)
     const headTop = feetY - jumpLift - GIRL_H + 2
-    // Canopy centre 10px above head-top; handle tip = front hand (origin 0.5,1).
-    // In umbrella.png canopy centre is ≈0.72 of height above the tip.
+    // Canopy centre 10px above head-top; tip origin → hand.
+    // canopy.png centroid ≈ (0.565, 0.243); tip origin (0.81, 0.96).
     const canopyCy = headTop - 10
-    const handX = GIRL_X + face * girlW * 0.28
-    const handY = canopyCy + umbH * 0.72
+    const tipToCanopyY = (UMB_OY - 0.243) * umbH
+    const tipToCanopyX = (UMB_OX - 0.565) * umbW
+    // Front hand: a bit ahead of torso; also keeps canopy near head centre.
+    const handX = GIRL_X + face * Math.max(girlW * 0.26, tipToCanopyX * 0.85)
+    const handY = canopyCy + tipToCanopyY
     if (umbKey && 'setDisplaySize' in umb) {
       ;(umb as Phaser.GameObjects.Image).setDisplaySize(umbW, umbH)
       ;(umb as Phaser.GameObjects.Image).setFlipX(face < 0)
     }
     umb.setPosition(handX, handY)
     if ('setAngle' in umb) (umb as Phaser.GameObjects.Image).setAngle(umbAngle)
+    // Tip == hand (origin glued to grip).
     qa.handX = handX
     qa.handY = handY
     qa.umbHandleX = handX
