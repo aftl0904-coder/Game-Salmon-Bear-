@@ -1,0 +1,279 @@
+[
+  {
+    "kind": "entered-bike"
+  },
+  {
+    "kind": "shot",
+    "name": "01-start",
+    "size": 486733
+  },
+  {
+    "kind": "state",
+    "name": "start",
+    "dist": 374.88160000000016,
+    "length": 18500,
+    "progress": 0.020263870270270278,
+    "onHill": false,
+    "wind": "idle",
+    "hillAngle": 0,
+    "finished": false,
+    "farX": 73.59850500000005,
+    "midX": 220.7955150000002,
+    "roadX": 490.6567000000007,
+    "treeX": 733.3930983783783,
+    "treeVis": true,
+    "pupuY": 252,
+    "riderY": 281,
+    "riderAir": false,
+    "roadY": 281,
+    "elapsed": 1
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-00",
+    "size": 494642
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-01",
+    "size": 496825
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-02",
+    "size": 497714
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-03",
+    "size": 498546
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-04",
+    "size": 498038
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-05",
+    "size": 496382
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-06",
+    "size": 496327
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-07",
+    "size": 495144
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-08",
+    "size": 495228
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-09",
+    "size": 495137
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-10",
+    "size": 492464
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-11",
+    "size": 493513
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-12",
+    "size": 493306
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-13",
+    "size": 493071
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-14",
+    "size": 492839
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-15",
+    "size": 492344
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-16",
+    "size": 492050
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-17",
+    "size": 490929
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-18",
+    "size": 490442
+  },
+  {
+    "kind": "shot",
+    "name": "parallax-19",
+    "size": 501069
+  },
+  {
+    "kind": "parallax-check",
+    "farDiff": 925.6060146887113,
+    "midDiff": 2776.818044066133,
+    "roadDiff": 6170.706764591414,
+    "paraOk": true
+  },
+  {
+    "kind": "shot",
+    "name": "far-5s-0",
+    "size": 500733
+  },
+  {
+    "kind": "shot",
+    "name": "far-5s-1",
+    "size": 499364
+  },
+  {
+    "kind": "shot",
+    "name": "far-5s-2",
+    "size": 499017
+  },
+  {
+    "kind": "shot",
+    "name": "far-5s-3",
+    "size": 501758
+  },
+  {
+    "kind": "shot",
+    "name": "02-tree-pass",
+    "size": 504178
+  },
+  {
+    "kind": "state",
+    "name": "tree",
+    "dist": 3863.4277507534002,
+    "length": 18500,
+    "progress": 0.20883393247315676,
+    "onHill": true,
+    "wind": "idle",
+    "hillAngle": -7.999999999999996,
+    "finished": false,
+    "farX": 1437.0626076043416,
+    "midX": 4311.187822813041,
+    "roadX": 9580.41738402899,
+    "treeX": 299.6819553117395,
+    "treeVis": true,
+    "pupuY": 252,
+    "riderY": 281,
+    "riderAir": false,
+    "roadY": 281,
+    "elapsed": 56
+  },
+  {
+    "kind": "shot",
+    "name": "03-hill",
+    "size": 500137
+  },
+  {
+    "kind": "state",
+    "name": "hill",
+    "dist": 8489.834354041532,
+    "length": 18500,
+    "progress": 0.45890996508332604,
+    "onHill": true,
+    "wind": "idle",
+    "hillAngle": -7.999999999999996,
+    "finished": false,
+    "farX": 1462.204986760462,
+    "midX": 4386.614960281404,
+    "roadX": 9748.03324506979,
+    "treeX": -140,
+    "treeVis": false,
+    "pupuY": 252,
+    "riderY": 281,
+    "riderAir": false,
+    "roadY": 281,
+    "elapsed": 58
+  },
+  {
+    "kind": "shot",
+    "name": "04-side-wind",
+    "size": 499645
+  },
+  {
+    "kind": "state",
+    "name": "wind",
+    "dist": 8580.912069034506,
+    "length": 18500,
+    "progress": 0.463833084812676,
+    "onHill": true,
+    "wind": "blow",
+    "hillAngle": -7.999999999999996,
+    "finished": false,
+    "farX": 1476.2567040094077,
+    "midX": 4428.770112028236,
+    "roadX": 9841.711360062764,
+    "treeX": -140,
+    "treeVis": false,
+    "pupuY": 252,
+    "riderY": 281,
+    "riderAir": false,
+    "roadY": 281,
+    "elapsed": 59
+  },
+  {
+    "kind": "shot",
+    "name": "05-pupu-jump",
+    "size": 503414
+  },
+  {
+    "kind": "state",
+    "name": "jump",
+    "dist": 8584.00462046032,
+    "length": 18500,
+    "progress": 0.4640002497546119,
+    "onHill": true,
+    "wind": "blow",
+    "hillAngle": -7.999999999999996,
+    "finished": false,
+    "farX": 1485.7600367232799,
+    "midX": 4457.280110169853,
+    "roadX": 9905.066911488575,
+    "treeX": -140,
+    "treeVis": false,
+    "pupuY": 252,
+    "riderY": 281,
+    "riderAir": false,
+    "roadY": 281,
+    "elapsed": 60
+  },
+  {
+    "kind": "console",
+    "t": "[bike-ride-2] finish elapsed=70s dist=18505 crashes=9"
+  },
+  {
+    "kind": "shot",
+    "name": "06-finish",
+    "size": 447938
+  },
+  {
+    "kind": "summary",
+    "elapsed": 70,
+    "estimateSec": 95,
+    "timeOk": false,
+    "paraOk": true,
+    "roadY": 281
+  }
+]

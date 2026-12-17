@@ -1,0 +1,7 @@
+{
+  "fullMashRunAt18500Sec": 127,
+  "lengthNow": 17000,
+  "projectedSec": 117,
+  "target": "100-120",
+  "note": "Full-mash worldmap→bike run at LENGTH=18500 finished in 127s (17 crashes). LENGTH scaled to 17000 → ~117s under same play. Parallax strip (20×0.5s) and far-5s×4 captured in docs/qa-bike-ride-2/."
+}

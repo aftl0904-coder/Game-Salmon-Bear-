@@ -1,0 +1,233 @@
+[
+  {
+    "kind": "launch",
+    "idx": 21,
+    "name": "單車上斜"
+  },
+  {
+    "kind": "shot",
+    "name": "01-tutorial-card",
+    "size": 60207
+  },
+  {
+    "kind": "tutorial-before",
+    "texts": [
+      "蜜樹丘",
+      "◎ 0",
+      "Esc／Start　暫停",
+      "跳過障礙　上斜連撳　側風揸住 J／空白／B",
+      "單車上斜",
+      "踩單車跳過障礙",
+      "操作",
+      "動作",
+      "⌨️鍵盤",
+      "📱手機",
+      "🎮手掣",
+      "跳"
+    ]
+  },
+  {
+    "kind": "tutorial-after-one-enter",
+    "stillTutorial": false,
+    "texts": [
+      "蜜樹丘",
+      "◎ 0",
+      "Esc／Start　暫停",
+      "跳過障礙　上斜連撳　側風揸住 J／空白／B"
+    ]
+  },
+  {
+    "kind": "shot",
+    "name": "02-after-one-enter",
+    "size": 392229
+  },
+  {
+    "kind": "shot",
+    "name": "03-title-top",
+    "size": 405316
+  },
+  {
+    "kind": "shot",
+    "name": "tree-00",
+    "size": 400541
+  },
+  {
+    "kind": "tree",
+    "i": 0,
+    "dist": 1104.5294999999994,
+    "progress": 0.06497232352941174,
+    "onHill": false,
+    "hillAngle": 0,
+    "treeX": 636.8205750000006,
+    "treeVis": true,
+    "treeDone": false,
+    "titleY": null,
+    "roadY": 281,
+    "midScale": 1,
+    "finished": false
+  },
+  {
+    "kind": "shot",
+    "name": "tree-01",
+    "size": 430607
+  },
+  {
+    "kind": "tree",
+    "i": 1,
+    "dist": 2453.51064886056,
+    "progress": 0.14432415581532707,
+    "onHill": false,
+    "hillAngle": 0,
+    "treeX": 438.473402670916,
+    "treeVis": true,
+    "treeDone": false,
+    "titleY": null,
+    "roadY": 281,
+    "midScale": 1,
+    "finished": false
+  },
+  {
+    "kind": "shot",
+    "name": "tree-02",
+    "size": 432565
+  },
+  {
+    "kind": "tree",
+    "i": 2,
+    "dist": 3706.559859621759,
+    "progress": 0.218032932918927,
+    "onHill": false,
+    "hillAngle": 0,
+    "treeX": 254.51602105673584,
+    "treeVis": true,
+    "treeDone": false,
+    "titleY": null,
+    "roadY": 281,
+    "midScale": 1,
+    "finished": false
+  },
+  {
+    "kind": "shot",
+    "name": "tree-03",
+    "size": 421008
+  },
+  {
+    "kind": "tree",
+    "i": 3,
+    "dist": 5162.832650382476,
+    "progress": 0.3036960382577927,
+    "onHill": false,
+    "hillAngle": 0,
+    "treeX": 40.07510244262902,
+    "treeVis": true,
+    "treeDone": false,
+    "titleY": null,
+    "roadY": 281,
+    "midScale": 1,
+    "finished": false
+  },
+  {
+    "kind": "shot",
+    "name": "tree-04",
+    "size": 422712
+  },
+  {
+    "kind": "tree",
+    "i": 4,
+    "dist": 6388.861391673849,
+    "progress": 0.3758153759808146,
+    "onHill": true,
+    "hillAngle": -7.661935685075712,
+    "treeX": -140.00920875107732,
+    "treeVis": true,
+    "treeDone": false,
+    "titleY": null,
+    "roadY": 281,
+    "midScale": 1.22,
+    "finished": false
+  },
+  {
+    "kind": "shot",
+    "name": "tree-05",
+    "size": 371990
+  },
+  {
+    "kind": "tree",
+    "i": 5,
+    "dist": 7653.403635001499,
+    "progress": 0.45020021382361763,
+    "onHill": true,
+    "hillAngle": -7.998112441018491,
+    "treeX": -325,
+    "treeVis": false,
+    "treeDone": true,
+    "titleY": null,
+    "roadY": 281,
+    "midScale": 1.22,
+    "finished": false
+  },
+  {
+    "kind": "shot",
+    "name": "hill-head",
+    "size": 347295
+  },
+  {
+    "kind": "hill",
+    "name": "hill-head",
+    "dist": 6081.844698243936,
+    "progress": 0.35775557048493745,
+    "onHill": true,
+    "hillAngle": -8,
+    "treeX": -325,
+    "treeVis": false,
+    "treeDone": true,
+    "titleY": null,
+    "roadY": 281,
+    "midScale": 1.22,
+    "finished": false
+  },
+  {
+    "kind": "shot",
+    "name": "hill-mid",
+    "size": 349736
+  },
+  {
+    "kind": "hill",
+    "name": "hill-mid",
+    "dist": 8456.26823911003,
+    "progress": 0.4974275434770606,
+    "onHill": true,
+    "hillAngle": -8,
+    "treeX": -325,
+    "treeVis": false,
+    "treeDone": true,
+    "titleY": null,
+    "roadY": 281,
+    "midScale": 1.22,
+    "finished": false
+  },
+  {
+    "kind": "shot",
+    "name": "hill-tail",
+    "size": 345842
+  },
+  {
+    "kind": "hill",
+    "name": "hill-tail",
+    "dist": 10726.079640022786,
+    "progress": 0.6309458611778109,
+    "onHill": true,
+    "hillAngle": -8,
+    "treeX": -325,
+    "treeVis": false,
+    "treeDone": true,
+    "titleY": null,
+    "roadY": 281,
+    "midScale": 1.22,
+    "finished": false
+  },
+  {
+    "kind": "summary",
+    "tutOk": true
+  }
+]

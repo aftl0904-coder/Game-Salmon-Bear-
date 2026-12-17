@@ -12809,11 +12809,15 @@ export class GameScene extends Phaser.Scene {
     // would leave players on the clear card with registry already on the next stage).
     this.registry.set('leavingToMenu', false)
     this.stopUi()
-    // mini-3: transit minigames on most legs; 6→7 keeps BikeScene chase.
-    const transitLegs = new Set(['1-2', '2-3', '3-4', '4-5', '5-6', '7-8', '8-9', '9-10'])
+    // bike-ride-2: 1→2 uses BikeScene ride (to:2); 6→7 keeps chase (to:7).
+    const transitLegs = new Set(['2-3', '3-4', '4-5', '5-6', '7-8', '8-9', '9-10'])
     const leg = `${fromStage}-${toStage}`
     const nextScene =
-      fromStage === 6 && toStage === 7 ? 'bike' : transitLegs.has(leg) ? 'transit' : 'play'
+      (fromStage === 1 && toStage === 2) || (fromStage === 6 && toStage === 7)
+        ? 'bike'
+        : transitLegs.has(leg)
+          ? 'transit'
+          : 'play'
     const c2Advance = fromStage >= 6 && toStage <= 7
     this.scene.start('worldmap', {
       from: fromStage,
