@@ -650,6 +650,10 @@ export class BootScene extends Phaser.Scene {
     })
     this.load.image('mini2-puddle', '/art/mini2/puddle.png')
     this.load.image('mini2-rain-cloud', '/art/mini2/rain-cloud.png')
+    // umbrella-scroll-1 parallax (also in ART_WIRE_8; explicit Boot preload for QA)
+    this.load.image('umb-scroll-sky', '/art/umb-scroll/sky.png')
+    this.load.image('umb-scroll-mountains', '/art/umb-scroll/mountains.png')
+    this.load.image('umb-scroll-road', '/art/umb-scroll/road.png')
     this.load.spritesheet('vacuum-boss-3f', '/art/boss/vacuum-boss-3f.png', {
       frameWidth: 250,
       frameHeight: 160,

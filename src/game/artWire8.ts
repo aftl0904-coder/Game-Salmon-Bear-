@@ -7,6 +7,10 @@ import Phaser from 'phaser'
 
 /** All art-wire-8 stills (key = basename without extension). */
 export const ART_WIRE_8: ReadonlyArray<{ key: string; url: string }> = [
+  // umbrella-scroll-1 parallax layers
+  { key: 'umb-scroll-sky', url: '/art/umb-scroll/sky.png' },
+  { key: 'umb-scroll-mountains', url: '/art/umb-scroll/mountains.png' },
+  { key: 'umb-scroll-road', url: '/art/umb-scroll/road.png' },
   // Minigame backgrounds (1280×720 JPG)
   { key: 'umbrella-bg', url: '/art/mini2/umbrella-bg.jpg' },
   { key: 'kite-bg', url: '/art/mini2/kite-bg.jpg' },
