@@ -17,8 +17,8 @@ import { wireMinigamePause, showPauseHowto, type MinigamePauseCtl } from './mini
  * Jump rocks, logs and cones; ramps launch you; bee swarms fly at jump height (stay low);
  * honey puddles slow you. Coins carry over as continues. No damage — a crash just wobbles.
  *
- * Minigame v1 · 6→7 「追籠車」：3 段轉線避障（障礙 6／9／12；速 ×1.0／1.2／1.4；預警 0.8s）。
- * 評級 reaction／medalId cage-chase。2P 共用車線，任一架到終點即成功（唔難過 1P）。
+ * bike-ride-2 · 1→2 ride：放大、三層視差、中段上斜／側風、Pupu 坐車尾；~110s。
+ * Minigame v1 · 6→7 「追籠車」：3 段轉線避障（不變）。
  */
 type Kind = 'rock' | 'log' | 'cone' | 'puddle' | 'ramp' | 'swarm' | 'coin' | 'debris' | 'box' | 'trash' | 'cart'
 type Lane = 0 | 1 | 2
@@ -28,9 +28,7 @@ type Obj = {
   spr: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image
   done: boolean
   y: number
-  /** Chase: which road lane the junk sits on. */
   lane?: Lane
-  /** Chase: obstacle already scored a hit (avoid 2P double-count). */
   hitLogged?: boolean
   warn?: Phaser.GameObjects.Ellipse
 }
@@ -44,7 +42,6 @@ type Rider = {
   air: boolean
   hurtUntil: number
   jumpKeys: () => boolean
-  /** Mash this to pedal faster (攻擊鍵). */
   pedalKeys: () => boolean
   lane: Lane
 }
@@ -56,33 +53,77 @@ export const DEST_NAMES: Record<number, string> = {
   5: '△畝大廈',
   7: '森友展銷中心',
 }
-const ROAD_Y = 316
+
+/** Chase road line (unchanged). */
+const ROAD_Y_CHASE = 316
+/** Ride: feet ≈ 78% screen height. */
+const ROAD_Y_RIDE = Math.round(GAME_H * 0.78)
 const SPEED = 230
-const LENGTH = 24000  // fix-play-8: was 9000
-/** ~40s chase at base speed (35–45s window). */
-const CHASE_LENGTH = 24000  // fix-play-8: was 9200
+/** ~110s with hill half-speed band (35–65%); imperfect mash ≈ 100–120s. */
+const LENGTH = 17000
+const CHASE_LENGTH = 24000
 const G = 1500
-/** Chase lanes (上／中／下). */
-const LANE_YS = [ROAD_Y - 34, ROAD_Y, ROAD_Y + 34] as const
-const CHASE_OBS = [18, 24, 30] as const  // fix-play-8: was [6,9,12]
+/** Ride jump — clears tallest scaled obstacle (+20px). */
+const RIDE_JUMP_V = -580
+const RAMP_JUMP_V = -720
+const RIDE_SCALE = 1.6
+const RIDER_SCALE_BOY = 1.35 * RIDE_SCALE
+const RIDER_SCALE_GIRL = 1.05 * RIDE_SCALE
+const PUPU_OX = -28 * RIDE_SCALE
+const PUPU_OY = -18 * RIDE_SCALE
+const HILL_START = 0.35
+const HILL_END = 0.65
+const HILL_TILT = -8
+const HILL_WARN_BEFORE = 1
+const WIND_WARN = 1
+const WIND_BLOW = 3
+const ROLL_BACK = 40
+const WIND_PUSH = 60
+const LANE_YS_OFF = [-34, 0, 34] as const
+const CHASE_OBS = [18, 24, 30] as const
 const CHASE_SPEED = [1.0, 1.2, 1.4] as const
 const WARN_S = 0.8
 const JUNK: Kind[] = ['trash', 'debris', 'box', 'cart']
 
-/** Course: [distance, kind] — readable rhythm, harder towards the top of the hill. */
-const COURSE: Array<[number, Kind]> = [
-  [700, 'rock'], [780, 'coin'], [1150, 'cone'], [1500, 'log'], [1560, 'coin'], [1620, 'coin'],
-  [2000, 'puddle'], [2300, 'ramp'], [2380, 'coin'], [2440, 'coin'], [2500, 'coin'],
-  [2900, 'swarm'], [3300, 'rock'], [3500, 'cone'], [3900, 'log'], [4000, 'coin'],
-  [4400, 'swarm'], [4700, 'puddle'], [4800, 'rock'], [5200, 'ramp'], [5280, 'coin'], [5340, 'coin'],
-  [5400, 'coin'], [5800, 'cone'], [6000, 'log'], [6250, 'swarm'], [6500, 'rock'], [6620, 'cone'],
-  [7000, 'puddle'], [7150, 'log'], [7500, 'ramp'], [7580, 'coin'], [7640, 'coin'], [7700, 'coin'],
-  [8000, 'swarm'], [8300, 'rock'], [8420, 'log'],
-]
+/** Ride course: sparse → mid → dense. Distances within LENGTH. */
+const COURSE: Array<[number, Kind]> = (() => {
+  const out: Array<[number, Kind]> = []
+  const push = (d: number, k: Kind) => out.push([Math.round(d), k])
+  // Seg1 sparse (0–35%)
+  const a = LENGTH * HILL_START
+  let d = 500
+  const kinds1: Kind[] = ['rock', 'coin', 'cone', 'coin', 'log', 'puddle', 'ramp', 'coin', 'swarm', 'rock']
+  for (let i = 0; i < kinds1.length; i++) {
+    d += 280 + (i % 3) * 40
+    if (d >= a - 200) break
+    push(d, kinds1[i]!)
+  }
+  // Seg2 hill (35–65%) — light obstacles, focus on climb/wind
+  const b = LENGTH * HILL_END
+  d = a + 400
+  const kinds2: Kind[] = ['coin', 'rock', 'coin', 'cone', 'coin', 'log', 'coin']
+  for (let i = 0; i < kinds2.length; i++) {
+    d += 420
+    if (d >= b - 200) break
+    push(d, kinds2[i]!)
+  }
+  // Seg3 dense (65–100%)
+  d = b + 200
+  const kinds3: Kind[] = [
+    'rock', 'cone', 'coin', 'log', 'coin', 'puddle', 'ramp', 'coin', 'swarm',
+    'rock', 'log', 'cone', 'coin', 'rock', 'swarm', 'log', 'coin', 'cone',
+    'puddle', 'ramp', 'coin', 'rock', 'log', 'coin', 'swarm', 'cone',
+  ]
+  for (let i = 0; i < kinds3.length; i++) {
+    d += 180 + (i % 4) * 20
+    if (d >= LENGTH - 300) break
+    push(d, kinds3[i]!)
+  }
+  return out
+})()
 
 type ChaseSpawn = { d: number; kind: Kind; lane?: Lane; seg: number }
 
-/** Build 3-seg chase: 6／9／12 junk + coins; lanes alternate for reaction dodge. */
 function buildChaseCourse(): ChaseSpawn[] {
   const out: ChaseSpawn[] = []
   const segEnds = [0.34, 0.67, 1].map((p) => Math.floor(CHASE_LENGTH * p))
@@ -107,7 +148,6 @@ function buildChaseCourse(): ChaseSpawn[] {
   return out
 }
 
-/** ≤20 chars each (Claude 定案). */
 const CHASE_LINES = [
   '倫寶：轆印出咗後門。',
   '琪寶寶：轉線避障！',
@@ -123,12 +163,11 @@ export class BikeScene extends Phaser.Scene {
   private slowUntil = 0
   private mid!: Phaser.GameObjects.TileSprite
   private road!: Phaser.GameObjects.TileSprite
-  private far!: Phaser.GameObjects.Image
-  /** Chase destination (展銷側門) — grows as you near the end. */
+  private far!: Phaser.GameObjects.TileSprite | Phaser.GameObjects.Image
+  private bigTree: Phaser.GameObjects.Image | null = null
   private goalImg: Phaser.GameObjects.Image | null = null
   private coins = 0
   private crashes = 0
-  /** Mashing the attack button pedals harder: more speed, and a rising coin multiplier. */
   private mash = 0
   private mult = 1
   private multText!: Phaser.GameObjects.Text
@@ -138,9 +177,7 @@ export class BikeScene extends Phaser.Scene {
   private finished = false
   private padPrev: Record<string, boolean> = {}
   private toStage = 2
-  /** Stage 6→7 cage-truck chase (mall alley). */
   private chase = false
-  /** art-wire-8: practice mode — return to PracticeScene; skip coin/save side-effects. */
   private practiceReturn = false
   private pauseCtl: MinigamePauseCtl | null = null
   private chaseJunkTotal = 0
@@ -155,6 +192,25 @@ export class BikeScene extends Phaser.Scene {
     up: Phaser.Input.Keyboard.Key[]
     down: Phaser.Input.Keyboard.Key[]
   } | null = null
+  /** Ride-only road Y / scale helpers. */
+  private roadY = ROAD_Y_RIDE
+  private hillAngle = 0
+  private hillWarned = false
+  private onHill = false
+  private leavingHill = false
+  private noPedal = 0
+  private windPhase: 'idle' | 'warn' | 'blow' = 'idle'
+  private windT = 0
+  private windDone = 0
+  private windLeaves: Phaser.GameObjects.Rectangle[] = []
+  private pupu: Phaser.GameObjects.Sprite | null = null
+  private pupuBoy: Rider | null = null
+  private pupuBounce = 0
+  private holdPedalFn: (() => boolean) | null = null
+  private rideStartedAt = 0
+  private hudHint: Phaser.GameObjects.Text | null = null
+  /** QA: skip physics for one posed screenshot. */
+  private qaFreeze = false
 
   constructor() {
     super('bike')
@@ -176,7 +232,7 @@ export class BikeScene extends Phaser.Scene {
   }
 
   private laneY(lane: Lane) {
-    return LANE_YS[lane] ?? ROAD_Y
+    return this.roadY + (LANE_YS_OFF[lane] ?? 0)
   }
 
   preload() {
@@ -186,14 +242,20 @@ export class BikeScene extends Phaser.Scene {
     L('bike-road', 'road')
     for (const n of ['rock', 'log', 'cone', 'puddle', 'ramp']) L(`bike-${n}`, n)
     if (!this.textures.exists('bike-swarm'))
-      this.load.spritesheet('bike-swarm', '/art/bike/swarm.png', { frameWidth: meta.swarm.frameWidth, frameHeight: meta.swarm.frameHeight })
-    // Chase plates (Manus M7 / #144) — dedicated keys so they never clash with Boot s6-* props.
+      this.load.spritesheet('bike-swarm', '/art/bike/swarm.png', {
+        frameWidth: meta.swarm.frameWidth,
+        frameHeight: meta.swarm.frameHeight,
+      })
     if (this.chase) {
       if (!this.textures.exists('bike-c2-far')) this.load.image('bike-c2-far', '/art/bike-c2/far.png')
       if (!this.textures.exists('bike-c2-mid')) this.load.image('bike-c2-mid', '/art/bike-c2/mid.png')
       if (!this.textures.exists('bike-c2-goal')) this.load.image('bike-c2-goal', '/art/bike-c2/goal.png')
     }
-    // Chase obstacles reuse Boot-loaded s6-* / c2-prop-* keys — do not reload (Phaser key clash).
+    if (!this.chase) {
+      if (!this.textures.exists('bike-big-tree')) {
+        this.load.image('bike-big-tree', '/art/stage1-deco/forest-tree.png')
+      }
+    }
   }
 
   create() {
@@ -212,6 +274,20 @@ export class BikeScene extends Phaser.Scene {
     this.mult = 1
     this.speedLines = []
     this.goalImg = null
+    this.bigTree = null
+    this.pupu = null
+    this.pupuBoy = null
+    this.pupuBounce = 0
+    this.hillAngle = 0
+    this.hillWarned = false
+    this.onHill = false
+    this.leavingHill = false
+    this.noPedal = 0
+    this.windPhase = 'idle'
+    this.windT = 0
+    this.windDone = 0
+    this.windLeaves = []
+    this.hudHint = null
     this.chaseJunkTotal = 0
     this.chaseJunkHit = 0
     this.chaseBaseMul = 1
@@ -220,73 +296,136 @@ export class BikeScene extends Phaser.Scene {
     this.laneCd = 0
     this.bannerBusy = false
     this.chaseCourse = this.chase ? buildChaseCourse() : []
+    this.roadY = this.chase ? ROAD_Y_CHASE : ROAD_Y_RIDE
+    this.rideStartedAt = this.time.now
     const W = GAME_W
     this.cameras.main.fadeIn(400, this.chase ? 20 : 255, this.chase ? 18 : 250, this.chase ? 28 : 235)
     unlockAudio()
-    // No dedicated stage6 BGM yet — reuse stage5 for the alley chase.
     playSong(this.chase ? 'stage5' : (`stage${Math.min(5, this.toStage)}` as 'stage2'))
 
     if (this.chase) {
-      // Manus bike-c2 plates (far / seamless mid / side-door goal). Fallback to temp s6 if missing.
-      this.add.rectangle(0, 0, W, ROAD_Y + 8, 0x121018).setOrigin(0).setDepth(0)
+      this.add.rectangle(0, 0, W, this.roadY + 8, 0x121018).setOrigin(0).setDepth(0)
       const hasC2 = this.textures.exists('bike-c2-far') && this.textures.exists('bike-c2-mid')
       if (hasC2) {
-        this.far = this.add.image(W / 2, ROAD_Y - 4, 'bike-c2-far').setOrigin(0.5, 1).setDisplaySize(W, Math.round((GAME_H * 5) / 6))
+        this.far = this.add
+          .image(W / 2, this.roadY - 4, 'bike-c2-far')
+          .setOrigin(0.5, 1)
+          .setDisplaySize(W, Math.round((GAME_H * 5) / 6))
         const mh = this.textures.get('bike-c2-mid').get().height
-        // mid.png L/R columns match — tileSprite scrolls seamlessly.
-        this.mid = this.add.tileSprite(0, ROAD_Y + 4 - mh, W, mh, 'bike-c2-mid').setOrigin(0)
-        this.road = this.add.tileSprite(0, ROAD_Y - 4, W, 40, 'bike-road').setOrigin(0).setAlpha(0.35).setTint(0x3a3548)
+        this.mid = this.add.tileSprite(0, this.roadY + 4 - mh, W, mh, 'bike-c2-mid').setOrigin(0)
+        this.road = this.add
+          .tileSprite(0, this.roadY - 4, W, 40, 'bike-road')
+          .setOrigin(0)
+          .setAlpha(0.35)
+          .setTint(0x3a3548)
         if (this.textures.exists('bike-c2-goal')) {
           this.goalImg = this.add
-            .image(W - 70, ROAD_Y + 2, 'bike-c2-goal')
+            .image(W - 70, this.roadY + 2, 'bike-c2-goal')
             .setOrigin(0.5, 1)
             .setScale(0.55)
             .setDepth(5)
         }
       } else {
         const farKey = this.textures.exists('s6-dome') ? 's6-dome' : 'bike-far'
-        this.far = this.add.image(W / 2, ROAD_Y - 8, farKey).setOrigin(0.5, 1).setAlpha(0.55).setTint(0x6a6080)
+        this.far = this.add
+          .image(W / 2, this.roadY - 8, farKey)
+          .setOrigin(0.5, 1)
+          .setAlpha(0.55)
+          .setTint(0x6a6080)
         const midKey = this.textures.exists('s6-factory-wall') ? 's6-factory-wall' : 'bike-mid'
         const mh = this.textures.get(midKey).get().height
-        this.mid = this.add.tileSprite(0, ROAD_Y + 4 - Math.min(mh, 120), W, Math.min(mh, 120), midKey).setOrigin(0).setAlpha(0.85)
-        this.road = this.add.tileSprite(0, ROAD_Y - 6, W, 52, 'bike-road').setOrigin(0).setTint(0x4a4558)
+        this.mid = this.add
+          .tileSprite(0, this.roadY + 4 - Math.min(mh, 120), W, Math.min(mh, 120), midKey)
+          .setOrigin(0)
+          .setAlpha(0.85)
+        this.road = this.add.tileSprite(0, this.roadY - 6, W, 52, 'bike-road').setOrigin(0).setTint(0x4a4558)
       }
-      // Lane guides
-      for (const ly of LANE_YS) {
-        this.add.rectangle(W / 2, ly + 4, W, 2, 0xffe08a, 0.12).setDepth(2)
+      for (const ly of [0, 1, 2] as Lane[]) {
+        this.add.rectangle(W / 2, this.laneY(ly) + 4, W, 2, 0xffe08a, 0.12).setDepth(2)
       }
     } else {
-      // Far layer stays put (the honey tree is the goal on the horizon); it grows a little as you near it.
-      this.far = this.add.image(W / 2, 360, 'bike-far').setOrigin(0.5, 1)
+      // bike-ride-2: far = tileSprite @ 0.15× road; mid rail @ 0.45; road @ 1.0
+      const farH = Math.round(this.roadY * 0.92)
+      this.far = this.add
+        .tileSprite(0, this.roadY - 2, W, farH, 'bike-far')
+        .setOrigin(0, 1)
+        .setDepth(0)
       const mh = this.textures.get('bike-mid').get().height
-      this.mid = this.add.tileSprite(0, ROAD_Y + 4 - mh, W, mh, 'bike-mid').setOrigin(0)
-      this.road = this.add.tileSprite(0, ROAD_Y - 6, W, 52, 'bike-road').setOrigin(0)
+      const midH = Math.min(mh, Math.round(GAME_H * 0.42))
+      this.mid = this.add.tileSprite(0, this.roadY + 4 - midH, W, midH, 'bike-mid').setOrigin(0).setDepth(1)
+      this.road = this.add.tileSprite(0, this.roadY - 6, W, 52, 'bike-road').setOrigin(0).setDepth(2)
+      if (this.textures.exists('bike-big-tree')) {
+        this.bigTree = this.add
+          .image(W + 120, this.roadY + 4, 'bike-big-tree')
+          .setOrigin(0.5, 1)
+          .setDisplaySize(Math.round(160 * RIDE_SCALE), Math.round(220 * RIDE_SCALE))
+          .setDepth(0.5)
+      }
     }
     if (!this.anims.exists('bike-swarm-fly') && this.textures.exists('bike-swarm')) {
-      this.anims.create({ key: 'bike-swarm-fly', frames: this.anims.generateFrameNumbers('bike-swarm', { start: 0, end: 2 }), frameRate: 10, repeat: -1 })
+      this.anims.create({
+        key: 'bike-swarm-fly',
+        frames: this.anims.generateFrameNumbers('bike-swarm', { start: 0, end: 2 }),
+        frameRate: 10,
+        repeat: -1,
+      })
     }
 
-    // Riders: 1P = chosen hero (+ 噗噗 in the basket is in the frames); 2P = both, girl a little behind.
     const mode = (this.registry.get('playMode') as '1p' | '2p') || '2p'
     const solo = (this.registry.get('soloCast') as 'boy' | 'girl') || 'boy'
     const kb = this.input.keyboard!
     const k = (c: number) => kb.addKey(c, true)
-    const G1 = [k(Phaser.Input.Keyboard.KeyCodes.G), k(Phaser.Input.Keyboard.KeyCodes.K), k(Phaser.Input.Keyboard.KeyCodes.W), k(Phaser.Input.Keyboard.KeyCodes.SPACE)]
-    const G2 = [k(Phaser.Input.Keyboard.KeyCodes.PERIOD), k(Phaser.Input.Keyboard.KeyCodes.UP), k(Phaser.Input.Keyboard.KeyCodes.NUMPAD_TWO)]
+    const G1 = [
+      k(Phaser.Input.Keyboard.KeyCodes.G),
+      k(Phaser.Input.Keyboard.KeyCodes.K),
+      k(Phaser.Input.Keyboard.KeyCodes.W),
+      k(Phaser.Input.Keyboard.KeyCodes.SPACE),
+    ]
+    const G2 = [
+      k(Phaser.Input.Keyboard.KeyCodes.PERIOD),
+      k(Phaser.Input.Keyboard.KeyCodes.UP),
+      k(Phaser.Input.Keyboard.KeyCodes.NUMPAD_TWO),
+    ]
     const p1 = () => G1.some((x) => Phaser.Input.Keyboard.JustDown(x)) || TouchInput.justPressed('jump')
     const p2 = () => G2.some((x) => Phaser.Input.Keyboard.JustDown(x)) || this.padJust(0)
-    // Pedal (mash): 1P 攻擊鍵 F／J，2P 方向鍵右／手掣 B。
-    const A1 = [k(Phaser.Input.Keyboard.KeyCodes.F), k(Phaser.Input.Keyboard.KeyCodes.J), k(Phaser.Input.Keyboard.KeyCodes.D)]
+    const A1 = [
+      k(Phaser.Input.Keyboard.KeyCodes.F),
+      k(Phaser.Input.Keyboard.KeyCodes.J),
+      k(Phaser.Input.Keyboard.KeyCodes.D),
+      k(Phaser.Input.Keyboard.KeyCodes.Z),
+    ]
     const A2 = [k(Phaser.Input.Keyboard.KeyCodes.RIGHT), k(Phaser.Input.Keyboard.KeyCodes.NUMPAD_THREE)]
+    const spaceKey = k(Phaser.Input.Keyboard.KeyCodes.SPACE)
+    const jKey = k(Phaser.Input.Keyboard.KeyCodes.J)
     const a1 = () => A1.some((x) => Phaser.Input.Keyboard.JustDown(x)) || TouchInput.justPressed('attack')
     const a2 = () => A2.some((x) => Phaser.Input.Keyboard.JustDown(x)) || this.padJust(1)
+    // Hill / side-wind hold: J／Space／手掣 B／觸控攻擊
+    this.holdPedalFn = () =>
+      jKey.isDown ||
+      spaceKey.isDown ||
+      A1.some((x) => x.isDown) ||
+      TouchInput.isDown('attack') ||
+      padBtn(p2Pad(), 1)
     const add = (set: AnimSetId, x: number, keys: () => boolean, pedal: () => boolean) => {
       const ok = hasAnimSet(this, set)
-      const y0 = this.chase ? this.laneY(this.sharedLane) : ROAD_Y
-      const spr = this.add.sprite(x, y0, ok ? animTex(set) : 'art-salmon').setOrigin(0.5, 1).setScale(set === 'kibobo' ? 1.05 : 1.35)
+      const y0 = this.chase ? this.laneY(this.sharedLane) : this.roadY
+      const scale = this.chase
+        ? set === 'kibobo'
+          ? 1.05
+          : 1.35
+        : set === 'kibobo'
+          ? RIDER_SCALE_GIRL
+          : RIDER_SCALE_BOY
+      const spr = this.add
+        .sprite(x, y0, ok ? animTex(set) : 'art-salmon')
+        .setOrigin(0.5, 1)
+        .setScale(scale)
+        .setDepth(10)
       if (ok) spr.play(`${set}-bike-ride`)
-      const shadow = this.add.ellipse(x, y0 + 2, 46, 6, 0x1a1008, 0.35)
-      this.riders.push({
+      const shadow = this.add
+        .ellipse(x, y0 + 2, 46 * (this.chase ? 1 : RIDE_SCALE), 6 * (this.chase ? 1 : RIDE_SCALE), 0x1a1008, 0.35)
+        .setDepth(9)
+      const rider: Rider = {
         set,
         spr,
         shadow,
@@ -298,13 +437,26 @@ export class BikeScene extends Phaser.Scene {
         jumpKeys: keys,
         pedalKeys: pedal,
         lane: this.sharedLane,
-      })
+      }
+      this.riders.push(rider)
+      return rider
     }
     if (mode === '2p') {
       add('kibobo', 130, p2, a2)
-      add('lunbo', 230, p1, a1)
+      const boy = add('lunbo', 230, p1, a1)
+      this.pupuBoy = boy
     } else {
-      add(solo === 'girl' ? 'kibobo' : 'lunbo', 190, p1, a1)
+      const r = add(solo === 'girl' ? 'kibobo' : 'lunbo', 190, p1, a1)
+      this.pupuBoy = r
+    }
+    // Pupu on boy's rear seat (ride mode only; 2P → lunbo).
+    if (!this.chase && this.pupuBoy && hasAnimSet(this, 'pupu')) {
+      this.pupu = this.add
+        .sprite(this.pupuBoy.x + PUPU_OX, this.pupuBoy.y + PUPU_OY, animTex('pupu'))
+        .setOrigin(0.5, 1)
+        .setScale(0.55 * RIDE_SCALE)
+        .setDepth(11)
+      if (this.anims.exists('pupu-idle')) this.pupu.play('pupu-idle')
     }
     if (this.chase) {
       this.laneKeys = {
@@ -322,33 +474,69 @@ export class BikeScene extends Phaser.Scene {
       }
     }
 
-    // HUD: progress road to the honey tree + coins.
     const g = this.add.graphics().setDepth(50)
     g.fillStyle(0x1c120c, 0.85).fillRect(170, 8, 300, 14)
     g.fillStyle(0xc8902a, 1).fillRect(176, 14, 288, 2)
-    this.add.text(474, 15, this.destName(), { fontFamily: FONT_UI, fontSize: '9px', color: '#ffd76a' }).setOrigin(0, 0.5).setDepth(51)
+    this.add
+      .text(474, 15, this.destName(), { fontFamily: FONT_UI, fontSize: '9px', color: '#ffd76a' })
+      .setOrigin(0, 0.5)
+      .setDepth(51)
     this.marker = this.add.rectangle(176, 15, 6, 8, 0xffe08a).setDepth(51)
     this.coinText = this.add
-      .text(12, 8, '◎ 0', { fontFamily: FONT_UI, fontSize: '12px', color: '#ffe08a', stroke: '#1a0e06', strokeThickness: 3 })
+      .text(12, 8, '◎ 0', {
+        fontFamily: FONT_UI,
+        fontSize: '12px',
+        color: '#ffe08a',
+        stroke: '#1a0e06',
+        strokeThickness: 3,
+      })
       .setDepth(51)
     this.multText = this.add
-      .text(12, 26, '', { fontFamily: FONT_UI, fontSize: '12px', color: '#ff9a3a', stroke: '#1a0e06', strokeThickness: 3 })
+      .text(12, 26, '', {
+        fontFamily: FONT_UI,
+        fontSize: '12px',
+        color: '#ff9a3a',
+        stroke: '#1a0e06',
+        strokeThickness: 3,
+      })
       .setDepth(51)
     this.add
-      .text(W - 6, 26, 'Esc／Start　暫停', { fontFamily: FONT_UI, fontSize: '9px', color: '#fff', backgroundColor: '#00000066', padding: { x: 4, y: 2 } })
+      .text(W - 6, 26, 'Esc／Start　暫停', {
+        fontFamily: FONT_UI,
+        fontSize: '9px',
+        color: '#fff',
+        backgroundColor: '#00000066',
+        padding: { x: 4, y: 2 },
+      })
       .setOrigin(1, 0)
       .setDepth(51)
     const titleMsg = this.chase
       ? '追籠車！↑↓轉線避障\n攻擊鍵踩快　預警閃光'
-      : '單車追逐！跳過障礙　蜂群要伏低\n狂撳 攻擊鍵 踩快啲，金幣加倍'
+      : '單車追逐！跳過障礙　中段上斜要連撳\n側風要揸住 J／空白／B'
     const title = this.add
-      .text(W / 2, 130, titleMsg, { fontFamily: FONT_TITLE, fontSize: '16px', color: '#ffd76a', stroke: '#3a1408', strokeThickness: 5 })
+      .text(W / 2, 110, titleMsg, {
+        fontFamily: FONT_TITLE,
+        fontSize: '16px',
+        color: '#ffd76a',
+        stroke: '#3a1408',
+        strokeThickness: 5,
+      })
       .setOrigin(0.5)
       .setDepth(51)
     this.tweens.add({ targets: title, alpha: 0, delay: this.chase ? 3200 : 2600, duration: 600 })
+    this.hudHint = this.add
+      .text(W / 2, 72, '', {
+        fontFamily: FONT_TITLE,
+        fontSize: '18px',
+        color: '#fff6e0',
+        stroke: '#2a1408',
+        strokeThickness: 5,
+      })
+      .setOrigin(0.5)
+      .setDepth(52)
+      .setAlpha(0)
     if (this.chase) this.playChaseLines()
 
-    // Pre-build the course (positions in course distance; drawn as they come on screen).
     if (this.chase) {
       for (const s of this.chaseCourse) this.spawn(s.kind, s.d, s.lane)
       this.bannerBusy = true
@@ -359,7 +547,6 @@ export class BikeScene extends Phaser.Scene {
       for (const [d, kind] of COURSE) this.spawn(kind, d)
     }
 
-    // fix-play-8 §2: Esc／Start → 暫停框（唔再直接略過）.
     this.pauseCtl = wireMinigamePause(this, {
       onQuit: () => this.skipAll(),
       onRestart: () => {
@@ -368,18 +555,16 @@ export class BikeScene extends Phaser.Scene {
       onHowto: () =>
         showPauseHowto(
           this,
-          this.chase ? '追籠車' : '踩單車',
+          this.chase ? '追籠車' : '單車上斜',
           this.chase
             ? ['↑↓ 轉線避障', '攻擊鍵踩快']
-            : ['跳過障礙', '攻擊鍵踩快'],
+            : ['跳過障礙', '上斜連撳；側風揸住 J／空白／B'],
         ),
     })
     this.events.once('shutdown', () => {
       this.pauseCtl?.destroy()
       this.pauseCtl = null
     })
-    // pads-hide: combat pads stay off; minigame pads mount after tutorial.
-    // fix-play-2：單車追逐／追籠車教學頁（20 格之一）。
     void this.runTutorial()
   }
 
@@ -399,9 +584,9 @@ export class BikeScene extends Phaser.Scene {
         ]
       : [
           {
-            title: '單車追逐',
-            lines: ['跳過石／木／錐；蜂群要伏低。', '狂撳攻擊鍵踩快，金幣加倍。'],
-            tip: '蜜糖水坑會減速；撞到只係晃一下。',
+            title: '單車上斜',
+            lines: ['跳過石／木／錐；蜂群要伏低。', '中段上斜要連撳；側風要揸住。'],
+            tip: '撞到只係晃一下，唔扣命。',
           },
           {
             title: '帶到下一關',
@@ -410,7 +595,6 @@ export class BikeScene extends Phaser.Scene {
           },
         ]
     const id = this.chase ? 'bike-cage-chase' : 'bike-ride'
-    // Pause course briefly while tutorial is up (banner already may be busy).
     const wasBusy = this.bannerBusy
     this.bannerBusy = true
     const choice = await showTutorial(this, id, pages)
@@ -421,6 +605,19 @@ export class BikeScene extends Phaser.Scene {
     }
     mountMinigamePads(this, padLayoutFor(id))
     this.bannerBusy = wasBusy
+    this.rideStartedAt = this.time.now
+  }
+
+  private showHint(msg: string, holdMs = 1000) {
+    if (!this.hudHint) return
+    this.hudHint.setText(msg).setAlpha(1)
+    this.tweens.killTweensOf(this.hudHint)
+    this.tweens.add({
+      targets: this.hudHint,
+      alpha: 0,
+      delay: holdMs,
+      duration: 320,
+    })
   }
 
   private padJust(i: number) {
@@ -489,22 +686,26 @@ export class BikeScene extends Phaser.Scene {
     if (!this.textures.exists(key)) return
     const isJunk = kind === 'debris' || kind === 'box' || kind === 'trash' || kind === 'cart'
     if (this.chase && isJunk) this.chaseJunkTotal++
-    const laneY = lane !== undefined ? this.laneY(lane) : ROAD_Y
+    const laneY = lane !== undefined ? this.laneY(lane) : this.roadY
     const y =
       kind === 'swarm'
-        ? ROAD_Y - 64
+        ? this.roadY - 64 * (this.chase ? 1 : RIDE_SCALE)
         : kind === 'coin'
-          ? laneY - 58
+          ? laneY - 58 * (this.chase ? 1 : RIDE_SCALE)
           : kind === 'puddle'
-            ? ROAD_Y + 3
+            ? this.roadY + 3
             : this.chase && isJunk
               ? laneY + 2
-              : ROAD_Y + 2
-    const spr = this.add.sprite(-100, y, key).setOrigin(0.5, 1).setVisible(false)
+              : this.roadY + 2
+    const spr = this.add.sprite(-100, y, key).setOrigin(0.5, 1).setVisible(false).setDepth(8)
+    if (!this.chase) {
+      spr.setScale(RIDE_SCALE)
+      if (kind === 'coin') spr.setScale(RIDE_SCALE)
+    }
     if (kind === 'box') spr.setScale(0.55)
     if (kind === 'debris') spr.setScale(0.9)
     if (kind === 'coin' && this.anims.exists('fxa-coin-spin')) spr.play('fxa-coin-spin')
-    if (aw6Coin) spr.setDisplaySize(24, 24)
+    if (aw6Coin) spr.setDisplaySize(this.chase ? 24 : Math.round(24 * RIDE_SCALE), this.chase ? 24 : Math.round(24 * RIDE_SCALE))
     if (kind === 'swarm') spr.play('bike-swarm-fly')
     let warn: Phaser.GameObjects.Ellipse | undefined
     if (this.chase && isJunk && lane !== undefined) {
@@ -518,7 +719,6 @@ export class BikeScene extends Phaser.Scene {
     this.finish(true)
   }
 
-  /** Chase: shared lane for 1P/2P — either seat may steer (唔難過 1P). */
   private tickChaseLane(dt: number) {
     this.laneCd = Math.max(0, this.laneCd - dt)
     if (this.laneCd > 0) return
@@ -564,13 +764,156 @@ export class BikeScene extends Phaser.Scene {
     }
   }
 
+  private tickHill(dt: number) {
+    if (this.chase) return
+    const hillStartDist = LENGTH * HILL_START
+    const hillEndDist = LENGTH * HILL_END
+    // Warn 1s before hill (approx at current speed)
+    if (!this.hillWarned && this.dist >= hillStartDist - SPEED * HILL_WARN_BEFORE) {
+      this.hillWarned = true
+      this.showHint('上斜喇！', 1000)
+    }
+    const wantHill = this.dist >= hillStartDist && this.dist < hillEndDist
+    if (!wantHill && this.dist < hillStartDist) {
+      // Dist seek / rollback before hill — clear climb state.
+      this.onHill = false
+      this.leavingHill = false
+      this.windPhase = 'idle'
+      if (Math.abs(this.hillAngle) > 0.2) this.hillAngle *= 0.85
+    }
+    if (wantHill && !this.onHill) {
+      this.onHill = true
+      this.leavingHill = false
+      this.noPedal = 0
+      // Schedule 2 side-winds inside the hill band
+      this.windDone = 0
+      this.windPhase = 'idle'
+      this.windT = 0
+    }
+    if (this.onHill && this.dist >= hillEndDist && !this.leavingHill) {
+      this.leavingHill = true
+      this.onHill = false
+      this.windPhase = 'idle'
+      this.clearWindLeaves()
+      this.tweens.add({
+        targets: this,
+        hillAngle: 0,
+        duration: 1000,
+        ease: 'Sine.out',
+      })
+    }
+    if (this.onHill) {
+      this.hillAngle += (HILL_TILT - this.hillAngle) * Math.min(1, dt * 3)
+      this.tickWind(dt)
+      const holding = !!this.holdPedalFn?.() || this.mash > 0.4
+      if (!holding && this.mash <= 0.05) {
+        this.noPedal += dt
+        if (this.noPedal >= 1) {
+          this.dist = Math.max(hillStartDist, this.dist - ROLL_BACK * dt)
+        }
+      } else {
+        this.noPedal = 0
+      }
+    }
+    this.applyHillTilt()
+  }
+
+  private tickWind(dt: number) {
+    const hillStartDist = LENGTH * HILL_START
+    const hillEndDist = LENGTH * HILL_END
+    const span = hillEndDist - hillStartDist
+    // Two winds at ~25% and ~70% of hill band
+    const triggers = [hillStartDist + span * 0.25, hillStartDist + span * 0.7]
+    if (this.windPhase === 'idle' && this.windDone < 2) {
+      const nextAt = triggers[this.windDone]!
+      if (this.dist >= nextAt - SPEED * 0.5 * WIND_WARN) {
+        this.windPhase = 'warn'
+        this.windT = 0
+        this.showHint('側風嚟喇！', 1000)
+        this.spawnWindLeaves()
+      }
+    } else if (this.windPhase === 'warn') {
+      this.windT += dt
+      this.blowLeaves(dt, 0.6)
+      if (this.windT >= WIND_WARN) {
+        this.windPhase = 'blow'
+        this.windT = 0
+      }
+    } else if (this.windPhase === 'blow') {
+      this.windT += dt
+      this.blowLeaves(dt, 1.4)
+      const holding = !!this.holdPedalFn?.()
+      if (!holding) {
+        this.dist = Math.max(hillStartDist, this.dist - WIND_PUSH * dt)
+      }
+      if (this.windT >= WIND_BLOW) {
+        this.windPhase = 'idle'
+        this.windDone++
+        this.clearWindLeaves()
+      }
+    }
+  }
+
+  private spawnWindLeaves() {
+    this.clearWindLeaves()
+    for (let i = 0; i < 14; i++) {
+      const leaf = this.add
+        .rectangle(
+          Phaser.Math.Between(GAME_W - 40, GAME_W + 60),
+          Phaser.Math.Between(40, this.roadY - 40),
+          Phaser.Math.Between(4, 9),
+          Phaser.Math.Between(3, 6),
+          Phaser.Math.RND.pick([0xc8a040, 0xa07030, 0xe0c060]),
+          0.85,
+        )
+        .setDepth(40)
+        .setAngle(Phaser.Math.Between(-40, 40))
+      this.windLeaves.push(leaf)
+    }
+  }
+
+  private blowLeaves(dt: number, mul: number) {
+    for (const leaf of this.windLeaves) {
+      leaf.x -= (120 + mul * 80) * dt
+      leaf.y += Math.sin(this.time.now / 120 + leaf.x) * 20 * dt
+      if (leaf.x < -20) {
+        leaf.x = GAME_W + Phaser.Math.Between(10, 80)
+        leaf.y = Phaser.Math.Between(40, this.roadY - 40)
+      }
+    }
+  }
+
+  private clearWindLeaves() {
+    for (const leaf of this.windLeaves) leaf.destroy()
+    this.windLeaves = []
+  }
+
+  private applyHillTilt() {
+    if (this.chase) return
+    const ang = this.hillAngle
+    const tilting = this.onHill || this.leavingHill || Math.abs(ang) > 0.2
+    if (!tilting) {
+      const mh = this.mid.displayHeight
+      this.mid.setAngle(0).setOrigin(0, 0).setPosition(0, this.roadY + 4 - mh)
+      this.road.setAngle(0).setOrigin(0, 0).setPosition(0, this.roadY - 6)
+      return
+    }
+    // Tilt road + rail — HUD stays flat (not on camera rotation).
+    this.mid.setOrigin(0.5, 1)
+    this.mid.setPosition(GAME_W / 2, this.roadY + 4)
+    this.mid.setAngle(ang)
+    this.road.setOrigin(0.5, 0.5)
+    this.road.setPosition(GAME_W / 2, this.roadY + 20)
+    this.road.setAngle(ang)
+  }
+
   update(_t: number, dtMs: number) {
     if (this.finished) return
     if (this.pauseCtl?.frozen()) return
+    if (this.qaFreeze) return
     const dt = Math.min(dtMs, 50) / 1000
     const now = this.time.now
     if (this.chase) this.tickChaseLane(dt)
-    // Pedalling: each press tops the mash meter up, it bleeds away on its own.
     for (const r of this.riders) {
       if (r.pedalKeys()) {
         this.mash = Math.min(8, this.mash + 1)
@@ -586,35 +929,54 @@ export class BikeScene extends Phaser.Scene {
       this.chaseBaseMul = CHASE_SPEED[this.chaseSeg - 1] ?? 1
       this.maybeAdvanceSeg(progress)
     }
-    const target = ((now < this.slowUntil ? 0.55 : 1) + boost * 0.5) * (this.chase ? this.chaseBaseMul : 1)
+    this.tickHill(dt)
+
+    let target = ((now < this.slowUntil ? 0.55 : 1) + boost * 0.5) * (this.chase ? this.chaseBaseMul : 1)
+    if (!this.chase && this.onHill) {
+      // Hill: max speed halved; mash needed to hold that half.
+      const hillCap = 0.5 * (0.55 + boost * 0.45)
+      target = Math.min(target, hillCap)
+    }
     this.speedMul += (target - this.speedMul) * Math.min(1, dt * 4)
     this.multText.setText(
       this.chase
         ? `第${this.chaseSeg}段 ×${this.chaseBaseMul.toFixed(1)}${boost > 0.05 ? ` 踩×${this.mult.toFixed(1)}` : ''}`
-        : boost > 0.05
-          ? `踩！ ×${this.mult.toFixed(1)}`
-          : '',
+        : this.onHill
+          ? `上斜中${boost > 0.05 ? ' 踩！' : ' 連撳！'}${this.windPhase === 'blow' ? ' 側風！' : ''}`
+          : boost > 0.05
+            ? `踩！ ×${this.mult.toFixed(1)}`
+            : '',
     )
     this.multText.setColor(boost > 0.7 ? '#ffd040' : boost > 0.35 ? '#ff9a3a' : '#c88050')
     this.drawSpeedLines(boost)
     const v = SPEED * this.speedMul
     if (!this.bannerBusy) this.dist += v * dt
-    const progress2 = Math.min(1, this.dist / len)
+    // Rolling / wind may have reduced dist already.
+    const progress2 = Math.min(1, Math.max(0, this.dist / len))
     if (this.chase && this.goalImg) {
-      // Side door grows as you near the exhibit entrance.
       this.goalImg.setScale(0.55 + progress2 * 0.7)
       this.goalImg.setX(GAME_W - 70 - progress2 * 30)
-      this.far.setAlpha(0.85 + progress2 * 0.15)
-    } else {
+      if ('setAlpha' in this.far) this.far.setAlpha(0.85 + progress2 * 0.15)
+    } else if (this.chase && 'setScale' in this.far) {
       this.far.setScale(1 + progress2 * 0.18)
+    }
+    // Parallax
+    if (!this.chase && this.far instanceof Phaser.GameObjects.TileSprite) {
+      this.far.tilePositionX += v * dt * 0.15
     }
     this.mid.tilePositionX += v * dt * (this.chase ? 0.85 : 0.45)
     this.road.tilePositionX += v * dt
+    // Big tree: enter right → fully off left by ~40% progress
+    if (this.bigTree) {
+      const t = Math.min(1, progress2 / 0.4)
+      this.bigTree.x = GAME_W + 140 - t * (GAME_W + 280)
+      this.bigTree.setVisible(progress2 < 0.42)
+      this.bigTree.setAngle(this.hillAngle * 0.3)
+    }
     this.marker.x = 176 + progress2 * 288
 
     for (const r of this.riders) {
       if (this.chase) {
-        // Snap to shared lane (2P cooperative — same difficulty as 1P).
         r.lane = this.sharedLane
         const ty = this.laneY(r.lane)
         r.y += (ty - r.y) * Math.min(1, dt * 14)
@@ -622,7 +984,7 @@ export class BikeScene extends Phaser.Scene {
         r.vy = 0
       } else {
         if (r.jumpKeys() && !r.air) {
-          r.vy = -470
+          r.vy = RIDE_JUMP_V
           r.air = true
           SFX.jump()
           if (this.anims.exists(`${r.set}-bike-jump`)) r.spr.play(`${r.set}-bike-jump`)
@@ -630,26 +992,44 @@ export class BikeScene extends Phaser.Scene {
         if (r.air) {
           r.vy += G * dt
           r.y += r.vy * dt
-          if (r.y >= ROAD_Y) {
-            r.y = ROAD_Y
+          if (r.y >= this.roadY) {
+            r.y = this.roadY
             r.vy = 0
             r.air = false
             SFX.land()
             if (this.anims.exists(`${r.set}-bike-ride`)) r.spr.play(`${r.set}-bike-ride`)
+            // Pupu extra bounce on land
+            if (r === this.pupuBoy) this.pupuBounce = 0.15
           }
         }
       }
       const hurt = now < r.hurtUntil
       r.spr.setPosition(r.x, Math.round(r.y)).setAlpha(hurt && Math.floor(now / 80) % 2 ? 0.4 : 1)
-      r.spr.setAngle(hurt ? Math.sin(now / 40) * 6 : r.air ? -6 : 0)
+      const jumpAng = r.air ? -6 : 0
+      r.spr.setAngle(hurt ? Math.sin(now / 40) * 6 : jumpAng + this.hillAngle)
       r.spr.anims.timeScale = this.speedMul
-      r.shadow.setPosition(r.x, Math.round(r.y) + 2).setScale(1.2 * (1 - Math.min(0.6, (ROAD_Y - r.y) / 150)))
+      r.shadow
+        .setPosition(r.x, Math.round(r.y) + 2)
+        .setScale(1.2 * (1 - Math.min(0.6, (this.roadY - r.y) / 150)))
+        .setAngle(this.hillAngle)
     }
 
-    // Course objects: screen x = rider line + (course distance − travelled).
+    // Pupu follows boy seat; bounce with jump + extra on land
+    if (this.pupu && this.pupuBoy) {
+      if (this.pupuBounce > 0) this.pupuBounce = Math.max(0, this.pupuBounce - dt)
+      const bounceY = this.pupuBounce > 0 ? -6 * Math.sin((1 - this.pupuBounce / 0.15) * Math.PI) : 0
+      this.pupu.setPosition(
+        this.pupuBoy.x + PUPU_OX,
+        Math.round(this.pupuBoy.y + PUPU_OY + bounceY),
+      )
+      this.pupu.setAngle(this.pupuBoy.spr.angle)
+      this.pupu.setAlpha(this.pupuBoy.spr.alpha)
+    }
+
+    const hitScale = this.chase ? 1 : RIDE_SCALE
     for (const o of this.objs) {
       if (o.done) continue
-      const sx = 200 + (o.x - this.dist) + (o.kind === 'swarm' ? -(this.time.now % 100000) * 0 : 0)
+      const sx = 200 + (o.x - this.dist)
       if (sx > 700) continue
       if (sx < -80) {
         o.done = true
@@ -657,10 +1037,13 @@ export class BikeScene extends Phaser.Scene {
         o.warn?.destroy()
         continue
       }
-      o.spr.setVisible(true).setX(sx)
+      o.spr.setVisible(true).setX(sx).setAngle(this.hillAngle)
       if (o.kind === 'swarm') o.spr.setY(o.y + Math.sin(now / 160 + o.x) * 4)
-      // 追籠車：障礙預警 0.8 秒（橘閃 + 車線影子）
-      if (this.chase && o.lane !== undefined && (o.kind === 'debris' || o.kind === 'box' || o.kind === 'trash' || o.kind === 'cart')) {
+      if (
+        this.chase &&
+        o.lane !== undefined &&
+        (o.kind === 'debris' || o.kind === 'box' || o.kind === 'trash' || o.kind === 'cart')
+      ) {
         const leadX = this.riders[0]?.x ?? 160
         const eta = (sx - leadX) / Math.max(1, v)
         if (eta > 0 && eta <= WARN_S) {
@@ -674,18 +1057,20 @@ export class BikeScene extends Phaser.Scene {
           o.warn?.setAlpha(0)
         }
       }
-      for (const r of this.riders) this.collide(r, o, sx)
+      for (const r of this.riders) this.collide(r, o, sx, hitScale)
     }
 
     if (this.dist >= this.courseLength()) this.finish(false)
   }
 
-  /** Streaks along the road edge so the speed is felt, not just counted. */
   private drawSpeedLines(boost: number) {
     const want = Math.round(boost * 7)
     while (this.speedLines.length < want) {
-      const y = Phaser.Math.Between(120, ROAD_Y - 10)
-      const line = this.add.rectangle(Phaser.Math.Between(0, 640), y, Phaser.Math.Between(20, 60), 2, 0xfff0d0, 0.5).setOrigin(0, 0.5).setDepth(49)
+      const y = Phaser.Math.Between(120, this.roadY - 10)
+      const line = this.add
+        .rectangle(Phaser.Math.Between(0, 640), y, Phaser.Math.Between(20, 60), 2, 0xfff0d0, 0.5)
+        .setOrigin(0, 0.5)
+        .setDepth(49)
       this.speedLines.push(line)
     }
     while (this.speedLines.length > want) this.speedLines.pop()?.destroy()
@@ -693,19 +1078,20 @@ export class BikeScene extends Phaser.Scene {
       l.x -= 14 + boost * 22
       if (l.x < -70) {
         l.x = 660
-        l.y = Phaser.Math.Between(120, ROAD_Y - 10)
+        l.y = Phaser.Math.Between(120, this.roadY - 10)
       }
     }
   }
 
-  private collide(r: Rider, o: Obj, sx: number) {
+  private collide(r: Rider, o: Obj, sx: number, hitScale = 1) {
     if (o.done) return
     const dx = Math.abs(sx - r.x)
     const feet = r.y
     const now = this.time.now
+    const s = hitScale
     switch (o.kind) {
       case 'coin':
-        if (dx < 18 && feet - 60 < o.y && feet > o.y - 34) {
+        if (dx < 18 * s && feet - 60 * s < o.y && feet > o.y - 34 * s) {
           o.done = true
           o.spr.destroy()
           o.warn?.destroy()
@@ -717,31 +1103,33 @@ export class BikeScene extends Phaser.Scene {
         }
         break
       case 'ramp':
-        if (dx < 14 && !r.air) {
-          r.vy = -640
+        if (dx < 14 * s && !r.air) {
+          r.vy = this.chase ? -640 : RAMP_JUMP_V
           r.air = true
           SFX.powerUp()
           if (this.anims.exists(`${r.set}-bike-jump`)) r.spr.play(`${r.set}-bike-jump`)
         }
         break
       case 'puddle':
-        if (dx < 12 && !r.air && now > this.slowUntil) {
+        if (dx < 12 * s && !r.air && now > this.slowUntil) {
           this.slowUntil = now + 900
           SFX.gulp()
           this.floatAt(r.x, r.y - 70, '黐住！', '#ffcc44')
         }
         break
       case 'swarm':
-        // Flies at jump height: being in the air under it gets you stung.
-        if (dx < 22 && feet < ROAD_Y - 26 && now > r.hurtUntil) this.crash(r, '叮！')
+        if (dx < 22 * s && feet < this.roadY - 26 * s && now > r.hurtUntil) this.crash(r, '叮！')
         break
       case 'debris':
       case 'box':
       case 'trash':
       case 'cart':
-        // Chase junk: same-lane hit only; slow only (never HP). 2P shared lane → same as 1P.
         if (this.chase && o.lane !== undefined && r.lane !== o.lane) break
-        if (dx < 20 && feet > (o.lane !== undefined ? this.laneY(o.lane) : ROAD_Y) - 22 && now > r.hurtUntil) {
+        if (
+          dx < 20 * s &&
+          feet > (o.lane !== undefined ? this.laneY(o.lane) : this.roadY) - 22 * s &&
+          now > r.hurtUntil
+        ) {
           if (this.chase && !o.hitLogged) {
             o.hitLogged = true
             this.chaseJunkHit++
@@ -750,12 +1138,11 @@ export class BikeScene extends Phaser.Scene {
         }
         break
       default:
-        if (dx < 16 && feet > ROAD_Y - 18 && now > r.hurtUntil) this.crash(r, '撞到！')
+        if (dx < 16 * s && feet > this.roadY - 18 * s && now > r.hurtUntil) this.crash(r, '撞到！')
     }
   }
 
   private crash(r: Rider, msg: string) {
-    // Crashing costs the speed you built up — that is the whole tension of mashing.
     this.mash = 0
     this.mult = 1
     r.hurtUntil = this.time.now + 1100
@@ -777,11 +1164,16 @@ export class BikeScene extends Phaser.Scene {
   private finish(skipped: boolean) {
     if (this.finished) return
     this.finished = true
+    this.clearWindLeaves()
+    const elapsed = Math.round((this.time.now - this.rideStartedAt) / 1000)
+    ;(this as Phaser.Scene & { __qaRideSec?: number }).__qaRideSec = elapsed
+    console.log(`[bike-ride-2] finish elapsed=${elapsed}s dist=${Math.round(this.dist)} crashes=${this.crashes}`)
     const total = Math.max(1, this.chaseJunkTotal || CHASE_OBS.reduce((a, b) => a + b, 0))
     const good = skipped ? 0 : Math.max(0, total - this.chaseJunkHit)
-    const graded = this.chase ? gradeResult(good, total, 'reaction', skipped, this.practiceReturn ? undefined : 'cage-chase') : null
+    const graded = this.chase
+      ? gradeResult(good, total, 'reaction', skipped, this.practiceReturn ? undefined : 'cage-chase')
+      : null
     if (!this.practiceReturn) {
-      // Coins collected become extra continues for 蜜樹丘.
       const carry = ((this.registry.get('carryCoins') as number | undefined) ?? 5) + this.coins
       this.registry.set('carryCoins', carry)
       saveTransitionCoins(this.toStage, carry)
@@ -801,7 +1193,6 @@ export class BikeScene extends Phaser.Scene {
       this.time.delayedCall(550, startNext)
     }
     if (graded) {
-      // 2P：共用進度，任一架到終點即成功（略過除外）。
       if (!skipped) SFX.win()
       void showGradeResult(this, graded, { title: '追籠車' }).then(goNextFade)
       return
@@ -813,13 +1204,20 @@ export class BikeScene extends Phaser.Scene {
       bg.fillStyle(0xc8902a, 1).fillRect(-132, -40, 264, 80)
       bg.fillStyle(0x1c120c, 0.96).fillRect(-130, -38, 260, 76)
       const arrive = `到咗${this.destName()}！`
-      const a = this.add.text(0, -18, arrive, { fontFamily: FONT_TITLE, fontSize: '18px', color: '#ffd76a' }).setOrigin(0.5)
+      const a = this.add
+        .text(0, -18, arrive, { fontFamily: FONT_TITLE, fontSize: '18px', color: '#ffd76a' })
+        .setOrigin(0.5)
       const b = this.add
-        .text(0, 14, `金幣 ＋${this.coins}　撞到 ${this.crashes} 次${this.crashes === 0 ? '　完美！' : ''}`, {
-          fontFamily: FONT_UI,
-          fontSize: '12px',
-          color: '#ffe9a8',
-        })
+        .text(
+          0,
+          14,
+          `金幣 ＋${this.coins}　撞到 ${this.crashes} 次${this.crashes === 0 ? '　完美！' : ''}　${elapsed}s`,
+          {
+            fontFamily: FONT_UI,
+            fontSize: '12px',
+            color: '#ffe9a8',
+          },
+        )
         .setOrigin(0.5)
       box.add([bg, a, b])
     }

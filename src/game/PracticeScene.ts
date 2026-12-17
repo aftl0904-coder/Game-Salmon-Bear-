@@ -57,7 +57,8 @@ export class PracticeScene extends Phaser.Scene {
     this.cursor = 0
     this.scroll = 0
     this.listDragged = false
-    this.entries = allMinigameControlEntries()
+    // bike-ride-2: drop transit「單車上斜」; practice uses bike-ride (BikeScene to:2).
+    this.entries = allMinigameControlEntries().filter((e) => e.id !== 'transit-bike-climb')
     unlockAudio()
     this.cameras.main.setBackgroundColor('#1a1210')
     this.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W, GAME_H, 0x1a1210, 1)
