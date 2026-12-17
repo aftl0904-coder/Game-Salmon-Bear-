@@ -648,6 +648,11 @@ export class BootScene extends Phaser.Scene {
       frameWidth: 102,
       frameHeight: 96,
     })
+    // umbrella-scroll-1: stun stars above 琪寶寶
+    this.load.spritesheet('fx-dizzy-3f', '/art/fx/dizzy-3f.png', {
+      frameWidth: 63,
+      frameHeight: 40,
+    })
     this.load.image('mini2-puddle', '/art/mini2/puddle.png')
     this.load.image('mini2-rain-cloud', '/art/mini2/rain-cloud.png')
     // umbrella-scroll-1 parallax (also in ART_WIRE_8; explicit Boot preload for QA)
@@ -816,6 +821,7 @@ export class BootScene extends Phaser.Scene {
       'mini2-rock',
       'climb-stone',
       'fx-smoke-4f',
+      'fx-dizzy-3f',
       'mini2-puddle',
       'mini2-rain-cloud',
     ]) {

@@ -213,9 +213,42 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   let branches: Branch[] = []
   let drops: RainDrop[] = []
   let leaves: Leaf[] = []
-  let stars: Phaser.GameObjects.Arc[] = []
+  let dizzySpr: Phaser.GameObjects.Sprite | null = null
   let moving = 0 // -1 back, 0 idle, 1 forward
   let phaseCloudsSpawned = 0
+
+  const ensureDizzyAnim = () => {
+    if (!scene.textures.exists('fx-dizzy-3f')) return false
+    if (!scene.anims.exists('fx-dizzy')) {
+      scene.anims.create({
+        key: 'fx-dizzy',
+        frames: scene.anims.generateFrameNumbers('fx-dizzy-3f', { start: 0, end: 2 }),
+        frameRate: 1000 / 120, // 0.12s per frame
+        repeat: -1,
+      })
+    }
+    return true
+  }
+
+  const showDizzy = () => {
+    if (!ensureDizzyAnim()) return
+    if (!dizzySpr) {
+      dizzySpr = scene.add
+        .sprite(GIRL_X, feetY - GIRL_H - 8, 'fx-dizzy-3f', 0)
+        .setOrigin(0.5, 1)
+        .setDepth(45)
+        .setDisplaySize(48, 30)
+      root.add(dizzySpr)
+    }
+    dizzySpr.setVisible(true)
+    dizzySpr.play('fx-dizzy', true)
+  }
+
+  const hideDizzy = () => {
+    if (!dizzySpr) return
+    dizzySpr.stop()
+    dizzySpr.setVisible(false)
+  }
 
   const kb = scene.input.keyboard
   const keyL = kb?.addKey(Phaser.Input.Keyboard.KeyCodes.LEFT)
@@ -394,13 +427,12 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
       b.shadow.destroy()
     }
     for (const l of leaves) l.spr.destroy()
-    for (const s of stars) s.destroy()
+    hideDizzy()
     clouds = []
     puddles = []
     branches = []
     drops = []
     leaves = []
-    stars = []
     scrollX = 0
     wet = 0
     jumpT = 0
@@ -624,30 +656,21 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
             stunUntil = now + STUN_MS
             showWarn('暈咗！', 800)
             SFX.hurt()
-            // stars
-            for (const s of stars) s.destroy()
-            stars = []
-            for (let i = 0; i < 3; i++) {
-              const st = scene.add.circle(GIRL_X, feetY - GIRL_H - 10, 4, 0xffe040).setDepth(45)
-              root.add(st)
-              stars.push(st)
-            }
+            showDizzy()
           }
         }
       }
     }
 
-    // Stun stars orbit
+    // Dizzy sheet above head while stunned
     if (stunned) {
-      const ang0 = now / 200
-      stars.forEach((st, i) => {
-        const a = ang0 + (i * Math.PI * 2) / 3
-        st.setPosition(GIRL_X + Math.cos(a) * 18, feetY - GIRL_H - 8 + Math.sin(a) * 6)
-        st.setVisible(true)
-      })
-    } else if (stars.length) {
-      for (const s of stars) s.destroy()
-      stars = []
+      if (dizzySpr?.visible) {
+        dizzySpr.setPosition(GIRL_X, feetY - jumpLift - GIRL_H - 4)
+      } else {
+        showDizzy()
+      }
+    } else {
+      hideDizzy()
     }
 
     // ── Rain ──
@@ -800,7 +823,9 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
       b.shadow.destroy()
     }
     for (const l of leaves) l.spr.destroy()
-    for (const s of stars) s.destroy()
+    hideDizzy()
+    dizzySpr?.destroy()
+    dizzySpr = null
     root.destroy(true)
     resolve(res)
   }
