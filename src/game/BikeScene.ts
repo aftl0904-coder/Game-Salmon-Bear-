@@ -17,7 +17,8 @@ import { wireMinigamePause, showPauseHowto, type MinigamePauseCtl } from './mini
  * Jump rocks, logs and cones; ramps launch you; bee swarms fly at jump height (stay low);
  * honey puddles slow you. Coins carry over as continues. No damage — a crash just wobbles.
  *
- * bike-ride-2 · 1→2 ride：放大、三層視差、中段上斜／側風、Pupu 坐車尾；~110s。
+ * bike-ride-2 · 1→2 ride：放大、三層視差、中段上斜／側風、Pupu 坐車尾。
+ * bike-ride-2c：150s 限時；平路唔踩 60% 速；斜段停踩 1s 後 40px/s 後退。
  * Minigame v1 · 6→7 「追籠車」：3 段轉線避障（不變）。
  */
 type Kind = 'rock' | 'log' | 'cone' | 'puddle' | 'ramp' | 'swarm' | 'coin' | 'debris' | 'box' | 'trash' | 'cart'
@@ -59,9 +60,15 @@ const ROAD_Y_CHASE = 316
 /** Ride: feet ≈ 78% screen height. */
 const ROAD_Y_RIDE = Math.round(GAME_H * 0.78)
 const SPEED = 230
-/** ~110s with hill half-speed band (35–65%); imperfect mash ≈ 100–120s. */
-const LENGTH = 17000
+/**
+ * bike-ride-2c tune (ride only):
+ * continuous mash ≈ 110–125s; 3 presses/s ≈ 135–145s; idle → timeout at 150s.
+ */
+const LENGTH = 31050
 const CHASE_LENGTH = 24000
+/** Ride countdown (seconds). Chase mode ignores this. */
+const RIDE_TIME_LIMIT = 150
+const RIDE_TIME_WARN = 20
 const G = 1500
 /** Ride jump — clears tallest scaled obstacle (+20px). */
 const RIDE_JUMP_V = -580
@@ -75,10 +82,19 @@ const HILL_START = 0.35
 const HILL_END = 0.65
 const HILL_TILT = -8
 const HILL_WARN_BEFORE = 1
+/** Hill speed cap = BASE + MASH*boost (boost 0→1). Softer than old half-cap. */
+const HILL_CAP_BASE = 0.55
+const HILL_CAP_MASH = 0.25
+/** Flat road with no pedaling: keep auto-scroll at 60% of base. */
+const IDLE_FLAT_MUL = 0.6
 const WIND_WARN = 1
 const WIND_BLOW = 3
+/** After 1s without 連撳 on hill, roll back at this px/s (floor = hill start). */
 const ROLL_BACK = 40
 const WIND_PUSH = 60
+/** Pedal mash: +gain per JustDown; proportional decay so 3Hz ≠ 8Hz. */
+const PEDAL_GAIN = 1.8
+const MASH_DECAY_K = 2.5
 const LANE_YS_OFF = [-34, 0, 34] as const
 const CHASE_OBS = [18, 24, 30] as const
 const CHASE_SPEED = [1.0, 1.2, 1.4] as const
@@ -212,8 +228,14 @@ export class BikeScene extends Phaser.Scene {
   private holdPedalFn: (() => boolean) | null = null
   private rideStartedAt = 0
   private hudHint: Phaser.GameObjects.Text | null = null
+  /** Ride-only countdown HUD (chase keeps Esc hint only). */
+  private timerText: Phaser.GameObjects.Text | null = null
+  private timerFlash = false
   /** QA: skip physics for one posed screenshot. */
   private qaFreeze = false
+  /** QA / debug: remaining ride seconds (null in chase). */
+  __qaTimeLeft: number | null = null
+  __qaTimedOut = false
 
   constructor() {
     super('bike')
@@ -310,7 +332,11 @@ export class BikeScene extends Phaser.Scene {
     this.bannerBusy = false
     this.chaseCourse = this.chase ? buildChaseCourse() : []
     this.roadY = this.chase ? ROAD_Y_CHASE : ROAD_Y_RIDE
-    this.rideStartedAt = this.time.now
+    this.rideStartedAt = 0
+    this.timerText = null
+    this.timerFlash = false
+    this.__qaTimeLeft = null
+    this.__qaTimedOut = false
     const W = GAME_W
     // bike-ride-2b: hill tilt corners show this sky colour instead of black.
     if (!this.chase) this.cameras.main.setBackgroundColor(0x87c8ef)
@@ -553,6 +579,19 @@ export class BikeScene extends Phaser.Scene {
       })
       .setOrigin(1, 0)
       .setDepth(51)
+    // bike-ride-2c: ride countdown top-right (chase unchanged).
+    if (!this.chase) {
+      this.timerText = this.add
+        .text(W - 6, 8, `⏱ ${RIDE_TIME_LIMIT}`, {
+          fontFamily: FONT_UI,
+          fontSize: '14px',
+          color: '#ffe08a',
+          stroke: '#1a0e06',
+          strokeThickness: 4,
+        })
+        .setOrigin(1, 0)
+        .setDepth(51)
+    }
     // bike-ride-2b: title above rider (top centre); fade after 2.5s — never cover the bike.
     const titleMsg = this.chase
       ? '追籠車！↑↓轉線避障\n攻擊鍵踩快　預警閃光'
@@ -767,6 +806,79 @@ export class BikeScene extends Phaser.Scene {
     this.finish(true)
   }
 
+  /** bike-ride-2c: countdown HUD + timeout fail (ride only). */
+  private tickRideTimer(now: number) {
+    if (this.chase || this.finished || !this.timerText) return
+    if (!this.rideStartedAt) return
+    const elapsed = (now - this.rideStartedAt) / 1000
+    const left = Math.max(0, RIDE_TIME_LIMIT - elapsed)
+    this.__qaTimeLeft = left
+    const sec = Math.ceil(left)
+    this.timerText.setText(`⏱ ${sec}`)
+    if (left <= RIDE_TIME_WARN && left > 0) {
+      this.timerText.setColor('#ff4040')
+      if (!this.timerFlash) {
+        this.timerFlash = true
+        this.tweens.add({
+          targets: this.timerText,
+          alpha: { from: 1, to: 0.25 },
+          duration: 280,
+          yoyo: true,
+          repeat: -1,
+        })
+      }
+    } else if (left > RIDE_TIME_WARN) {
+      this.timerText.setColor('#ffe08a')
+      this.timerText.setAlpha(1)
+      if (this.timerFlash) {
+        this.timerFlash = false
+        if (this.timerText) this.tweens.killTweensOf(this.timerText)
+      }
+    }
+    if (left <= 0) this.failTimeUp()
+  }
+
+  /**
+   * Time up: show「時間到！」1.5s, then practice→list / story→扣 continue 再試.
+   */
+  private failTimeUp() {
+    if (this.finished || this.chase) return
+    this.finished = true
+    this.__qaTimedOut = true
+    this.clearWindLeaves()
+    if (this.timerText) this.tweens.killTweensOf(this.timerText)
+    this.timerText?.setAlpha(1).setColor('#ff4040').setText('⏱ 0')
+    SFX.hurt()
+    const msg = this.add
+      .text(GAME_W / 2, GAME_H / 2 - 20, '時間到！', {
+        fontFamily: FONT_TITLE,
+        fontSize: '28px',
+        color: '#ff6060',
+        stroke: '#1a0e06',
+        strokeThickness: 6,
+      })
+      .setOrigin(0.5)
+      .setDepth(80)
+    this.time.delayedCall(1500, () => {
+      try {
+        msg.destroy()
+      } catch {
+        /* */
+      }
+      if (this.practiceReturn) {
+        this.registry.remove('practiceReturn')
+        this.scene.start('practice')
+        return
+      }
+      // Story: spend one continue coin (命／續關幣), then retry the ride.
+      const carry = Math.max(0, Math.floor((this.registry.get('carryCoins') as number | undefined) ?? 0))
+      const next = Math.max(0, carry - 1)
+      this.registry.set('carryCoins', next)
+      saveTransitionCoins(this.toStage, next)
+      this.scene.restart({ to: this.toStage, practiceReturn: false })
+    })
+  }
+
   private tickChaseLane(dt: number) {
     this.laneCd = Math.max(0, this.laneCd - dt)
     if (this.laneCd > 0) return
@@ -978,11 +1090,11 @@ export class BikeScene extends Phaser.Scene {
     if (this.chase) this.tickChaseLane(dt)
     for (const r of this.riders) {
       if (r.pedalKeys()) {
-        this.mash = Math.min(8, this.mash + 1)
+        this.mash = Math.min(8, this.mash + PEDAL_GAIN)
         SFX.step()
       }
     }
-    this.mash = Math.max(0, this.mash - dt * 2.6)
+    this.mash = Math.max(0, this.mash * Math.exp(-MASH_DECAY_K * dt))
     const boost = Phaser.Math.Clamp(this.mash / 6, 0, 1)
     this.mult = 1 + boost
     const len = this.courseLength()
@@ -995,9 +1107,14 @@ export class BikeScene extends Phaser.Scene {
 
     let target = ((now < this.slowUntil ? 0.55 : 1) + boost * 0.5) * (this.chase ? this.chaseBaseMul : 1)
     if (!this.chase && this.onHill) {
-      // Hill: max speed halved; mash needed to hold that half.
-      const hillCap = 0.5 * (0.55 + boost * 0.45)
+      // Hill: need 連撳; soft cap so light mash still climbs.
+      const hillCap = HILL_CAP_BASE + HILL_CAP_MASH * boost
       target = Math.min(target, hillCap)
+      // After 1s idle on slope: stop forward (tickHill rolls back at ROLL_BACK).
+      if (this.noPedal >= 1) target = 0
+    } else if (!this.chase && !this.onHill && boost < 0.08) {
+      // Flat idle: keep auto-scroll at 60% of normal base speed.
+      target = IDLE_FLAT_MUL * (now < this.slowUntil ? 0.55 : 1)
     }
     this.speedMul += (target - this.speedMul) * Math.min(1, dt * 4)
     this.multText.setText(
@@ -1014,6 +1131,7 @@ export class BikeScene extends Phaser.Scene {
     const v = SPEED * this.speedMul
     if (!this.bannerBusy) this.dist += v * dt
     // Rolling / wind may have reduced dist already.
+    if (!this.chase) this.tickRideTimer(now)
     const progress2 = Math.min(1, Math.max(0, this.dist / len))
     if (this.chase && this.goalImg) {
       this.goalImg.setScale(0.55 + progress2 * 0.7)
