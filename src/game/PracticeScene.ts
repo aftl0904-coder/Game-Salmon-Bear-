@@ -338,6 +338,8 @@ export class PracticeScene extends Phaser.Scene {
     } catch (err) {
       console.warn('[practice] launch failed', entry.id, err)
     }
+    // QA hook: expose active mini (flagRace forceCmd / setFlags / …).
+    ;(this as Phaser.Scene & { __qaMini?: MiniDone | null }).__qaMini = mini
     if (!mini) {
       releaseMinigamePads(pads)
       this.add

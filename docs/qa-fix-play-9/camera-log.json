@@ -1,0 +1,2105 @@
+{
+  "summary": {
+    "samples": 141,
+    "outOfBand": 0,
+    "maxScreenX": 474.90528462921475,
+    "minScreenX": 187,
+    "bigJump": 0,
+    "hadLock": true,
+    "hadPan": true,
+    "lastBoyX": 3271,
+    "shots": {
+      "shotLockEnter": true,
+      "shotLocked": true,
+      "shotUnlock": true
+    },
+    "jumpQuiz": {
+      "yBefore": 286,
+      "apexY": 221,
+      "yAfter": 286,
+      "boyX": 1480,
+      "stuckOnTip": false
+    },
+    "jumpPillar": {
+      "yBefore": 286,
+      "apexY": 221,
+      "yAfter": 217,
+      "boyX": 2010,
+      "stuckOnTip": false
+    },
+    "hangingNoBody": true,
+    "pass": true
+  },
+  "samples": [
+    {
+      "i": 0,
+      "t": 39025.40000000596,
+      "boyX": 194,
+      "boyY": 287,
+      "scrollX": 7,
+      "screenX": 187,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 1,
+      "t": 39378.30000001192,
+      "boyX": 230,
+      "boyY": 286,
+      "scrollX": 7,
+      "screenX": 223,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 2,
+      "t": 39735.09999999404,
+      "boyX": 266,
+      "boyY": 286,
+      "scrollX": 7,
+      "screenX": 259,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 3,
+      "t": 40094.59999999404,
+      "boyX": 304,
+      "boyY": 286,
+      "scrollX": 7,
+      "screenX": 297,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 4,
+      "t": 40801.80000001192,
+      "boyX": 378,
+      "boyY": 201,
+      "scrollX": 7,
+      "screenX": 371,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 5,
+      "t": 41161.5,
+      "boyX": 414,
+      "boyY": 283,
+      "scrollX": 34,
+      "screenX": 380,
+      "dScroll": 27,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 6,
+      "t": 41531.5,
+      "boyX": 443,
+      "boyY": 286,
+      "scrollX": 63,
+      "screenX": 380,
+      "dScroll": 29,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 7,
+      "t": 41894.5,
+      "boyX": 481,
+      "boyY": 286,
+      "scrollX": 101,
+      "screenX": 380,
+      "dScroll": 38,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 8,
+      "t": 42696.59999999404,
+      "boyX": 561,
+      "boyY": 204,
+      "scrollX": 181,
+      "screenX": 380,
+      "dScroll": 80,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 9,
+      "t": 43071.70000001788,
+      "boyX": 596,
+      "boyY": 285,
+      "scrollX": 216,
+      "screenX": 380,
+      "dScroll": 35,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 10,
+      "t": 43392.80000001192,
+      "boyX": 629,
+      "boyY": 286,
+      "scrollX": 249,
+      "screenX": 380,
+      "dScroll": 33,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 11,
+      "t": 43767.09999999404,
+      "boyX": 669,
+      "boyY": 286,
+      "scrollX": 289,
+      "screenX": 380,
+      "dScroll": 40,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 12,
+      "t": 44565.30000001192,
+      "boyX": 754,
+      "boyY": 210,
+      "scrollX": 374,
+      "screenX": 380,
+      "dScroll": 85,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 13,
+      "t": 44917.80000001192,
+      "boyX": 785,
+      "boyY": 285,
+      "scrollX": 405,
+      "screenX": 380,
+      "dScroll": 31,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 14,
+      "t": 45289.20000001788,
+      "boyX": 823,
+      "boyY": 286,
+      "scrollX": 443,
+      "screenX": 380,
+      "dScroll": 38,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 15,
+      "t": 45652.5,
+      "boyX": 861,
+      "boyY": 286,
+      "scrollX": 481,
+      "screenX": 380,
+      "dScroll": 38,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 16,
+      "t": 46459.30000001192,
+      "boyX": 944,
+      "boyY": 211,
+      "scrollX": 564,
+      "screenX": 380,
+      "dScroll": 83,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 17,
+      "t": 46822.70000001788,
+      "boyX": 975,
+      "boyY": 285,
+      "scrollX": 595,
+      "screenX": 380,
+      "dScroll": 31,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 18,
+      "t": 47185,
+      "boyX": 1013,
+      "boyY": 286,
+      "scrollX": 633,
+      "screenX": 380,
+      "dScroll": 38,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 19,
+      "t": 47552.40000000596,
+      "boyX": 1051,
+      "boyY": 286,
+      "scrollX": 671,
+      "screenX": 380,
+      "dScroll": 38,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 20,
+      "t": 48348.20000001788,
+      "boyX": 1134,
+      "boyY": 211,
+      "scrollX": 754,
+      "screenX": 380,
+      "dScroll": 83,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 21,
+      "t": 48722.30000001192,
+      "boyX": 1162,
+      "boyY": 250,
+      "scrollX": 782,
+      "screenX": 380,
+      "dScroll": 28,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 22,
+      "t": 49100.30000001192,
+      "boyX": 1188,
+      "boyY": 249,
+      "scrollX": 808,
+      "screenX": 380,
+      "dScroll": 26,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 23,
+      "t": 49470.20000001788,
+      "boyX": 1228,
+      "boyY": 249,
+      "scrollX": 848,
+      "screenX": 380,
+      "dScroll": 40,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 24,
+      "t": 50293.20000001788,
+      "boyX": 1306,
+      "boyY": 285,
+      "scrollX": 926,
+      "screenX": 380,
+      "dScroll": 78,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 25,
+      "t": 50669.09999999404,
+      "boyX": 1344,
+      "boyY": 286,
+      "scrollX": 964,
+      "screenX": 380,
+      "dScroll": 38,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 26,
+      "t": 50987.59999999404,
+      "boyX": 1380,
+      "boyY": 286,
+      "scrollX": 1000,
+      "screenX": 380,
+      "dScroll": 36,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 27,
+      "t": 51365.5,
+      "boyX": 1373,
+      "boyY": 286,
+      "scrollX": 1000,
+      "screenX": 373,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 28,
+      "t": 52181.80000001192,
+      "boyX": 1424,
+      "boyY": 210,
+      "scrollX": 1044,
+      "screenX": 380,
+      "dScroll": 44,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 29,
+      "t": 52502,
+      "boyX": 1450,
+      "boyY": 259,
+      "scrollX": 1070,
+      "screenX": 380,
+      "dScroll": 26,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 30,
+      "t": 52872.59999999404,
+      "boyX": 1490,
+      "boyY": 268,
+      "scrollX": 1110,
+      "screenX": 380,
+      "dScroll": 40,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 31,
+      "t": 53192.70000001788,
+      "boyX": 1514,
+      "boyY": 285,
+      "scrollX": 1134,
+      "screenX": 380,
+      "dScroll": 24,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 32,
+      "t": 54008.59999999404,
+      "boyX": 1601,
+      "boyY": 214,
+      "scrollX": 1221,
+      "screenX": 380,
+      "dScroll": 87,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 33,
+      "t": 54385.59999999404,
+      "boyX": 1634,
+      "boyY": 285,
+      "scrollX": 1254,
+      "screenX": 380,
+      "dScroll": 33,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 34,
+      "t": 54772.20000001788,
+      "boyX": 1674,
+      "boyY": 285,
+      "scrollX": 1294,
+      "screenX": 380,
+      "dScroll": 40,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 35,
+      "t": 55096.59999999404,
+      "boyX": 1707,
+      "boyY": 287,
+      "scrollX": 1327,
+      "screenX": 380,
+      "dScroll": 33,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 36,
+      "t": 55933.09999999404,
+      "boyX": 1796,
+      "boyY": 219,
+      "scrollX": 1416,
+      "screenX": 380,
+      "dScroll": 89,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 37,
+      "t": 56248.90000000596,
+      "boyX": 1822,
+      "boyY": 285,
+      "scrollX": 1442,
+      "screenX": 380,
+      "dScroll": 26,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 38,
+      "t": 56565.5,
+      "boyX": 1855,
+      "boyY": 286.94444444444446,
+      "scrollX": 1475,
+      "screenX": 380,
+      "dScroll": 33,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 39,
+      "t": 56883.90000000596,
+      "boyX": 1870.5145909041194,
+      "boyY": 275.21697500273433,
+      "scrollX": 1491,
+      "screenX": 379.51459090411936,
+      "dScroll": 16,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 40,
+      "t": 57691,
+      "boyX": 1948,
+      "boyY": 195,
+      "scrollX": 1568,
+      "screenX": 380,
+      "dScroll": 77,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 41,
+      "t": 58016.80000001192,
+      "boyX": 1965.5145909041194,
+      "boyY": 222.96697500273436,
+      "scrollX": 1586,
+      "screenX": 379.51459090411936,
+      "dScroll": 18,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 42,
+      "t": 58392.59999999404,
+      "boyX": 1990,
+      "boyY": 217,
+      "scrollX": 1610,
+      "screenX": 380,
+      "dScroll": 24,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 43,
+      "t": 58725.70000001788,
+      "boyX": 2016,
+      "boyY": 219,
+      "scrollX": 1636,
+      "screenX": 380,
+      "dScroll": 26,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 44,
+      "t": 59524.90000000596,
+      "boyX": 2035,
+      "boyY": 170,
+      "scrollX": 1655,
+      "screenX": 380,
+      "dScroll": 19,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 45,
+      "t": 59857.5,
+      "boyX": 2035,
+      "boyY": 170,
+      "scrollX": 1655,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 46,
+      "t": 60210.5,
+      "boyX": 2035,
+      "boyY": 170,
+      "scrollX": 1655,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 47,
+      "t": 60543.09999999404,
+      "boyX": 2035,
+      "boyY": 170,
+      "scrollX": 1655,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 48,
+      "t": 61397.70000001788,
+      "boyX": 2049,
+      "boyY": 188,
+      "scrollX": 1669,
+      "screenX": 380,
+      "dScroll": 14,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 49,
+      "t": 61774,
+      "boyX": 2084,
+      "boyY": 217,
+      "scrollX": 1704,
+      "screenX": 380,
+      "dScroll": 35,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 50,
+      "t": 62147,
+      "boyX": 2122,
+      "boyY": 217,
+      "scrollX": 1742,
+      "screenX": 380,
+      "dScroll": 38,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 51,
+      "t": 62517.70000001788,
+      "boyX": 2160,
+      "boyY": 216,
+      "scrollX": 1780,
+      "screenX": 380,
+      "dScroll": 38,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 52,
+      "t": 63316.20000001788,
+      "boyX": 2243,
+      "boyY": 140,
+      "scrollX": 1863,
+      "screenX": 380,
+      "dScroll": 83,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 53,
+      "t": 63686.80000001192,
+      "boyX": 2276,
+      "boyY": 228,
+      "scrollX": 1896,
+      "screenX": 380,
+      "dScroll": 33,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 54,
+      "t": 64054.30000001192,
+      "boyX": 2313,
+      "boyY": 218,
+      "scrollX": 1933,
+      "screenX": 380,
+      "dScroll": 37,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 55,
+      "t": 64428.20000001788,
+      "boyX": 2353,
+      "boyY": 242,
+      "scrollX": 1973,
+      "screenX": 380,
+      "dScroll": 40,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 56,
+      "t": 65234.40000000596,
+      "boyX": 2586,
+      "boyY": 180,
+      "scrollX": 2111.0947153707853,
+      "screenX": 474.90528462921475,
+      "dScroll": 138.09471537078525,
+      "inBand": false,
+      "encActive": true,
+      "encPanning": true,
+      "encLock": null
+    },
+    {
+      "i": 57,
+      "t": 67393.70000001788,
+      "boyX": 2803,
+      "boyY": 286,
+      "scrollX": 2430,
+      "screenX": 373,
+      "dScroll": 318.90528462921475,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 58,
+      "t": 69362.5,
+      "boyX": 2824,
+      "boyY": 286,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 14,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 59,
+      "t": 69861.40000000596,
+      "boyX": 2824,
+      "boyY": 287,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 60,
+      "t": 70655,
+      "boyX": 2824,
+      "boyY": 210,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 61,
+      "t": 71142.5,
+      "boyX": 2824,
+      "boyY": 200,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 62,
+      "t": 71517.70000001788,
+      "boyX": 2824,
+      "boyY": 225,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 63,
+      "t": 72005.80000001192,
+      "boyX": 2824,
+      "boyY": 172,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 64,
+      "t": 72797.30000001192,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 65,
+      "t": 73289,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 66,
+      "t": 73611,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 67,
+      "t": 74092.30000001192,
+      "boyX": 2824,
+      "boyY": 240,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 68,
+      "t": 74823.20000001788,
+      "boyX": 2824,
+      "boyY": 156,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 69,
+      "t": 75315.09999999404,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 70,
+      "t": 75676.70000001788,
+      "boyX": 2824,
+      "boyY": 240,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 71,
+      "t": 76159.40000000596,
+      "boyX": 2824,
+      "boyY": 240,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 72,
+      "t": 76936.30000001192,
+      "boyX": 2824,
+      "boyY": 161,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 73,
+      "t": 77419.59999999404,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 74,
+      "t": 77783.20000001788,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 75,
+      "t": 78279.59999999404,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 76,
+      "t": 79065.20000001788,
+      "boyX": 2824,
+      "boyY": 167,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 77,
+      "t": 79547.09999999404,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 78,
+      "t": 79898.09999999404,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 79,
+      "t": 80392.90000000596,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 80,
+      "t": 81185.59999999404,
+      "boyX": 2824,
+      "boyY": 166,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 81,
+      "t": 81671.5,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 82,
+      "t": 82039.70000001788,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 83,
+      "t": 82540.80000001192,
+      "boyX": 2824,
+      "boyY": 240,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 84,
+      "t": 83349.30000001192,
+      "boyX": 2824,
+      "boyY": 166,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 85,
+      "t": 83797.70000001788,
+      "boyX": 2824,
+      "boyY": 231,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 86,
+      "t": 84167.40000000596,
+      "boyX": 2824,
+      "boyY": 206,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 87,
+      "t": 84664.80000001192,
+      "boyX": 2824,
+      "boyY": 240,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 88,
+      "t": 85462.5,
+      "boyX": 2824,
+      "boyY": 164,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 89,
+      "t": 85964.30000001192,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 90,
+      "t": 86289.90000000596,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 91,
+      "t": 86761.80000001192,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 92,
+      "t": 87560.20000001788,
+      "boyX": 2824,
+      "boyY": 164,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 93,
+      "t": 88049.80000001192,
+      "boyX": 2824,
+      "boyY": 228,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 94,
+      "t": 88393.70000001788,
+      "boyX": 2824,
+      "boyY": 205,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 95,
+      "t": 88854.70000001788,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 96,
+      "t": 89748,
+      "boyX": 2824,
+      "boyY": 174,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 97,
+      "t": 90201.30000001192,
+      "boyX": 2824,
+      "boyY": 240,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 98,
+      "t": 90582.5,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 99,
+      "t": 91042.40000000596,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 100,
+      "t": 91869,
+      "boyX": 2824,
+      "boyY": 171,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 101,
+      "t": 92311.59999999404,
+      "boyX": 2824,
+      "boyY": 240,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 102,
+      "t": 92627.59999999404,
+      "boyX": 2824,
+      "boyY": 240,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 103,
+      "t": 93014.90000000596,
+      "boyX": 2824,
+      "boyY": 240,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 104,
+      "t": 93835.90000000596,
+      "boyX": 2824,
+      "boyY": 172,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 105,
+      "t": 94285.20000001788,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 106,
+      "t": 94605.70000001788,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 107,
+      "t": 95067.5,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 108,
+      "t": 95874.80000001192,
+      "boyX": 2824,
+      "boyY": 172,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 109,
+      "t": 96374.90000000596,
+      "boyX": 2824,
+      "boyY": 240,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 110,
+      "t": 96691.09999999404,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 111,
+      "t": 97139.40000000596,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 112,
+      "t": 97952.90000000596,
+      "boyX": 2824,
+      "boyY": 166,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 113,
+      "t": 98401.5,
+      "boyX": 2824,
+      "boyY": 228,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 114,
+      "t": 98728.09999999404,
+      "boyX": 2824,
+      "boyY": 203,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 115,
+      "t": 99178.80000001192,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 116,
+      "t": 100002.40000000596,
+      "boyX": 2824,
+      "boyY": 173,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 117,
+      "t": 100508.09999999404,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 118,
+      "t": 100875.70000001788,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 119,
+      "t": 101316.80000001192,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 120,
+      "t": 102187.5,
+      "boyX": 2824,
+      "boyY": 165,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 121,
+      "t": 102645.20000001788,
+      "boyX": 2824,
+      "boyY": 227,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 122,
+      "t": 102969.30000001192,
+      "boyX": 2824,
+      "boyY": 203,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 123,
+      "t": 103412.70000001788,
+      "boyX": 2824,
+      "boyY": 240,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 124,
+      "t": 104242.80000001192,
+      "boyX": 2824,
+      "boyY": 170,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 125,
+      "t": 104690.90000000596,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 126,
+      "t": 105009.40000000596,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 127,
+      "t": 105499.59999999404,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 128,
+      "t": 106319.80000001192,
+      "boyX": 2824,
+      "boyY": 172,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 129,
+      "t": 106820.09999999404,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 130,
+      "t": 107137.90000000596,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 131,
+      "t": 107644,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 132,
+      "t": 108450.20000001788,
+      "boyX": 2824,
+      "boyY": 166,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 133,
+      "t": 108896,
+      "boyX": 2824,
+      "boyY": 231,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 134,
+      "t": 109272.40000000596,
+      "boyX": 2824,
+      "boyY": 206,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 135,
+      "t": 109720.70000001788,
+      "boyX": 2824,
+      "boyY": 241,
+      "scrollX": 2444,
+      "screenX": 380,
+      "dScroll": 0,
+      "inBand": true,
+      "encActive": true,
+      "encPanning": false,
+      "encLock": {
+        "x0": 2400,
+        "x1": 3100
+      }
+    },
+    {
+      "i": 136,
+      "t": 110531.5,
+      "boyX": 2875,
+      "boyY": 170,
+      "scrollX": 2485.839789982566,
+      "screenX": 389.1602100174341,
+      "dScroll": 41.83978998256589,
+      "inBand": false,
+      "encActive": true,
+      "encPanning": true,
+      "encLock": null
+    },
+    {
+      "i": 137,
+      "t": 110898.80000001192,
+      "boyX": 2913,
+      "boyY": 287,
+      "scrollX": 2533,
+      "screenX": 380,
+      "dScroll": 47.16021001743411,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 138,
+      "t": 113158,
+      "boyX": 3137,
+      "boyY": 286,
+      "scrollX": 2757,
+      "screenX": 380,
+      "dScroll": 224,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 139,
+      "t": 113531.20000001788,
+      "boyX": 3176,
+      "boyY": 286,
+      "scrollX": 2796,
+      "screenX": 380,
+      "dScroll": 39,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    },
+    {
+      "i": 140,
+      "t": 114473.09999999404,
+      "boyX": 3271,
+      "boyY": 220,
+      "scrollX": 2891,
+      "screenX": 380,
+      "dScroll": 95,
+      "inBand": true,
+      "encActive": false,
+      "encPanning": false,
+      "encLock": null
+    }
+  ]
+}

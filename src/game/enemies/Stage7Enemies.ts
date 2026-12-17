@@ -440,13 +440,20 @@ export class ShieldKeeper extends AnimEnemy {
   private tipX(x: number, label?: Phaser.GameObjects.Text | null) {
     const half = Math.max(24, (label?.width ?? 80) * 0.5)
     const cam = this.scene.cameras.main
-    return Phaser.Math.Clamp(x, cam.scrollX + half + 10, cam.scrollX + GAME_W - half - 10)
+    // fix-play-9 C: keep tip left of bottom-right pads (screen x ≤ GAME_W-280).
+    const maxX = cam.scrollX + Math.min(GAME_W - half - 10, GAME_W - 280)
+    return Phaser.Math.Clamp(x, cam.scrollX + half + 10, Math.max(cam.scrollX + half + 10, maxX))
+  }
+
+  private tipY() {
+    // 24px above head (displayHeight from feet origin).
+    return this.y - Math.max(this.displayHeight * 0.55, 40) - 24
   }
 
   private showHint() {
     this.clearHint()
     this.hint = this.scene.add
-      .text(this.x, this.y - 56, '繞去後面打！', {
+      .text(this.x, this.tipY(), '繞去後面打！', {
         fontFamily: 'sans-serif',
         fontSize: '13px',
         color: '#ffe080',
@@ -455,7 +462,7 @@ export class ShieldKeeper extends AnimEnemy {
       })
       .setOrigin(0.5)
       .setDepth(this.depth + 5)
-    this.hint.setX(this.tipX(this.x, this.hint))
+    this.hint.setPosition(this.tipX(this.x, this.hint), this.tipY())
     this.scene.time.delayedCall(SHIELD_HINT_MS, () => this.clearHint())
   }
 
@@ -495,7 +502,7 @@ export class ShieldKeeper extends AnimEnemy {
       }
       this.syncDepth()
       this.drawShield()
-      this.hint?.setPosition(this.tipX(this.x, this.hint), this.y - 56)
+      this.hint?.setPosition(this.tipX(this.x, this.hint), this.tipY())
       return
     }
 
@@ -526,7 +533,7 @@ export class ShieldKeeper extends AnimEnemy {
     )
     this.syncDepth()
     this.drawShield()
-    this.hint?.setPosition(this.tipX(this.x, this.hint), this.y - 56)
+    this.hint?.setPosition(this.tipX(this.x, this.hint), this.tipY())
   }
 
   private drawShield() {

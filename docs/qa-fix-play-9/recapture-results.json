@@ -1,0 +1,157 @@
+[
+  {
+    "kind": "flag-stats",
+    "line": "[flag-stats] dealt=20/40 move=16 stay=4 movePct=80% red=11 blue=9",
+    "pct": 80,
+    "pass": true
+  },
+  {
+    "kind": "shot",
+    "name": "flag-stats-console",
+    "size": 519697
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 0.257
+  },
+  {
+    "kind": "shot",
+    "name": "bike-rock",
+    "size": 41337
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 4.808
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 8.863
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 12.92
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 16.961
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 21.009
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 25.055
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 29.102
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 33.153
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 37.205
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 41.244
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 45.299
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 49.345
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 53.392
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 57.446
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 61.496
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 65.547
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 69.595
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 73.645
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 77.697
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 81.75
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 85.803
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 89.855
+  },
+  {
+    "kind": "bike-progress",
+    "prog": "進度 0%",
+    "sec": 93.908
+  },
+  {
+    "kind": "shot",
+    "name": "bike-afk-fail",
+    "size": 41337
+  },
+  {
+    "kind": "bike-afk-pre-end",
+    "left": "0",
+    "sec": 1.113
+  },
+  {
+    "kind": "bike-afk-done",
+    "titles": [
+      "單車上斜",
+      "連撳／空白踩；↑跳過石；側風揸住空白／A",
+      "進度 0%",
+      "0"
+    ]
+  }
+]

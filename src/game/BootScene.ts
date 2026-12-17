@@ -634,6 +634,22 @@ export class BootScene extends Phaser.Scene {
     // fix-play-8 §8e: optional vacuum boss sheet (3 frames) + wind FX / pillar.
     // Missing files stay unloaded; MallScrubber / Stage6World fall back.
     // fix-play-8b: sheet is 751×160 → three 250×160 frames (idle / suck / hurt).
+    // fix-play-9：舉旗裁判 561×160 → 3 格（平時／紅舉／藍舉）；旗、煙霧、水氹、黑雲、石。
+    this.load.spritesheet('flag-referee-3f', '/art/mini2/flag-referee-3f.png', {
+      frameWidth: 187,
+      frameHeight: 160,
+    })
+    this.load.image('flag-red', '/art/mini2/flag-red.png')
+    this.load.image('flag-blue', '/art/mini2/flag-blue.png')
+    // bike climb rock (prefer rock.png; climb-stone kept as legacy alias path)
+    this.load.image('mini2-rock', '/art/mini2/rock.png')
+    this.load.image('climb-stone', '/art/mini2/rock.png')
+    this.load.spritesheet('fx-smoke-4f', '/art/fx/smoke-4f.png', {
+      frameWidth: 102,
+      frameHeight: 96,
+    })
+    this.load.image('mini2-puddle', '/art/mini2/puddle.png')
+    this.load.image('mini2-rain-cloud', '/art/mini2/rain-cloud.png')
     this.load.spritesheet('vacuum-boss-3f', '/art/boss/vacuum-boss-3f.png', {
       frameWidth: 250,
       frameHeight: 160,
@@ -789,6 +805,18 @@ export class BootScene extends Phaser.Scene {
       if (key.startsWith('ui2-')) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
     }
     applyMini2Nearest(this)
+    for (const key of [
+      'flag-referee-3f',
+      'flag-red',
+      'flag-blue',
+      'mini2-rock',
+      'climb-stone',
+      'fx-smoke-4f',
+      'mini2-puddle',
+      'mini2-rain-cloud',
+    ]) {
+      if (this.textures.exists(key)) this.textures.get(key).setFilter(Phaser.Textures.FilterMode.NEAREST)
+    }
     // art-wire-6: jars + coin-spin after FX/cel so Manus sheets win.
     bindArtProps6Pickups(this)
     applyArtWire7Nearest(this)

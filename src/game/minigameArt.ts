@@ -413,13 +413,128 @@ export function addMgSheetSprite(
   return img
 }
 
-export function setSheetFrame(img: Phaser.GameObjects.Image, frame: number) {
+export function setSheetFrame(img: Phaser.GameObjects.Image, frame: number, displayH?: number) {
   if (!img.texture || img.texture.key.startsWith('__')) return
   try {
     img.setFrame(frame)
+    // setFrame can reset size from the native frame — re-assert display height.
+    if (displayH && displayH > 0) {
+      const fr = img.frame
+      const aspect = (fr?.realWidth || fr?.width || 1) / (fr?.realHeight || fr?.height || 1)
+      img.setDisplaySize(displayH * aspect, displayH)
+    }
   } catch {
     /* frame out of range while loading */
   }
+}
+
+/**
+ * fix-play-9d: strip painted hand-flags / poles from a bearer sheet so discrete
+ * flag-red / flag-blue are the only flags on screen (no double set).
+ * Flood-fill from saturated red/blue seeds in the side zones (keeps hoodie/skin).
+ */
+export function ensureBareFlagSheet(
+  scene: Phaser.Scene,
+  srcKey: string,
+  fw: number,
+  fh: number,
+): string {
+  // bump suffix when strip rules change so stale canvas sheets are not reused
+  const bareKey = `${srcKey}-bare-v2`
+  if (scene.textures.exists(bareKey)) return bareKey
+  if (!scene.textures.exists(srcKey)) return srcKey
+  const src = scene.textures.get(srcKey).getSourceImage() as HTMLImageElement | HTMLCanvasElement
+  const totalW = (src as HTMLImageElement).width || fw
+  const frames = Math.max(1, Math.round(totalW / fw))
+  const canvas = document.createElement('canvas')
+  canvas.width = fw * frames
+  canvas.height = fh
+  const ctx = canvas.getContext('2d')!
+  ctx.drawImage(src as CanvasImageSource, 0, 0)
+  const img = ctx.getImageData(0, 0, canvas.width, canvas.height)
+  const d = img.data
+  const idx = (x: number, y: number, x0: number) => ((y * canvas.width + (x0 + x)) << 2)
+
+  const isFlagish = (r: number, g: number, b: number, a: number, y: number) => {
+    if (a < 80) return false
+    // Never eat orange hoodie / skin / white shirt.
+    if (r > 190 && g > 70 && g < 180 && b < 100 && r - g > 30) return false // hoodie
+    if (r > 160 && g > 110 && b > 80 && Math.abs(r - g) < 70) return false // skin
+    if (r > 200 && g > 200 && b > 200) return false // shirt / laces
+    // Saturated flag cloth only (not warm jersey tones).
+    const blue = b > 150 && r < 100 && g < 140 && b - r > 60
+    const red = r > 220 && g < 90 && b < 90 && r - g > 120
+    // Dark poles only mid/lower side — never flood into hair.
+    const dark = y >= 200 && Math.max(r, g, b) < 90
+    return blue || red || dark
+  }
+
+  for (let fi = 0; fi < frames; fi++) {
+    const x0 = fi * fw
+    const seeds: Array<[number, number]> = []
+    for (let y = 100; y < fh; y++) {
+      for (let x = 0; x < fw; x++) {
+        if (x >= 110 && x <= 145) continue
+        const i = idx(x, y, x0)
+        const r = d[i]!
+        const g = d[i + 1]!
+        const b = d[i + 2]!
+        const a = d[i + 3]!
+        if (a < 200) continue
+        if ((b > 160 && r < 80 && g < 120) || (r > 220 && g < 80 && b < 80)) {
+          seeds.push([x, y])
+        }
+      }
+    }
+    // Cap seed count for perf.
+    const step = Math.max(1, Math.floor(seeds.length / 48))
+    const q: Array<[number, number]> = []
+    const seen = new Uint8Array(fw * fh)
+    for (let s = 0; s < seeds.length; s += step) {
+      const [sx, sy] = seeds[s]!
+      const si = sy * fw + sx
+      if (seen[si]) continue
+      seen[si] = 1
+      q.push([sx, sy])
+    }
+    while (q.length) {
+      const [x, y] = q.pop()!
+      const i = idx(x, y, x0)
+      d[i + 3] = 0
+      for (const [dx, dy] of [
+        [1, 0],
+        [-1, 0],
+        [0, 1],
+        [0, -1],
+      ] as const) {
+        const nx = x + dx
+        const ny = y + dy
+        if (nx < 0 || ny < 0 || nx >= fw || ny >= fh) continue
+        // Hard torso core keep-out.
+        if (nx >= 100 && nx <= 155 && ny >= 90 && ny <= 260) continue
+        const si = ny * fw + nx
+        if (seen[si]) continue
+        const ni = idx(nx, ny, x0)
+        if (!isFlagish(d[ni]!, d[ni + 1]!, d[ni + 2]!, d[ni + 3]!, ny)) continue
+        seen[si] = 1
+        q.push([nx, ny])
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0)
+  if (scene.textures.exists(bareKey)) scene.textures.remove(bareKey)
+  const tex = scene.textures.addCanvas(bareKey, canvas)
+  if (!tex) return srcKey
+  // Numeric frame indices so setTexture(key, 0) / setFrame(n) resolve correctly.
+  // (String-only frames left the GO on __BASE = full strip → character looked tiny.)
+  for (let i = 0; i < frames; i++) {
+    const name = String(i)
+    if (tex.has(name)) tex.remove(name)
+    // Phaser accepts numeric frame names via add(); keep string remove for safety.
+    tex.add(name, 0, i * fw, 0, fw, fh)
+  }
+  tex.setFilter(Phaser.Textures.FilterMode.NEAREST)
+  return bareKey
 }
 
 export function addMgImageFit(

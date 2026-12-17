@@ -1,0 +1,104 @@
+{
+  "measures": [
+    {
+      "pose": "flag-both-down",
+      "refDisplayH": 137,
+      "playerDisplayH": 146,
+      "displayRatio": 1.0656934306569343,
+      "refContentH": 133,
+      "playerContentH": 119,
+      "contentRatio": 0.8947368421052632,
+      "leftHand": {
+        "x": 381,
+        "y": 229.88636363636363
+      },
+      "rightHand": {
+        "x": 413,
+        "y": 229.88636363636363
+      },
+      "flagRedBase": {
+        "x": 381,
+        "y": 229.88636363636363
+      },
+      "flagBlueBase": {
+        "x": 413,
+        "y": 229.88636363636363
+      }
+    },
+    {
+      "pose": "flag-red-up",
+      "refDisplayH": 137,
+      "playerDisplayH": 146,
+      "displayRatio": 1.0656934306569343,
+      "refContentH": 133,
+      "playerContentH": 119,
+      "contentRatio": 0.8947368421052632,
+      "leftHand": {
+        "x": 381,
+        "y": 229.88636363636363
+      },
+      "rightHand": {
+        "x": 413,
+        "y": 229.88636363636363
+      },
+      "flagRedBase": {
+        "x": 381,
+        "y": 229.88636363636363
+      },
+      "flagBlueBase": {
+        "x": 413,
+        "y": 229.88636363636363
+      }
+    },
+    {
+      "pose": "flag-blue-up",
+      "refDisplayH": 137,
+      "playerDisplayH": 146,
+      "displayRatio": 1.0656934306569343,
+      "refContentH": 133,
+      "playerContentH": 119,
+      "contentRatio": 0.8947368421052632,
+      "leftHand": {
+        "x": 381,
+        "y": 229.88636363636363
+      },
+      "rightHand": {
+        "x": 413,
+        "y": 229.88636363636363
+      },
+      "flagRedBase": {
+        "x": 381,
+        "y": 229.88636363636363
+      },
+      "flagBlueBase": {
+        "x": 413,
+        "y": 229.88636363636363
+      }
+    },
+    {
+      "pose": "flag-both-up",
+      "refDisplayH": 137,
+      "playerDisplayH": 146,
+      "displayRatio": 1.0656934306569343,
+      "refContentH": 133,
+      "playerContentH": 119,
+      "contentRatio": 0.8947368421052632,
+      "leftHand": {
+        "x": 381,
+        "y": 229.88636363636363
+      },
+      "rightHand": {
+        "x": 413,
+        "y": 229.88636363636363
+      },
+      "flagRedBase": {
+        "x": 381,
+        "y": 229.88636363636363
+      },
+      "flagBlueBase": {
+        "x": 413,
+        "y": 229.88636363636363
+      }
+    }
+  ]
+}
