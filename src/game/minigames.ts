@@ -1564,7 +1564,8 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
   const GROUND_Y = 278
   // Display height ≈ 38% of screen for referee; player similar.
   const REF_H = Math.round(GAME_H * 0.38)
-  const PLAYER_H = Math.round(REF_H * 0.95)
+  // fix-play-9c: player ≈ 85% of referee height.
+  const PLAYER_H = Math.round(REF_H * 0.85)
   const REF_Y = GROUND_Y
   const PLAYER_Y = GROUND_Y
   // Command above referee head; timer under command.
@@ -1701,18 +1702,19 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
   mamaSpr.setFlipX(false)
   p1Spr.setFlipX(true)
   if (p2Spr) p2Spr.setFlipX(true)
-  // Flag cloth outward: red left of body, blue right; origin at pole base.
+  // fix-play-9c: pole base (= origin) sits in the hand; cloth hangs from pole top.
+  // Red = player's left hand (screen-left after flip); blue = right hand.
   const flagRedImg = scene.textures.exists('flag-red')
-    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(32, 46).setOrigin(0.9, 1)
+    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(28, 42).setOrigin(0.5, 1)
     : null
   const flagBlueImg = scene.textures.exists('flag-blue')
-    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(34, 46).setOrigin(0.1, 1)
+    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(28, 42).setOrigin(0.5, 1)
     : null
   const flagRed2 = twoP && scene.textures.exists('flag-red')
-    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(32, 46).setOrigin(0.9, 1)
+    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(28, 42).setOrigin(0.5, 1)
     : null
   const flagBlue2 = twoP && scene.textures.exists('flag-blue')
-    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(34, 46).setOrigin(0.1, 1)
+    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(28, 42).setOrigin(0.5, 1)
     : null
   ui.root.add([mamaSpr, p1Spr])
   if (p2Spr) ui.root.add(p2Spr)
@@ -1772,19 +1774,32 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     redImg: Phaser.GameObjects.Image | null,
     blueImg: Phaser.GameObjects.Image | null,
   ) => {
-    // Lowered = waist side, cloth outward; raised = above head (not stuck on torso).
-    const waistY = py - PLAYER_H * 0.28
-    const headY = py - PLAYER_H * 0.92
-    const side = Math.max(26, PLAYER_H * 0.22)
+    // Hands ≈ mid-torso; player is flipX so art-left faces screen-right — still
+    // map 紅＝畫面左／玩家左手、藍＝畫面右／玩家右手.
+    const handY = py - PLAYER_H * 0.42
+    const handSpan = Math.max(18, PLAYER_H * 0.16)
+    const leftHandX = px - handSpan
+    const rightHandX = px + handSpan
+    // Raised: pole vertical, tip above head. Lowered: pole slanted down at waist side.
     if (redImg) {
       redImg.setVisible(true)
-      redImg.setPosition(px - side, pl.red ? headY : waistY)
-      redImg.setAngle(pl.red ? -8 : -18)
+      if (pl.red) {
+        redImg.setPosition(leftHandX, handY)
+        redImg.setAngle(0)
+      } else {
+        redImg.setPosition(leftHandX - 2, handY + 2)
+        redImg.setAngle(-48)
+      }
     }
     if (blueImg) {
       blueImg.setVisible(true)
-      blueImg.setPosition(px + side, pl.blue ? headY : waistY)
-      blueImg.setAngle(pl.blue ? 8 : 18)
+      if (pl.blue) {
+        blueImg.setPosition(rightHandX, handY)
+        blueImg.setAngle(0)
+      } else {
+        blueImg.setPosition(rightHandX + 2, handY + 2)
+        blueImg.setAngle(48)
+      }
     }
   }
 

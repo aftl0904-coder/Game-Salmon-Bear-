@@ -1,0 +1,42 @@
+[
+  {
+    "kind": "shot",
+    "name": "flag-both-down",
+    "size": 518341
+  },
+  {
+    "kind": "shot",
+    "name": "flag-red-up",
+    "size": 517312
+  },
+  {
+    "kind": "shot",
+    "name": "flag-blue-up",
+    "size": 517610
+  },
+  {
+    "kind": "shot",
+    "name": "flag-both-up",
+    "size": 516178
+  },
+  {
+    "kind": "enc-setup",
+    "x0": 2400,
+    "x1": 3100,
+    "boyX": 2320,
+    "scroll": 2000
+  },
+  {
+    "kind": "camera",
+    "maxDelta": 0,
+    "maxPanDelta": 0,
+    "camOk": true,
+    "panningSeen": false,
+    "n": 48
+  },
+  {
+    "kind": "shot",
+    "name": "enc-locked",
+    "size": 340048
+  }
+]

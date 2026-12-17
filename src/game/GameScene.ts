@@ -996,8 +996,9 @@ export class GameScene extends Phaser.Scene {
    */
   private static readonly CAM_BOY_MIN_SX = 160
   private static readonly CAM_BOY_MAX_SX = GAME_W - 260
-  /** ~0.6s per brief; 800ms keeps typical mall lock pan ≤120px / 0.25s. */
-  private static readonly ENC_CAM_PAN_MS = 800
+  /** fix-play-9c: ≥0.6s; stretch so adjacent 0.25s samples differ by ≤120px. */
+  private static readonly ENC_CAM_PAN_MS = 600
+  private encCamTween: Phaser.Tweens.Tween | null = null
 
   /** fix-play-9 A2 QA: list terrain solids (engine, not arcade). */
   terrainSolidsForQa(): Array<{ x0: number; x1: number; top: number; kind: string; oneWay: boolean }> {
@@ -1010,47 +1011,94 @@ export class GameScene extends Phaser.Scene {
     }))
   }
 
-  /** fix-play-9 A1: pan into lock, then setBounds + side walls. */
+  /**
+   * fix-play-9c: tween scrollX into lock (HD-safe; do not hard-set scroll / setBounds mid-pan).
+   * Duration ≥600ms and ≥ enough for ≤120px per 0.25s at Linear ease.
+   */
+  private panCamScrollTo(targetScroll: number, onDone: () => void) {
+    const cam = this.cameras.main
+    try {
+      this.encCamTween?.stop()
+    } catch {
+      /* */
+    }
+    this.encCamTween = null
+    try {
+      cam.panEffect?.reset?.()
+    } catch {
+      /* */
+    }
+    cam.stopFollow()
+    cam.setDeadzone(0, 0)
+    this.encCamPanning = true
+    this.camHardScroll = false
+    const from = cam.scrollX
+    const dist = Math.abs(targetScroll - from)
+    // Budget ≤100px / 0.25s so real 250ms sample jitter still stays ≤120.
+    const ms = Math.max(
+      GameScene.ENC_CAM_PAN_MS,
+      Math.ceil(dist / 100) * 250,
+    )
+    const proxy = { x: from }
+    this.encCamTween = this.tweens.add({
+      targets: proxy,
+      x: targetScroll,
+      duration: ms,
+      ease: 'Linear',
+      onUpdate: () => {
+        if (!this.encCamPanning) return
+        const sx = proxy.x
+        cam.scrollX = sx
+        cam.setScroll(sx, cam.scrollY)
+        cam.midPoint.x = sx + GAME_W / 2
+      },
+      onComplete: () => {
+        this.encCamTween = null
+        if (!this.sys?.settings || this.sys.isActive?.() === false) return
+        cam.scrollX = targetScroll
+        cam.setScroll(targetScroll, cam.scrollY)
+        cam.midPoint.x = targetScroll + GAME_W / 2
+        onDone()
+      },
+    })
+  }
+
+  /** fix-play-9 A1 / 9c: pan into lock, then setBounds + side walls. */
   beginEncounterCamLock(x0: number, x1: number) {
     const cam = this.cameras.main
     this.clearEncWalls()
     this.encCamLock = null
-    this.encCamPanning = true
-    this.camHardScroll = false
-    cam.stopFollow()
-    cam.setDeadzone(0, 0)
-    // Keep full-world bounds so pan can travel into the arena.
+    // Keep full-world bounds so the pan can travel into the arena.
     cam.setBounds(0, 0, WORLD_W, WORLD_H)
     const mid = (x0 + x1) / 2
-    const cy = cam.worldView?.centerY ?? WORLD_H / 2
-    cam.pan(mid, cy, GameScene.ENC_CAM_PAN_MS, 'Sine.easeInOut', true, (_c, progress) => {
-      if (progress < 1) return
-      if (!this.sys?.settings || this.sys.isActive?.() === false) return
+    const targetScroll = Phaser.Math.Clamp(
+      Math.round(mid - GAME_W / 2),
+      0,
+      Math.max(0, WORLD_W - GAME_W),
+    )
+    this.panCamScrollTo(targetScroll, () => {
       cam.setBounds(x0, 0, Math.max(GAME_W, x1 - x0), WORLD_H)
       this.encCamLock = { x0, x1 }
       this.encCamPanning = false
       this.buildEncWalls(x0, x1)
-      // Resume hard-scroll band inside the lock.
       this.camHardScroll = true
     })
   }
 
-  /** fix-play-9 A1: clear walls, restore world bounds, pan 0.6s back to boy. */
+  /** fix-play-9 A1 / 9c: clear walls, restore world bounds, pan back to boy. */
   endEncounterCamLock() {
     const cam = this.cameras.main
     this.clearEncWalls()
     this.encCamLock = null
-    this.encCamPanning = true
-    this.camHardScroll = false
-    cam.stopFollow()
-    cam.setDeadzone(0, 0)
     cam.setBounds(0, 0, WORLD_W, WORLD_H)
     const boyX = this.boy?.x ?? cam.worldView?.centerX ?? GAME_W / 2
     const mid = Phaser.Math.Clamp(boyX, GAME_W / 2, WORLD_W - GAME_W / 2)
-    const cy = cam.worldView?.centerY ?? WORLD_H / 2
-    cam.pan(mid, cy, GameScene.ENC_CAM_PAN_MS, 'Sine.easeInOut', true, (_c, progress) => {
-      if (progress < 1) return
-      if (!this.sys?.settings || this.sys.isActive?.() === false) return
+    const targetScroll = Phaser.Math.Clamp(
+      Math.round(mid - GAME_W / 2),
+      0,
+      Math.max(0, WORLD_W - GAME_W),
+    )
+    this.panCamScrollTo(targetScroll, () => {
       this.encCamPanning = false
       this.camHardScroll = true
     })
@@ -1270,6 +1318,12 @@ export class GameScene extends Phaser.Scene {
     this.clearEncWalls()
     this.encCamLock = null
     this.encCamPanning = false
+    try {
+      this.encCamTween?.stop()
+    } catch {
+      /* */
+    }
+    this.encCamTween = null
     this.events.off(Phaser.Scenes.Events.POST_UPDATE, this.reassertBoyCamBand, this)
     this.events.off(Phaser.Scenes.Events.PRE_RENDER, this.reassertBoyCamBand, this)
     // Must clear drawDebug before Phaser destroys the Graphics — otherwise
