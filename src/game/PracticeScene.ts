@@ -288,6 +288,23 @@ export class PracticeScene extends Phaser.Scene {
     unlockAudio()
     SFX.blip(640)
 
+    // bike-ride-2b: full Scenes own their own tutorial — do not stack a practice card
+    // in front (Enter would only dismiss practice, not start the bike).
+    if (entry.id === 'gacha' || entry.id === 'bike-cage-chase' || entry.id === 'bike-ride') {
+      this.registry.set('practiceReturn', true)
+      for (const key of ['play', 'worldmap', 'transit', 'pause']) {
+        try {
+          if (this.scene.isActive(key) || this.scene.isSleeping(key)) this.scene.stop(key)
+        } catch {
+          /* */
+        }
+      }
+      if (entry.id === 'gacha') this.scene.start('gacha', { practiceReturn: true })
+      else if (entry.id === 'bike-cage-chase') this.scene.start('bike', { to: 7, practiceReturn: true })
+      else this.scene.start('bike', { to: 2, practiceReturn: true })
+      return
+    }
+
     const pages = [
       {
         title: entry.name,
@@ -303,23 +320,6 @@ export class PracticeScene extends Phaser.Scene {
       for (const tx of this.listTexts) tx.setVisible(true)
       setPhoneCombatPadsVisible(this, false)
       this.refreshList()
-      return
-    }
-
-    // art-wire-8 F: gacha / bike are full Scenes (not timingGame overlays).
-    if (entry.id === 'gacha' || entry.id === 'bike-cage-chase' || entry.id === 'bike-ride') {
-      this.registry.set('practiceReturn', true)
-      // Stop leftover play/worldmap so they cannot cover the launched scene.
-      for (const key of ['play', 'worldmap', 'transit', 'pause']) {
-        try {
-          if (this.scene.isActive(key) || this.scene.isSleeping(key)) this.scene.stop(key)
-        } catch {
-          /* */
-        }
-      }
-      if (entry.id === 'gacha') this.scene.start('gacha', { practiceReturn: true })
-      else if (entry.id === 'bike-cage-chase') this.scene.start('bike', { to: 7, practiceReturn: true })
-      else this.scene.start('bike', { to: 2, practiceReturn: true })
       return
     }
 

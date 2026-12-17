@@ -164,7 +164,10 @@ export class BikeScene extends Phaser.Scene {
   private mid!: Phaser.GameObjects.TileSprite
   private road!: Phaser.GameObjects.TileSprite
   private far!: Phaser.GameObjects.TileSprite | Phaser.GameObjects.Image
+  private skyFill: Phaser.GameObjects.TileSprite | Phaser.GameObjects.Rectangle | null = null
+  private groundFill: Phaser.GameObjects.Rectangle | null = null
   private bigTree: Phaser.GameObjects.Image | null = null
+  private treeDone = false
   private goalImg: Phaser.GameObjects.Image | null = null
   private coins = 0
   private crashes = 0
@@ -252,8 +255,15 @@ export class BikeScene extends Phaser.Scene {
       if (!this.textures.exists('bike-c2-goal')) this.load.image('bike-c2-goal', '/art/bike-c2/goal.png')
     }
     if (!this.chase) {
+      // Hills tile (no baked tree) + independent honey-tree that scrolls once.
+      if (!this.textures.exists('bike-hills')) {
+        this.load.image('bike-hills', '/art/umb-scroll/mountains.png')
+      }
       if (!this.textures.exists('bike-big-tree')) {
-        this.load.image('bike-big-tree', '/art/stage1-deco/forest-tree.png')
+        this.load.image('bike-big-tree', '/art/props/honey-tree.png')
+      }
+      if (!this.textures.exists('bike-sky')) {
+        this.load.image('bike-sky', '/art/umb-scroll/sky.png')
       }
     }
   }
@@ -275,6 +285,9 @@ export class BikeScene extends Phaser.Scene {
     this.speedLines = []
     this.goalImg = null
     this.bigTree = null
+    this.skyFill = null
+    this.groundFill = null
+    this.treeDone = false
     this.pupu = null
     this.pupuBoy = null
     this.pupuBounce = 0
@@ -299,6 +312,8 @@ export class BikeScene extends Phaser.Scene {
     this.roadY = this.chase ? ROAD_Y_CHASE : ROAD_Y_RIDE
     this.rideStartedAt = this.time.now
     const W = GAME_W
+    // bike-ride-2b: hill tilt corners show this sky colour instead of black.
+    if (!this.chase) this.cameras.main.setBackgroundColor(0x87c8ef)
     this.cameras.main.fadeIn(400, this.chase ? 20 : 255, this.chase ? 18 : 250, this.chase ? 28 : 235)
     unlockAudio()
     playSong(this.chase ? 'stage5' : (`stage${Math.min(5, this.toStage)}` as 'stage2'))
@@ -344,21 +359,49 @@ export class BikeScene extends Phaser.Scene {
         this.add.rectangle(W / 2, this.laneY(ly) + 4, W, 2, 0xffe08a, 0.12).setDepth(2)
       }
     } else {
-      // bike-ride-2: far = tileSprite @ 0.15× road; mid rail @ 0.45; road @ 1.0
-      const farH = Math.round(this.roadY * 0.92)
+      // bike-ride-2b: sky + looping hills (no tree) + independent big tree @ 0.15× road.
+      const skyKey = this.textures.exists('bike-sky') ? 'bike-sky' : null
+      if (skyKey) {
+        this.skyFill = this.add
+          .tileSprite(W / 2, this.roadY - 2, Math.round(W * 1.6), Math.round(this.roadY * 1.35), skyKey)
+          .setOrigin(0.5, 1)
+          .setDepth(-1)
+      } else {
+        this.skyFill = this.add
+          .rectangle(W / 2, this.roadY - 2, Math.round(W * 1.6), Math.round(this.roadY * 1.35), 0x7ec8f0, 1)
+          .setOrigin(0.5, 1)
+          .setDepth(-1)
+      }
+      const hillsKey = this.textures.exists('bike-hills')
+        ? 'bike-hills'
+        : this.textures.exists('bike-far')
+          ? 'bike-far'
+          : 'bike-mid'
+      const farH = Math.round(this.roadY * 0.55)
       this.far = this.add
-        .tileSprite(0, this.roadY - 2, W, farH, 'bike-far')
-        .setOrigin(0, 1)
+        .tileSprite(W / 2, this.roadY - 8, Math.round(W * 1.6), farH, hillsKey)
+        .setOrigin(0.5, 1)
         .setDepth(0)
       const mh = this.textures.get('bike-mid').get().height
       const midH = Math.min(mh, Math.round(GAME_H * 0.42))
-      this.mid = this.add.tileSprite(0, this.roadY + 4 - midH, W, midH, 'bike-mid').setOrigin(0).setDepth(1)
-      this.road = this.add.tileSprite(0, this.roadY - 6, W, 52, 'bike-road').setOrigin(0).setDepth(2)
+      this.mid = this.add
+        .tileSprite(W / 2, this.roadY + 4, Math.round(W * 1.6), midH, 'bike-mid')
+        .setOrigin(0.5, 1)
+        .setDepth(1)
+      this.road = this.add
+        .tileSprite(W / 2, this.roadY + 20, Math.round(W * 1.6), 64, 'bike-road')
+        .setOrigin(0.5, 0.5)
+        .setDepth(2)
+      // Oversized dirt slab under the road — covers bottom corners when tilted.
+      this.groundFill = this.add
+        .rectangle(W / 2, this.roadY + 120, Math.round(W * 2.2), Math.round(GAME_H * 1.4), 0x5a4030, 1)
+        .setOrigin(0.5, 0)
+        .setDepth(1.5)
       if (this.textures.exists('bike-big-tree')) {
         this.bigTree = this.add
-          .image(W + 120, this.roadY + 4, 'bike-big-tree')
+          .image(W + 160, this.roadY + 4, 'bike-big-tree')
           .setOrigin(0.5, 1)
-          .setDisplaySize(Math.round(160 * RIDE_SCALE), Math.round(220 * RIDE_SCALE))
+          .setDisplaySize(Math.round(200 * RIDE_SCALE), Math.round(280 * RIDE_SCALE))
           .setDepth(0.5)
       }
     }
@@ -510,22 +553,29 @@ export class BikeScene extends Phaser.Scene {
       })
       .setOrigin(1, 0)
       .setDepth(51)
+    // bike-ride-2b: title above rider (top centre); fade after 2.5s — never cover the bike.
     const titleMsg = this.chase
       ? '追籠車！↑↓轉線避障\n攻擊鍵踩快　預警閃光'
-      : '單車追逐！跳過障礙　中段上斜要連撳\n側風要揸住 J／空白／B'
+      : '跳過障礙　上斜連撳　側風揸住 J／空白／B'
     const title = this.add
-      .text(W / 2, 110, titleMsg, {
+      .text(W / 2, 36, titleMsg, {
         fontFamily: FONT_TITLE,
-        fontSize: '16px',
+        fontSize: '14px',
         color: '#ffd76a',
         stroke: '#3a1408',
         strokeThickness: 5,
+        align: 'center',
       })
-      .setOrigin(0.5)
+      .setOrigin(0.5, 0)
       .setDepth(51)
-    this.tweens.add({ targets: title, alpha: 0, delay: this.chase ? 3200 : 2600, duration: 600 })
+    this.tweens.add({
+      targets: title,
+      alpha: 0,
+      delay: this.chase ? 3200 : 2500,
+      duration: 500,
+    })
     this.hudHint = this.add
-      .text(W / 2, 72, '', {
+      .text(W / 2, 58, '', {
         fontFamily: FONT_TITLE,
         fontSize: '18px',
         color: '#fff6e0',
@@ -547,6 +597,16 @@ export class BikeScene extends Phaser.Scene {
       for (const [d, kind] of COURSE) this.spawn(kind, d)
     }
 
+    // bike-ride-2b: wire pause AFTER tutorial so Enter／Space start the card (not pause).
+    this.events.once('shutdown', () => {
+      this.pauseCtl?.destroy()
+      this.pauseCtl = null
+    })
+    void this.runTutorial()
+  }
+
+  private armPause() {
+    if (this.pauseCtl) return
     this.pauseCtl = wireMinigamePause(this, {
       onQuit: () => this.skipAll(),
       onRestart: () => {
@@ -561,37 +621,23 @@ export class BikeScene extends Phaser.Scene {
             : ['跳過障礙', '上斜連撳；側風揸住 J／空白／B'],
         ),
     })
-    this.events.once('shutdown', () => {
-      this.pauseCtl?.destroy()
-      this.pauseCtl = null
-    })
-    void this.runTutorial()
   }
 
   private async runTutorial() {
+    // Single card — Enter／Space 開始、Esc 略過 (same as other minis via showPartyTutorial).
     const pages = this.chase
       ? [
           {
             title: '追籠車',
             lines: ['↑↓／觸控上下轉線避障。', '攻擊鍵踩快；障礙有預警閃光。'],
-            tip: '2P 共用三線，任一架到終點就得。',
-          },
-          {
-            title: '三段加速',
-            lines: ['障礙愈嚟愈密，車速愈嚟愈快。', '金級解鎖「追籠車」紀念章。'],
-            tip: 'Start／Enter 可略過（銅級）。',
+            tip: '2P 共用三線，任一架到終點就得。Enter／Space 開始。',
           },
         ]
       : [
           {
             title: '單車上斜',
-            lines: ['跳過石／木／錐；蜂群要伏低。', '中段上斜要連撳；側風要揸住。'],
-            tip: '撞到只係晃一下，唔扣命。',
-          },
-          {
-            title: '帶到下一關',
-            lines: ['騎到終點就入下一關。', '途中金幣變成續關幣。'],
-            tip: 'Start／Enter 可略過。',
+            lines: ['跳過石／木／錐；中段上斜要連撳。', '側風要揸住 J／空白／B。'],
+            tip: 'Enter／Space 開始　Esc 略過。',
           },
         ]
     const id = this.chase ? 'bike-cage-chase' : 'bike-ride'
@@ -600,12 +646,14 @@ export class BikeScene extends Phaser.Scene {
     const choice = await showTutorial(this, id, pages)
     if (!this.scene.isActive()) return
     if (choice === 'skip') {
+      this.armPause()
       this.skipAll()
       return
     }
     mountMinigamePads(this, padLayoutFor(id))
     this.bannerBusy = wasBusy
     this.rideStartedAt = this.time.now
+    this.armPause()
   }
 
   private showHint(msg: string, holdMs = 1000) {
@@ -892,19 +940,33 @@ export class BikeScene extends Phaser.Scene {
     if (this.chase) return
     const ang = this.hillAngle
     const tilting = this.onHill || this.leavingHill || Math.abs(ang) > 0.2
-    if (!tilting) {
-      const mh = this.mid.displayHeight
-      this.mid.setAngle(0).setOrigin(0, 0).setPosition(0, this.roadY + 4 - mh)
-      this.road.setAngle(0).setOrigin(0, 0).setPosition(0, this.roadY - 6)
-      return
+    // bike-ride-2b: oversized layers (≥1.45) + sky cam bg so 8° tilt never shows black.
+    const sc = tilting ? 1.5 : 1
+    if (this.skyFill) {
+      this.skyFill.setAngle(ang)
+      this.skyFill.setScale(sc * 1.1)
+      this.skyFill.setPosition(GAME_W / 2, this.roadY - 2)
     }
-    // Tilt road + rail — HUD stays flat (not on camera rotation).
+    if (this.far instanceof Phaser.GameObjects.TileSprite) {
+      this.far.setOrigin(0.5, 1)
+      this.far.setPosition(GAME_W / 2, this.roadY - 8)
+      this.far.setAngle(ang)
+      this.far.setScale(sc)
+    }
     this.mid.setOrigin(0.5, 1)
     this.mid.setPosition(GAME_W / 2, this.roadY + 4)
     this.mid.setAngle(ang)
+    this.mid.setScale(sc)
     this.road.setOrigin(0.5, 0.5)
     this.road.setPosition(GAME_W / 2, this.roadY + 20)
     this.road.setAngle(ang)
+    this.road.setScale(sc)
+    if (this.groundFill) {
+      this.groundFill.setPosition(GAME_W / 2, this.roadY + 8)
+      this.groundFill.setAngle(ang)
+      this.groundFill.setScale(sc)
+      this.groundFill.setVisible(true)
+    }
   }
 
   update(_t: number, dtMs: number) {
@@ -960,18 +1022,23 @@ export class BikeScene extends Phaser.Scene {
     } else if (this.chase && 'setScale' in this.far) {
       this.far.setScale(1 + progress2 * 0.18)
     }
-    // Parallax
+    // Parallax — hills tile @ 0.15; mid rail @ 0.45; road @ 1.0
     if (!this.chase && this.far instanceof Phaser.GameObjects.TileSprite) {
       this.far.tilePositionX += v * dt * 0.15
     }
+    if (!this.chase && this.skyFill && 'tilePositionX' in this.skyFill) {
+      ;(this.skyFill as Phaser.GameObjects.TileSprite).tilePositionX += v * dt * 0.08
+    }
     this.mid.tilePositionX += v * dt * (this.chase ? 0.85 : 0.45)
     this.road.tilePositionX += v * dt
-    // Big tree: enter right → fully off left by ~40% progress
-    if (this.bigTree) {
-      const t = Math.min(1, progress2 / 0.4)
-      this.bigTree.x = GAME_W + 140 - t * (GAME_W + 280)
-      this.bigTree.setVisible(progress2 < 0.42)
-      this.bigTree.setAngle(this.hillAngle * 0.3)
+    // Big tree: independent image @ road×0.15; gone by ~40% progress, never returns.
+    if (this.bigTree && !this.treeDone) {
+      this.bigTree.x -= v * dt * 0.15
+      this.bigTree.setAngle(this.hillAngle * 0.25)
+      if (this.bigTree.x < -this.bigTree.displayWidth * 0.5 || progress2 >= 0.4) {
+        this.bigTree.setVisible(false)
+        this.treeDone = true
+      }
     }
     this.marker.x = 176 + progress2 * 288
 
