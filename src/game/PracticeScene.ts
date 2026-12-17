@@ -332,8 +332,10 @@ export class PracticeScene extends Phaser.Scene {
             ? '跳'
             : undefined,
       ...(entry.id === 'stall-pour' ? { confirmX: GAME_W - 58, confirmY: GAME_H - 46 } : {}),
-      // Keep ←→ clear of 琪寶寶 (screen x≈33%).
-      ...(entry.id === 'transit-umbrella' ? { confirmX: GAME_W - 58, confirmY: GAME_H - 40 } : {}),
+      // Keep ←→ at far BL so they never cover 琪寶寶 (x≈33%).
+      ...(entry.id === 'transit-umbrella'
+        ? { confirmX: GAME_W - 58, confirmY: GAME_H - 40, leftX: 48, leftY: GAME_H - 36 }
+        : {}),
     })
     setPhoneCombatPadsVisible(this, false)
 

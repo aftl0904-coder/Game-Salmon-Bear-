@@ -1,0 +1,208 @@
+{
+  "trials": [
+    {
+      "id": "A",
+      "label": "normal-play",
+      "finished": true,
+      "timedOut": false,
+      "wetFail": false,
+      "elapsedSec": 105,
+      "wet": 5,
+      "progress": 1,
+      "layout": {
+        "groundY": 266,
+        "feetY": 272,
+        "mtFootY": 296,
+        "girlH": 79,
+        "girlX": 211,
+        "handX": 225.5992,
+        "handY": 239.058752,
+        "umbHandleX": 225.5992,
+        "umbHandleY": 239.058752,
+        "girlW": 52.14,
+        "umbW": 93.852
+      }
+    },
+    {
+      "id": "B",
+      "label": "idle",
+      "finished": false,
+      "timedOut": false,
+      "wetFail": true,
+      "elapsedSec": 23.4,
+      "wet": 20,
+      "progress": 0
+    },
+    {
+      "id": "C",
+      "label": "hold-right-only",
+      "finished": false,
+      "timedOut": false,
+      "wetFail": true,
+      "elapsedSec": 61,
+      "wet": 20,
+      "progress": 0.7666789743589705
+    },
+    {
+      "id": "D",
+      "label": "hold-right-jump-1.5s",
+      "finished": true,
+      "timedOut": false,
+      "wetFail": false,
+      "elapsedSec": 82,
+      "wet": 18,
+      "progress": 1
+    }
+  ],
+  "checks": {
+    "A_ok": true,
+    "B_ok": true,
+    "C_ok": true,
+    "D_ok": true,
+    "hand_umb_overlap": true
+  },
+  "log": [
+    {
+      "kind": "shot",
+      "name": "01-start",
+      "size": 250330
+    },
+    {
+      "kind": "shot",
+      "name": "02-cloud-rain",
+      "size": 255262
+    },
+    {
+      "kind": "shot",
+      "name": "05-puddle-jump",
+      "size": 247127
+    },
+    {
+      "kind": "shot",
+      "name": "03-wind-tilt",
+      "size": 245863
+    },
+    {
+      "kind": "shot",
+      "name": "04-branch-stun",
+      "size": 250034
+    },
+    {
+      "kind": "A-end",
+      "scrollX": 13655.719900000053,
+      "progress": 1,
+      "wet": 5,
+      "elapsed": 105,
+      "finished": true,
+      "timedOut": false,
+      "wetFail": false,
+      "win": true,
+      "stunned": false,
+      "windPhase": "idle",
+      "windDir": -1,
+      "cloudCount": 1,
+      "jumpLift": 0,
+      "umbAngle": 0,
+      "moving": 1,
+      "tileSky": 1365.5719900000054,
+      "tileMt": 4096.715970000016,
+      "tileRoad": 13655.719900000053,
+      "puddleAhead": null,
+      "branchWarnAhead": false,
+      "bracing": false,
+      "groundY": 266,
+      "feetY": 272,
+      "roadTop": 252,
+      "mtFootY": 296,
+      "girlX": 211,
+      "girlH": 79,
+      "handX": 225.5992,
+      "handY": 239.058752,
+      "umbHandleX": 225.5992,
+      "umbHandleY": 239.058752,
+      "girlW": 52.14,
+      "umbW": 93.852
+    },
+    {
+      "kind": "shot",
+      "name": "06-finish",
+      "size": 255626
+    },
+    {
+      "id": "A",
+      "label": "normal-play",
+      "finished": true,
+      "timedOut": false,
+      "wetFail": false,
+      "elapsedSec": 105,
+      "wet": 5,
+      "progress": 1,
+      "layout": {
+        "groundY": 266,
+        "feetY": 272,
+        "mtFootY": 296,
+        "girlH": 79,
+        "girlX": 211,
+        "handX": 225.5992,
+        "handY": 239.058752,
+        "umbHandleX": 225.5992,
+        "umbHandleY": 239.058752,
+        "girlW": 52.14,
+        "umbW": 93.852
+      }
+    },
+    {
+      "kind": "shot",
+      "name": "trial-B",
+      "size": 254840
+    },
+    {
+      "id": "B",
+      "label": "idle",
+      "finished": false,
+      "timedOut": false,
+      "wetFail": true,
+      "elapsedSec": 23.4,
+      "wet": 20,
+      "progress": 0
+    },
+    {
+      "kind": "shot",
+      "name": "trial-C",
+      "size": 250966
+    },
+    {
+      "id": "C",
+      "label": "hold-right-only",
+      "finished": false,
+      "timedOut": false,
+      "wetFail": true,
+      "elapsedSec": 61,
+      "wet": 20,
+      "progress": 0.7666789743589705
+    },
+    {
+      "kind": "shot",
+      "name": "trial-D",
+      "size": 266020
+    },
+    {
+      "id": "D",
+      "label": "hold-right-jump-1.5s",
+      "finished": true,
+      "timedOut": false,
+      "wetFail": false,
+      "elapsedSec": 82,
+      "wet": 18,
+      "progress": 1
+    },
+    {
+      "kind": "checks",
+      "A_ok": true,
+      "B_ok": true,
+      "C_ok": true,
+      "D_ok": true,
+      "hand_umb_overlap": true
+    }
+  ]
+}

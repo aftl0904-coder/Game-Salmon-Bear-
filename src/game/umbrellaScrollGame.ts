@@ -1,7 +1,7 @@
 /**
- * umbrella-scroll-1 — 「撐傘送熊下山」橫向捲動版。
- * 三層視差背景；琪寶寶固定畫面 33%；→160px/s／←80px/s；跳過水氹；
- * 淋濕 0/20；120s 限時；約 95s 前進到山腳。
+ * umbrella-scroll-1 / 1b — 「撐傘送熊下山」橫向捲動版。
+ * 三層視差；琪寶寶 x≈33%、高 22%；→175／←80；跳水氹；淋濕 0/20；120s。
+ * 1b：road 30% 底貼齊、GROUND_Y≈74%、山腳蓋過路頂≥30px、傘柄對準手。
  */
 import Phaser from 'phaser'
 import { GAME_W, GAME_H } from './display'
@@ -26,8 +26,17 @@ const TIME_LIMIT = 120
 const WET_MAX = 20
 const GIRL_X = Math.round(GAME_W * 0.33)
 const GIRL_H = Math.round(GAME_H * 0.22)
-const ROAD_H = Math.round(GAME_H * 0.26)
-const MOUNTAIN_FOOT_Y = Math.round(GAME_H * 0.7)
+/** Road strip height = 30% of view; bottom flush with screen. */
+const ROAD_H = Math.round(GAME_H * 0.3)
+const ROAD_TOP = GAME_H - ROAD_H
+/** Grass line on road (≈74% down the view). */
+const GROUND_Y = Math.round(GAME_H * 0.74)
+/** Girl feet sit just above the grass line. */
+const FEET_Y0 = GROUND_Y + 6
+/** Mountain feet cover road top by ≥30px (also ≥ GROUND_Y+30). */
+const MT_FOOT_Y = Math.max(GROUND_Y + 30, ROAD_TOP + 30)
+/** Sky bottom grey-blue from umb-scroll/sky.png. */
+const SKY_BG = 0x89a1ab
 const HUD_BOTTOM = 52
 const UMB_TILT = 35
 const STUN_MS = 1000
@@ -84,27 +93,29 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   let finished = false
   let startedAt = 0
 
-  // ── Parallax layers (no static umbrella-bg) ──
-  const skyH = Math.round(GAME_H * 0.55)
+  // Fill any gaps with sky bottom grey-blue (no black bands).
+  scene.cameras.main.setBackgroundColor(SKY_BG)
+  const skyFill = scene.add.rectangle(GAME_W / 2, GAME_H / 2, GAME_W + 8, GAME_H + 8, SKY_BG, 1).setDepth(-1)
+  // ── Parallax: sky → mountains (foot covers road) → road 30% ──
+  const skyH = Math.max(120, MT_FOOT_Y + 8)
   const sky = scene.add
-    .tileSprite(GAME_W / 2, 0, GAME_W + 4, skyH, texOrFallback(scene, 'umb-scroll-sky', 0x7eb8e8))
+    .tileSprite(GAME_W / 2, 0, GAME_W + 4, skyH, texOrFallback(scene, 'umb-scroll-sky', SKY_BG))
     .setOrigin(0.5, 0)
     .setDepth(0)
-  const mtH = Math.round(291 * (GAME_W / 2560) * 1.35)
+  const mtH = Math.max(Math.round(GAME_H * 0.5), MT_FOOT_Y - 20)
   const mountains = scene.add
-    .tileSprite(GAME_W / 2, MOUNTAIN_FOOT_Y, GAME_W + 4, Math.max(80, mtH), texOrFallback(scene, 'umb-scroll-mountains', 0x5a7a4a))
+    .tileSprite(GAME_W / 2, MT_FOOT_Y, GAME_W + 4, mtH, texOrFallback(scene, 'umb-scroll-mountains', 0x5a7a4a))
     .setOrigin(0.5, 1)
     .setDepth(1)
   const road = scene.add
     .tileSprite(GAME_W / 2, GAME_H, GAME_W + 4, ROAD_H, texOrFallback(scene, 'umb-scroll-road', 0x6a5a40))
     .setOrigin(0.5, 1)
     .setDepth(2)
-  root.add([sky, mountains, road])
+  root.add([skyFill, sky, mountains, road])
 
-  // Feet on road grass line (near top of road strip).
-  const feetY = GAME_H - ROAD_H + Math.round(ROAD_H * 0.22)
+  const feetY = FEET_Y0
 
-  // ── Girl + umbrella ──
+  // ── Girl + umbrella (handle origin = hand pivot) ──
   let girl: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image
   if (hasAnimSet(scene, 'kibobo')) {
     girl = scene.add.sprite(GIRL_X, feetY, animTex('kibobo')).setOrigin(0.5, 1).setDepth(20)
@@ -112,14 +123,21 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     spr.play('kibobo-idle')
     fitHeight(girl, GIRL_H)
   } else {
-    girl = scene.add.rectangle(GIRL_X, feetY, 36, GIRL_H, 0xffb0c8).setOrigin(0.5, 1).setDepth(20) as unknown as Phaser.GameObjects.Image
+    girl = scene.add
+      .rectangle(GIRL_X, feetY, 36, GIRL_H, 0xffb0c8)
+      .setOrigin(0.5, 1)
+      .setDepth(20) as unknown as Phaser.GameObjects.Image
   }
   root.add(girl)
 
   const umbKey = scene.textures.exists('umbrella') ? 'umbrella' : null
+  // Origin (0.5, 1) = umbrella handle tip; rotates around the hand.
   const umb = umbKey
-    ? scene.add.image(GIRL_X, feetY - GIRL_H + 8, umbKey).setOrigin(0.5, 0.88).setDisplaySize(72, 58).setDepth(21)
-    : scene.add.triangle(GIRL_X, feetY - GIRL_H, -36, 0, 36, 0, 0, -48, 0x4a80c0).setDepth(21)
+    ? scene.add.image(GIRL_X, feetY - GIRL_H * 0.45, umbKey).setOrigin(0.5, 1).setDepth(21)
+    : scene.add
+        .triangle(GIRL_X, feetY - GIRL_H * 0.45, -36, 0, 36, 0, 0, -48, 0x4a80c0)
+        .setOrigin(0.5, 1)
+        .setDepth(21)
   root.add(umb)
 
   // ── HUD (single progress label) ──
@@ -207,6 +225,7 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   let branchNext = 0
   let rainAcc = 0
   let soakAcc = 0
+  let windWetAcc = 0
   let idleHold = 0
   let clouds: Cloud[] = []
   let puddles: Puddle[] = []
@@ -281,8 +300,49 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     puddleAhead: null as number | null,
     branchWarnAhead: false,
     bracing: false,
+    groundY: GROUND_Y,
+    feetY: FEET_Y0,
+    roadTop: ROAD_TOP,
+    mtFootY: MT_FOOT_Y,
+    girlX: GIRL_X,
+    girlH: GIRL_H,
+    handX: GIRL_X,
+    handY: FEET_Y0 - GIRL_H * 0.45,
+    umbHandleX: GIRL_X,
+    umbHandleY: FEET_Y0 - GIRL_H * 0.45,
+    girlW: 0,
+    umbW: 0,
   }
   ;(scene as Phaser.Scene & { __qaUmbrella?: typeof qa }).__qaUmbrella = qa
+
+  const placeUmbrella = () => {
+    const face = girl.flipX ? -1 : 1
+    // Sprite frames are often square; body width ≈ 60–66% of display height.
+    const rawW = (girl as Phaser.GameObjects.Image).displayWidth || GIRL_H * 0.55
+    const girlW = Math.max(24, Math.min(rawW * 0.72, GIRL_H * 0.66))
+    // Canopy width ≈ 1.8× body; keep source aspect (160×128).
+    const umbW = girlW * 1.8
+    const umbH = umbW * (128 / 160)
+    const headTop = feetY - jumpLift - GIRL_H + 2
+    // Canopy centre 10px above head-top; handle tip = front hand (origin 0.5,1).
+    // In umbrella.png canopy centre is ≈0.72 of height above the tip.
+    const canopyCy = headTop - 10
+    const handX = GIRL_X + face * girlW * 0.28
+    const handY = canopyCy + umbH * 0.72
+    if (umbKey && 'setDisplaySize' in umb) {
+      ;(umb as Phaser.GameObjects.Image).setDisplaySize(umbW, umbH)
+      ;(umb as Phaser.GameObjects.Image).setFlipX(face < 0)
+    }
+    umb.setPosition(handX, handY)
+    if ('setAngle' in umb) (umb as Phaser.GameObjects.Image).setAngle(umbAngle)
+    qa.handX = handX
+    qa.handY = handY
+    qa.umbHandleX = handX
+    qa.umbHandleY = handY
+    qa.girlW = girlW
+    qa.umbW = umbW
+  }
+  placeUmbrella()
 
   const phaseOf = (elapsed: number) => (elapsed < 40 ? 1 : elapsed < 80 ? 2 : 3)
 
@@ -358,9 +418,10 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   const spawnPuddle = () => {
     const worldX = scrollX + GAME_W + Phaser.Math.Between(80, 200)
     const key = scene.textures.exists('mini2-puddle') ? 'mini2-puddle' : null
+    // Top of puddle aligns to GROUND_Y (sits on grass line, not floating).
     const spr = key
-      ? scene.add.image(0, feetY + 2, key).setOrigin(0.5, 0.85).setDisplaySize(56, 24).setDepth(12)
-      : (scene.add.ellipse(0, feetY + 2, 52, 16, 0x4a80a8, 0.55).setDepth(12) as unknown as Phaser.GameObjects.Image)
+      ? scene.add.image(0, GROUND_Y, key).setOrigin(0.5, 0).setDisplaySize(56, 24).setDepth(12)
+      : (scene.add.ellipse(0, GROUND_Y + 8, 52, 16, 0x4a80a8, 0.55).setDepth(12) as unknown as Phaser.GameObjects.Image)
     root.add(spr)
     puddles.push({ worldX, spr, hit: false })
   }
@@ -373,7 +434,8 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
         : scene.textures.exists('branch')
           ? 'branch'
           : null
-    const shadow = scene.add.ellipse(0, feetY + 4, 28, 10, 0x1a1008, 0.35).setDepth(11)
+    // Shadow + landing on GROUND_Y
+    const shadow = scene.add.ellipse(0, GROUND_Y, 28, 10, 0x1a1008, 0.35).setOrigin(0.5, 0.5).setDepth(11)
     const spr = key
       ? scene.add.image(0, 70, key).setDisplaySize(40, 18).setDepth(25)
       : (scene.add.rectangle(0, 70, 40, 12, 0x6a4a28).setDepth(25) as unknown as Phaser.GameObjects.Image)
@@ -408,14 +470,16 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   const underCloud = (sx: number) =>
     clouds.some((c) => !c.dead && Math.abs(sx - (c.worldX - scrollX)) < 70)
 
-  const umbrellaTop = () => feetY - jumpLift - GIRL_H + 10
   const umbrellaCover = () => {
-    // Upright canopy covers body column; tilt opens windward shoulder.
     const tilt = Math.abs(umbAngle) / UMB_TILT
+    const headTop = feetY - jumpLift - GIRL_H + 2
+    // Upright canopy covers shoulders; tilt sheds windward cover.
+    const halfW = Math.max(14, (qa.umbW || 40) * 0.5 - tilt * 15)
+    const sway = Math.sin((umbAngle * Math.PI) / 180) * ((qa.umbW || 40) * 0.15)
     return {
-      cx: GIRL_X + Math.sin((umbAngle * Math.PI) / 180) * 14,
-      halfW: 30 - tilt * 16,
-      top: umbrellaTop(),
+      cx: GIRL_X + sway,
+      halfW,
+      top: headTop - 10 - (qa.umbW || 40) * 0.1,
     }
   }
 
@@ -447,6 +511,7 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     branchNext = scene.time.now + 999999
     rainAcc = 0
     soakAcc = 0
+    windWetAcc = 0
     idleHold = 0
     phaseCloudsSpawned = 0
     finished = false
@@ -543,13 +608,11 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     }
     girl.setPosition(GIRL_X, feetY - jumpLift)
 
-    // Umbrella angle
+    // Umbrella: tilt around hand; wind stop → upright
     let targetAng = 0
     if (windPhase === 'blow' && !bracing) targetAng = windDir * UMB_TILT
     umbAngle += (targetAng - umbAngle) * Math.min(1, dt * 8)
-    const umbY = feetY - jumpLift - GIRL_H + 14
-    if ('setAngle' in umb) (umb as Phaser.GameObjects.Image).setAngle(umbAngle)
-    if ('setPosition' in umb) umb.setPosition(GIRL_X, umbY)
+    placeUmbrella()
 
     // ── Phase scheduling ──
     if (phase >= 2 && branchNext > now + 200000) branchNext = now + Phaser.Math.Between(5000, 8000)
@@ -640,7 +703,7 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     for (const b of branches) {
       if (b.done) continue
       const sx = b.worldX - scrollX
-      b.shadow.setPosition(sx, feetY + 4)
+      b.shadow.setPosition(sx, GROUND_Y)
       if (!b.falling) {
         b.warn -= dtMs
         b.spr.setPosition(sx, 70).setAlpha(0.2)
@@ -648,8 +711,9 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
       } else {
         b.y += 280 * dt
         b.spr.setPosition(sx, b.y).setAlpha(1)
-        if (b.y >= feetY - 20) {
+        if (b.y >= GROUND_Y - 8) {
           b.done = true
+          b.spr.setPosition(sx, GROUND_Y - 6)
           b.spr.setVisible(false)
           b.shadow.setVisible(false)
           if (Math.abs(sx - GIRL_X) < 32 && jumpLift < 18) {
@@ -717,7 +781,12 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
           const fromWindward = windDir > 0 ? d.x < GIRL_X - 6 : d.x > GIRL_X + 6
           if (fromWindward && dxBody > 8) {
             d.dead = true
-            addWet(1, d.x, d.y, '濕')
+            // Half-rate so holding → without brace can still scrape a clear.
+            windWetAcc += 1
+            if (windWetAcc >= 2) {
+              windWetAcc = 0
+              addWet(1, d.x, d.y, '濕')
+            }
             continue
           }
         }
@@ -746,11 +815,11 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     }
     leaves = leaves.filter((l) => !l.dead)
 
-    // True-idle soak (no ←→). 0.5s grace so a 1s branch-stop barely drips.
+    // True-idle soak (no ←→). 0.55s grace so a 1s branch-stop barely drips.
     if (!left && !right && jumpLift < 4 && !finished) {
       idleHold += dt
-      if (idleHold > 0.5) {
-        soakAcc += dt * (heavy ? 1.45 : 0.95)
+      if (idleHold > 0.55) {
+        soakAcc += dt * (heavy ? 1.35 : 0.88)
         if (soakAcc >= 1) {
           soakAcc -= 1
           addWet(1, GIRL_X + 18, feetY - GIRL_H * 0.5, '濕')
