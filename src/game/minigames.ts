@@ -36,13 +36,7 @@ import {
   wireMgBackdrop,
   attachTextPill,
 } from './minigameArt'
-import {
-  bindGamePointer,
-  freezeGamePointer,
-  gamePointerFrozen,
-  hitTestGame,
-  pointerToGame,
-} from './fitCanvas'
+import { hitTestGame, pointerToGame } from './fitCanvas'
 import { wireMinigamePause, showPauseHowto } from './minigamePause'
 import { MG_TARGET_MS, mgScale } from './mgDifficulty'
 
@@ -1563,9 +1557,19 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
   const flagDim = ui.root.list[0] as Phaser.GameObjects.Rectangle | undefined
   if (flagDim && 'setFillStyle' in flagDim) flagDim.setFillStyle(0x0c0806, 0.28)
   ui.root.addAt(flagBg, 1)
-  // Layout (no overlap): 口令頂 → 時間條 → 段數左上／分數右上 → 裁判中上 → 玩家下 → 標籤腳下
-  const CMD_Y = 28
-  const TIMER_Y = 52
+  // fix-play-9b layout: referee LEFT, player RIGHT, same ground line; cmd above referee.
+  const REF_X = Math.round(GAME_W * 0.28)
+  const P1_X = Math.round(GAME_W * 0.62)
+  const P2_X = Math.round(GAME_W * 0.82)
+  const GROUND_Y = 278
+  // Display height ≈ 38% of screen for referee; player similar.
+  const REF_H = Math.round(GAME_H * 0.38)
+  const PLAYER_H = Math.round(REF_H * 0.95)
+  const REF_Y = GROUND_Y
+  const PLAYER_Y = GROUND_Y
+  // Command above referee head; timer under command.
+  const CMD_Y = Math.max(22, GROUND_Y - REF_H - 28)
+  const TIMER_Y = CMD_Y + 22
   const segTxt = scene.add
     .text(36, 14, '第 1 段', {
       fontFamily: FONT_UI,
@@ -1585,17 +1589,17 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     })
     .setOrigin(1, 0.5)
   const cmdTxt = scene.add
-    .text(cx, CMD_Y, '', {
+    .text(REF_X, CMD_Y, '', {
       fontFamily: FONT_UI,
-      fontSize: '20px',
+      fontSize: '18px',
       color: '#fff6e0',
       stroke: '#2a1408',
       strokeThickness: 5,
       align: 'center',
     })
     .setOrigin(0.5)
-  const timerBg = scene.add.rectangle(cx, TIMER_Y, 220, 12, 0x2a1a10).setStrokeStyle(2, 0xc8902a)
-  const timerBar = scene.add.rectangle(cx - 108, TIMER_Y, 216, 8, 0xffc040).setOrigin(0, 0.5)
+  const timerBg = scene.add.rectangle(REF_X, TIMER_Y, 200, 12, 0x2a1a10).setStrokeStyle(2, 0xc8902a)
+  const timerBar = scene.add.rectangle(REF_X - 98, TIMER_Y, 196, 8, 0xffc040).setOrigin(0, 0.5)
   ui.root.add([g, bubble, cmdTxt, segTxt, scoreTxt, timerBg, timerBar])
   // Hide default frame bar — we use the command timer under the bubble.
   ui.bar.setVisible(false)
@@ -1624,7 +1628,8 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
   let windowStart = 0
   let settle = 0
   let gapWait = 0
-  let phase: 'howto' | 'countdown' | 'play' | 'settle' | 'gap' | 'end' = 'howto'
+  // fix-play-9b: party tutorial is the only card — start at countdown (no second howto).
+  let phase: 'howto' | 'countdown' | 'play' | 'settle' | 'gap' | 'end' = 'countdown'
   let refRed = false
   let refBlue = false
   const res: RoundResult = { good: 0, total: rounds }
@@ -1642,22 +1647,17 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
   let stayAsks = 0
   let refDemoUntil = 0
 
-  // art-wire-4 sizes: fit under timer (y≈52); pads at bottom must not cover feet.
-  const PLAYER_Y = 268
-  const REF_Y = 148
-  // fix-play-7: mama / lunbo ×1.25; keep clear of pads (bottom) and cmd text (top).
-  const PLAYER_H = Math.round((twoP ? 118 : 132) * 1.25)
-  const REF_H = Math.round(96 * 1.25)
   const p1Mood: { v: 'none' | 'ok' | 'bad' } = { v: 'none' }
   const p2Mood: { v: 'none' | 'ok' | 'bad' } = { v: 'none' }
   // fix-play-9 D: prefer Boot-preloaded referee sheet + hero anims + flag-red/blue.
   const useRef3 =
     scene.textures.exists('flag-referee-3f') &&
     !!(scene.textures.get('flag-referee-3f').frameTotal > 1)
-  // Referee sheet frames are 187×160 — keep aspect when sizing to REF_H.
+  // Origin 0.5,1 so feet sit on GROUND_Y; sheet 187×160 keeps aspect.
   const mamaSpr = useRef3
     ? scene.add
-        .sprite(cx, REF_Y, 'flag-referee-3f', 0)
+        .sprite(REF_X, REF_Y, 'flag-referee-3f', 0)
+        .setOrigin(0.5, 1)
         .setDisplaySize(Math.round(REF_H * (187 / 160)), REF_H)
     : addMgSheetSprite(
         scene,
@@ -1665,23 +1665,24 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
         FLAG_ART.mama.url,
         FLAG_ART.mama.fw,
         FLAG_ART.mama.fh,
-        cx,
+        REF_X,
         REF_Y,
         REF_H,
         0,
       )
-  // Player sheets (game hero sheets when Manus art present).
+  if (!useRef3) (mamaSpr as Phaser.GameObjects.Image).setOrigin(0.5, 1)
   const p1Spr = addMgSheetSprite(
     scene,
     FLAG_ART.lunbo.key,
     FLAG_ART.lunbo.url,
     FLAG_ART.lunbo.fw,
     FLAG_ART.lunbo.fh,
-    twoP ? cx - 110 : cx,
+    twoP ? P1_X : P1_X,
     PLAYER_Y,
     PLAYER_H,
     0,
   )
+  p1Spr.setOrigin(0.5, 1)
   const p2Spr = twoP
     ? addMgSheetSprite(
         scene,
@@ -1689,27 +1690,29 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
         FLAG_ART.kibobo.url,
         FLAG_ART.kibobo.fw,
         FLAG_ART.kibobo.fh,
-        cx + 110,
+        P2_X,
         PLAYER_Y,
-        PLAYER_H,
+        Math.round(PLAYER_H * 0.92),
         0,
       )
     : null
-  if (!useRef3) mamaSpr.setFlipX(true)
+  if (p2Spr) p2Spr.setOrigin(0.5, 1)
+  // Face each other: referee looks right, players look left.
+  mamaSpr.setFlipX(false)
   p1Spr.setFlipX(true)
   if (p2Spr) p2Spr.setFlipX(true)
-  // Native art ≈83–90×120; display scaled to hand size.
+  // Flag cloth outward: red left of body, blue right; origin at pole base.
   const flagRedImg = scene.textures.exists('flag-red')
-    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(28, 40).setOrigin(0.15, 1)
+    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(32, 46).setOrigin(0.9, 1)
     : null
   const flagBlueImg = scene.textures.exists('flag-blue')
-    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(30, 40).setOrigin(0.85, 1)
+    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(34, 46).setOrigin(0.1, 1)
     : null
   const flagRed2 = twoP && scene.textures.exists('flag-red')
-    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(28, 40).setOrigin(0.15, 1)
+    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(32, 46).setOrigin(0.9, 1)
     : null
   const flagBlue2 = twoP && scene.textures.exists('flag-blue')
-    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(30, 40).setOrigin(0.85, 1)
+    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(34, 46).setOrigin(0.1, 1)
     : null
   ui.root.add([mamaSpr, p1Spr])
   if (p2Spr) ui.root.add(p2Spr)
@@ -1769,14 +1772,19 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     redImg: Phaser.GameObjects.Image | null,
     blueImg: Phaser.GameObjects.Image | null,
   ) => {
-    // Raised = above head; lowered = at waist.
+    // Lowered = waist side, cloth outward; raised = above head (not stuck on torso).
+    const waistY = py - PLAYER_H * 0.28
+    const headY = py - PLAYER_H * 0.92
+    const side = Math.max(26, PLAYER_H * 0.22)
     if (redImg) {
       redImg.setVisible(true)
-      redImg.setPosition(px - 22, pl.red ? py - PLAYER_H * 0.55 : py - PLAYER_H * 0.18)
+      redImg.setPosition(px - side, pl.red ? headY : waistY)
+      redImg.setAngle(pl.red ? -8 : -18)
     }
     if (blueImg) {
       blueImg.setVisible(true)
-      blueImg.setPosition(px + 22, pl.blue ? py - PLAYER_H * 0.55 : py - PLAYER_H * 0.18)
+      blueImg.setPosition(px + side, pl.blue ? headY : waistY)
+      blueImg.setAngle(pl.blue ? 8 : 18)
     }
   }
 
@@ -1803,8 +1811,8 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
       if (p2 && p2Spr) setSheetFrame(p2Spr, flagPlayerFrame(p2.red, p2.blue, p2Mood.v))
       // Prefer discrete flag sprites when loaded — no graphics people/flags.
       if (flagRedImg || flagBlueImg) {
-        placeFlags(p1, twoP ? cx - 110 : cx, PLAYER_Y, flagRedImg, flagBlueImg)
-        if (p2) placeFlags(p2, cx + 110, PLAYER_Y, flagRed2, flagBlue2)
+        placeFlags(p1, P1_X, PLAYER_Y, flagRedImg, flagBlueImg)
+        if (p2) placeFlags(p2, P2_X, PLAYER_Y, flagRed2, flagBlue2)
       }
       return
     }
@@ -1813,12 +1821,12 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     g.fillStyle(0x1a2838, 1).fillRect(24, 64, GAME_W - 48, 150)
     g.fillStyle(0x3a2a1c, 1).fillRect(24, 200, GAME_W - 48, 90)
     g.fillStyle(0x2a1c12, 1).fillRect(24, 280, GAME_W - 48, 16)
-    drawRef(cx, REF_Y)
+    drawRef(REF_X, REF_Y)
     if (twoP && p2) {
-      drawBearer(cx - 110, PLAYER_Y, p1, PLAYER_SCALE)
-      drawBearer(cx + 110, PLAYER_Y, p2, PLAYER_SCALE)
+      drawBearer(P1_X, PLAYER_Y, p1, PLAYER_SCALE)
+      drawBearer(P2_X, PLAYER_Y, p2, PLAYER_SCALE)
     } else {
-      drawBearer(cx, PLAYER_Y, p1, PLAYER_SCALE)
+      drawBearer(P1_X, PLAYER_Y, p1, PLAYER_SCALE)
     }
   }
 
@@ -1827,13 +1835,13 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     for (const t of tagTexts) t.destroy()
     tagTexts.length = 0
     // 「你／1P／2P」 under feet — clear of heads / referee / command
-    const footY = PLAYER_Y + 22
+    const footY = PLAYER_Y + 10
     const places = twoP && p2
       ? [
-          { x: cx - 110, y: footY, pl: p1 },
-          { x: cx + 110, y: footY, pl: p2 },
+          { x: P1_X, y: footY, pl: p1 },
+          { x: P2_X, y: footY, pl: p2 },
         ]
-      : [{ x: cx, y: footY, pl: p1 }]
+      : [{ x: P1_X, y: footY, pl: p1 }]
     for (const p of places) {
       const t = scene.add
         .text(p.x, p.y, p.pl.tag, {
@@ -1870,7 +1878,8 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     }
     const w = Math.min(300, 48 + cmdTxt.width)
     const h = 30
-    const bx = cx
+    // fix-play-9b: bubble sits with command text above the referee (not screen centre).
+    const bx = REF_X
     const by = CMD_Y
     bubble.fillStyle(0xfff6e8, 1)
     bubble.fillRoundedRect(bx - w / 2, by - h / 2, w, h, 8)
@@ -2015,7 +2024,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     cmdTxt.setText(FLAG_LABEL[cmd])
     SFX.blip(cmd.startsWith('trap') ? 280 : 660)
     refreshHud()
-    timerBar.width = 216
+    timerBar.width = 196
     drawScene()
     drawBubble()
     refreshTags()
@@ -2058,128 +2067,8 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     drawScene()
   }
 
-  // ── how-to gate (must press 開始) — fix-play-4: above minigame pads (UI+420)
-  console.log('[mg] start', 'flagRace-howto-mount')
-  const howtoRoot = scene.add.container(0, 0).setScrollFactor(0).setDepth(DEPTH.UI + 560)
-  {
-    const dim = scene.add.rectangle(0, 0, GAME_W, GAME_H, 0x0c0806, 0.94).setOrigin(0).setInteractive()
-    // Dim swallows Phaser hits only — no DOM preventDefault (fix-play-5).
-    howtoRoot.add(dim)
-    const panel = scene.add.graphics()
-    panel.fillStyle(0xc8902a, 1).fillRoundedRect(28, 24, GAME_W - 56, GAME_H - 48, 10)
-    panel.fillStyle(0x1a1210, 0.98).fillRoundedRect(32, 28, GAME_W - 64, GAME_H - 56, 8)
-    howtoRoot.add(panel)
-    howtoRoot.add(
-      scene.add
-        .text(cx, 48, '舉旗大賽・圖解', {
-          fontFamily: FONT_UI,
-          fontSize: '18px',
-          color: '#ffd76a',
-          stroke: '#2a1408',
-          strokeThickness: 4,
-        })
-        .setOrigin(0.5),
-    )
-    // flag legend
-    const lg = scene.add.graphics()
-    lg.fillStyle(0xe01828, 1).fillTriangle(90, 88, 90, 112, 58, 100)
-    lg.fillStyle(0x2868e0, 1).fillTriangle(GAME_W - 90, 88, GAME_W - 90, 112, GAME_W - 58, 100)
-    howtoRoot.add(lg)
-    howtoRoot.add(
-      scene.add.text(110, 92, '紅旗＝左邊', { fontFamily: FONT_UI, fontSize: '13px', color: '#ffc0b0' }).setOrigin(0, 0.5),
-    )
-    howtoRoot.add(
-      scene.add
-        .text(GAME_W - 110, 92, '藍旗＝右邊', { fontFamily: FONT_UI, fontSize: '13px', color: '#b0c8ff' })
-        .setOrigin(1, 0.5),
-    )
-    howtoRoot.add(
-      scene.add
-        .text(cx, 128, controlsHint, {
-          fontFamily: FONT_UI,
-          fontSize: twoP && !touch ? '12px' : '13px',
-          color: '#fff6e0',
-          align: 'center',
-          lineSpacing: 6,
-        })
-        .setOrigin(0.5, 0),
-    )
-    howtoRoot.add(
-      scene.add
-        .text(cx, 210, '跟住裁判口令做，時間條縮完前要做啱。', {
-          fontFamily: FONT_UI,
-          fontSize: '14px',
-          color: '#ffe08a',
-        })
-        .setOrigin(0.5),
-    )
-    const startBg = scene.add
-      .rectangle(cx, GAME_H - 56, 148, 52, 0x2a6a3a, 0.98)
-      .setStrokeStyle(2, 0xffe08a)
-      .setScrollFactor(0)
-    const startTx = scene.add
-      .text(cx, GAME_H - 56, '▶ 開始', {
-        fontFamily: FONT_UI,
-        fontSize: '16px',
-        color: '#fff6e0',
-        stroke: '#2a1408',
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5)
-      .setScrollFactor(0)
-    howtoRoot.add([startBg, startTx])
-    // Also show 略過 so Esc／略過 can leave without playing.
-    const skipBg = scene.add
-      .rectangle(cx + 160, GAME_H - 56, 100, 44, 0x4a3020, 0.98)
-      .setStrokeStyle(2, 0xffe08a)
-      .setScrollFactor(0)
-    const skipTx = scene.add
-      .text(cx + 160, GAME_H - 56, '略過', {
-        fontFamily: FONT_UI,
-        fontSize: '14px',
-        color: '#fff6e0',
-        stroke: '#2a1408',
-        strokeThickness: 3,
-      })
-      .setOrigin(0.5)
-      .setScrollFactor(0)
-    howtoRoot.add([skipBg, skipTx])
-    // fix-play-8: mirror tutorial — Enter／Space 開始；Esc 略過.
-    howtoRoot.add(
-      scene.add
-        .text(cx, GAME_H - 22, 'Enter／Space 開始　Esc 略過', {
-          fontFamily: FONT_UI,
-          fontSize: '11px',
-          color: '#c8b090',
-        })
-        .setOrigin(0.5),
-    )
-
-    let unbindHowto: (() => void) | null = null
-    // 圖解頁出現頭 250ms 唔收任何 tap（承接 party 同一下 tap 嘅殘餘 event）。
-    const howtoAcceptAt = performance.now() + 250
-    freezeGamePointer(250)
-    const clearHowtoInput = () => {
-      scene.input.keyboard?.off('keydown', onHowtoKey)
-      scene.events.off('update', howtoTick)
-      unbindHowto?.()
-      unbindHowto = null
-    }
-    const kick = (source = 'howto-btn-start') => {
-      if (howtoGone) return
-      howtoGone = true
-      SFX.blip(720)
-      clearHowtoInput()
-      freezeGamePointer(250)
-      console.log('[mg] start', source)
-      howtoRoot.destroy(true)
-      armFlagPause()
-      // fix-play-7: big 3-2-1-開始 countdown before first round.
-      phase = 'countdown'
-      runFlagCountdown()
-      refreshHud()
-    }
-
+  // fix-play-9b: no second howto card — party tutorial is the only gate.
+  // Kick straight into 3-2-1 countdown after stall showTutorial resolves.
   const runFlagCountdown = () => {
     const steps = ['3', '2', '1', '開始！'] as const
     let i = 0
@@ -2217,55 +2106,18 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     }
     show()
   }
-    const skipHowto = (source = 'howto-btn-skip') => {
-      if (howtoGone) return
-      howtoGone = true
-      SFX.blip(420)
-      clearHowtoInput()
-      freezeGamePointer(250)
-      console.log('[mg] skip', source)
-      try {
-        howtoRoot.destroy(true)
-      } catch {
-        /* */
-      }
-      destroy()
-    }
-    const onHowtoKey = (e: KeyboardEvent) => {
-      if (howtoGone || e.repeat) return
-      if (performance.now() < howtoAcceptAt || gamePointerFrozen()) return
-      // fix-play-8: Enter＝開始；only Escape skips (mirror tutorial).
-      if (e.code === 'Escape') skipHowto(`howto-key-${e.code}`)
-      else if (e.code === 'Enter' || e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ')
-        kick(`howto-key-${e.code}`)
-    }
-    const howtoTick = () => {
-      if (howtoGone) return
-      if (performance.now() < howtoAcceptAt || gamePointerFrozen()) return
-      if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump'))
-        kick('howto-touch-attack')
-    }
-    // Delay binding taps until the 250ms gate opens (party→howto handoff).
-    // Wall-clock timer — do not rely on scene.time while physics may be paused.
-    setTimeout(() => {
-      if (howtoGone) return
-      unbindHowto = bindGamePointer(scene, GAME_W, GAME_H, (gx, gy) => {
-        if (howtoGone || performance.now() < howtoAcceptAt || gamePointerFrozen()) return false
-        if (hitTestGame(gx, gy, cx, GAME_H - 56, 74, 26)) {
-          kick('howto-tap-start')
-          return true
-        }
-        if (hitTestGame(gx, gy, cx + 160, GAME_H - 56, 50, 22)) {
-          skipHowto('howto-tap-skip')
-          return true
-        }
-        return false
-      })
-    }, 250)
-    scene.input.keyboard?.on('keydown', onHowtoKey)
-    scene.events.on('update', howtoTick)
-    kickHowtoFn = () => kick('howto-kickHowto')
+  const kickHowtoNow = (source = 'howto-auto') => {
+    if (howtoGone) return
+    howtoGone = true
+    console.log('[mg] start', source)
+    armFlagPause()
+    phase = 'countdown'
+    runFlagCountdown()
+    refreshHud()
   }
+  kickHowtoFn = () => kickHowtoNow('howto-kickHowto')
+  // Defer one frame so pads/UI finish mounting (Practice can call kickHowto).
+  scene.time.delayedCall(0, () => kickHowtoNow('howto-auto-after-party'))
 
   // ── mobile pads (large, bottom corners — clear of characters) ──
   // fix-play-5: DOM CSS→game hit-test (same as combat pads) — no Phaser setInteractive.
@@ -2435,7 +2287,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     if (phase === 'play') {
       pollPads()
       const left = Math.max(0, windowMs - (scene.time.now - windowStart))
-      timerBar.width = 216 * (left / windowMs)
+      timerBar.width = 196 * (left / windowMs)
       drawScene()
       if (left <= 0) land()
     }
@@ -2456,11 +2308,6 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     scene.input.keyboard?.off('keydown', onKey)
     detachFlagPads()
     setPhoneCombatPadsVisible(scene, true)
-    try {
-      howtoRoot.destroy(true)
-    } catch {
-      /* already closed */
-    }
     for (const t of tagTexts) t.destroy()
     ui.root.destroy(true)
     resolve(res)
@@ -2468,7 +2315,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
   const finish = () => {
     finished = true
     phase = 'end'
-    timerBar.width = 216
+    timerBar.width = 196
     cmd = null
     drawBubble()
     res.good = p1.score + (p2?.score ?? 0)

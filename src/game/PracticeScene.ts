@@ -327,9 +327,7 @@ export class PracticeScene extends Phaser.Scene {
         ? '撳住'
         : entry.id.includes('sashimi')
           ? '落刀'
-          : entry.id.includes('umbrella')
-            ? '跳'
-            : undefined,
+          : undefined,
       ...(entry.id === 'stall-pour' ? { confirmX: GAME_W - 58, confirmY: GAME_H - 46 } : {}),
     })
     setPhoneCombatPadsVisible(this, false)
@@ -340,6 +338,8 @@ export class PracticeScene extends Phaser.Scene {
     } catch (err) {
       console.warn('[practice] launch failed', entry.id, err)
     }
+    // QA hook: expose active mini (flagRace forceCmd / setFlags / …).
+    ;(this as Phaser.Scene & { __qaMini?: MiniDone | null }).__qaMini = mini
     if (!mini) {
       releaseMinigamePads(pads)
       this.add

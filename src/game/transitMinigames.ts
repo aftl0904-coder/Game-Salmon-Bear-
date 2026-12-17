@@ -15,7 +15,7 @@ import { SFX } from './audio'
 import { TouchInput } from './touchInput'
 import { floatText } from './fx'
 import { isTouchDevice } from './phone'
-import { p2Pad, btn as padBtn, connectedPads, btn as pad1Btn, padDir } from './gamepadBridge'
+import { p2Pad, btn as padBtn } from './gamepadBridge'
 import { gradeResult, showSegmentBanner, type MiniKind } from './minigameFramework'
 import { galleryMarkStory } from './galleryUnlock'
 import type { Mini, RoundResult } from './minigames'
@@ -64,14 +64,14 @@ export const TRANSIT_META: Record<
   'bike-climb': {
     name: '單車上斜',
     kind: 'balance',
-    hint: '連撳踩上斜，跳過石頭；側風要揸住連撳',
-    tip: '停踩會向後碌；90 秒內到頂。',
+    hint: '左右交替踩，保持平衡',
+    tip: '側風前會有預警，側身頂住。',
   },
   umbrella: {
     name: '撐傘送熊下山',
     kind: 'reaction',
-    hint: '左右行，傘跟頭；跳過水氹，避開樹枝',
-    tip: '雨淋濕身體就加分；黑雲大雨要衝過或等過。',
+    hint: '左右移傘，遮住籃入面嘅熊',
+    tip: '雨點有影子預警，提早移過去。',
   },
   kite: {
     name: '放風箏過海',
@@ -189,28 +189,18 @@ function heldLR(): { l: boolean; r: boolean; u: boolean; d: boolean } {
   }
 }
 
-// ── 1→2 單車上斜（fix-play-9 E：90s／回滾／石／側風）────────────────────
+// ── 1→2 單車上斜 ─────────────────────────────────────────────────────────
 
-const BIKE_LIMIT_MS = 90_000
-const BIKE_CLIMB_LEN = 450 // px along slope; continuous mash ≈ 60s; with rocks/wind ~70–80s
-const BIKE_PEDAL_PPS = BIKE_CLIMB_LEN / 60
-const BIKE_ROLL_PPS = 30
-const BIKE_WIND_PPS = 60
-const BIKE_IDLE_MS = 1000
-const BIKE_WARN_MS = 1000
-const BIKE_WIND_MS = 3000
+const CLIMB_SLOPE = [0.05, 0.1, 0.15] as const
+const CLIMB_WIND = [3000, 2000, 1500] as const
 const WARN_MS = 800
+const CLIMB_PER_SEG = 12  // fix-play-8: was 4 (~36s→~110s)
 
 export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, TRANSIT_META['bike-climb'].name)
   const coop = twoP(scene)
-  ui.hint.setText(
-    coop
-      ? '連撳踩上斜；跳過石頭；側風揸住連撳'
-      : isTouchDevice()
-        ? '連撳踩上斜；跳過石頭；側風揸住連撳'
-        : '連撳／空白踩；↑跳過石；側風揸住空白／A',
-  )
+  ui.hint.setText(coop ? '兩架並排，左右交替踩' : isTouchDevice() ? '左右半邊交替踩' : '←→ 交替踩，平衡條唔好跌')
+  // art-wire-4：山路背景＋三人踩單車 4 格；缺圖時用舊程式單車。
   ensureMgTex(scene, 'mg-medal-bike', '/art/minigames/medal-bike-climb.png')
   const bikeBg = addBikeClimbBg(scene, 0)
   const dim = ui.root.list[0] as Phaser.GameObjects.Rectangle | undefined
@@ -221,49 +211,32 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
     ? scene.add.image(GAME_W - 52, 86, 'mg-medal-bike').setDisplaySize(36, 36).setAlpha(0.9)
     : scene.add.circle(GAME_W - 52, 86, 16, 0xc8902a, 0.9)
   const label = segLabel(scene, ui.root)
-  const timerTxt = scene.add
-    .text(GAME_W - 18, 18, '90', {
-      fontFamily: FONT_UI,
-      fontSize: '20px',
-      color: '#ffe08a',
-      stroke: '#1a0e06',
-      strokeThickness: 5,
-    })
-    .setOrigin(1, 0)
-  ui.root.add([g, medalBadge, timerTxt])
+  const bikeArtSprs: Phaser.GameObjects.Image[] = []
+  const bikeSprs: Phaser.GameObjects.Container[] = []
+  ui.root.add([g, medalBadge])
 
-  const total = 100
+  const total = CLIMB_PER_SEG * 3
   const res: RoundResult = { good: 0, total }
   let resolve!: (r: RoundResult) => void
   const done = new Promise<RoundResult>((r) => (resolve = r))
   let finished = false
-  let climbPx = 0
-  let lastPedalAt = scene.time.now
-  let pedaling = false
-  let stunUntil = 0
-  let windWarnUntil = 0
-  let windUntil = 0
-  let windDir = 1
-  let nextWindAt = scene.time.now + Phaser.Math.Between(7000, 10000)
-  let nextRockAt = scene.time.now + Phaser.Math.Between(6000, 9000)
-  let startedAt = 0
-  let jumpT = 0
-  let jumpLift = 0
-  let pedalFrame = 0
-  type RockObj = {
-    x: number
-    y: number
-    img: Phaser.GameObjects.Image | Phaser.GameObjects.Arc
-    hit: boolean
-  }
-  let rock: RockObj | null = null
+  let seg = 1
+  let lean = 0
+  let lastPedal: -1 | 0 | 1 = 0
+  let windIn = 0
+  let windWarn = false
+  let windDir = 0
+  let trials = 0
+  let settle = 0
+  let activeBike = 0
 
+  // bike-climb-1 review: visual progress along slope (x 0.18→0.82); scoring numbers untouched.
   const X0 = GAME_W * 0.18
   const X1 = GAME_W * 0.82
   const Y0 = GAME_H / 2 + 70
   const Y_RISE = 90
   const COOP_GAP = 60
-  const climbProgress = () => Phaser.Math.Clamp(climbPx / BIKE_CLIMB_LEN, 0, 1)
+  const climbProgress = () => res.good / Math.max(1, total)
   const leadAlongSlope = (p: number) => {
     const t = Phaser.Math.Clamp(p, 0, 1)
     return { x: X0 + t * (X1 - X0), y: Y0 - t * Y_RISE }
@@ -271,6 +244,7 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   const targetsForProgress = (p: number) => {
     const lead = leadAlongSlope(p)
     if (!coop) return [{ x: lead.x, y: lead.y }]
+    // Front / rear along the slope, 60px apart — never stacked on the same point.
     return [
       { x: lead.x, y: lead.y },
       { x: lead.x - COOP_GAP, y: lead.y + 6 },
@@ -279,6 +253,7 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
   const startTargets = targetsForProgress(0)
   const bikePos = startTargets.map((t) => ({ x: t.x, y: t.y }))
 
+  /** art-props-1 style procedural bike fallback. */
   const mkBike = (tint: number, withPupu: boolean) => {
     const c = scene.add.container(0, 0)
     const gBike = scene.add.graphics()
@@ -311,7 +286,6 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
     ui.root.add(c)
     return c
   }
-  const bikeSprs: Phaser.GameObjects.Container[] = []
   const lunboArt = addMgSheetSprite(
     scene,
     BIKE_ART.lunbo.key,
@@ -335,6 +309,7 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
     0,
   )
   ui.root.add([lunboArt, pupuArt])
+  bikeArtSprs.push(lunboArt)
   let kiboboArt: Phaser.GameObjects.Image | null = null
   if (coop) {
     kiboboArt = addMgSheetSprite(
@@ -349,82 +324,73 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
       0,
     )
     ui.root.add(kiboboArt)
+    bikeArtSprs.push(kiboboArt)
   }
   bikeSprs.push(mkBike(0x4a90d0, true))
   if (coop) bikeSprs.push(mkBike(0xe080a0, false))
+  let pedalFrame = 0
 
-  const syncBikePos = () => {
-    const targets = targetsForProgress(climbProgress())
+  const animateClimb = (ok: boolean) => {
     const n = coop ? 2 : 1
-    for (let i = 0; i < n; i++) {
-      bikePos[i]!.x = targets[i]!.x
-      bikePos[i]!.y = targets[i]!.y - jumpLift
+    for (let i = 0; i < n; i++) scene.tweens.killTweensOf(bikePos[i]!)
+    if (ok) {
+      const targets = targetsForProgress(climbProgress())
+      for (let i = 0; i < n; i++) {
+        const t = targets[i]!
+        scene.tweens.add({
+          targets: bikePos[i]!,
+          x: t.x,
+          y: t.y,
+          duration: 250,
+          ease: 'Sine.out',
+        })
+      }
+      // Parallax: drift bg left, clamped so the wider art never shows a black edge.
+      const step = BIKE_BG_MAX_DRIFT / Math.max(1, total)
+      const targetBgX = Math.max(bikeBg.x - step, -BIKE_BG_MAX_DRIFT)
+      scene.tweens.killTweensOf(bikeBg)
+      scene.tweens.add({
+        targets: bikeBg,
+        x: targetBgX,
+        duration: 250,
+        ease: 'Sine.out',
+      })
+    } else {
+      for (let i = 0; i < n; i++) {
+        const bp = bikePos[i]!
+        const baseX = bp.x
+        scene.tweens.add({
+          targets: bp,
+          x: baseX + 3,
+          duration: 75,
+          yoyo: true,
+          repeat: 1,
+          ease: 'Sine.inOut',
+          onComplete: () => {
+            bp.x = baseX
+          },
+        })
+      }
     }
-    bikeBg.x = -BIKE_BG_MAX_DRIFT * climbProgress()
   }
-
-  const spawnRock = () => {
-    if (rock) {
-      rock.img.destroy()
-      rock = null
-    }
-    const lead = leadAlongSlope(Math.min(1, climbProgress() + 0.12))
-    const rx = lead.x + 40
-    const ry = lead.y + 18
-    const rockKey = scene.textures.exists('mini2-rock')
-      ? 'mini2-rock'
-      : scene.textures.exists('climb-stone')
-        ? 'climb-stone'
-        : null
-    const img = rockKey
-      ? scene.add.image(rx, ry, rockKey).setDisplaySize(45, 23).setOrigin(0.5, 1) // art 90×46
-      : scene.add.circle(rx, ry - 10, 16, 0x6a5848, 1)
-    ui.root.add(img)
-    rock = { x: rx, y: ry, img, hit: false }
-  }
-
-  const keySpace = scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.SPACE)
-  const keyZ = scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.Z)
-  const keyJ = scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.J)
-  const keyUp = scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.UP)
-  const keyW = scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.W)
-
-  const mashHeldCached = () => {
-    const pad = connectedPads()[0] ?? null
-    // __QA_BIKE_PEDAL__: Playwright hold helper (mirrors held 連撳／Space).
-    const qa = typeof window !== 'undefined' && !!(window as unknown as { __QA_BIKE_PEDAL__?: boolean }).__QA_BIKE_PEDAL__
-    return (
-      qa ||
-      TouchInput.isDown('attack') ||
-      pad1Btn(pad, 0) ||
-      !!(keySpace?.isDown || keyZ?.isDown || keyJ?.isDown)
-    )
-  }
-
-  const jumpPressed = () =>
-    TouchInput.justPressed('jump') ||
-    TouchInput.justPressed('up') ||
-    !!(
-      (keyUp && Phaser.Input.Keyboard.JustDown(keyUp)) ||
-      (keyW && Phaser.Input.Keyboard.JustDown(keyW))
-    ) ||
-    pad1Btn(connectedPads()[0] ?? null, 1)
 
   const draw = () => {
     g.clear()
+    const slope = CLIMB_SLOPE[seg - 1]!
     const hasArt = scene.textures.exists(BIKE_ART.lunbo.key)
     for (const c of bikeSprs) c.setVisible(!hasArt)
     lunboArt.setVisible(hasArt)
     pupuArt.setVisible(hasArt)
     if (kiboboArt) kiboboArt.setVisible(hasArt)
     if (!hasArt) {
+      // Same wide + scrolled layout as bike-bg so procedural mountain never shows a black edge.
       const ox = bikeBg.x
       const bw = BIKE_BG_DISPLAY_W
       g.fillStyle(0x3a6040, 1).fillTriangle(
         ox + 40,
         GAME_H - 90,
         ox + bw - 40,
-        GAME_H - 90 - 0.12 * 420,
+        GAME_H - 90 - slope * 420,
         ox + bw - 40,
         GAME_H - 90,
       )
@@ -433,275 +399,207 @@ export function bikeClimbGame(scene: Phaser.Scene): Mini<RoundResult> {
     const n = coop ? 2 : 1
     for (let i = 0; i < n; i++) {
       const x = bikePos[i]!.x
-      const y = bikePos[i]!.y
-      bikeSprs[i]!.setPosition(x, y)
+      const y = bikePos[i]!.y + lean * (i === activeBike ? 1 : 0.4) * 40
+      const spr = bikeSprs[i]!
+      spr.setPosition(x, y)
+      spr.setAngle(lean * (i === activeBike ? 18 : 8))
       if (i === 0) {
-        lunboArt.setPosition(x, y + 36)
-        pupuArt.setPosition(x - 34, y + 28)
+        lunboArt.setPosition(x, y + 36).setAngle(lean * (i === activeBike ? 12 : 6))
+        pupuArt.setPosition(x - 34, y + 28).setAngle(lean * 6)
         setSheetFrame(lunboArt, pedalFrame)
         setSheetFrame(pupuArt, pedalFrame)
       } else if (kiboboArt) {
-        kiboboArt.setPosition(x, y + 36)
+        kiboboArt.setPosition(x, y + 36).setAngle(lean * (i === activeBike ? 12 : 6))
         setSheetFrame(kiboboArt, pedalFrame)
       }
     }
-    if (rock && !rock.hit) {
-      const hasRockArt = scene.textures.exists('mini2-rock') || scene.textures.exists('climb-stone')
-      rock.img.setPosition(rock.x, rock.y - (hasRockArt ? 0 : 10))
-    }
-    const leftSec = Math.max(0, Math.ceil((BIKE_LIMIT_MS - Math.max(0, scene.time.now - startedAt)) / 1000))
-    timerTxt.setText(String(leftSec))
-    timerTxt.setColor(leftSec <= 15 ? '#ff7070' : '#ffe08a')
-    if (scene.time.now < windWarnUntil) {
-      g.fillStyle(0xffe08a, 0.45).fillTriangle(
-        windDir < 0 ? 80 : GAME_W - 80,
-        150,
-        windDir < 0 ? 40 : GAME_W - 40,
-        170,
-        windDir < 0 ? 80 : GAME_W - 80,
-        190,
-      )
+    const mx = GAME_W / 2
+    const my = 140
+    g.fillStyle(0x2a1a10, 1).fillRect(mx - 60, my, 120, 8)
+    g.fillStyle(Math.abs(lean) > 0.7 ? 0xe05050 : 0x50e070, 1).fillRect(mx - 4 + lean * 56, my - 4, 8, 16)
+    if (windWarn) {
+      g.fillStyle(0xffe08a, 0.5).fillTriangle(windDir < 0 ? 80 : GAME_W - 80, 160, windDir < 0 ? 40 : GAME_W - 40, 180, windDir < 0 ? 80 : GAME_W - 80, 200)
       label.setText('側風嚟喇！')
-    } else if (scene.time.now < windUntil) {
-      label.setText(pedaling ? '頂住側風中…' : '揸住連撳頂風！')
-    } else if (scene.time.now < stunUntil) {
-      label.setText('撞石停咗…')
     } else {
-      label.setText(`進度 ${Math.floor(climbProgress() * 100)}%`)
+      label.setText(`第 ${seg} 段　成功 ${res.good}／${total}`)
     }
     ui.bar.width = 216 * climbProgress()
-    res.good = Math.floor(climbProgress() * total)
   }
 
-  let pause!: ReturnType<typeof wireMinigamePause>
+  const beginSeg = () => {
+    lean = 0
+    lastPedal = 0
+    windIn = CLIMB_WIND[seg - 1]!
+    windWarn = false
+    trials = 0
+    settle = 0
+    activeBike = seg % 2 === 0 ? 1 : 0
+    if (!coop) activeBike = 0
+    void showSegmentBanner(scene, seg as 1 | 2 | 3)
+    draw()
+  }
 
-  const endAll = (ok: boolean) => {
+  const scoreTrial = (ok: boolean) => {
+    if (finished || settle > 0) return
+    trials++
+    if (ok) {
+      res.good++
+      SFX.coin()
+      floatText(scene, GAME_W / 2, 150, '穩！', '#80ff90', { size: 14, dur: 500 })
+      animateClimb(true)
+    } else {
+      SFX.blip(220)
+      floatText(scene, GAME_W / 2, 150, '歪咗', '#ff8a6a', { size: 14, dur: 500 })
+      lean = Phaser.Math.Clamp(lean + (Math.random() > 0.5 ? 0.35 : -0.35), -1, 1)
+      animateClimb(false)
+    }
+    settle = 400
+    if (trials >= CLIMB_PER_SEG) {
+      if (seg >= 3) endAll()
+      else {
+        seg++
+        scene.time.delayedCall(500, beginSeg)
+      }
+    }
+  }
+
+  const endAll = () => {
     if (finished) return
     finished = true
-    if (ok) {
-      climbPx = BIKE_CLIMB_LEN
-      res.good = total
-      ui.title.setText('到斜頂喇')
-      SFX.sparkle()
-    } else {
-      res.good = 0
-      ui.title.setText('時間到，未到頂…')
-      SFX.blip(200)
-    }
     Object.assign(res, finishRound(res, 'balance', 'bike-climb'))
+    // Summit line only when climb progress bar hits 100%; gold keeps the stronger line.
+    if (res.grade === 'gold') ui.title.setText('一路冇跌！')
+    else if (climbProgress() >= 1) ui.title.setText('到斜頂喇')
+    SFX.sparkle()
     scene.time.delayedCall(700, destroy)
   }
 
-  const doJump = () => {
-    if (finished || pause.frozen() || scene.time.now < stunUntil) return
-    if (jumpT > 0) return
-    jumpT = 420
-    SFX.blip(520)
+  const onKey = (e: KeyboardEvent) => {
+    if (finished || settle > 0 || pause.frozen()) return
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') pedal(-1)
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') pedal(1)
   }
 
-  const onKey = (e: KeyboardEvent) => {
-    if (finished || pause.frozen()) return
-    if (e.code === 'ArrowUp' || e.code === 'KeyW') doJump()
-    if (e.code === 'Space' || e.code === 'KeyZ' || e.code === 'KeyJ') {
-      lastPedalAt = scene.time.now
-      pedaling = true
-      pedalFrame = (pedalFrame + 1) % 4
+  const pedal = (dir: -1 | 1) => {
+    if (finished || settle > 0 || pause.frozen()) return
+    pedalFrame = (pedalFrame + 1) % 4
+    if (lastPedal === dir) {
+      lean = Phaser.Math.Clamp(lean + dir * 0.12, -1, 1)
+      draw()
+      return
     }
+    lastPedal = dir
+    const slope = CLIMB_SLOPE[seg - 1]!
+    lean = Phaser.Math.Clamp(lean - dir * 0.08 + slope * 0.02, -1, 1)
+    if (Math.abs(lean) < 0.55) scoreTrial(true)
+    draw()
+  }
+
+  const onTap = (p: Phaser.Input.Pointer) => {
+    if (finished || settle > 0 || pause.frozen()) return
+    // HD canvas is 1280×720 with cam zoom; half-screen uses worldX (640 space), not raw p.x.
+    const wx = typeof p.worldX === 'number' ? p.worldX : p.x / 2
+    pedal(wx < GAME_W / 2 ? -1 : 1)
   }
 
   const tick = (_t: number, dt: number) => {
     if (finished) return
     if (pause.frozen()) return
-    if (!startedAt) {
-      startedAt = scene.time.now
-      lastPedalAt = startedAt
-      nextRockAt = startedAt + Phaser.Math.Between(6000, 9000)
-      nextWindAt = startedAt + Phaser.Math.Between(7000, 10000)
-    }
-    const now = scene.time.now
-    const elapsed = now - startedAt
-    if (elapsed >= BIKE_LIMIT_MS) {
-      endAll(climbProgress() >= 1)
+    if (settle > 0) {
+      settle -= dt
+      draw()
       return
     }
-
-    if (TouchInput.justPressed('attack')) {
-      lastPedalAt = now
-      pedaling = true
-      pedalFrame = (pedalFrame + 1) % 4
-    }
-    if (jumpPressed()) doJump()
-
-    pedaling = mashHeldCached()
-    if (pedaling) lastPedalAt = now
-
-    if (jumpT > 0) {
-      jumpT -= dt
-      jumpLift = Math.sin((1 - Math.max(0, jumpT) / 420) * Math.PI) * 34
-      if (jumpT <= 0) jumpLift = 0
-    }
-
-    if (now >= nextWindAt && now >= windUntil && now >= windWarnUntil) {
-      windDir = Math.random() < 0.5 ? -1 : 1
-      windWarnUntil = now + BIKE_WARN_MS
-      windUntil = windWarnUntil + BIKE_WIND_MS
-      nextWindAt = windUntil + Phaser.Math.Between(8000, 12000)
+    const slope = CLIMB_SLOPE[seg - 1]!
+    lean = Phaser.Math.Clamp(lean + slope * 0.0004 * dt, -1, 1)
+    if (TouchInput.justPressed('left')) pedal(-1)
+    if (TouchInput.justPressed('right')) pedal(1)
+    windIn -= dt
+    if (!windWarn && windIn <= WARN_MS) {
+      windWarn = true
+      windDir = Math.random() > 0.5 ? 1 : -1
       SFX.blip(400)
-      floatText(scene, GAME_W / 2, 130, '側風嚟喇！', '#ffe08a', { size: 16, dur: 900 })
     }
-
-    const stunned = now < stunUntil
-    const inWindWarn = now < windWarnUntil
-    const inWind = now >= windWarnUntil && now < windUntil
-
-    if (!stunned) {
-      if (pedaling) {
-        climbPx = Math.min(BIKE_CLIMB_LEN, climbPx + BIKE_PEDAL_PPS * (dt / 1000))
-      } else if (now - lastPedalAt >= BIKE_IDLE_MS) {
-        climbPx = Math.max(0, climbPx - BIKE_ROLL_PPS * (dt / 1000))
-      }
-      if (inWind && !pedaling && !inWindWarn) {
-        climbPx = Math.max(0, climbPx - BIKE_WIND_PPS * (dt / 1000))
-      }
+    if (windIn <= 0) {
+      lean = Phaser.Math.Clamp(lean + windDir * 0.45, -1, 1)
+      windWarn = false
+      windIn = CLIMB_WIND[seg - 1]!
+      const ok = Math.abs(lean) < 0.85
+      if (!ok) lean = Phaser.Math.Clamp(lean, -0.9, 0.9)
+      scoreTrial(ok)
     }
-
-    if (!rock && now >= nextRockAt && climbProgress() < 0.95) {
-      spawnRock()
-      nextRockAt = now + Phaser.Math.Between(6000, 9000)
+    if (Math.abs(lean) >= 1) {
+      lean = 0
+      scoreTrial(false)
     }
-    if (rock && !rock.hit) {
-      const bike = bikePos[0]!
-      const dx = rock.x - bike.x
-      const dy = rock.y - (bike.y + 18)
-      if (Math.abs(dx) < 28 && Math.abs(dy) < 30) {
-        if (jumpLift > 12) {
-          rock.hit = true
-          rock.img.destroy()
-          rock = null
-          SFX.coin()
-          floatText(scene, bike.x, bike.y - 40, '跳過！', '#80ff90', { size: 14, dur: 500 })
-        } else {
-          rock.hit = true
-          rock.img.destroy()
-          rock = null
-          stunUntil = now + 1000
-          climbPx = Math.max(0, climbPx - BIKE_CLIMB_LEN * 0.03)
-          SFX.blip(180)
-          floatText(scene, bike.x, bike.y - 40, '撞石！', '#ff8a6a', { size: 14, dur: 600 })
-        }
-      } else if (dx < -60) {
-        rock.img.destroy()
-        rock = null
-      }
-    }
-
-    if (climbProgress() >= 1) {
-      endAll(true)
-      return
-    }
-    syncBikePos()
     draw()
   }
 
   const destroy = () => {
     finished = true
-    try {
-      pause.destroy()
-    } catch {
-      /* */
-    }
+    try { pause.destroy() } catch { /* */ }
+    for (const bp of bikePos) scene.tweens.killTweensOf(bp)
     scene.tweens.killTweensOf(bikeBg)
-    rock?.img.destroy()
     scene.input.keyboard?.off('keydown', onKey)
+    scene.input.off('pointerdown', onTap)
     scene.events.off('update', tick)
     ui.root.destroy(true)
     resolve(res)
   }
 
   scene.input.keyboard?.on('keydown', onKey)
+  scene.input.on('pointerdown', onTap)
   scene.events.on('update', tick)
-  syncBikePos()
-  draw()
-  pause = wireMinigamePause(scene, {
+  beginSeg()
+  const pause = wireMinigamePause(scene, {
     onQuit: () => {
       res.good = 0
       destroy()
     },
     onRestart: () => {
-      climbPx = 0
-      res.good = 0
-      finished = false
-      startedAt = 0
-      stunUntil = 0
-      windWarnUntil = 0
-      windUntil = 0
-      jumpT = 0
-      jumpLift = 0
-      rock?.img.destroy()
-      rock = null
-      syncBikePos()
-      draw()
+      seg = 1; res.good = 0; finished = false; beginSeg()
     },
     onHowto: () =>
       showPauseHowto(scene, '單車上斜', [
-        '連撳／空白＝踩踏上斜',
-        '停踩 1 秒會向後碌',
-        '跳過石頭；撞到停 1 秒＋扣進度',
-        '側風：預警後要揸住連撳頂住',
-        '90 秒內到頂先算成功',
+        '連撳踩踏上斜',
+        '保持平衡'
       ]),
   })
 
   return { done, destroy }
 }
 
-// ── 2→3 撐傘送熊下山（fix-play-9 F：行路／淋濕／黑雲／側風／枝／水氹跳）─
+// ── 2→3 撐傘送熊下山（fix-play-8：琪寶寶＋葉／水氹／橫風）───────────────
 
-const UMB_LIMIT_MS = 120_000
-const UMB_WET_MAX = 20
-const UMB_WALK = 440 // 2× old umbrella drag speed (220)
-const UMB_GOAL = UMB_WALK * 70 // continuous walk ≈ 70s to foot
-const UMB_HEAD_OFF = 52
-const UMB_WARN_MS = 1000
-const UMB_WIND_MS = 3000
+const UMB_RAIN = [30, 36, 42] as const // baseline counts; timed via rainDone pacing
+const UMB_DURATION_MS = MG_TARGET_MS
 
 export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   const ui = frame(scene, TRANSIT_META.umbrella.name)
-  ui.hint.setText(
-    isTouchDevice() ? '←→ 行路，傘跟頭；跳過水氹；避開樹枝' : '←→／AD 行路；空白／↑ 跳；傘永遠跟頭',
-  )
+  const coop = twoP(scene)
+  ui.hint.setText(coop ? '兩人一齊移傘遮琪寶寶' : isTouchDevice() ? '左右拖／撳半邊移傘' : '←→ 移傘，遮雨／葉／枝')
   wireMgBackdrop(scene, ui.root, 'umbrella-bg', '/art/mini2/umbrella-bg.jpg')
+  // leaf / branch / branch-2 / wind-4f preloaded in BootScene (artWire8).
 
   const g = scene.add.graphics()
-  const label = segLabel(scene, ui.root, 56)
-  const distLabel = scene.add
-    .text(GAME_W / 2, 78, '距離山腳', {
-      fontFamily: FONT_UI,
-      fontSize: '12px',
-      color: '#ffe08a',
-      stroke: '#1a0e06',
-      strokeThickness: 3,
-    })
-    .setOrigin(0.5)
-  const wetLabel = scene.add
-    .text(18, 18, '淋濕 0／20', {
-      fontFamily: FONT_UI,
-      fontSize: '13px',
-      color: '#a0d0ff',
-      stroke: '#1a0e06',
-      strokeThickness: 3,
-    })
-    .setOrigin(0, 0)
-  ui.root.add([g, distLabel, wetLabel])
+  const label = segLabel(scene, ui.root)
+  const umbArt = scene.textures.exists('umbrella')
+    ? scene.add.image(GAME_W / 2, GAME_H / 2, 'umbrella').setOrigin(0.5, 0.85).setDisplaySize(84, 72)
+    : null
+  ui.root.add(g)
+  if (umbArt) ui.root.add(umbArt)
 
-  // Walk lane above left D-pad (pads ~GAME_H-48).
-  const GROUND_Y = GAME_H * 0.52
-  const CHAR_SIZE = 72 // ×1.5 of previous 48
+  // 琪寶寶 walk/run along mud road.
+  const PATH_X0 = 0.15 * GAME_W
+  const PATH_Y0 = 0.55 * GAME_H
+  const PATH_X1 = 0.85 * GAME_W
+  const PATH_Y1 = 0.95 * GAME_H
+  const UMB_HEAD_OFF = 44
   let bearSpr: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image
   if (hasAnimSet(scene, 'kibobo')) {
-    bearSpr = scene.add.sprite(GAME_W * 0.28, GROUND_Y, animTex('kibobo')).setOrigin(0.5, 1)
+    bearSpr = scene.add.sprite(PATH_X0, PATH_Y0, animTex('kibobo')).setOrigin(0.5, 1)
     ;(bearSpr as Phaser.GameObjects.Sprite).play('kibobo-run')
-    bearSpr.setDisplaySize(CHAR_SIZE, CHAR_SIZE)
+    bearSpr.setDisplaySize(48, 48)
   } else {
     bearSpr = addMgSheetSprite(
       scene,
@@ -709,446 +607,272 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
       BIKE_ART.kibobo.url,
       BIKE_ART.kibobo.fw,
       BIKE_ART.kibobo.fh,
-      GAME_W * 0.28,
-      GROUND_Y,
-      CHAR_SIZE,
+      PATH_X0,
+      PATH_Y0,
+      48,
       0,
     ).setOrigin(0.5, 1)
   }
-  const umbArt = scene.textures.exists('umbrella')
-    ? scene.add.image(bearSpr.x, GROUND_Y - UMB_HEAD_OFF, 'umbrella').setOrigin(0.5, 0.85).setDisplaySize(96, 82)
-    : null
   ui.root.add(bearSpr)
-  if (umbArt) ui.root.add(umbArt)
 
-  const puddles = [0.22, 0.42, 0.62, 0.82].map((u) => ({
+  // Puddles along path (auto-jump).
+  const puddles = [0.28, 0.48, 0.68, 0.88].map((u) => ({
     u,
-    hit: false,
-    img: null as Phaser.GameObjects.Image | Phaser.GameObjects.Ellipse | null,
+    x: PATH_X0 + (PATH_X1 - PATH_X0) * u,
+    y: PATH_Y0 + (PATH_Y1 - PATH_Y0) * u,
   }))
 
   let windFx: Phaser.GameObjects.Image | null = scene.textures.exists('wind-4f')
-    ? scene.add.image(GAME_W / 2, GROUND_Y - 40, 'wind-4f').setAlpha(0).setDisplaySize(GAME_W, 120)
+    ? scene.add.image(GAME_W / 2, GAME_H / 2, 'wind-4f').setAlpha(0).setDisplaySize(GAME_W, 120)
     : null
   if (windFx) ui.root.add(windFx)
 
-  const total = UMB_WET_MAX
+  const total = UMB_RAIN[0]! + UMB_RAIN[1]! + UMB_RAIN[2]!
   const res: RoundResult = { good: 0, total }
   let resolve!: (r: RoundResult) => void
   const done = new Promise<RoundResult>((r) => (resolve = r))
   let finished = false
-  let bearX = GAME_W * 0.28
-  let progress = 0
-  let wet = 0
-  let startedAt = 0
-  let windWarnUntil = 0
-  let windUntil = 0
-  let windDir = 1
-  let nextWindAt = 0
-  let jumpT = 0
-  let jumpLift = 0
-  let stunUntil = 0
-  let cloudUntil = 0
-  let cloudX = GAME_W * 0.7
-  let nextCloudAt = 0
-  let umbAngle = 0
-  // fix-play-9: 3 yellow stars orbiting (no art yet) — graphics, not emoji text.
-  let stunStars: Phaser.GameObjects.Graphics | null = null
-  let stunStarAng = 0
-  let rainCloudImg: Phaser.GameObjects.Image | null = scene.textures.exists('mini2-rain-cloud')
-    ? scene.add
-        .image(cloudX, 78, 'mini2-rain-cloud')
-        .setOrigin(0.5, 0.5)
-        .setDisplaySize(220, 171)
-        .setVisible(false)
-        .setDepth(5)
-    : null
-  if (rainCloudImg) ui.root.add(rainCloudImg)
-
+  let umbX = GAME_W / 2
+  let bearX = PATH_X0
+  let bearY = PATH_Y0
+  let pathU = 0
+  let rainDone = 0
+  type DropKind = 'rain' | 'leaf' | 'branch'
   type Drop = {
+    kind: DropKind
     x: number
     y: number
     vx: number
+    warn: number
+    falling: boolean
     done: boolean
-    heavy: boolean
+    img?: Phaser.GameObjects.Image
   }
   let drops: Drop[] = []
+  let spawnLeft = 0
   let spawnIn = 0
+  let settle = 0
+  let seg = 1
+  let startedAt = 0
+  let windUntil = 0
+  let windNext = 0
+  let windDir = 1
+  let jumpLift = 0
+  let jumpT = 0
 
-  type Branch = {
-    x: number
-    y: number
-    img: Phaser.GameObjects.Image
-    hit: boolean
-  }
-  let branches: Branch[] = []
-  let nextBranchAt = 0
-
-  for (const p of puddles) {
-    const x = 80 + p.u * (GAME_W - 160)
-    if (scene.textures.exists('mini2-puddle')) {
-      p.img = scene.add
-        .image(x, GROUND_Y + 6, 'mini2-puddle')
-        .setOrigin(0.5, 1)
-        .setDisplaySize(60, 26) // art 120×51
-        .setAlpha(0.95)
-    } else {
-      p.img = scene.add.ellipse(x, GROUND_Y + 4, 42, 14, 0x4a80a8, 0.45)
-    }
-    ui.root.add(p.img)
+  const pathAt = (u: number) => {
+    const t = Phaser.Math.Clamp(u, 0, 1)
+    return { x: PATH_X0 + (PATH_X1 - PATH_X0) * t, y: PATH_Y0 + (PATH_Y1 - PATH_Y0) * t }
   }
 
-  let pause!: ReturnType<typeof wireMinigamePause>
-
-  const endAll = (ok: boolean) => {
-    if (finished) return
-    finished = true
-    if (ok) {
-      res.good = total
-      ui.title.setText('到山腳喇！')
-      SFX.sparkle()
-    } else {
-      res.good = 0
-      ui.title.setText(wet >= UMB_WET_MAX ? '淋濕透晒…' : '時間到…')
-      SFX.blip(200)
-    }
-    Object.assign(res, finishRound(res, 'reaction', 'umbrella'))
-    scene.time.delayedCall(700, destroy)
-  }
-
-  const doJump = () => {
-    if (finished || pause.frozen() || scene.time.now < stunUntil) return
-    if (jumpT > 0) return
-    jumpT = 380
-    SFX.blip(500)
-  }
-
-  const keyA = scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.A)
-  const keyD = scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.D)
-  const keyLeft = scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.LEFT)
-  const keyRight = scene.input.keyboard?.addKey(Phaser.Input.Keyboard.KeyCodes.RIGHT)
-
-  const spawnRain = (n: number, heavy: boolean) => {
-    for (let i = 0; i < n; i++) {
-      // ~25% land outside umbrella (AFK still fails via side-wind exposure).
-      let x: number
-      if (Math.random() < 0.25) {
-        const side = Math.random() < 0.5 ? -1 : 1
-        x = bearX + side * Phaser.Math.Between(48, 100)
-      } else {
-        x = bearX + Phaser.Math.Between(-90, 90)
-      }
-      x = Phaser.Math.Clamp(x, 40, GAME_W - 40)
-      const windy = scene.time.now < windUntil
-      drops.push({
-        x,
-        y: Math.max(70, GROUND_Y - jumpLift - 130),
-        vx: windy ? windDir * 70 : 0,
-        done: false,
-        heavy,
-      })
-    }
-  }
-
-  const spawnBranch = () => {
-    const key =
-      scene.textures.exists('branch-2') && Math.random() < 0.5 ? 'branch-2' : 'branch'
-    if (!scene.textures.exists(key)) return
-    const x = Phaser.Math.Clamp(bearX + Phaser.Math.Between(90, 160), 80, GAME_W - 40)
-    const img = scene.add.image(x, GROUND_Y - 36, key).setDisplaySize(48, 20).setOrigin(0.5, 1)
-    ui.root.add(img)
-    branches.push({ x, y: GROUND_Y - 36, img, hit: false })
+  const resetRun = () => {
+    for (const d of drops) d.img?.destroy()
+    drops = []
+    rainDone = 0
+    res.good = 0
+    pathU = 0
+    seg = 1
+    settle = 0
+    umbX = GAME_W / 2
+    startedAt = scene.time.now
+    windUntil = 0
+    windNext = scene.time.now + Phaser.Math.Between(8000, 12000)
+    jumpLift = 0
+    jumpT = 0
+    finished = false
+    beginSeg()
   }
 
   const draw = () => {
     g.clear()
-    // Black cloud (Boot art has rain streaks; particles still spawn in tick)
-    if (scene.time.now < cloudUntil) {
-      if (rainCloudImg) {
-        rainCloudImg.setVisible(true).setPosition(cloudX, 78)
-      } else {
-        g.fillStyle(0x2a3040, 0.85).fillEllipse(cloudX, 70, 110, 40)
-        g.fillStyle(0x1a2030, 0.7).fillEllipse(cloudX - 30, 78, 70, 28)
-      }
-      label.setText('黑雲大雨！衝過或等過')
-    } else {
-      rainCloudImg?.setVisible(false)
-      if (scene.time.now < windWarnUntil) {
-        label.setText('側風嚟喇！')
-      } else if (scene.time.now < windUntil) {
-        label.setText('向逆風行擋雨！')
-      } else if (scene.time.now < stunUntil) {
-        label.setText('暈咗…')
-      } else {
-        label.setText(`距離山腳 ${Math.floor(progress * 100)}%`)
-      }
+    // Puddles
+    for (const p of puddles) {
+      g.fillStyle(0x4a80a8, 0.45).fillEllipse(p.x, p.y + 4, 36, 12)
     }
-    const umbY = GROUND_Y - jumpLift - UMB_HEAD_OFF
-    bearSpr.setPosition(bearX, GROUND_Y - jumpLift)
-    if (umbArt) {
-      umbArt.setPosition(bearX, umbY)
-      umbArt.setAngle(umbAngle)
-      umbArt.setVisible(true)
-    } else {
-      const rad = (umbAngle * Math.PI) / 180
-      const ox = Math.sin(rad) * 8
-      g.fillStyle(0x4a80c0, 1).fillTriangle(
-        bearX - 44 + ox,
-        umbY - 36,
-        bearX + 44 + ox,
-        umbY - 36,
-        bearX + ox,
-        umbY - 70,
-      )
-      g.lineStyle(3, 0xc8c0b0, 1).lineBetween(bearX + ox, umbY - 36, bearX, umbY)
+    const umbY = bearY - jumpLift - UMB_HEAD_OFF
+    bearSpr.setPosition(bearX, bearY - jumpLift)
+    if (umbArt) umbArt.setPosition(umbX, umbY).setVisible(true)
+    else {
+      g.fillStyle(0x4a80c0, 1).fillTriangle(umbX - 40, umbY - 40, umbX + 40, umbY - 40, umbX, umbY - 76)
+      g.lineStyle(3, 0xc8c0b0, 1).lineBetween(umbX, umbY - 40, umbX, umbY)
     }
     for (const d of drops) {
       if (d.done) continue
-      g.fillStyle(d.heavy ? 0x70b0ff : 0xa0c8ff, 1).fillCircle(d.x, d.y, d.heavy ? 6 : 4)
+      if (d.warn > 0 && !d.falling) {
+        g.fillStyle(0x6080a0, 0.35).fillEllipse(d.x, bearY + 8, 16, 8)
+      }
+      if (d.falling || d.warn <= 0) {
+        if (d.kind === 'rain') g.fillStyle(0xa0c8ff, 1).fillCircle(d.x, d.y, 5)
+        else if (d.img) d.img.setPosition(d.x, d.y).setVisible(true)
+        else {
+          g.fillStyle(d.kind === 'leaf' ? 0xc8a040 : 0x6a4a28, 1)
+          if (d.kind === 'leaf') g.fillEllipse(d.x, d.y, 14, 8)
+          else g.fillRoundedRect(d.x - 16, d.y - 4, 32, 8, 3)
+        }
+      }
     }
     if (windFx) {
-      windFx.setAlpha(scene.time.now < windUntil ? 0.55 : scene.time.now < windWarnUntil ? 0.3 : 0)
+      windFx.setAlpha(scene.time.now < windUntil ? 0.55 : 0)
       windFx.setFlipX(windDir < 0)
-      windFx.setPosition(GAME_W / 2, GROUND_Y - 40)
+      windFx.setPosition(GAME_W / 2, bearY - 40)
     }
-    if (scene.time.now < stunUntil) {
-      if (!stunStars) {
-        stunStars = scene.add.graphics()
-        ui.root.add(stunStars)
-      }
-      stunStarAng += 0.18
-      const cx = bearX
-      const cy = GROUND_Y - jumpLift - CHAR_SIZE - 10
-      stunStars.clear()
-      for (let i = 0; i < 3; i++) {
-        const a = stunStarAng + (i * Math.PI * 2) / 3
-        const sx = cx + Math.cos(a) * 16
-        const sy = cy + Math.sin(a) * 8
-        // Small 5-point-ish yellow star (diamond + cross)
-        stunStars.fillStyle(0xffe040, 1)
-        stunStars.fillTriangle(sx, sy - 5, sx - 4, sy + 2, sx + 4, sy + 2)
-        stunStars.fillTriangle(sx, sy + 5, sx - 4, sy - 1, sx + 4, sy - 1)
-        stunStars.fillStyle(0xfff2a0, 1)
-        stunStars.fillCircle(sx, sy, 1.6)
-      }
-    } else if (stunStars) {
-      stunStars.clear()
-    }
-
-    wetLabel.setText(`淋濕 ${wet}／${UMB_WET_MAX}`)
-    wetLabel.setColor(wet >= 14 ? '#ff8080' : '#a0d0ff')
-    distLabel.setText(`距離山腳 ${Math.floor(progress * 100)}%`)
-    ui.bar.width = 216 * progress
-    // Success score mirrors dryness when finished ok; during play keep wet inverse soft.
-    res.good = Math.max(0, total - wet)
+    const elapsed = Math.max(0, scene.time.now - startedAt)
+    label.setText(`第 ${seg} 段　擋到 ${res.good}／${total}　${mgPhaseLabel(elapsed)}`)
+    ui.bar.width = 216 * (res.good / total)
   }
 
-  const onKey = (e: KeyboardEvent) => {
-    if (pause.frozen() || finished) return
-    if (e.code === 'Space' || e.code === 'ArrowUp') doJump()
+  const beginSeg = () => {
+    spawnLeft = UMB_RAIN[seg - 1]!
+    spawnIn = 350
+    settle = 0
+    void showSegmentBanner(scene, seg as 1 | 2 | 3)
+    draw()
+  }
+
+  const spawn = () => {
+    const elapsed = scene.time.now - startedAt
+    const roll = Math.random()
+    const kind: DropKind = roll < 0.62 ? 'rain' : roll < 0.82 ? 'leaf' : 'branch'
+    const x = Phaser.Math.Clamp(bearX + Phaser.Math.Between(-90, 90), 60, GAME_W - 60)
+    const windy = scene.time.now < windUntil
+    const drop: Drop = {
+      kind,
+      x,
+      y: Math.max(90, bearY - jumpLift - 120),
+      vx: windy ? windDir * 60 : 0,
+      warn: WARN_MS,
+      falling: false,
+      done: false,
+    }
+    if (kind !== 'rain') {
+      // fix-play-8b: branch / branch-2 random pick.
+      const key =
+        kind === 'leaf'
+          ? 'leaf'
+          : scene.textures.exists('branch-2') && Math.random() < 0.5
+            ? 'branch-2'
+            : 'branch'
+      if (scene.textures.exists(key)) {
+        drop.img = scene.add
+          .image(x, drop.y, key)
+          .setDisplaySize(kind === 'leaf' ? 18 : 36, kind === 'leaf' ? 14 : 14)
+        ui.root.add(drop.img)
+      }
+    }
+    drops.push(drop)
+    spawnLeft--
+    spawnIn = mgInterval(900 - seg * 80, elapsed)
+  }
+
+  const endAll = () => {
+    if (finished) return
+    finished = true
+    Object.assign(res, finishRound(res, 'reaction', 'umbrella'))
+    ui.title.setText(res.grade === 'gold' ? '琪寶寶乾晒！' : '到夜市喇')
+    SFX.sparkle()
+    scene.time.delayedCall(700, destroy)
   }
 
   const tick = (_t: number, dt: number) => {
     if (finished) return
     if (pause.frozen()) return
-    if (!startedAt) {
-      startedAt = scene.time.now
-      nextWindAt = startedAt + Phaser.Math.Between(6000, 9000)
-      nextCloudAt = startedAt + Phaser.Math.Between(14000, 18000)
-      nextBranchAt = startedAt + Phaser.Math.Between(9000, 12000)
-      spawnIn = 200
-    }
-    const now = scene.time.now
-    const elapsed = now - startedAt
-    if (elapsed >= UMB_LIMIT_MS) {
-      endAll(progress >= 1)
-      return
-    }
+    if (!startedAt) startedAt = scene.time.now
+    const elapsed = scene.time.now - startedAt
 
-    const stunned = now < stunUntil
     const h = heldLR()
-    const pad = connectedPads()[0] ?? null
-    const axis = padDir(pad, true)
-    const qa =
-      typeof window !== 'undefined'
-        ? ((window as unknown as { __QA_UMB_DIR__?: number }).__QA_UMB_DIR__ ?? 0)
-        : 0
-    const goL = h.l || axis < -0.4 || !!(keyA?.isDown || keyLeft?.isDown) || qa < 0
-    const goR = h.r || axis > 0.4 || !!(keyD?.isDown || keyRight?.isDown) || qa > 0
+    const spd = 220
+    if (h.l) umbX -= spd * (dt / 1000)
+    if (h.r) umbX += spd * (dt / 1000)
+    umbX = Phaser.Math.Clamp(umbX, 50, GAME_W - 50)
 
-    if (TouchInput.justPressed('attack') || TouchInput.justPressed('jump') || TouchInput.justPressed('up')) {
-      doJump()
-    }
+    // Progress along path over whole run (~120s).
+    pathU = Math.min(1, elapsed / UMB_DURATION_MS)
+    const pt = pathAt(pathU)
+    bearX = pt.x
+    bearY = pt.y
 
-    let vx = 0
-    if (!stunned) {
-      if (goL) vx -= UMB_WALK
-      if (goR) vx += UMB_WALK
-    }
-    bearX = Phaser.Math.Clamp(bearX + vx * (dt / 1000), 70, GAME_W - 70)
-    // Progress toward mountain foot while walking (either way covers ground).
-    if (!stunned && vx !== 0) {
-      progress = Math.min(1, progress + (Math.abs(vx) * (dt / 1000)) / UMB_GOAL)
-    }
-
+    // Auto-jump over puddles.
+    const nearPuddle = puddles.some((p) => Math.abs(pathU - p.u) < 0.035)
+    if (nearPuddle && jumpT <= 0) jumpT = 380
     if (jumpT > 0) {
       jumpT -= dt
-      jumpLift = Math.sin((1 - Math.max(0, jumpT) / 380) * Math.PI) * 30
-      if (jumpT <= 0) jumpLift = 0
-    }
+      jumpLift = Math.sin((1 - jumpT / 380) * Math.PI) * 28
+    } else jumpLift = 0
 
-    // Wind
-    if (now >= nextWindAt && now >= windUntil && now >= windWarnUntil) {
+    // Crosswind bursts every 8–12s for 2s.
+    if (scene.time.now >= windNext && scene.time.now >= windUntil) {
       windDir = Math.random() < 0.5 ? -1 : 1
-      windWarnUntil = now + UMB_WARN_MS
-      windUntil = windWarnUntil + UMB_WIND_MS
-      nextWindAt = windUntil + Phaser.Math.Between(8000, 12000)
-      floatText(scene, GAME_W / 2, 120, '側風嚟喇！', '#ffe08a', { size: 15, dur: 900 })
-      SFX.blip(400)
-    }
-    if (now < windUntil && now >= windWarnUntil) {
-      umbAngle = windDir * 35
-      // Must walk against wind to shelter head.
-      const shelter = (windDir > 0 && goL) || (windDir < 0 && goR)
-      if (!shelter) {
-        // exposed — chance of wet from wind rain handled via denser drops below
-      }
-    } else {
-      umbAngle = Phaser.Math.Linear(umbAngle, 0, Math.min(1, dt / 200))
+      windUntil = scene.time.now + 2000
+      windNext = windUntil + Phaser.Math.Between(8000, 12000)
     }
 
-    // Cloud
-    if (now >= nextCloudAt && now >= cloudUntil) {
-      cloudX = Phaser.Math.Clamp(bearX + Phaser.Math.Between(40, 120), 100, GAME_W - 100)
-      cloudUntil = now + 4000
-      nextCloudAt = cloudUntil + Phaser.Math.Between(8000, 12000)
-      floatText(scene, cloudX, 100, '黑雲！', '#c0d0e8', { size: 14, dur: 800 })
+    if (spawnLeft > 0) {
+      spawnIn -= dt
+      if (spawnIn <= 0) spawn()
     }
 
-    // Branches
-    if (now >= nextBranchAt) {
-      spawnBranch()
-      nextBranchAt = now + Phaser.Math.Between(7000, 11000)
-    }
-    for (const b of branches) {
-      if (b.hit) continue
-      b.x -= 40 * (dt / 1000) // drift toward player slightly with path
-      b.img.setPosition(b.x, b.y)
-      if (Math.abs(b.x - bearX) < 28 && jumpLift < 10) {
-        b.hit = true
-        b.img.destroy()
-        stunUntil = now + 1000
-        SFX.blip(160)
-        floatText(scene, bearX, GROUND_Y - 60, '撞樹枝！', '#ff8a6a', { size: 13, dur: 600 })
-      } else if (b.x < 20) {
-        b.hit = true
-        b.img.destroy()
-      }
-    }
-    branches = branches.filter((b) => !b.hit)
-
-    // Puddles: world-fixed; when progress aligns, check step/jump
-    for (const p of puddles) {
-      if (p.hit || !p.img) continue
-      const px = 80 + ((p.u + progress * 0.15) % 1) * (GAME_W - 160)
-      p.img.setPosition(px, GROUND_Y + 4)
-      if (Math.abs(px - bearX) < 22 && jumpLift < 8) {
-        p.hit = true
-        wet = Math.min(UMB_WET_MAX, wet + 3)
-        SFX.blip(220)
-        floatText(scene, bearX, GROUND_Y - 50, '水氹＋3', '#80c0ff', { size: 13, dur: 550 })
-      } else if (Math.abs(px - bearX) < 22 && jumpLift >= 8) {
-        // Cleared with jump — consume puddle without wet.
-        p.hit = true
-      }
-    }
-
-    // Rain spawn
-    spawnIn -= dt
-    if (spawnIn <= 0) {
-      const heavy = now < cloudUntil
-      spawnRain(heavy ? 6 : 1, heavy)
-      spawnIn = heavy ? 160 : 360
-    }
-
-    const fallSpd = 220
-    const shelterWalk =
-      now < windUntil && now >= windWarnUntil
-        ? (windDir > 0 && goL) || (windDir < 0 && goR)
-        : true
+    const fallSpd = mgScale(180 + seg * 40, elapsed)
     for (const d of drops) {
       if (d.done) continue
-      d.x += d.vx * (dt / 1000)
-      d.y += fallSpd * (dt / 1000)
-      const headY = GROUND_Y - jumpLift - UMB_HEAD_OFF
-      const bodyTop = GROUND_Y - jumpLift - CHAR_SIZE * 0.85
-      const bodyBot = GROUND_Y - jumpLift - 4
-      // Hit umbrella canopy?
-      const umbHalf = 42
-      const underUmb = Math.abs(d.x - bearX) < umbHalf && d.y >= headY - 50 && d.y <= headY + 8
-      if (underUmb && shelterWalk) {
-        d.done = true
-        continue
-      }
-      // Hit body?
-      if (d.y >= bodyTop && d.y <= bodyBot && Math.abs(d.x - bearX) < 18) {
-        d.done = true
-        wet = Math.min(UMB_WET_MAX, wet + 1)
-        floatText(scene, d.x, d.y, '濕', '#80c0ff', { size: 11, dur: 350, rise: 12 })
-      } else if (d.y > GROUND_Y + 20) {
-        d.done = true
+      if (!d.falling) {
+        d.warn -= dt
+        if (d.warn <= 0) d.falling = true
+      } else {
+        d.x += d.vx * (dt / 1000)
+        d.y += fallSpd * (dt / 1000)
+        const landY = bearY - jumpLift - 20
+        if (d.y >= landY) {
+          d.done = true
+          d.img?.setVisible(false)
+          rainDone++
+          const covered = Math.abs(d.x - umbX) < 42
+          if (covered) {
+            res.good++
+            SFX.coin()
+          } else {
+            SFX.blip(200)
+            floatText(scene, d.x, d.y, '濕咗', '#ff8a6a', { size: 12, dur: 450 })
+          }
+        }
       }
     }
-    drops = drops.filter((d) => !d.done)
 
-    if (wet >= UMB_WET_MAX) {
-      endAll(false)
-      return
+    const pending = drops.some((d) => !d.done) || spawnLeft > 0
+    if (!pending && settle <= 0) {
+      settle = 1
+      if (seg >= 3) endAll()
+      else {
+        seg++
+        scene.time.delayedCall(450, beginSeg)
+      }
     }
-    if (progress >= 1) {
-      endAll(true)
-      return
-    }
+    // Also end if duration elapsed after all drops settled.
+    if (elapsed >= UMB_DURATION_MS && !pending) endAll()
     draw()
+  }
+
+  const onKey = (e: KeyboardEvent) => {
+    if (pause.frozen()) return
+    if (e.code === 'ArrowLeft' || e.code === 'KeyA') umbX -= 28
+    if (e.code === 'ArrowRight' || e.code === 'KeyD') umbX += 28
+  }
+  const onTap = (p: Phaser.Input.Pointer) => {
+    if (pause.frozen()) return
+    umbX = Phaser.Math.Clamp(p.x, 50, GAME_W - 50)
   }
 
   const destroy = () => {
     finished = true
-    try {
-      pause.destroy()
-    } catch {
-      /* */
-    }
+    pause.destroy()
     scene.events.off('update', tick)
     scene.input.keyboard?.off('keydown', onKey)
-    for (const b of branches) b.img.destroy()
-    stunStars?.destroy()
-    rainCloudImg?.destroy()
+    scene.input.off('pointerdown', onTap)
+    for (const d of drops) d.img?.destroy()
     ui.root.destroy(true)
     resolve(res)
   }
 
-  const resetRun = () => {
-    for (const b of branches) b.img.destroy()
-    branches = []
-    drops = []
-    wet = 0
-    progress = 0
-    bearX = GAME_W * 0.28
-    startedAt = 0
-    stunUntil = 0
-    windWarnUntil = 0
-    windUntil = 0
-    cloudUntil = 0
-    jumpT = 0
-    jumpLift = 0
-    umbAngle = 0
-    finished = false
-    for (const p of puddles) p.hit = false
-    draw()
-  }
-
-  pause = wireMinigamePause(scene, {
+  const pause = wireMinigamePause(scene, {
     onQuit: () => {
       res.good = 0
       destroy()
@@ -1156,17 +880,17 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     onRestart: () => resetRun(),
     onHowto: () =>
       showPauseHowto(scene, '撐傘送熊下山', [
-        '←→ 控制琪寶寶行路，傘永遠跟頭',
-        '雨打中身體＝淋濕＋1；滿 20 失敗',
-        '跳過水氹（踩中＋3）；樹枝要閃開',
-        '黑雲大雨：衝過或等過；側風向逆風行',
+        '←→／半邊：移傘遮住琪寶寶',
+        '雨、落葉、樹枝都要擋住',
+        '水氹會自動跳，遮要跟住高度',
+        '橫風時雨葉會斜住落',
       ]),
   })
 
   scene.events.on('update', tick)
   scene.input.keyboard?.on('keydown', onKey)
-  draw()
-
+  scene.input.on('pointerdown', onTap)
+  resetRun()
   return { done, destroy }
 }
 

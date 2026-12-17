@@ -7978,14 +7978,13 @@ export class GameScene extends Phaser.Scene {
             : st.game === 'flag'
               ? [
                   {
+                    // fix-play-9b: one card only — Enter starts (no second howto inside flagRace).
                     title: `${st.keeper}：舉旗大賽`,
-                    lines: ['聽指令舉紅旗／藍旗，', '紅 W／S・藍 I／K（手機紅▲▼／藍▲▼）。'],
-                    tip: '「唔好舉」＝陷阱，乜都唔好撳；已經啱就唔好郁。',
-                  },
-                  {
-                    title: '一共十輪',
-                    lines: ['愈後面時間愈短。', '啱 +1、錯／過時 −1。'],
-                    tip: '噗噗只係觀眾，唔好跟錯佢！',
+                    lines: [
+                      '聽指令舉紅／藍旗（紅 W／S・藍 I／K；手機紅▲▼／藍▲▼）。',
+                      '「唔好舉」＝陷阱；已經啱就唔好郁。愈後面時間愈短。',
+                    ],
+                    tip: 'Enter 一下就開始。噗噗只係觀眾。',
                   },
                 ]
               : st.game === 'memory'

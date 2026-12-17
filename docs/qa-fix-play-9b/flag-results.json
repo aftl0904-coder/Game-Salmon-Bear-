@@ -1,0 +1,82 @@
+[
+  {
+    "kind": "launch",
+    "id": "stall-flag",
+    "ok": true,
+    "idx": 1,
+    "name": "舉旗大賽"
+  },
+  {
+    "kind": "howto-enter-count",
+    "howtoEnterCount": 1
+  },
+  {
+    "kind": "flag-playing",
+    "ok": true
+  },
+  {
+    "kind": "shot",
+    "name": "flag-cmd",
+    "size": 519277
+  },
+  {
+    "kind": "shot",
+    "name": "flag-raise-red",
+    "size": 517637
+  },
+  {
+    "kind": "shot",
+    "name": "flag-lower-blue",
+    "size": 519288
+  },
+  {
+    "kind": "sprites",
+    "positions": [
+      {
+        "key": "aw4-flag-bg",
+        "x": 320,
+        "y": 180,
+        "w": 640,
+        "h": 360,
+        "originY": 0.5
+      },
+      {
+        "key": "flag-referee-3f",
+        "x": 179,
+        "y": 278,
+        "w": 160,
+        "h": 137,
+        "originY": 1
+      },
+      {
+        "key": "aw4-flag-lunbo",
+        "x": 397,
+        "y": 278,
+        "w": 95,
+        "h": 130,
+        "originY": 1
+      }
+    ]
+  },
+  {
+    "kind": "summary",
+    "pass": true,
+    "overlap": false,
+    "ref": {
+      "key": "flag-referee-3f",
+      "x": 179,
+      "y": 278,
+      "w": 160,
+      "h": 137,
+      "originY": 1
+    },
+    "player": {
+      "key": "aw4-flag-lunbo",
+      "x": 397,
+      "y": 278,
+      "w": 95,
+      "h": 130,
+      "originY": 1
+    }
+  }
+]
