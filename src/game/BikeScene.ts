@@ -19,6 +19,7 @@ import { wireMinigamePause, showPauseHowto, type MinigamePauseCtl } from './mini
  *
  * bike-ride-2 · 1→2 ride：放大、三層視差、中段上斜／側風、Pupu 坐車尾。
  * bike-ride-2c：150s 限時；平路唔踩 60% 速；斜段停踩 1s 後 40px/s 後退。
+ * bike-ride-2d：真輸入調速（撞障 0.55×0.8s）；驗收改 Playwright 鍵盤。
  * Minigame v1 · 6→7 「追籠車」：3 段轉線避障（不變）。
  */
 type Kind = 'rock' | 'log' | 'cone' | 'puddle' | 'ramp' | 'swarm' | 'coin' | 'debris' | 'box' | 'trash' | 'cart'
@@ -59,16 +60,19 @@ export const DEST_NAMES: Record<number, string> = {
 const ROAD_Y_CHASE = 316
 /** Ride: feet ≈ 78% screen height. */
 const ROAD_Y_RIDE = Math.round(GAME_H * 0.78)
-const SPEED = 230
 /**
- * bike-ride-2c tune (ride only):
- * continuous mash ≈ 110–125s; 3 presses/s ≈ 135–145s; idle → timeout at 150s.
+ * bike-ride-2d tune (ride only, real input with hits):
+ * ~8Hz mash + periodic jumps / 3–4 crashes → ~115–125s; 3Hz → ~140–150s; idle → timeout.
+ * (2c sim ignored crash mash-reset + 0.55 slow — real play was ~75%/150s.)
  */
+const SPEED = 240
 const LENGTH = 31050
 const CHASE_LENGTH = 24000
 /** Ride countdown (seconds). Chase mode ignores this. */
 const RIDE_TIME_LIMIT = 150
 const RIDE_TIME_WARN = 20
+/** Obstacle / puddle slow: 0.55× speed for this many ms. */
+const HIT_SLOW_MS = 800
 const G = 1500
 /** Ride jump — clears tallest scaled obstacle (+20px). */
 const RIDE_JUMP_V = -580
@@ -93,7 +97,7 @@ const WIND_BLOW = 3
 const ROLL_BACK = 40
 const WIND_PUSH = 60
 /** Pedal mash: +gain per JustDown; proportional decay so 3Hz ≠ 8Hz. */
-const PEDAL_GAIN = 1.8
+const PEDAL_GAIN = 2.2
 const MASH_DECAY_K = 2.5
 const LANE_YS_OFF = [-34, 0, 34] as const
 const CHASE_OBS = [18, 24, 30] as const
@@ -1297,7 +1301,7 @@ export class BikeScene extends Phaser.Scene {
         break
       case 'puddle':
         if (dx < 12 * s && !r.air && now > this.slowUntil) {
-          this.slowUntil = now + 900
+          this.slowUntil = now + HIT_SLOW_MS
           SFX.gulp()
           this.floatAt(r.x, r.y - 70, '黐住！', '#ffcc44')
         }
@@ -1332,7 +1336,7 @@ export class BikeScene extends Phaser.Scene {
     this.mult = 1
     r.hurtUntil = this.time.now + 1100
     this.crashes++
-    this.slowUntil = this.time.now + 600
+    this.slowUntil = this.time.now + HIT_SLOW_MS
     SFX.hurt()
     this.cameras.main.shake(160, 0.006)
     this.floatAt(r.x, r.y - 70, msg, '#ff8a6a')
