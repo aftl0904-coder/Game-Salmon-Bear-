@@ -30,8 +30,8 @@ import {
   addMgBgCover,
   addMgImageFit,
   addMgSheetSprite,
+  ensureBareFlagSheet,
   flagMamaFrame,
-  flagPlayerFrame,
   setSheetFrame,
   wireMgBackdrop,
   attachTextPill,
@@ -1530,6 +1530,20 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
   endWindow: () => void
   /** Test hook: dismiss howto gate. */
   kickHowto: () => void
+  /** fix-play-9d: display heights + hand/flag-base anchors for QA. */
+  measure: () => {
+    refDisplayH: number
+    playerDisplayH: number
+    displayRatio: number
+    refContentH: number
+    playerContentH: number
+    contentRatio: number
+    leftHand: { x: number; y: number }
+    rightHand: { x: number; y: number }
+    flagRedBase: { x: number; y: number } | null
+    flagBlueBase: { x: number; y: number } | null
+  }
+  qaShowAnchors: (on: boolean) => void
 } {
   const twoP = scene.registry.get('playMode') === '2p'
   const touch = isPhonePlay() || isTouchDevice() || !!scene.registry.get('qaForceTouch')
@@ -1562,12 +1576,20 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
   const P1_X = Math.round(GAME_W * 0.62)
   const P2_X = Math.round(GAME_W * 0.82)
   const GROUND_Y = 278
-  // Display height ≈ 38% of screen for referee; player similar.
+  // Display height ≈ 38% of screen for referee.
   const REF_H = Math.round(GAME_H * 0.38)
-  // fix-play-9c: player ≈ 85% of referee height.
-  const PLAYER_H = Math.round(REF_H * 0.85)
+  // fix-play-9d: art alpha bbox fill — referee ~155/160, lunbo ~286/352.
+  // Scale player display so *visible character* ≈ 85% of visible referee.
+  // Slight 1.05×: lunbo silhouette reads a touch smaller than bbox vs the bulky bear.
+  const REF_FILL = 155 / 160
+  const PLAYER_FILL = 286 / 352
+  const PLAYER_H = Math.round(REF_H * 0.85 * (REF_FILL / PLAYER_FILL) * 1.05)
   const REF_Y = GROUND_Y
   const PLAYER_Y = GROUND_Y
+  // Hands ≈ frame y=236 of 352 (fists at hoodie hem); origin at frame bottom.
+  const HAND_FROM_FEET = (352 - 236) / 352
+  // Fist offset from centre in source frame (~36px — closer to hips than shoulders).
+  const HAND_SPAN_FRAC = 36 / 352
   // Command above referee head; timer under command.
   const CMD_Y = Math.max(22, GROUND_Y - REF_H - 28)
   const TIMER_Y = CMD_Y + 22
@@ -1672,6 +1694,7 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
         0,
       )
   if (!useRef3) (mamaSpr as Phaser.GameObjects.Image).setOrigin(0.5, 1)
+  // Load sheets, then strip painted flags so only discrete flag-red/blue show.
   const p1Spr = addMgSheetSprite(
     scene,
     FLAG_ART.lunbo.key,
@@ -1698,24 +1721,54 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
       )
     : null
   if (p2Spr) p2Spr.setOrigin(0.5, 1)
+  const applyBare = () => {
+    if (scene.textures.exists(FLAG_ART.lunbo.key)) {
+      const bare = ensureBareFlagSheet(scene, FLAG_ART.lunbo.key, FLAG_ART.lunbo.fw, FLAG_ART.lunbo.fh)
+      if (bare !== FLAG_ART.lunbo.key && p1Spr.active) {
+        const aspect = FLAG_ART.lunbo.fw / FLAG_ART.lunbo.fh
+        p1Spr.setTexture(bare, 0)
+        p1Spr.setFrame(0)
+        p1Spr.setDisplaySize(PLAYER_H * aspect, PLAYER_H)
+      }
+    }
+    if (p2Spr && scene.textures.exists(FLAG_ART.kibobo.key)) {
+      const bare = ensureBareFlagSheet(scene, FLAG_ART.kibobo.key, FLAG_ART.kibobo.fw, FLAG_ART.kibobo.fh)
+      if (bare !== FLAG_ART.kibobo.key && p2Spr.active) {
+        const aspect = FLAG_ART.kibobo.fw / FLAG_ART.kibobo.fh
+        const h2 = Math.round(PLAYER_H * 0.92)
+        p2Spr.setTexture(bare, 0)
+        p2Spr.setFrame(0)
+        p2Spr.setDisplaySize(h2 * aspect, h2)
+      }
+    }
+  }
+  applyBare()
+  scene.load.once(Phaser.Loader.Events.COMPLETE, applyBare)
+  scene.time.delayedCall(0, applyBare)
+  scene.time.delayedCall(200, applyBare)
   // Face each other: referee looks right, players look left.
   mamaSpr.setFlipX(false)
   p1Spr.setFlipX(true)
   if (p2Spr) p2Spr.setFlipX(true)
-  // fix-play-9c: pole base (= origin) sits in the hand; cloth hangs from pole top.
-  // Red = player's left hand (screen-left after flip); blue = right hand.
-  const flagRedImg = scene.textures.exists('flag-red')
-    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(28, 42).setOrigin(0.5, 1)
-    : null
-  const flagBlueImg = scene.textures.exists('flag-blue')
-    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(28, 42).setOrigin(0.5, 1)
-    : null
-  const flagRed2 = twoP && scene.textures.exists('flag-red')
-    ? scene.add.image(0, 0, 'flag-red').setDisplaySize(28, 42).setOrigin(0.5, 1)
-    : null
-  const flagBlue2 = twoP && scene.textures.exists('flag-blue')
-    ? scene.add.image(0, 0, 'flag-blue').setDisplaySize(28, 42).setOrigin(0.5, 1)
-    : null
+  // fix-play-9d: art pole sits at ~x=4.5 of 87 (not centre) — origin on pole base.
+  // Red = player's left hand; blue = right. After flipX, left hand is screen-left.
+  const FLAG_H = Math.round(PLAYER_H * 0.55)
+  const FLAG_W = Math.round(FLAG_H * (87 / 120))
+  const POLE_OX = 4.5 / 87
+  const mkFlag = (key: 'flag-red' | 'flag-blue', flip: boolean) => {
+    if (!scene.textures.exists(key)) return null
+    const img = scene.add.image(0, 0, key).setDisplaySize(FLAG_W, FLAG_H)
+    // Blue flipped so pole sits on the grip side for the right hand.
+    if (flip) img.setFlipX(true).setOrigin(1 - POLE_OX, 1)
+    else img.setOrigin(POLE_OX, 1)
+    return img
+  }
+  const flagRedImg = mkFlag('flag-red', false)
+  const flagBlueImg = mkFlag('flag-blue', true)
+  const flagRed2 = twoP ? mkFlag('flag-red', false) : null
+  const flagBlue2 = twoP ? mkFlag('flag-blue', true) : null
+  const anchorDots: Phaser.GameObjects.Arc[] = []
+  let showAnchors = false
   ui.root.add([mamaSpr, p1Spr])
   if (p2Spr) ui.root.add(p2Spr)
   for (const f of [flagRedImg, flagBlueImg, flagRed2, flagBlue2]) if (f) ui.root.add(f)
@@ -1767,39 +1820,52 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
     g.fillStyle(0x2868e0, 1).fillTriangle(x + 26 * s, blueY, x + 26 * s, blueY + 20 * s, x + 50 * s, blueY + 9 * s)
   }
 
+  const handPos = (px: number, py: number, h = PLAYER_H) => {
+    const handY = py - h * HAND_FROM_FEET
+    const span = Math.max(16, h * HAND_SPAN_FRAC)
+    return { leftX: px - span, rightX: px + span, handY, span }
+  }
+
   const placeFlags = (
     pl: FlagPlayer,
     px: number,
     py: number,
     redImg: Phaser.GameObjects.Image | null,
     blueImg: Phaser.GameObjects.Image | null,
+    h = PLAYER_H,
   ) => {
-    // Hands ≈ mid-torso; player is flipX so art-left faces screen-right — still
-    // map 紅＝畫面左／玩家左手、藍＝畫面右／玩家右手.
-    const handY = py - PLAYER_H * 0.42
-    const handSpan = Math.max(18, PLAYER_H * 0.16)
-    const leftHandX = px - handSpan
-    const rightHandX = px + handSpan
-    // Raised: pole vertical, tip above head. Lowered: pole slanted down at waist side.
+    // 左手紅／右手藍；flipX 後左手在畫面左。旗桿底 = 手部座標。
+    const { leftX, rightX, handY } = handPos(px, py, h)
+    // Art stands upright from origin (pole base → cloth up). Raised = 0°.
+    // Lowered must swing past horizontal (~±125°) so cloth sits below the waist.
     if (redImg) {
       redImg.setVisible(true)
-      if (pl.red) {
-        redImg.setPosition(leftHandX, handY)
-        redImg.setAngle(0)
-      } else {
-        redImg.setPosition(leftHandX - 2, handY + 2)
-        redImg.setAngle(-48)
-      }
+      redImg.setPosition(leftX, handY)
+      redImg.setAngle(pl.red ? 0 : -125)
     }
     if (blueImg) {
       blueImg.setVisible(true)
-      if (pl.blue) {
-        blueImg.setPosition(rightHandX, handY)
-        blueImg.setAngle(0)
-      } else {
-        blueImg.setPosition(rightHandX + 2, handY + 2)
-        blueImg.setAngle(48)
-      }
+      blueImg.setPosition(rightX, handY)
+      blueImg.setAngle(pl.blue ? 0 : 125)
+    }
+  }
+
+  const refreshAnchorDots = () => {
+    for (const d of anchorDots) d.destroy()
+    anchorDots.length = 0
+    if (!showAnchors) return
+    const { leftX, rightX, handY } = handPos(P1_X, PLAYER_Y)
+    const pts = [
+      { x: leftX, y: handY },
+      { x: rightX, y: handY },
+      flagRedImg ? { x: flagRedImg.x, y: flagRedImg.y } : null,
+      flagBlueImg ? { x: flagBlueImg.x, y: flagBlueImg.y } : null,
+    ]
+    for (const p of pts) {
+      if (!p) continue
+      const dot = scene.add.circle(p.x, p.y, 4, 0xff2020, 1).setDepth(9000).setScrollFactor(0)
+      ui.root.add(dot)
+      anchorDots.push(dot)
     }
   }
 
@@ -1822,13 +1888,15 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
         const shouting = phase === 'play' && !!cmd && !cmd.startsWith('trap')
         setSheetFrame(mamaSpr as Phaser.GameObjects.Image, flagMamaFrame(refRed, refBlue, shouting))
       }
-      setSheetFrame(p1Spr, flagPlayerFrame(p1.red, p1.blue, p1Mood.v))
-      if (p2 && p2Spr) setSheetFrame(p2Spr, flagPlayerFrame(p2.red, p2.blue, p2Mood.v))
-      // Prefer discrete flag sprites when loaded — no graphics people/flags.
+      // Keep idle fists (frame 0) so hand anchors stay stable; big flags carry pose.
+      setSheetFrame(p1Spr, 0, PLAYER_H)
+      if (p2 && p2Spr) setSheetFrame(p2Spr, 0, Math.round(PLAYER_H * 0.92))
+      // Prefer discrete flag sprites when loaded — bare sheet has no painted flags.
       if (flagRedImg || flagBlueImg) {
         placeFlags(p1, P1_X, PLAYER_Y, flagRedImg, flagBlueImg)
-        if (p2) placeFlags(p2, P2_X, PLAYER_Y, flagRed2, flagBlue2)
+        if (p2) placeFlags(p2, P2_X, PLAYER_Y, flagRed2, flagBlue2, Math.round(PLAYER_H * 0.92))
       }
+      refreshAnchorDots()
       return
     }
     for (const f of [flagRedImg, flagBlueImg, flagRed2, flagBlue2]) f?.setVisible(false)
@@ -2454,6 +2522,27 @@ export function flagRace(scene: Phaser.Scene, rounds = 40): Mini<RoundResult> & 
       else setFlag(p1, 'blue', !p1.blue)
     },
     endWindow: () => land(),
+    measure: () => {
+      const { leftX, rightX, handY } = handPos(P1_X, PLAYER_Y)
+      const refContentH = Math.round(mamaSpr.displayHeight * REF_FILL)
+      const playerContentH = Math.round(p1Spr.displayHeight * PLAYER_FILL)
+      return {
+        refDisplayH: mamaSpr.displayHeight,
+        playerDisplayH: p1Spr.displayHeight,
+        displayRatio: p1Spr.displayHeight / Math.max(1, mamaSpr.displayHeight),
+        refContentH,
+        playerContentH,
+        contentRatio: playerContentH / Math.max(1, refContentH),
+        leftHand: { x: leftX, y: handY },
+        rightHand: { x: rightX, y: handY },
+        flagRedBase: flagRedImg ? { x: flagRedImg.x, y: flagRedImg.y } : null,
+        flagBlueBase: flagBlueImg ? { x: flagBlueImg.x, y: flagBlueImg.y } : null,
+      }
+    },
+    qaShowAnchors: (on: boolean) => {
+      showAnchors = on
+      drawScene()
+    },
   }
   ;(window as unknown as { __SAKE_FLAG__: typeof api }).__SAKE_FLAG__ = api
   return api

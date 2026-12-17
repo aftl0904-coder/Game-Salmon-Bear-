@@ -50,6 +50,14 @@ export type EncounterHooks = {
   onQuietEnd?: () => void
   /** Optional Pupu — clamp inside lock with heroes. */
   pet?: () => Phaser.Physics.Arcade.Sprite | null
+  /**
+   * fix-play-9d: 2P partner still outside the arena — appear at destX with smoke.
+   * Must not hard-setX via the per-frame clamp.
+   */
+  bringHeroIntoLock?: (
+    hero: Phaser.Physics.Arcade.Sprite & { alive: boolean; x: number },
+    destX: number,
+  ) => void
 }
 
 const STUCK_MS = 8000
@@ -124,38 +132,39 @@ export class EncounterController {
     if (this.phase === 'done') return
 
     if (this.phase === 'idle') {
-      if (lead >= this.def.x0 && lead <= this.def.x1) this.beginLock()
+      // fix-play-9d: only start once the lead has truly walked in (past x0+60).
+      // Starting at bare x0 let A1's inward Clamp yank the hero ~250px in one frame.
+      if (lead >= this.def.x0 + 60 && lead <= this.def.x1) this.beginLock()
       return
     }
 
     // Keep heroes + Pupu inside while locked.
-    // fix-play-9 A1: walls at ±40, but also keep boy screen-x in [160, GAME_W-260]
-    // when the camera is pinned to arena edges (hi = x1-260, lo = x0+160).
+    // fix-play-9d: wall-only — stop outward motion at ±40. Never Clamp/setX a hero
+    // who is still outside [x0,x1] into the arena (that was the 259px snap).
     if (this.phase !== 'cleared') {
-      const lo = Math.max(this.def.x0 + 40, this.def.x0 + 160)
-      const hi = Math.min(this.def.x1 - 40, this.def.x1 - 260)
+      const lo = this.def.x0 + 40
+      const hi = this.def.x1 - 40
       for (const h of this.hooks.heroes()) {
         if (!h.alive) continue
-        const x = Phaser.Math.Clamp(h.x, lo, hi)
-        if (x !== h.x) {
-          h.x = x
-          const body = h.body as Phaser.Physics.Arcade.Body | null
-          if (body) {
-            if (body.velocity.x < 0 && h.x <= lo) body.velocity.x = 0
-            if (body.velocity.x > 0 && h.x >= hi) body.velocity.x = 0
-          }
+        if (h.x < this.def.x0 || h.x > this.def.x1) continue
+        const body = h.body as Phaser.Physics.Arcade.Body | null
+        if (h.x < lo) {
+          h.x = lo
+          if (body && body.velocity.x < 0) body.velocity.x = 0
+        } else if (h.x > hi) {
+          h.x = hi
+          if (body && body.velocity.x > 0) body.velocity.x = 0
         }
       }
       const pet = this.hooks.pet?.()
-      if (pet?.active) {
-        const px = Phaser.Math.Clamp(pet.x, lo, hi)
-        if (px !== pet.x) {
-          pet.x = px
-          const body = pet.body as Phaser.Physics.Arcade.Body | null
-          if (body) {
-            if (body.velocity.x < 0 && pet.x <= lo) body.velocity.x = 0
-            if (body.velocity.x > 0 && pet.x >= hi) body.velocity.x = 0
-          }
+      if (pet?.active && pet.x >= this.def.x0 && pet.x <= this.def.x1) {
+        const body = pet.body as Phaser.Physics.Arcade.Body | null
+        if (pet.x < lo) {
+          pet.x = lo
+          if (body && body.velocity.x < 0) body.velocity.x = 0
+        } else if (pet.x > hi) {
+          pet.x = hi
+          if (body && body.velocity.x > 0) body.velocity.x = 0
         }
       }
       // Pull encounter enemies back into [x0, x1] if they leave.
@@ -251,6 +260,14 @@ export class EncounterController {
     this.entered = true
     this.lockElapsed = 0
     this.forceCleared = false
+    // fix-play-9d: partner still outside → smoke in at x0+80 (never hard-pull clamp).
+    const smokeX = this.def.x0 + 80
+    for (const h of this.hooks.heroes()) {
+      if (!h.alive) continue
+      if (h.x < this.def.x0 || h.x > this.def.x1) {
+        this.hooks.bringHeroIntoLock?.(h, smokeX)
+      }
+    }
     // ST-06 Encounter-1: camera bounds [x0,x1] (e.g. 2400–3100). Wave2 s7hop
     // (跳籠) is airOnly while grounded — if players never mid-air-hit, lock never
     // cleared via waveCleared(); 45s safety above force-unlocks.

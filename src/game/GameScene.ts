@@ -1119,9 +1119,10 @@ export class GameScene extends Phaser.Scene {
       }
       if (this.pet) this.encWallColliders.push(this.physics.add.collider(this.pet, wall))
     }
-    // Match encounter clamp: keep heroes inside the on-screen band at arena edges.
-    mk(Math.max(x0 + 40, x0 + 160))
-    mk(Math.min(x1 - 40, x1 - 260))
+    // fix-play-9d: true arena edge walls (±40). Do not place walls at +160/−260 —
+    // that trapped the lead left of the left wall and physics shoved them inward.
+    mk(x0 + 40)
+    mk(x1 - 40)
   }
 
   private clearEncWalls() {
@@ -10981,6 +10982,20 @@ export class GameScene extends Phaser.Scene {
         onQuietStart: () => setBgmDucked(true),
         onQuietEnd: () => setBgmDucked(false),
         pet: () => (this.pet?.active ? this.pet : null),
+        // fix-play-9d: 2P outside arena — smoke appear at dest (no clamp pull).
+        bringHeroIntoLock: (h, destX) => {
+          this.playPetTeleportSmoke(destX, h.y)
+          h.x = destX
+          const body = h.body as Phaser.Physics.Arcade.Body | null
+          if (body) {
+            body.velocity.x = 0
+            if (typeof body.reset === 'function') body.reset(destX, h.y)
+            else {
+              body.x = destX - body.halfWidth
+              body.y = h.y - body.halfHeight
+            }
+          }
+        },
       })
       this.encounters.push(ctrl)
     }
