@@ -2,6 +2,7 @@
  * umbrella-scroll-1 / 1b — 「撐傘送熊下山」橫向捲動版。
  * 三層視差；琪寶寶 x≈33%、高 22%；→175／←80；跳水氹；淋濕 0/20；120s。
  * 1b：road 30% 底貼齊、GROUND_Y≈74%、山腳蓋過路頂≥30px、傘柄對準手。
+ * 1c：腳踩泥面（路高 20%+4）；比例用非透明像素。
  */
 import Phaser from 'phaser'
 import { GAME_W, GAME_H } from './display'
@@ -29,12 +30,17 @@ const GIRL_H = Math.round(GAME_H * 0.22)
 /** Road strip height = 30% of view; bottom flush with screen. */
 const ROAD_H = Math.round(GAME_H * 0.3)
 const ROAD_TOP = GAME_H - ROAD_H
-/** Grass line on road (≈74% down the view). */
+/** Grass line on road (≈74% down the view). Kept for mountain cover. */
 const GROUND_Y = Math.round(GAME_H * 0.74)
-/** Girl feet sit just above the grass line. */
-const FEET_Y0 = GROUND_Y + 6
+/**
+ * Stand on solid dirt: road.png dirt surface ≈ 20% down the strip, +4px.
+ * feetY = road top + road display height × 0.20 + 4
+ */
+const FEET_Y0 = ROAD_TOP + ROAD_H * 0.2 + 4
 /** Mountain feet cover road top by ≥30px (also ≥ GROUND_Y+30). */
 const MT_FOOT_Y = Math.max(GROUND_Y + 30, ROAD_TOP + 30)
+/** Phase-1 drizzle rate; lowered only if D×3 cannot clear. */
+let LIGHT_RAIN_RATE = 2.0
 /** Sky bottom grey-blue from umb-scroll/sky.png. */
 const SKY_BG = 0x89a1ab
 const HUD_BOTTOM = 52
@@ -111,17 +117,25 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     .tileSprite(GAME_W / 2, GAME_H, GAME_W + 4, ROAD_H, texOrFallback(scene, 'umb-scroll-road', 0x6a5a40))
     .setOrigin(0.5, 1)
     .setDepth(2)
+  // Fit the full road.png into the 30% strip so 7%/20% measurements match world y.
+  if (scene.textures.exists('umb-scroll-road')) {
+    const src = scene.textures.get('umb-scroll-road').getSourceImage() as { width: number; height: number }
+    if (src?.height) road.setTileScale((GAME_W + 4) / src.width, ROAD_H / src.height)
+  }
   root.add([skyFill, sky, mountains, road])
 
   const feetY = FEET_Y0
 
-  // ── Girl + umbrella (handle origin = hand pivot) ──
+  // ── Girl + umbrella (visible-pixel scale; handle origin = hand pivot) ──
   let girl: Phaser.GameObjects.Sprite | Phaser.GameObjects.Image
-  if (hasAnimSet(scene, 'kibobo')) {
-    girl = scene.add.sprite(GIRL_X, feetY, animTex('kibobo')).setOrigin(0.5, 1).setDepth(20)
+  const girlTex = hasAnimSet(scene, 'kibobo') ? animTex('kibobo') : null
+  const girlBox = girlTex ? opaqueFrameBox(scene, girlTex, 0) : null
+  if (girlTex && girlBox) {
+    girl = scene.add.sprite(GIRL_X, feetY, girlTex).setOrigin(0.5, 1).setDepth(20)
     const spr = girl as Phaser.GameObjects.Sprite
     spr.play('kibobo-idle')
-    fitHeight(girl, GIRL_H)
+    // Visible opaque height = 22% of view (not the padded sprite frame).
+    fitVisibleHeight(girl, GIRL_H, girlBox)
   } else {
     girl = scene.add
       .rectangle(GIRL_X, feetY, 36, GIRL_H, 0xffb0c8)
@@ -131,10 +145,11 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   root.add(girl)
 
   const umbKey = scene.textures.exists('umbrella') ? 'umbrella' : null
-  // umbrella.png: J-tip sits near bottom-right (~0.81, 0.96), not centre.
-  // Origin = tip so rotation pivots on the hand.
-  const UMB_OX = 0.81
-  const UMB_OY = 0.96
+  const umbBox = umbKey ? opaqueImageBox(scene, umbKey) : null
+  const umbCanopy = umbKey ? canopyBox(scene, umbKey) : null
+  // Origin = J-tip so rotation pivots on the hand.
+  const UMB_OX = umbBox ? umbBox.tipX : 0.81
+  const UMB_OY = umbBox ? umbBox.tipY : 0.96
   const umb = umbKey
     ? scene.add.image(GIRL_X, feetY - GIRL_H * 0.45, umbKey).setOrigin(UMB_OX, UMB_OY).setDepth(21)
     : scene.add
@@ -142,6 +157,26 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
         .setOrigin(0.5, 1)
         .setDepth(21)
   root.add(umb)
+
+  const girlScale = () => {
+    const img = girl as Phaser.GameObjects.Image
+    const fh = girlBox?.frameH || img.height || 1
+    return (img.displayHeight || GIRL_H) / fh
+  }
+  const girlVisW = () => (girlBox ? girlBox.w * girlScale() : Math.max(24, GIRL_H * 0.42))
+  const girlVisH = () => (girlBox ? girlBox.h * girlScale() : GIRL_H)
+  const girlHeadTop = () => {
+    if (!girlBox) return feetY - jumpLift - girlVisH()
+    // Opaque top, accounting for origin at frame bottom.
+    return feetY - jumpLift - (girlBox.frameH - girlBox.top) * girlScale()
+  }
+  const girlSoleY = () => {
+    if (!girlBox) return feetY - jumpLift
+    return feetY - jumpLift - (girlBox.frameH - 1 - girlBox.bottom) * girlScale()
+  }
+  // Nudge so visible soles sit on feetY (kill frame padding gap).
+  const solePad = girlBox ? (girlBox.frameH - 1 - girlBox.bottom) * girlScale() : 0
+  girl.setY(feetY + solePad)
 
   // ── HUD (single progress label) ──
   const title = scene.add
@@ -309,45 +344,93 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     mtFootY: MT_FOOT_Y,
     girlX: GIRL_X,
     girlH: GIRL_H,
+    girlVisW: 0,
+    girlVisH: 0,
+    girlHeadTop: 0,
+    girlSoleY: 0,
+    girlBox: { x: 0, y: 0, w: 0, h: 0 },
+    umbCanopyBox: { x: 0, y: 0, w: 0, h: 0 },
+    umbCanopyW: 0,
+    canopyAboveHead: 0,
     handX: GIRL_X,
     handY: FEET_Y0 - GIRL_H * 0.45,
     umbHandleX: GIRL_X,
     umbHandleY: FEET_Y0 - GIRL_H * 0.45,
     girlW: 0,
     umbW: 0,
+    puddleY: FEET_Y0,
   }
   ;(scene as Phaser.Scene & { __qaUmbrella?: typeof qa }).__qaUmbrella = qa
 
   const placeUmbrella = () => {
     const face = girl.flipX ? -1 : 1
-    // Sprite frames are often square; body width ≈ 60–66% of display height.
-    const rawW = (girl as Phaser.GameObjects.Image).displayWidth || GIRL_H * 0.55
-    const girlW = Math.max(24, Math.min(rawW * 0.72, GIRL_H * 0.66))
-    // Canopy width ≈ 1.8× body; keep source aspect (160×128).
-    const umbW = girlW * 1.8
-    const umbH = umbW * (128 / 160)
-    const headTop = feetY - jumpLift - GIRL_H + 2
-    // Canopy centre 10px above head-top; tip origin → hand.
-    // canopy.png centroid ≈ (0.565, 0.243); tip origin (0.81, 0.96).
+    const girlW = girlVisW()
+    const girlH = girlVisH()
+    // Canopy opaque width = visible body width × 1.8
+    const canopyTarget = girlW * 1.8
+    const canopyFrac = umbCanopy && umbBox ? umbCanopy.w / umbBox.texW : 0.96
+    const umbW = canopyTarget / Math.max(0.5, canopyFrac)
+    const headTop = girlHeadTop()
     const canopyCy = headTop - 10
-    const tipToCanopyY = (UMB_OY - 0.243) * umbH
-    const tipToCanopyX = (UMB_OX - 0.565) * umbW
-    // Front hand: a bit ahead of torso; also keeps canopy near head centre.
-    const handX = GIRL_X + face * Math.max(girlW * 0.26, tipToCanopyX * 0.85)
-    const handY = canopyCy + tipToCanopyY
+    const canopyCxN = umbCanopy ? umbCanopy.cx : 0.5
+    const canopyCyN = umbCanopy ? umbCanopy.cy : 0.31
+    const scale = girlScale()
+    // Grip hand from the idle opaque scan (front-side skin), not the canopy row.
+    let handX = GIRL_X + face * girlW * 0.22
+    let handY = girlSoleY() - girlH * 0.42
+    if (girlBox) {
+      const hx = face > 0 ? girlBox.handX : girlBox.frameW - 1 - girlBox.handX
+      handX = GIRL_X + (hx - girlBox.frameW / 2) * scale
+      const spriteTop = feetY + solePad - jumpLift - girlBox.frameH * scale
+      handY = spriteTop + girlBox.handY * scale
+    }
+    // Width stays girl×1.8. Height stretches only so the tip can sit on the hand
+    // while the canopy centre stays 10px above the head.
+    const tipSpan = Math.max(0.2, UMB_OY - canopyCyN)
+    const umbHFit = (handY - canopyCy) / tipSpan
+    const tipToCanopyX = (UMB_OX - canopyCxN) * umbW
     if (umbKey && 'setDisplaySize' in umb) {
-      ;(umb as Phaser.GameObjects.Image).setDisplaySize(umbW, umbH)
-      ;(umb as Phaser.GameObjects.Image).setFlipX(face < 0)
+      const img = umb as Phaser.GameObjects.Image
+      img.setDisplaySize(umbW, umbHFit)
+      img.setFlipX(face < 0)
+      img.setOrigin(face < 0 ? 1 - UMB_OX : UMB_OX, UMB_OY)
     }
     umb.setPosition(handX, handY)
     if ('setAngle' in umb) (umb as Phaser.GameObjects.Image).setAngle(umbAngle)
-    // Tip == hand (origin glued to grip).
+    const canopyCx = handX - face * tipToCanopyX
+    const canopyLeft = canopyCx - canopyTarget / 2
+    const canopyH = umbCanopy ? (umbCanopy.h / Math.max(1, umbBox?.texH || 128)) * umbHFit : 24
     qa.handX = handX
     qa.handY = handY
     qa.umbHandleX = handX
     qa.umbHandleY = handY
     qa.girlW = girlW
-    qa.umbW = umbW
+    qa.umbW = canopyTarget
+    qa.girlVisW = girlW
+    qa.girlVisH = girlH
+    qa.girlHeadTop = headTop
+    qa.girlSoleY = girlSoleY()
+    if (girlBox) {
+      const left = face > 0 ? girlBox.left : girlBox.frameW - 1 - girlBox.right
+      qa.girlBox = {
+        x: GIRL_X + (left - girlBox.frameW / 2) * scale,
+        y: headTop,
+        w: girlW,
+        h: girlH,
+      }
+    } else {
+      qa.girlBox = { x: GIRL_X - girlW / 2, y: headTop, w: girlW, h: girlH }
+    }
+    qa.umbCanopyW = canopyTarget
+    qa.umbCanopyBox = {
+      x: canopyLeft,
+      y: canopyCy - canopyH * 0.5,
+      w: canopyTarget,
+      h: canopyH,
+    }
+    qa.canopyAboveHead = headTop - canopyCy
+    qa.puddleY = feetY
+    qa.girlH = girlH
   }
   placeUmbrella()
 
@@ -425,10 +508,10 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   const spawnPuddle = () => {
     const worldX = scrollX + GAME_W + Phaser.Math.Between(80, 200)
     const key = scene.textures.exists('mini2-puddle') ? 'mini2-puddle' : null
-    // Top of puddle aligns to GROUND_Y (sits on grass line, not floating).
+    // Top of puddle sits on the same dirt line as the girl's soles.
     const spr = key
-      ? scene.add.image(0, GROUND_Y, key).setOrigin(0.5, 0).setDisplaySize(56, 24).setDepth(12)
-      : (scene.add.ellipse(0, GROUND_Y + 8, 52, 16, 0x4a80a8, 0.55).setDepth(12) as unknown as Phaser.GameObjects.Image)
+      ? scene.add.image(0, feetY, key).setOrigin(0.5, 0).setDisplaySize(56, 24).setDepth(12)
+      : (scene.add.ellipse(0, feetY + 8, 52, 16, 0x4a80a8, 0.55).setDepth(12) as unknown as Phaser.GameObjects.Image)
     root.add(spr)
     puddles.push({ worldX, spr, hit: false })
   }
@@ -441,8 +524,8 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
         : scene.textures.exists('branch')
           ? 'branch'
           : null
-    // Shadow + landing on GROUND_Y
-    const shadow = scene.add.ellipse(0, GROUND_Y, 28, 10, 0x1a1008, 0.35).setOrigin(0.5, 0.5).setDepth(11)
+    // Shadow + landing on the same feetY dirt line
+    const shadow = scene.add.ellipse(0, feetY, 28, 10, 0x1a1008, 0.35).setOrigin(0.5, 0.5).setDepth(11)
     const spr = key
       ? scene.add.image(0, 70, key).setDisplaySize(40, 18).setDepth(25)
       : (scene.add.rectangle(0, 70, 40, 12, 0x6a4a28).setDepth(25) as unknown as Phaser.GameObjects.Image)
@@ -613,7 +696,7 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
         girl.play('kibobo-idle', true)
       }
     }
-    girl.setPosition(GIRL_X, feetY - jumpLift)
+    girl.setPosition(GIRL_X, feetY + solePad - jumpLift)
 
     // Umbrella: tilt around hand; wind stop → upright
     let targetAng = 0
@@ -710,7 +793,7 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     for (const b of branches) {
       if (b.done) continue
       const sx = b.worldX - scrollX
-      b.shadow.setPosition(sx, GROUND_Y)
+      b.shadow.setPosition(sx, feetY)
       if (!b.falling) {
         b.warn -= dtMs
         b.spr.setPosition(sx, 70).setAlpha(0.2)
@@ -718,9 +801,9 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
       } else {
         b.y += 280 * dt
         b.spr.setPosition(sx, b.y).setAlpha(1)
-        if (b.y >= GROUND_Y - 8) {
+        if (b.y >= feetY - 8) {
           b.done = true
-          b.spr.setPosition(sx, GROUND_Y - 6)
+          b.spr.setPosition(sx, feetY - 6)
           b.spr.setVisible(false)
           b.shadow.setVisible(false)
           if (Math.abs(sx - GIRL_X) < 32 && jumpLift < 18) {
@@ -747,7 +830,7 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
     // ── Rain ──
     const heavy = underCloud(GIRL_X)
     // Light rain mostly blocked when upright; heavy/wind/puddles drive wet.
-    const rainRate = (heavy ? 12 : 2.5) * (phase >= 3 ? 1.1 : 1)
+    const rainRate = (heavy ? 12 : LIGHT_RAIN_RATE) * (phase >= 3 ? 1.1 : 1)
     rainAcc += rainRate * dt
     while (rainAcc >= 1) {
       rainAcc -= 1
@@ -929,9 +1012,248 @@ export function umbrellaGame(scene: Phaser.Scene): Mini<RoundResult> {
   return { done, destroy }
 }
 
-function fitHeight(img: Phaser.GameObjects.GameObject & { setDisplaySize: (w: number, h: number) => unknown; height: number; width: number }, h: number) {
-  const ratio = img.width / img.height || 1
-  img.setDisplaySize(h * ratio, h)
+type FrameBox = {
+  frameW: number
+  frameH: number
+  left: number
+  top: number
+  right: number
+  bottom: number
+  w: number
+  h: number
+  handX: number
+  handY: number
+  pix: Uint8ClampedArray
+  pixW: number
+  x0: number
+  y0: number
+}
+
+type ImgBox = {
+  texW: number
+  texH: number
+  left: number
+  top: number
+  right: number
+  bottom: number
+  w: number
+  h: number
+  tipX: number
+  tipY: number
+}
+
+type CanopyBox = { w: number; h: number; cx: number; cy: number }
+
+function readPixels(scene: Phaser.Scene, key: string): { data: Uint8ClampedArray; w: number; h: number } | null {
+  if (!scene.textures.exists(key)) return null
+  const src = scene.textures.get(key).getSourceImage() as CanvasImageSource & { width: number; height: number }
+  const w = src.width
+  const h = src.height
+  if (!w || !h) return null
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const ctx = c.getContext('2d', { willReadFrequently: true })
+  if (!ctx) return null
+  ctx.drawImage(src, 0, 0)
+  return { data: ctx.getImageData(0, 0, w, h).data, w, h }
+}
+
+function opaqueFrameBox(scene: Phaser.Scene, key: string, frameIndex: number): FrameBox | null {
+  const pix = readPixels(scene, key)
+  if (!pix) return null
+  const tex = scene.textures.get(key)
+  const fr = tex.get(frameIndex) ?? tex.get(0)
+  // HD sheets: source pixels can be 2× the logical frame size.
+  const srcScale = pix.w >= 360 && (fr?.width || 0) > 0 && pix.w % Math.round((fr?.width || 90) * 2) === 0 ? 2 : 1
+  const fw = Math.round((fr?.width || 90) * srcScale)
+  const fh = Math.round((fr?.height || 90) * srcScale)
+  const x0 = Math.round((fr?.cutX ?? 0) * srcScale)
+  const y0 = Math.round((fr?.cutY ?? 0) * srcScale)
+  let left = fw
+  let top = fh
+  let right = 0
+  let bottom = 0
+  for (let y = 0; y < fh; y++) {
+    for (let x = 0; x < fw; x++) {
+      const a = pix.data[((y0 + y) * pix.w + (x0 + x)) * 4 + 3]
+      if (a > 16) {
+        if (x < left) left = x
+        if (y < top) top = y
+        if (x > right) right = x
+        if (y > bottom) bottom = y
+      }
+    }
+  }
+  if (right < left) return null
+  // Grip hand: front-side skin on the default right-facing sheet.
+  const handTop = Math.round(top + (bottom - top) * 0.42)
+  const handBot = Math.round(top + (bottom - top) * 0.58)
+  let handX = right
+  let handY = Math.round((handTop + handBot) / 2)
+  let handN = 0
+  let handSx = 0
+  let handSy = 0
+  for (let y = handTop; y <= handBot; y++) {
+    for (let x = Math.round(fw * 0.45); x < fw; x++) {
+      const i = ((y0 + y) * pix.w + (x0 + x)) * 4
+      const r = pix.data[i]
+      const g = pix.data[i + 1]
+      const b = pix.data[i + 2]
+      const a = pix.data[i + 3]
+      if (a > 16 && r > 190 && g > 130 && b > 90 && r > g + 8) {
+        handSx += x
+        handSy += y
+        handN++
+      }
+    }
+  }
+  if (handN > 0) {
+    handX = handSx / handN
+    handY = handSy / handN
+    // Front grip only: right-side skin. The rear arm hangs lower and is ignored.
+    const frontX = Math.round(fw * 0.5)
+    let low = handTop
+    for (let y = handBot; y >= handTop; y--) {
+      let hit = false
+      for (let x = frontX; x < fw; x++) {
+        const i = ((y0 + y) * pix.w + (x0 + x)) * 4
+        const r = pix.data[i]
+        const g = pix.data[i + 1]
+        const b = pix.data[i + 2]
+        const a = pix.data[i + 3]
+        if (a > 16 && r > 190 && g > 130 && b > 90 && r > g + 8) {
+          hit = true
+          break
+        }
+      }
+      if (hit) {
+        low = y
+        break
+      }
+    }
+    let sx = 0
+    let n = 0
+    for (let x = frontX; x < fw; x++) {
+      const i = ((y0 + low) * pix.w + (x0 + x)) * 4
+      const r = pix.data[i]
+      const g = pix.data[i + 1]
+      const b = pix.data[i + 2]
+      const a = pix.data[i + 3]
+      if (a > 16 && r > 190 && g > 130 && b > 90 && r > g + 8) {
+        sx += x
+        n++
+      }
+    }
+    if (n > 0) {
+      handX = sx / n
+      handY = low
+    }
+  }
+  return {
+    frameW: fw,
+    frameH: fh,
+    left,
+    top,
+    right,
+    bottom,
+    w: right - left + 1,
+    h: bottom - top + 1,
+    handX,
+    handY,
+    pix: pix.data,
+    pixW: pix.w,
+    x0,
+    y0,
+  }
+}
+
+function opaqueImageBox(scene: Phaser.Scene, key: string): ImgBox | null {
+  const pix = readPixels(scene, key)
+  if (!pix) return null
+  let left = pix.w
+  let top = pix.h
+  let right = 0
+  let bottom = 0
+  for (let y = 0; y < pix.h; y++) {
+    for (let x = 0; x < pix.w; x++) {
+      if (pix.data[(y * pix.w + x) * 4 + 3] > 16) {
+        if (x < left) left = x
+        if (y < top) top = y
+        if (x > right) right = x
+        if (y > bottom) bottom = y
+      }
+    }
+  }
+  if (right < left) return null
+  // Tip = centroid of lowest opaque row.
+  let tipSum = 0
+  let tipN = 0
+  for (let x = 0; x < pix.w; x++) {
+    if (pix.data[(bottom * pix.w + x) * 4 + 3] > 40) {
+      tipSum += x
+      tipN++
+    }
+  }
+  const tipX = tipN ? tipSum / tipN / pix.w : 0.81
+  return {
+    texW: pix.w,
+    texH: pix.h,
+    left,
+    top,
+    right,
+    bottom,
+    w: right - left + 1,
+    h: bottom - top + 1,
+    tipX,
+    tipY: (bottom + 0.5) / pix.h,
+  }
+}
+
+function canopyBox(scene: Phaser.Scene, key: string): CanopyBox | null {
+  const pix = readPixels(scene, key)
+  if (!pix) return null
+  let left = pix.w
+  let top = pix.h
+  let right = 0
+  let bottom = 0
+  let sx = 0
+  let sy = 0
+  let n = 0
+  const yMax = Math.floor(pix.h * 0.62)
+  for (let y = 0; y < yMax; y++) {
+    for (let x = 0; x < pix.w; x++) {
+      const i = (y * pix.w + x) * 4
+      const r = pix.data[i]
+      const b = pix.data[i + 2]
+      const a = pix.data[i + 3]
+      if (a > 20 && b > r + 8) {
+        if (x < left) left = x
+        if (y < top) top = y
+        if (x > right) right = x
+        if (y > bottom) bottom = y
+        sx += x
+        sy += y
+        n++
+      }
+    }
+  }
+  if (!n) return null
+  return {
+    w: right - left + 1,
+    h: bottom - top + 1,
+    cx: sx / n / pix.w,
+    cy: sy / n / pix.h,
+  }
+}
+
+function fitVisibleHeight(
+  img: Phaser.GameObjects.GameObject & { setDisplaySize: (w: number, h: number) => unknown; height: number; width: number },
+  visibleH: number,
+  box: FrameBox,
+) {
+  const scale = visibleH / Math.max(1, box.h)
+  img.setDisplaySize(box.frameW * scale, box.frameH * scale)
 }
 
 function texOrFallback(scene: Phaser.Scene, key: string, color: number): string {
