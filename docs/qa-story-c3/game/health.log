@@ -1,0 +1,109 @@
+2026-12-10T00:55:46+00:00
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+curl: (7) Failed to connect to 127.0.0.1 port 5176 after 0 ms: Couldn't connect to server
+HTTP status=000, content_type=, remote=:0
+
+--- listener ---
+State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+
+--- server log ---
+failed to load config from /tmp/salmon-story-c3-2612/docs/qa-story-c3/game/vite-qa.config.mjs
+error when starting dev server:
+ReferenceError: __dirname is not defined
+    at eval (/tmp/salmon-story-c3-2612/vite.config.ts:28:47)
+    at async ESModulesEvaluator.runInlinedModule (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:821:3)
+    at async ModuleRunner.directRequest (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1281:59)
+    at async ModuleRunner.cachedRequest (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1188:73)
+    at async eval (/tmp/salmon-story-c3-2612/docs/qa-story-c3/game/vite-qa.config.mjs:5:31)
+    at async ESModulesEvaluator.runInlinedModule (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:821:3)
+    at async ModuleRunner.directRequest (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1281:59)
+    at async ModuleRunner.cachedRequest (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1188:73)
+    at async ModuleRunner.import (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1143:10)
+    at async runnerImport (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/chunks/node.js:37333:18)
+
+--- second health check ---
+2026-12-10T00:56:32+00:00
+HTTP status=200, content_type=text/html, remote=127.0.0.1:5176
+
+--- listener ---
+State  Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
+LISTEN 0      511        127.0.0.1:5176      0.0.0.0:*    users:(("node",pid=451377,fd=24))
+
+--- server log ---
+failed to load config from /tmp/salmon-story-c3-2612/docs/qa-story-c3/game/vite-qa.config.mjs
+error when starting dev server:
+ReferenceError: __dirname is not defined
+    at eval (/tmp/salmon-story-c3-2612/vite.config.ts:28:47)
+    at async ESModulesEvaluator.runInlinedModule (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:821:3)
+    at async ModuleRunner.directRequest (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1281:59)
+    at async ModuleRunner.cachedRequest (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1188:73)
+    at async eval (/tmp/salmon-story-c3-2612/docs/qa-story-c3/game/vite-qa.config.mjs:5:31)
+    at async ESModulesEvaluator.runInlinedModule (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:821:3)
+    at async ModuleRunner.directRequest (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1281:59)
+    at async ModuleRunner.cachedRequest (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1188:73)
+    at async ModuleRunner.import (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/module-runner.js:1143:10)
+    at async runnerImport (file:///tmp/salmon-bear-readonly/node_modules/vite/dist/node/chunks/node.js:37333:18)
+
+--- second launch 2026-12-10T00:56:25+00:00 ---
+
+  VITE v8.3.5  ready in 323 ms
+
+  ➜  Local:   http://127.0.0.1:5176/
+  ➜  press h + enter to show help

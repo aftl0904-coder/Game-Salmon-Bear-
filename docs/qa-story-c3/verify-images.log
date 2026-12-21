@@ -1,0 +1,19 @@
+OK /art/story/S9_A_籠車向上.png (960, 540) RGB alpha=None
+OK /art/story/S9_B_籠舍有水無水.png (960, 540) RGB alpha=None
+OK /art/story/S9_C_籠中噗噗與護目鏡.png (960, 540) RGB alpha=None
+OK /art/story/S9_D_舊紀錄與獄卒影子.png (960, 540) RGB alpha=None
+OK /art/story/S9_E_打開籠門.png (960, 540) RGB alpha=None
+OK /art/story/S10_A_後巷廢液.png (960, 540) RGB alpha=None
+OK /art/story/S10_B_冷清大堂.png (960, 540) RGB alpha=None
+OK /art/story/S10_C_升降機戒備.png (960, 540) RGB alpha=None
+OK /art/story/S10_D_原稿與摘要.png (960, 540) RGB alpha=None
+OK /art/story/S10_E_頂層門前.png (960, 540) RGB alpha=None
+OK /art/c2/sign-icons/mall-icon-fashion.png (64, 64) RGBA alpha=[0, 254]
+OK /art/c2/sign-icons/mall-icon-shoes.png (64, 64) RGBA alpha=[0, 254]
+OK /art/c2/sign-icons/mall-icon-handbag.png (64, 64) RGBA alpha=[0, 254]
+OK /art/c2/sign-icons/mall-icon-toys.png (64, 64) RGBA alpha=[0, 254]
+OK /art/c2/sign-icons/mall-icon-coffee.png (64, 64) RGBA alpha=[0, 254]
+OK /art/c2/sign-icons/mall-icon-restaurant.png (64, 64) RGBA alpha=[0, 254]
+OK /art/c2/sign-icons/mall-icon-electronics.png (64, 64) RGBA alpha=[0, 254]
+OK /art/c2/sign-icons/mall-icon-books.png (64, 64) RGBA alpha=[0, 254]
+PASS 10 story PNG and 8 transparent icon PNG

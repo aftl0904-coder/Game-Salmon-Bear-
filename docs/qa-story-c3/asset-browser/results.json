@@ -1,0 +1,293 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "input": "mouse",
+      "groups": {
+        "S9": [
+          {
+            "src": "http://127.0.0.1:5177/art/story/S9_A_%E7%B1%A0%E8%BB%8A%E5%90%91%E4%B8%8A.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S9_B_%E7%B1%A0%E8%88%8D%E6%9C%89%E6%B0%B4%E7%84%A1%E6%B0%B4.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S9_C_%E7%B1%A0%E4%B8%AD%E5%99%97%E5%99%97%E8%88%87%E8%AD%B7%E7%9B%AE%E9%8F%A1.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S9_D_%E8%88%8A%E7%B4%80%E9%8C%84%E8%88%87%E7%8D%84%E5%8D%92%E5%BD%B1%E5%AD%90.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S9_E_%E6%89%93%E9%96%8B%E7%B1%A0%E9%96%80.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          }
+        ],
+        "S10": [
+          {
+            "src": "http://127.0.0.1:5177/art/story/S10_A_%E5%BE%8C%E5%B7%B7%E5%BB%A2%E6%B6%B2.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S10_B_%E5%86%B7%E6%B8%85%E5%A4%A7%E5%A0%82.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S10_C_%E5%8D%87%E9%99%8D%E6%A9%9F%E6%88%92%E5%82%99.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S10_D_%E5%8E%9F%E7%A8%BF%E8%88%87%E6%91%98%E8%A6%81.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S10_E_%E9%A0%82%E5%B1%A4%E9%96%80%E5%89%8D.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          }
+        ],
+        "icons": [
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-fashion.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-shoes.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-handbag.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-toys.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-coffee.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-restaurant.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-electronics.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-books.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          }
+        ]
+      },
+      "pageErrors": [],
+      "badResponses": []
+    },
+    {
+      "name": "pixel7-landscape",
+      "viewport": {
+        "width": 863,
+        "height": 360
+      },
+      "input": "touch only",
+      "groups": {
+        "S9": [
+          {
+            "src": "http://127.0.0.1:5177/art/story/S9_A_%E7%B1%A0%E8%BB%8A%E5%90%91%E4%B8%8A.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S9_B_%E7%B1%A0%E8%88%8D%E6%9C%89%E6%B0%B4%E7%84%A1%E6%B0%B4.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S9_C_%E7%B1%A0%E4%B8%AD%E5%99%97%E5%99%97%E8%88%87%E8%AD%B7%E7%9B%AE%E9%8F%A1.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S9_D_%E8%88%8A%E7%B4%80%E9%8C%84%E8%88%87%E7%8D%84%E5%8D%92%E5%BD%B1%E5%AD%90.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S9_E_%E6%89%93%E9%96%8B%E7%B1%A0%E9%96%80.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          }
+        ],
+        "S10": [
+          {
+            "src": "http://127.0.0.1:5177/art/story/S10_A_%E5%BE%8C%E5%B7%B7%E5%BB%A2%E6%B6%B2.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S10_B_%E5%86%B7%E6%B8%85%E5%A4%A7%E5%A0%82.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S10_C_%E5%8D%87%E9%99%8D%E6%A9%9F%E6%88%92%E5%82%99.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S10_D_%E5%8E%9F%E7%A8%BF%E8%88%87%E6%91%98%E8%A6%81.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/story/S10_E_%E9%A0%82%E5%B1%A4%E9%96%80%E5%89%8D.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          }
+        ],
+        "icons": [
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-fashion.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-shoes.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-handbag.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-toys.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-coffee.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-restaurant.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-electronics.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          },
+          {
+            "src": "http://127.0.0.1:5177/art/c2/sign-icons/mall-icon-books.png",
+            "width": 64,
+            "height": 64,
+            "expectedWidth": 64,
+            "expectedHeight": 64
+          }
+        ]
+      },
+      "pageErrors": [],
+      "badResponses": []
+    }
+  ]
+}

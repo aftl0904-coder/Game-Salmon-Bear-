@@ -1,0 +1,7 @@
+locator.click: Timeout 30000ms exceeded.
+Call log:
+[2m  - waiting for locator('button[data-group="S10"]')[22m
+
+    at /tmp/salmon-story-c3-2612/docs/qa-story-c3/checks/asset-browser-smoke.mjs:52:44 {
+  name: 'TimeoutError'
+}
