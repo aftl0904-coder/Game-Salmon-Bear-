@@ -1,0 +1,330 @@
+{
+  "passed": true,
+  "items": [
+    {
+      "file": "public/art/art-props-3/A1-coast-backplate.png",
+      "size": [
+        640,
+        360
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        253
+      ],
+      "alpha_levels": 218
+    },
+    {
+      "file": "public/art/art-props-3/A2-night-sea-backplate.png",
+      "size": [
+        640,
+        360
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        254
+      ],
+      "alpha_levels": 255
+    },
+    {
+      "file": "public/art/art-props-3/A3-rain-road-backplate.png",
+      "size": [
+        640,
+        360
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        253
+      ],
+      "alpha_levels": 254
+    },
+    {
+      "file": "public/art/art-props-3/A4-research-exterior-backplate.png",
+      "size": [
+        640,
+        360
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        253
+      ],
+      "alpha_levels": 239
+    },
+    {
+      "file": "public/art/art-props-3/A-taxi.png",
+      "size": [
+        192,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/A-ferry.png",
+      "size": [
+        200,
+        80
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/A-umbrella.png",
+      "size": [
+        96,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/A-searchlight-cone.png",
+      "size": [
+        160,
+        160
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        140
+      ],
+      "alpha_levels": 141
+    },
+    {
+      "file": "public/art/art-props-3/B-bench.png",
+      "size": [
+        128,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/B-plant.png",
+      "size": [
+        96,
+        112
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/B-bin.png",
+      "size": [
+        80,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/B-railing.png",
+      "size": [
+        160,
+        80
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/B-floating-plank.png",
+      "size": [
+        64,
+        16
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/B-awning.png",
+      "size": [
+        64,
+        32
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/C-warehouse-shelf.png",
+      "size": [
+        96,
+        160
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/C-warehouse-wall.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/D-real-honey.png",
+      "size": [
+        48,
+        56
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/D-fake-honey.png",
+      "size": [
+        48,
+        56
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/D-coin-spin.png",
+      "size": [
+        192,
+        48
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2,
+      "coin_cell_bounds": [
+        [
+          10,
+          10,
+          38,
+          38
+        ],
+        [
+          15,
+          10,
+          35,
+          38
+        ],
+        [
+          20,
+          10,
+          28,
+          38
+        ],
+        [
+          13,
+          10,
+          33,
+          38
+        ]
+      ]
+    },
+    {
+      "file": "public/art/art-props-3/E-pit-wall-dirt.png",
+      "size": [
+        32,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/E-pit-wall-metal.png",
+      "size": [
+        32,
+        96
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/E-pit-bottom-dirt.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    },
+    {
+      "file": "public/art/art-props-3/E-pit-bottom-metal.png",
+      "size": [
+        64,
+        64
+      ],
+      "mode": "RGBA",
+      "alpha": [
+        0,
+        255
+      ],
+      "alpha_levels": 2
+    }
+  ]
+}

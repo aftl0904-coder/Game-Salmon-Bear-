@@ -1,0 +1,16 @@
+import { chromium } from 'playwright';
+import fs from 'node:fs';
+const out='docs/qa-art-props-3/game';
+const browser=await chromium.launch({args:['--use-gl=swiftshader','--enable-unsafe-swiftshader']});
+const page=await browser.newPage({viewport:{width:1280,height:720}});
+const errors=[], requests=[];
+page.on('pageerror',e=>errors.push(e.stack||e.message));
+page.on('requestfailed',r=>requests.push({url:r.url(),failure:r.failure()?.errorText}));
+page.on('response',r=>{if(r.status()>=400) requests.push({url:r.url(),status:r.status()})});
+await page.goto('http://127.0.0.1:5178/',{waitUntil:'domcontentloaded'});
+await page.waitForTimeout(20000);
+let state=await page.evaluate(()=>({game:!!window.__SAKE_GAME__,active:window.__SAKE_GAME__?.scene?.getScenes(true).map(x=>x.scene.key),all:window.__SAKE_GAME__?.scene?.scenes?.map(x=>({key:x.scene.key,status:x.scene.settings.status}))}));
+await page.screenshot({path:out+'/boot-diagnostic.png'});
+fs.writeFileSync(out+'/boot-diagnostic.json',JSON.stringify({state,errors,requests},null,2)+'\n');
+console.log(JSON.stringify({state,errors,requests},null,2));
+await browser.close();

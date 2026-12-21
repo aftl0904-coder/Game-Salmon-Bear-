@@ -1,0 +1,8 @@
+{'file': 'B-floating-plank.png', 'left_right_exact_RGBA': False, 'top_bottom_exact_RGBA': True, 'left_right_mean_rgb_diff_dark_bg': 2.48, 'top_bottom_mean_rgb_diff_dark_bg': 0.0}
+{'file': 'B-awning.png', 'left_right_exact_RGBA': False, 'top_bottom_exact_RGBA': True, 'left_right_mean_rgb_diff_dark_bg': 0.86, 'top_bottom_mean_rgb_diff_dark_bg': 0.0}
+{'file': 'C-warehouse-wall.png', 'left_right_exact_RGBA': False, 'top_bottom_exact_RGBA': False, 'left_right_mean_rgb_diff_dark_bg': 14.67, 'top_bottom_mean_rgb_diff_dark_bg': 6.77}
+{'file': 'E-pit-wall-dirt.png', 'left_right_exact_RGBA': True, 'top_bottom_exact_RGBA': False, 'left_right_mean_rgb_diff_dark_bg': 0.0, 'top_bottom_mean_rgb_diff_dark_bg': 7.82}
+{'file': 'E-pit-wall-metal.png', 'left_right_exact_RGBA': True, 'top_bottom_exact_RGBA': False, 'left_right_mean_rgb_diff_dark_bg': 0.0, 'top_bottom_mean_rgb_diff_dark_bg': 3.51}
+{'file': 'E-pit-bottom-dirt.png', 'left_right_exact_RGBA': False, 'top_bottom_exact_RGBA': False, 'left_right_mean_rgb_diff_dark_bg': 7.78, 'top_bottom_mean_rgb_diff_dark_bg': 11.88}
+{'file': 'E-pit-bottom-metal.png', 'left_right_exact_RGBA': False, 'top_bottom_exact_RGBA': False, 'left_right_mean_rgb_diff_dark_bg': 12.01, 'top_bottom_mean_rgb_diff_dark_bg': 16.66}
+Preview layout: first row 4 scenes; following rows of 5 items, manifest order

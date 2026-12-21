@@ -1,0 +1,4 @@
+{"sec":2,"game":true,"active":["boot"],"all":[{"key":"boot","status":5},{"key":"studio","status":1},{"key":"logo","status":1},{"key":"difficulty","status":1},{"key":"menu","status":1},{"key":"play","status":1},{"key":"UIScene","status":1},{"key":"pause","status":1},{"key":"credits","status":1},{"key":"ending-c2","status":1},{"key":"worldmap","status":1},{"key":"bike","status":1},{"key":"claw","status":1},{"key":"transit","status":1},{"key":"gacha","status":1}],"loading":{"phase":"rest","progress":0.3996501457725947,"pct":40,"headCount":14,"castNames":["倫寶","琪寶寶","噗噗"],"friendNames":["熊仔","英國熊","小熊仔","招積熊","北極熊","柴柴","薑餅","大pat熊","聖誕伯伯","虎仔","喵仔"],"rayCount":12,"stamp":"v2026-12-10 14:09（HK）· local","sunburstAngle":20.9058}}
+PAGE CRASH
+DIAGNOSTIC FAILURE page.evaluate: Target crashed 
+    at /tmp/salmon-art-props-3-2612/docs/qa-art-props-3/game/boot-diagnostic-steps.mjs:17:27
