@@ -1,0 +1,383 @@
+[
+  {
+    "group": "A",
+    "file": "public/art/art-props-2/01-mall-floor.png",
+    "width": 128,
+    "height": 64,
+    "frameWidth": 128,
+    "frames": [
+      "地板磚"
+    ]
+  },
+  {
+    "group": "A",
+    "file": "public/art/art-props-2/02-fashion-rack.png",
+    "width": 128,
+    "height": 128,
+    "frameWidth": 128,
+    "frames": [
+      "時裝架"
+    ]
+  },
+  {
+    "group": "A",
+    "file": "public/art/art-props-2/02-shoe-cabinet.png",
+    "width": 128,
+    "height": 128,
+    "frameWidth": 128,
+    "frames": [
+      "鞋櫃"
+    ]
+  },
+  {
+    "group": "A",
+    "file": "public/art/art-props-2/02-handbag-cabinet.png",
+    "width": 128,
+    "height": 128,
+    "frameWidth": 128,
+    "frames": [
+      "手袋櫃"
+    ]
+  },
+  {
+    "group": "A",
+    "file": "public/art/art-props-2/02-toy-rack.png",
+    "width": 128,
+    "height": 128,
+    "frameWidth": 128,
+    "frames": [
+      "玩具架"
+    ]
+  },
+  {
+    "group": "A",
+    "file": "public/art/art-props-2/02-coffee-counter.png",
+    "width": 128,
+    "height": 128,
+    "frameWidth": 128,
+    "frames": [
+      "咖啡吧枱"
+    ]
+  },
+  {
+    "group": "A",
+    "file": "public/art/art-props-2/02-potted-plant.png",
+    "width": 128,
+    "height": 128,
+    "frameWidth": 128,
+    "frames": [
+      "盆栽"
+    ]
+  },
+  {
+    "group": "A",
+    "file": "public/art/art-props-2/03-escalator.png",
+    "width": 160,
+    "height": 96,
+    "frameWidth": 160,
+    "frames": [
+      "扶手電梯"
+    ]
+  },
+  {
+    "group": "A",
+    "file": "public/art/art-props-2/03-lift-door.png",
+    "width": 192,
+    "height": 128,
+    "frameWidth": 96,
+    "frames": [
+      "開",
+      "關"
+    ]
+  },
+  {
+    "group": "A",
+    "file": "public/art/art-props-2/04-boss-fan.png",
+    "width": 256,
+    "height": 128,
+    "frameWidth": 128,
+    "frames": [
+      "轉動1",
+      "轉動2"
+    ]
+  },
+  {
+    "group": "B",
+    "file": "public/art/art-props-2/05-display-stand.png",
+    "width": 128,
+    "height": 128,
+    "frameWidth": 128,
+    "frames": [
+      "展覽台"
+    ]
+  },
+  {
+    "group": "B",
+    "file": "public/art/art-props-2/05-blank-panel.png",
+    "width": 128,
+    "height": 128,
+    "frameWidth": 128,
+    "frames": [
+      "空白展板"
+    ]
+  },
+  {
+    "group": "B",
+    "file": "public/art/art-props-2/05-warehouse-floor.png",
+    "width": 128,
+    "height": 64,
+    "frameWidth": 128,
+    "frames": [
+      "地板磚"
+    ]
+  },
+  {
+    "group": "B",
+    "file": "public/art/art-props-2/06-conveyor.png",
+    "width": 256,
+    "height": 96,
+    "frameWidth": 128,
+    "frames": [
+      "滾動1",
+      "滾動2"
+    ]
+  },
+  {
+    "group": "B",
+    "file": "public/art/art-props-2/06-animal-cage.png",
+    "width": 192,
+    "height": 112,
+    "frameWidth": 96,
+    "frames": [
+      "空籠",
+      "有動物"
+    ]
+  },
+  {
+    "group": "C",
+    "file": "public/art/art-props-2/07-mud-large.png",
+    "width": 128,
+    "height": 80,
+    "frameWidth": 128,
+    "frames": [
+      "大泥堆"
+    ]
+  },
+  {
+    "group": "C",
+    "file": "public/art/art-props-2/07-mud-small.png",
+    "width": 72,
+    "height": 48,
+    "frameWidth": 72,
+    "frames": [
+      "細泥堆"
+    ]
+  },
+  {
+    "group": "D",
+    "file": "public/art/art-props-2/08-pipe-straight.png",
+    "width": 64,
+    "height": 128,
+    "frameWidth": 64,
+    "frames": [
+      "直管"
+    ]
+  },
+  {
+    "group": "D",
+    "file": "public/art/art-props-2/08-pipe-elbow.png",
+    "width": 96,
+    "height": 96,
+    "frameWidth": 96,
+    "frames": [
+      "彎管"
+    ]
+  },
+  {
+    "group": "D",
+    "file": "public/art/art-props-2/08-valve.png",
+    "width": 192,
+    "height": 96,
+    "frameWidth": 96,
+    "frames": [
+      "開",
+      "關"
+    ]
+  },
+  {
+    "group": "D",
+    "file": "public/art/art-props-2/09-sliding-gate.png",
+    "width": 256,
+    "height": 160,
+    "frameWidth": 128,
+    "frames": [
+      "開",
+      "關"
+    ]
+  },
+  {
+    "group": "D",
+    "file": "public/art/art-props-2/09-gate-switch.png",
+    "width": 128,
+    "height": 96,
+    "frameWidth": 64,
+    "frames": [
+      "未觸發",
+      "已觸發"
+    ]
+  },
+  {
+    "group": "D",
+    "file": "public/art/art-props-2/10-water-surface.png",
+    "width": 154,
+    "height": 66,
+    "frameWidth": 77,
+    "frames": [
+      "波動1",
+      "波動2"
+    ]
+  },
+  {
+    "group": "D",
+    "file": "public/art/art-props-2/10-elevator-platform.png",
+    "width": 160,
+    "height": 80,
+    "frameWidth": 160,
+    "frames": [
+      "平台"
+    ]
+  },
+  {
+    "group": "E",
+    "file": "public/art/art-props-2/11-claw-machine.png",
+    "width": 384,
+    "height": 192,
+    "frameWidth": 192,
+    "frames": [
+      "機身",
+      "獨立爪"
+    ]
+  },
+  {
+    "group": "E",
+    "file": "public/art/art-props-2/12-tilt-board.png",
+    "width": 256,
+    "height": 160,
+    "frameWidth": 256,
+    "frames": [
+      "木板"
+    ]
+  },
+  {
+    "group": "E",
+    "file": "public/art/art-props-2/12-ball.png",
+    "width": 64,
+    "height": 64,
+    "frameWidth": 64,
+    "frames": [
+      "波"
+    ]
+  },
+  {
+    "group": "E",
+    "file": "public/art/art-props-2/12-goal-hole.png",
+    "width": 64,
+    "height": 64,
+    "frameWidth": 64,
+    "frames": [
+      "啱洞"
+    ]
+  },
+  {
+    "group": "E",
+    "file": "public/art/art-props-2/12-wrong-hole.png",
+    "width": 64,
+    "height": 64,
+    "frameWidth": 64,
+    "frames": [
+      "錯洞"
+    ]
+  },
+  {
+    "group": "E",
+    "file": "public/art/art-props-2/13-memory-cage.png",
+    "width": 192,
+    "height": 96,
+    "frameWidth": 96,
+    "frames": [
+      "開",
+      "關"
+    ]
+  },
+  {
+    "group": "E",
+    "file": "public/art/art-props-2/13-animal-rabbit.png",
+    "width": 64,
+    "height": 64,
+    "frameWidth": 64,
+    "frames": [
+      "兔子"
+    ]
+  },
+  {
+    "group": "E",
+    "file": "public/art/art-props-2/13-animal-fawn.png",
+    "width": 64,
+    "height": 64,
+    "frameWidth": 64,
+    "frames": [
+      "小鹿"
+    ]
+  },
+  {
+    "group": "E",
+    "file": "public/art/art-props-2/13-animal-hedgehog.png",
+    "width": 64,
+    "height": 64,
+    "frameWidth": 64,
+    "frames": [
+      "刺蝟"
+    ]
+  },
+  {
+    "group": "E",
+    "file": "public/art/art-props-2/13-animal-squirrel.png",
+    "width": 64,
+    "height": 64,
+    "frameWidth": 64,
+    "frames": [
+      "松鼠"
+    ]
+  },
+  {
+    "group": "E",
+    "file": "public/art/art-props-2/13-animal-bird.png",
+    "width": 64,
+    "height": 64,
+    "frameWidth": 64,
+    "frames": [
+      "小鳥"
+    ]
+  },
+  {
+    "group": "E",
+    "file": "public/art/art-props-2/13-animal-bear.png",
+    "width": 64,
+    "height": 64,
+    "frameWidth": 64,
+    "frames": [
+      "小熊"
+    ]
+  },
+  {
+    "group": "E",
+    "file": "public/art/art-props-2/14-night-lantern.png",
+    "width": 128,
+    "height": 96,
+    "frameWidth": 64,
+    "frames": [
+      "著",
+      "熄"
+    ]
+  }
+]
