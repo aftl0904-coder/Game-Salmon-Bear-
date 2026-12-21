@@ -1,0 +1,487 @@
+{
+  "passed": true,
+  "results": [
+    {
+      "name": "desktop",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "input": "mouse",
+      "groups": {
+        "flag": [
+          {
+            "src": "/art/minigames/art-flag-1/coffee-mama.png",
+            "width": 1280,
+            "height": 320,
+            "expectedWidth": 1280,
+            "expectedHeight": 320
+          },
+          {
+            "src": "/art/minigames/art-flag-1/lunbo.png",
+            "width": 1536,
+            "height": 352,
+            "expectedWidth": 1536,
+            "expectedHeight": 352
+          },
+          {
+            "src": "/art/minigames/art-flag-1/kibobo.png",
+            "width": 1536,
+            "height": 352,
+            "expectedWidth": 1536,
+            "expectedHeight": 352
+          },
+          {
+            "src": "/art/minigames/art-flag-1/forest-stage.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          }
+        ],
+        "quiz": [
+          {
+            "src": "/art/minigames/art-mini-1/quiz/quiz-stage.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "/art/minigames/art-mini-1/quiz/host.png",
+            "width": 1024,
+            "height": 320,
+            "expectedWidth": 1024,
+            "expectedHeight": 320
+          },
+          {
+            "src": "/art/minigames/art-mini-1/quiz/judge-huihui.png",
+            "width": 512,
+            "height": 320,
+            "expectedWidth": 512,
+            "expectedHeight": 320
+          },
+          {
+            "src": "/art/minigames/art-mini-1/quiz/judge-guard.png",
+            "width": 512,
+            "height": 320,
+            "expectedWidth": 512,
+            "expectedHeight": 320
+          },
+          {
+            "src": "/art/minigames/art-mini-1/quiz/judge-denim.png",
+            "width": 512,
+            "height": 320,
+            "expectedWidth": 512,
+            "expectedHeight": 320
+          },
+          {
+            "src": "/art/minigames/art-mini-1/quiz/desk-lunbo.png",
+            "width": 512,
+            "height": 256,
+            "expectedWidth": 512,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/quiz/desk-kibobo.png",
+            "width": 512,
+            "height": 256,
+            "expectedWidth": 512,
+            "expectedHeight": 256
+          }
+        ],
+        "bike": [
+          {
+            "src": "/art/minigames/art-mini-1/bike/bike-lunbo.png",
+            "width": 1280,
+            "height": 240,
+            "expectedWidth": 1280,
+            "expectedHeight": 240
+          },
+          {
+            "src": "/art/minigames/art-mini-1/bike/bike-kibobo.png",
+            "width": 1280,
+            "height": 240,
+            "expectedWidth": 1280,
+            "expectedHeight": 240
+          },
+          {
+            "src": "/art/minigames/art-mini-1/bike/bike-pupu.png",
+            "width": 1280,
+            "height": 240,
+            "expectedWidth": 1280,
+            "expectedHeight": 240
+          },
+          {
+            "src": "/art/minigames/art-mini-1/bike/bike-mountain.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          }
+        ],
+        "waffle": [
+          {
+            "src": "/art/minigames/art-mini-1/waffle/waffle-iron.png",
+            "width": 768,
+            "height": 256,
+            "expectedWidth": 768,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/waffle/batter-bottle.png",
+            "width": 512,
+            "height": 256,
+            "expectedWidth": 512,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/waffle/waffle-done.png",
+            "width": 256,
+            "height": 256,
+            "expectedWidth": 256,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/waffle/waffle-uncle.png",
+            "width": 512,
+            "height": 320,
+            "expectedWidth": 512,
+            "expectedHeight": 320
+          }
+        ],
+        "photo": [
+          {
+            "src": "/art/minigames/art-mini-1/photo/photo-lunbo.png",
+            "width": 1280,
+            "height": 352,
+            "expectedWidth": 1280,
+            "expectedHeight": 352
+          },
+          {
+            "src": "/art/minigames/art-mini-1/photo/photo-kibobo.png",
+            "width": 1280,
+            "height": 352,
+            "expectedWidth": 1280,
+            "expectedHeight": 352
+          },
+          {
+            "src": "/art/minigames/art-mini-1/photo/photo-pupu.png",
+            "width": 1280,
+            "height": 352,
+            "expectedWidth": 1280,
+            "expectedHeight": 352
+          },
+          {
+            "src": "/art/minigames/art-mini-1/photo/photo-background.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          }
+        ],
+        "sashimi": [
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/salmon-swim.png",
+            "width": 512,
+            "height": 128,
+            "expectedWidth": 512,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/salmon-halves.png",
+            "width": 256,
+            "height": 256,
+            "expectedWidth": 256,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/sashimi-slice.png",
+            "width": 256,
+            "height": 256,
+            "expectedWidth": 256,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/knife.png",
+            "width": 256,
+            "height": 128,
+            "expectedWidth": 256,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/sashimi-chef.png",
+            "width": 512,
+            "height": 320,
+            "expectedWidth": 512,
+            "expectedHeight": 320
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/cutting-board.png",
+            "width": 256,
+            "height": 128,
+            "expectedWidth": 256,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/salmon-half-tail.png",
+            "width": 256,
+            "height": 256,
+            "expectedWidth": 256,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/salmon-half-head.png",
+            "width": 256,
+            "height": 256,
+            "expectedWidth": 256,
+            "expectedHeight": 256
+          }
+        ]
+      },
+      "pageErrors": [],
+      "badResponses": []
+    },
+    {
+      "name": "pixel7-landscape",
+      "viewport": {
+        "width": 863,
+        "height": 360
+      },
+      "input": "touch only",
+      "groups": {
+        "flag": [
+          {
+            "src": "/art/minigames/art-flag-1/coffee-mama.png",
+            "width": 1280,
+            "height": 320,
+            "expectedWidth": 1280,
+            "expectedHeight": 320
+          },
+          {
+            "src": "/art/minigames/art-flag-1/lunbo.png",
+            "width": 1536,
+            "height": 352,
+            "expectedWidth": 1536,
+            "expectedHeight": 352
+          },
+          {
+            "src": "/art/minigames/art-flag-1/kibobo.png",
+            "width": 1536,
+            "height": 352,
+            "expectedWidth": 1536,
+            "expectedHeight": 352
+          },
+          {
+            "src": "/art/minigames/art-flag-1/forest-stage.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          }
+        ],
+        "quiz": [
+          {
+            "src": "/art/minigames/art-mini-1/quiz/quiz-stage.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          },
+          {
+            "src": "/art/minigames/art-mini-1/quiz/host.png",
+            "width": 1024,
+            "height": 320,
+            "expectedWidth": 1024,
+            "expectedHeight": 320
+          },
+          {
+            "src": "/art/minigames/art-mini-1/quiz/judge-huihui.png",
+            "width": 512,
+            "height": 320,
+            "expectedWidth": 512,
+            "expectedHeight": 320
+          },
+          {
+            "src": "/art/minigames/art-mini-1/quiz/judge-guard.png",
+            "width": 512,
+            "height": 320,
+            "expectedWidth": 512,
+            "expectedHeight": 320
+          },
+          {
+            "src": "/art/minigames/art-mini-1/quiz/judge-denim.png",
+            "width": 512,
+            "height": 320,
+            "expectedWidth": 512,
+            "expectedHeight": 320
+          },
+          {
+            "src": "/art/minigames/art-mini-1/quiz/desk-lunbo.png",
+            "width": 512,
+            "height": 256,
+            "expectedWidth": 512,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/quiz/desk-kibobo.png",
+            "width": 512,
+            "height": 256,
+            "expectedWidth": 512,
+            "expectedHeight": 256
+          }
+        ],
+        "bike": [
+          {
+            "src": "/art/minigames/art-mini-1/bike/bike-lunbo.png",
+            "width": 1280,
+            "height": 240,
+            "expectedWidth": 1280,
+            "expectedHeight": 240
+          },
+          {
+            "src": "/art/minigames/art-mini-1/bike/bike-kibobo.png",
+            "width": 1280,
+            "height": 240,
+            "expectedWidth": 1280,
+            "expectedHeight": 240
+          },
+          {
+            "src": "/art/minigames/art-mini-1/bike/bike-pupu.png",
+            "width": 1280,
+            "height": 240,
+            "expectedWidth": 1280,
+            "expectedHeight": 240
+          },
+          {
+            "src": "/art/minigames/art-mini-1/bike/bike-mountain.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          }
+        ],
+        "waffle": [
+          {
+            "src": "/art/minigames/art-mini-1/waffle/waffle-iron.png",
+            "width": 768,
+            "height": 256,
+            "expectedWidth": 768,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/waffle/batter-bottle.png",
+            "width": 512,
+            "height": 256,
+            "expectedWidth": 512,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/waffle/waffle-done.png",
+            "width": 256,
+            "height": 256,
+            "expectedWidth": 256,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/waffle/waffle-uncle.png",
+            "width": 512,
+            "height": 320,
+            "expectedWidth": 512,
+            "expectedHeight": 320
+          }
+        ],
+        "photo": [
+          {
+            "src": "/art/minigames/art-mini-1/photo/photo-lunbo.png",
+            "width": 1280,
+            "height": 352,
+            "expectedWidth": 1280,
+            "expectedHeight": 352
+          },
+          {
+            "src": "/art/minigames/art-mini-1/photo/photo-kibobo.png",
+            "width": 1280,
+            "height": 352,
+            "expectedWidth": 1280,
+            "expectedHeight": 352
+          },
+          {
+            "src": "/art/minigames/art-mini-1/photo/photo-pupu.png",
+            "width": 1280,
+            "height": 352,
+            "expectedWidth": 1280,
+            "expectedHeight": 352
+          },
+          {
+            "src": "/art/minigames/art-mini-1/photo/photo-background.png",
+            "width": 960,
+            "height": 540,
+            "expectedWidth": 960,
+            "expectedHeight": 540
+          }
+        ],
+        "sashimi": [
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/salmon-swim.png",
+            "width": 512,
+            "height": 128,
+            "expectedWidth": 512,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/salmon-halves.png",
+            "width": 256,
+            "height": 256,
+            "expectedWidth": 256,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/sashimi-slice.png",
+            "width": 256,
+            "height": 256,
+            "expectedWidth": 256,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/knife.png",
+            "width": 256,
+            "height": 128,
+            "expectedWidth": 256,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/sashimi-chef.png",
+            "width": 512,
+            "height": 320,
+            "expectedWidth": 512,
+            "expectedHeight": 320
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/cutting-board.png",
+            "width": 256,
+            "height": 128,
+            "expectedWidth": 256,
+            "expectedHeight": 128
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/salmon-half-tail.png",
+            "width": 256,
+            "height": 256,
+            "expectedWidth": 256,
+            "expectedHeight": 256
+          },
+          {
+            "src": "/art/minigames/art-mini-1/sashimi/salmon-half-head.png",
+            "width": 256,
+            "height": 256,
+            "expectedWidth": 256,
+            "expectedHeight": 256
+          }
+        ]
+      },
+      "pageErrors": [],
+      "badResponses": []
+    }
+  ]
+}

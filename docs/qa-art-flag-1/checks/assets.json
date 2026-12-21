@@ -1,0 +1,554 @@
+{
+  "primaryItems": 29,
+  "derivedFiles": 2,
+  "validation": "PNG sizes, frame count, color modes and non-empty frames; no visual-animation judgment",
+  "salmonVisiblePixelsRecombine": true,
+  "items": [
+    {
+      "group": "flag",
+      "file": "public/art/minigames/art-flag-1/coffee-mama.png",
+      "width": 1280,
+      "height": 320,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 320,
+      "frames": [
+        "待機",
+        "張口喊口令",
+        "舉紅旗",
+        "舉藍旗",
+        "紅藍同舉"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "f89756afac439777d90dc5d85592c9caa466c1cfddcc6ef9450a9927f6ed6ada"
+    },
+    {
+      "group": "flag",
+      "file": "public/art/minigames/art-flag-1/lunbo.png",
+      "width": 1536,
+      "height": 352,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 352,
+      "frames": [
+        "雙旗放低",
+        "紅起藍低",
+        "紅低藍起",
+        "雙旗舉起",
+        "答啱開心",
+        "答錯尷尬"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "e1b92f2db05cd2652293f42d9effb81899bdd5b0337c04ea2ca763111a5e135b"
+    },
+    {
+      "group": "flag",
+      "file": "public/art/minigames/art-flag-1/kibobo.png",
+      "width": 1536,
+      "height": 352,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 352,
+      "frames": [
+        "雙旗放低",
+        "紅起藍低",
+        "紅低藍起",
+        "雙旗舉起",
+        "答啱開心",
+        "答錯尷尬"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "8805fa6ea3b84843a2a59c5f153cc42babe91f5aeb0d701583c4e74c3e12ad73"
+    },
+    {
+      "group": "flag",
+      "file": "public/art/minigames/art-flag-1/forest-stage.png",
+      "width": 960,
+      "height": 540,
+      "mode": "RGB",
+      "frameWidth": 960,
+      "frameHeight": 540,
+      "frames": [
+        "背景"
+      ],
+      "alphaRange": null,
+      "sha256": "1931d6f1a71475669f586a6c0405ba3014903693074ee26f9d40bad0bc7e584f"
+    },
+    {
+      "group": "quiz",
+      "file": "public/art/minigames/art-mini-1/quiz/quiz-stage.png",
+      "width": 960,
+      "height": 540,
+      "mode": "RGB",
+      "frameWidth": 960,
+      "frameHeight": 540,
+      "frames": [
+        "背景"
+      ],
+      "alphaRange": null,
+      "sha256": "de795d114dd3e80f456e53eecb58fff6ee63692805bedd165910b98c0dd02386"
+    },
+    {
+      "group": "quiz",
+      "file": "public/art/minigames/art-mini-1/quiz/host.png",
+      "width": 1024,
+      "height": 320,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 320,
+      "frames": [
+        "待機",
+        "讀題",
+        "宣布答啱",
+        "宣布答錯"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "708ea0edcbfd40c6bc0f27246769a39fcba157cfb30f440cbe3880540db4110c"
+    },
+    {
+      "group": "quiz",
+      "file": "public/art/minigames/art-mini-1/quiz/judge-huihui.png",
+      "width": 512,
+      "height": 320,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 320,
+      "frames": [
+        "待機",
+        "舉分數牌"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "b978ad62b5c8c0a4bea320f9188d1c28a6fac2ad47a6ed1e72335e1848572ce5"
+    },
+    {
+      "group": "quiz",
+      "file": "public/art/minigames/art-mini-1/quiz/judge-guard.png",
+      "width": 512,
+      "height": 320,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 320,
+      "frames": [
+        "待機",
+        "舉分數牌"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "7a780760ef14bc5dc4db022cf0bdaaeded05d5a413fea40d326b67b4f9c11d1a"
+    },
+    {
+      "group": "quiz",
+      "file": "public/art/minigames/art-mini-1/quiz/judge-denim.png",
+      "width": 512,
+      "height": 320,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 320,
+      "frames": [
+        "待機",
+        "舉分數牌"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "2a961ad0c0a37d9e2d8d66daa992d43ac3aba13791c0ad2b0911346b2fdaebef"
+    },
+    {
+      "group": "quiz",
+      "file": "public/art/minigames/art-mini-1/quiz/desk-lunbo.png",
+      "width": 512,
+      "height": 256,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": [
+        "不亮",
+        "亮燈"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "57d60f0d04e5bb6ad7b6a9005b4af25998541a23f59f824a50e4a08fb02f3bd2"
+    },
+    {
+      "group": "quiz",
+      "file": "public/art/minigames/art-mini-1/quiz/desk-kibobo.png",
+      "width": 512,
+      "height": 256,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": [
+        "不亮",
+        "亮燈"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "cbaf5f41b3e22475c6cc1c57f001ab7b8f0de8f1cb48699e2ef17a8c82a01444"
+    },
+    {
+      "group": "bike",
+      "file": "public/art/minigames/art-mini-1/bike/bike-lunbo.png",
+      "width": 1280,
+      "height": 240,
+      "mode": "RGBA",
+      "frameWidth": 320,
+      "frameHeight": 240,
+      "frames": [
+        "踏動1",
+        "踏動2",
+        "踏動3",
+        "踏動4"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "7a67193f1eaf6726320da2b5e48f8946cec8d85f580433416577fb51d7b5c220"
+    },
+    {
+      "group": "bike",
+      "file": "public/art/minigames/art-mini-1/bike/bike-kibobo.png",
+      "width": 1280,
+      "height": 240,
+      "mode": "RGBA",
+      "frameWidth": 320,
+      "frameHeight": 240,
+      "frames": [
+        "踏動1",
+        "踏動2",
+        "踏動3",
+        "踏動4"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "2770bd332915eea9fce158d688d2b5cabd95d836ea6b8d310d486f8a4333b81f"
+    },
+    {
+      "group": "bike",
+      "file": "public/art/minigames/art-mini-1/bike/bike-pupu.png",
+      "width": 1280,
+      "height": 240,
+      "mode": "RGBA",
+      "frameWidth": 320,
+      "frameHeight": 240,
+      "frames": [
+        "踏動1",
+        "踏動2",
+        "踏動3",
+        "踏動4"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "cf7bf9c9b6130e9221e446db006217d2eaecb3fd725d52e157ce561a419d6a0c"
+    },
+    {
+      "group": "bike",
+      "file": "public/art/minigames/art-mini-1/bike/bike-mountain.png",
+      "width": 960,
+      "height": 540,
+      "mode": "RGB",
+      "frameWidth": 960,
+      "frameHeight": 540,
+      "frames": [
+        "背景"
+      ],
+      "alphaRange": null,
+      "sha256": "7894744cd4025da6afe4453675b8df9140186ea25aeb67ce5cbd9f200251325b"
+    },
+    {
+      "group": "waffle",
+      "file": "public/art/minigames/art-mini-1/waffle/waffle-iron.png",
+      "width": 768,
+      "height": 256,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": [
+        "空",
+        "半滿",
+        "全滿"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "98a0e8ddb275a3947b90eb479c4ef0eb00b31cec6f5f5475b60fd31f1db82d61"
+    },
+    {
+      "group": "waffle",
+      "file": "public/art/minigames/art-mini-1/waffle/batter-bottle.png",
+      "width": 512,
+      "height": 256,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": [
+        "直立",
+        "傾側倒漿"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "8d2e6394c80ec1577a47173089d5cc8a333c1b64daff0e374a3226ef01b5c80a"
+    },
+    {
+      "group": "waffle",
+      "file": "public/art/minigames/art-mini-1/waffle/waffle-done.png",
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": [
+        "熟雞蛋仔"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "1f7ce56c5387ae8f24fb4459278e2ed345c9a8adf90170ce6233845cd45706d3"
+    },
+    {
+      "group": "waffle",
+      "file": "public/art/minigames/art-mini-1/waffle/waffle-uncle.png",
+      "width": 512,
+      "height": 320,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 320,
+      "frames": [
+        "待機",
+        "讚好"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "3145aa005be2270c06718064d87312490be0fb54d9fb077d012f75b344b7bde3"
+    },
+    {
+      "group": "photo",
+      "file": "public/art/minigames/art-mini-1/photo/photo-lunbo.png",
+      "width": 1280,
+      "height": 352,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 352,
+      "frames": [
+        "V手勢",
+        "舉手",
+        "叉腰",
+        "跳起",
+        "心心手"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "3380f61d09e6e3c4d4ae0577dae7a096b4f5ed905387de49588aabcadf520346"
+    },
+    {
+      "group": "photo",
+      "file": "public/art/minigames/art-mini-1/photo/photo-kibobo.png",
+      "width": 1280,
+      "height": 352,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 352,
+      "frames": [
+        "V手勢",
+        "舉手",
+        "叉腰",
+        "跳起",
+        "心心手"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "1f836af02ca713cc6652f6ba43901cdd364c77559450316f3c582f9076712c61"
+    },
+    {
+      "group": "photo",
+      "file": "public/art/minigames/art-mini-1/photo/photo-pupu.png",
+      "width": 1280,
+      "height": 352,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 352,
+      "frames": [
+        "V手勢",
+        "舉手",
+        "叉腰",
+        "跳起",
+        "心心手"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "00912b45560a049cb7014e13b71fc61cdbcad8d964205302a4d2f1c501e947a8"
+    },
+    {
+      "group": "photo",
+      "file": "public/art/minigames/art-mini-1/photo/photo-background.png",
+      "width": 960,
+      "height": 540,
+      "mode": "RGB",
+      "frameWidth": 960,
+      "frameHeight": 540,
+      "frames": [
+        "背景"
+      ],
+      "alphaRange": null,
+      "sha256": "6697cf3118c7149a804355a4752c905262afc19a8a1e84b1cf5e1bdc83a520d2"
+    },
+    {
+      "group": "sashimi",
+      "file": "public/art/minigames/art-mini-1/sashimi/salmon-swim.png",
+      "width": 512,
+      "height": 128,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 128,
+      "frames": [
+        "游動1",
+        "游動2"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "9edd1f79b22f42e87389e745a9ecb97ae09b7e641383d45a4e9f10059dec8ba1"
+    },
+    {
+      "group": "sashimi",
+      "file": "public/art/minigames/art-mini-1/sashimi/salmon-halves.png",
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": [
+        "魚尾半身及魚頭半身"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "501523da1398fd32e71f45784307a8bcbfcdd603cc0bce6065466dad254117a1"
+    },
+    {
+      "group": "sashimi",
+      "file": "public/art/minigames/art-mini-1/sashimi/sashimi-slice.png",
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 256,
+      "frames": [
+        "刺身片"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "26785c47211d7e1680074692f881d1ecc5dea54caa72ff49b5d9bce6b0575a01"
+    },
+    {
+      "group": "sashimi",
+      "file": "public/art/minigames/art-mini-1/sashimi/knife.png",
+      "width": 256,
+      "height": 128,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 128,
+      "frames": [
+        "刀"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "15d9e0ae36a8022007ebdbe5c92e76c9b87b51892dc01814d1a386d80c372649"
+    },
+    {
+      "group": "sashimi",
+      "file": "public/art/minigames/art-mini-1/sashimi/sashimi-chef.png",
+      "width": 512,
+      "height": 320,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 320,
+      "frames": [
+        "待機",
+        "點頭"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "49d56aaa1a8c40907453e88c8252b75a038530ead23bfa8177d48a4e408af52a"
+    },
+    {
+      "group": "sashimi",
+      "file": "public/art/minigames/art-mini-1/sashimi/cutting-board.png",
+      "width": 256,
+      "height": 128,
+      "mode": "RGBA",
+      "frameWidth": 256,
+      "frameHeight": 128,
+      "frames": [
+        "木砧板"
+      ],
+      "alphaRange": [
+        0,
+        254
+      ],
+      "sha256": "87545dd3b1b07bc8813304cc685055a8d2620c29632d9cb12883f3de909534ff"
+    }
+  ],
+  "derived": [
+    {
+      "file": "public/art/minigames/art-mini-1/sashimi/salmon-half-tail.png",
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA",
+      "sha256": "f34c0cc30c6a738c6e34ab1fc5276a1be797ff408b50f2ce2755eadce9db03bd"
+    },
+    {
+      "file": "public/art/minigames/art-mini-1/sashimi/salmon-half-head.png",
+      "width": 256,
+      "height": 256,
+      "mode": "RGBA",
+      "sha256": "c9533efb89f16ecd9c609faed8e1357d90816dca3ee1887bd868f42b9485def9"
+    }
+  ]
+}
