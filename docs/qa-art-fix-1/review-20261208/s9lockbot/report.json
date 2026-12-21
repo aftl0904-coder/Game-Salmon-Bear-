@@ -1,0 +1,397 @@
+{
+  "id": "s9lockbot",
+  "status": "候選，待 Alan／Claude 審閱；未接入",
+  "selected": "既有候選（新修圖未採用）",
+  "revision": {
+    "attempts_this_round": 1,
+    "method": "一次 gpt-image-2.5 圖像編輯，針對行走後兩格要求前後腿互換；不修改角色設計",
+    "result": "服務成功生成，但視覺檢查第 4 及第 6 對應姿態仍同一亮色腿在前，未解決主要問題；保留現有候選，不重試。",
+    "new_generated_original": "/tmp/art-fix-1-final/s9lockbot/generated_walk_revision.png",
+    "previous_generated_original": "/tmp/art-fix-1-final/s9lockbot/generated_walk.png",
+    "previous_reference": "/tmp/art-fix-1-final/s9lockbot/reference_idle.png",
+    "previous_detailed_report": "/tmp/art-fix-1-final/s9lockbot/previous_report.json",
+    "note": "所有素材為提供的既有候選及其 AI 生圖，角色沒有用程式繪製。提供的舊稿較早 16 格之原始生成檔未在既有恢復資料夾中提供，詳見上一輪報告。"
+  },
+  "files": {
+    "sheet": "/tmp/art-fix-1-final/s9lockbot/sheet.png",
+    "preview": "/tmp/art-fix-1-final/s9lockbot/preview.png",
+    "gif": "/tmp/art-fix-1-final/s9lockbot/preview.gif"
+  },
+  "source": {
+    "candidate": "/tmp/art-fix-1-next/s9lockbot/sheet.png",
+    "candidate_sha256": "bb76984021fbcde6ab7234cc6920b33f7a394127627691c5ac4c89a73fb01148",
+    "selected_sha256": "bb76984021fbcde6ab7234cc6920b33f7a394127627691c5ac4c89a73fb01148",
+    "animation_map": "/tmp/salmon-art-fix-1-2611/data/anim/s9lockbot.json",
+    "animation_map_sha256": "d0a197b6ef8319090887caafee3acfc3ade44da3c967a59ef2a67caff169aa3f"
+  },
+  "layout": {
+    "width": 4224,
+    "height": 704,
+    "mode": "RGBA",
+    "columns": 12,
+    "rows": 2,
+    "frame_width": 352,
+    "frame_height": 352,
+    "frame_count": 24,
+    "res": 4,
+    "order": "0-based row-major"
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    "warning": {
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "attack": {
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "hurt": {
+      "frames": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "defeat": {
+      "frames": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  },
+  "mechanical_checks": {
+    "populated_frames": 24,
+    "all_cell_edges_alpha_zero": true,
+    "minimum_edge_clearance_px": 6,
+    "alpha_min": 0,
+    "alpha_max": 254,
+    "transparent_pixels": 2162802,
+    "partial_alpha_pixels": 810894,
+    "opaque_pixels": 0,
+    "idle_visible_height_px_alpha_ge_16": [
+      282,
+      282,
+      282,
+      282
+    ],
+    "idle_visible_height_percent": [
+      80.1,
+      80.1,
+      80.1,
+      80.1
+    ],
+    "walk_visible_height_px_alpha_ge_16": [
+      279,
+      280,
+      282,
+      282
+    ],
+    "frames": [
+      {
+        "index": 0,
+        "populated": true,
+        "height_alpha_ge_16": 282,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 26
+      },
+      {
+        "index": 1,
+        "populated": true,
+        "height_alpha_ge_16": 282,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 26
+      },
+      {
+        "index": 2,
+        "populated": true,
+        "height_alpha_ge_16": 282,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 26
+      },
+      {
+        "index": 3,
+        "populated": true,
+        "height_alpha_ge_16": 282,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 25
+      },
+      {
+        "index": 4,
+        "populated": true,
+        "height_alpha_ge_16": 279,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 30
+      },
+      {
+        "index": 5,
+        "populated": true,
+        "height_alpha_ge_16": 280,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 29
+      },
+      {
+        "index": 6,
+        "populated": true,
+        "height_alpha_ge_16": 282,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 27
+      },
+      {
+        "index": 7,
+        "populated": true,
+        "height_alpha_ge_16": 282,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 27
+      },
+      {
+        "index": 8,
+        "populated": true,
+        "height_alpha_ge_16": 282,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 28
+      },
+      {
+        "index": 9,
+        "populated": true,
+        "height_alpha_ge_16": 282,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 6
+      },
+      {
+        "index": 10,
+        "populated": true,
+        "height_alpha_ge_16": 282,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 6
+      },
+      {
+        "index": 11,
+        "populated": true,
+        "height_alpha_ge_16": 282,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 6
+      },
+      {
+        "index": 12,
+        "populated": true,
+        "height_alpha_ge_16": 267,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 6
+      },
+      {
+        "index": 13,
+        "populated": true,
+        "height_alpha_ge_16": 271,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 6
+      },
+      {
+        "index": 14,
+        "populated": true,
+        "height_alpha_ge_16": 272,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 6
+      },
+      {
+        "index": 15,
+        "populated": true,
+        "height_alpha_ge_16": 282,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 6
+      },
+      {
+        "index": 16,
+        "populated": true,
+        "height_alpha_ge_16": 273,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 34
+      },
+      {
+        "index": 17,
+        "populated": true,
+        "height_alpha_ge_16": 271,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 38
+      },
+      {
+        "index": 18,
+        "populated": true,
+        "height_alpha_ge_16": 259,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 6
+      },
+      {
+        "index": 19,
+        "populated": true,
+        "height_alpha_ge_16": 268,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 38
+      },
+      {
+        "index": 20,
+        "populated": true,
+        "height_alpha_ge_16": 202,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 27
+      },
+      {
+        "index": 21,
+        "populated": true,
+        "height_alpha_ge_16": 173,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 31
+      },
+      {
+        "index": 22,
+        "populated": true,
+        "height_alpha_ge_16": 106,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 20
+      },
+      {
+        "index": 23,
+        "populated": true,
+        "height_alpha_ge_16": 100,
+        "edge_clear": true,
+        "nearest_edge_px_alpha_nonzero": 19
+      }
+    ]
+  },
+  "preview_gif": {
+    "dimensions": [
+      352,
+      400
+    ],
+    "source_indices_decoded_and_matched": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      4,
+      5,
+      6,
+      7,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "index_match_uses": "Decoded GIF sprite pixels matched to actual sprites by lowest mean absolute RGB error, not by frame hashes.",
+    "match_max_mean_absolute_rgb_error": 0.7712,
+    "durations_ms": [
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      250,
+      160,
+      170,
+      170,
+      160,
+      170,
+      170,
+      160,
+      170,
+      170,
+      160,
+      170,
+      170,
+      250,
+      250,
+      250,
+      1250,
+      120,
+      130,
+      120,
+      1630,
+      120,
+      130,
+      120,
+      1630,
+      160,
+      170,
+      170,
+      1500
+    ],
+    "total_duration_ms": 12000,
+    "playback": "每個動作示範 2 秒；循環動作按原索引及 FPS 循環，非循環動作按原索引及 FPS 播放一次後停末格；GIF 10ms 量化，12 秒整體循環。",
+    "timing_caveat": "FPS 按 data/anim/s9lockbot.json 示範；該 JSON 註明只是預覽建議，並非已核實 runtime 遊戲速度。"
+  },
+  "known_issues": [
+    "行走 4 和 6 的亮色腿同在前、5 和 7 相近，未能確認完整左右交替，視覺上易似滑步。",
+    "行走及受傷格比沿用的舊動作更亮、更簡化；身上纏繞物部分偏似粗繩，鏈環細節不一致。",
+    "攻擊 12–13 另一手臂不易辨認、鏈形跨格變化；預警 8 較像待機，倒地 22、23 相近。",
+    "圖集有低 alpha 柔邊及零星雜點；最高 alpha 為 254，沒有 alpha 255 的全不透明像素。"
+  ],
+  "unverified": [
+    "此輪沒有真人原速觀看驗證；原速實際動作觀感仍需 Alan／Claude 審閱。前輪報告包含模型輔助原速及慢速分析，並非真人驗證。",
+    "未在 Phaser／遊戲接入測試；接入者須核對 1.55 倍顯示、角色錨點、腳底和碰撞框。",
+    "未修改 repo、動畫索引或 runtime，沒有 commit、push 或 deploy。"
+  ]
+}

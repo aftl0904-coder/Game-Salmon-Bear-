@@ -1,0 +1,900 @@
+{
+  "id": "s8cabinet",
+  "status": "partial",
+  "sheet": "/tmp/art-fix-1-next/s8cabinet/sheet.png",
+  "preview": "/tmp/art-fix-1-next/s8cabinet/preview.png",
+  "preview_gif": "/tmp/art-fix-1-next/s8cabinet/preview.gif",
+  "original_generated_files": [
+    "/tmp/art-fix-1-next/s8cabinet/generated-idle-walk.png",
+    "/tmp/art-fix-1-next/s8cabinet/generated-warning-attack.png"
+  ],
+  "method": "Two targeted original native-alpha AI source generations. Replace frames 0–9,14–15; preserve previous sheet frames 10–13,16–23. Crop alpha-component bounding rectangles with padding, resize proportionally with nearest neighbor and align; frame 6 is horizontally mirrored to make the opposite lifted boot; no invented characters or static frame duplication. Source images retain native alpha; crop excludes low-alpha debris outside crop rectangles, within rectangles original alpha is retained. Gray backgrounds and informational labels are preview-only.",
+  "constraints": {
+    "sheet_px": [
+      3072,
+      704
+    ],
+    "cell_px": [
+      256,
+      352
+    ],
+    "columns": 12,
+    "rows": 2,
+    "frame_count": 24,
+    "order": "row-major",
+    "res": 4,
+    "animation_json": "/tmp/salmon-art-fix-1-2611/data/anim/s8cabinet.json",
+    "animation_json_modified": false,
+    "repository_modified": false,
+    "original_files_modified": false
+  },
+  "animation_json_authoritative": {
+    "idle": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    "warning": {
+      "frames": [
+        8,
+        9,
+        9,
+        9
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "attack": {
+      "frames": [
+        14,
+        15,
+        15,
+        15
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "hurt": {
+      "frames": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "defeat": {
+      "frames": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  },
+  "gif_sequence": [
+    {
+      "action": "idle",
+      "index": 0,
+      "step": 1,
+      "fps": 4,
+      "duration_ms": 250
+    },
+    {
+      "action": "idle",
+      "index": 1,
+      "step": 2,
+      "fps": 4,
+      "duration_ms": 250
+    },
+    {
+      "action": "idle",
+      "index": 2,
+      "step": 3,
+      "fps": 4,
+      "duration_ms": 250
+    },
+    {
+      "action": "idle",
+      "index": 3,
+      "step": 4,
+      "fps": 4,
+      "duration_ms": 250
+    },
+    {
+      "action": "walk",
+      "index": 4,
+      "step": 1,
+      "fps": 6,
+      "duration_ms": 170
+    },
+    {
+      "action": "walk",
+      "index": 5,
+      "step": 2,
+      "fps": 6,
+      "duration_ms": 160
+    },
+    {
+      "action": "walk",
+      "index": 6,
+      "step": 3,
+      "fps": 6,
+      "duration_ms": 170
+    },
+    {
+      "action": "walk",
+      "index": 7,
+      "step": 4,
+      "fps": 6,
+      "duration_ms": 170
+    },
+    {
+      "action": "warning",
+      "index": 8,
+      "step": 1,
+      "fps": 4,
+      "duration_ms": 250
+    },
+    {
+      "action": "warning",
+      "index": 9,
+      "step": 2,
+      "fps": 4,
+      "duration_ms": 250
+    },
+    {
+      "action": "warning",
+      "index": 9,
+      "step": 3,
+      "fps": 4,
+      "duration_ms": 250
+    },
+    {
+      "action": "warning",
+      "index": 9,
+      "step": 4,
+      "fps": 4,
+      "duration_ms": 250
+    },
+    {
+      "action": "attack",
+      "index": 14,
+      "step": 1,
+      "fps": 8,
+      "duration_ms": 120
+    },
+    {
+      "action": "attack",
+      "index": 15,
+      "step": 2,
+      "fps": 8,
+      "duration_ms": 130
+    },
+    {
+      "action": "attack",
+      "index": 15,
+      "step": 3,
+      "fps": 8,
+      "duration_ms": 130
+    },
+    {
+      "action": "attack",
+      "index": 15,
+      "step": 4,
+      "fps": 8,
+      "duration_ms": 120
+    },
+    {
+      "action": "hurt",
+      "index": 16,
+      "step": 1,
+      "fps": 8,
+      "duration_ms": 120
+    },
+    {
+      "action": "hurt",
+      "index": 17,
+      "step": 2,
+      "fps": 8,
+      "duration_ms": 130
+    },
+    {
+      "action": "hurt",
+      "index": 18,
+      "step": 3,
+      "fps": 8,
+      "duration_ms": 130
+    },
+    {
+      "action": "hurt",
+      "index": 19,
+      "step": 4,
+      "fps": 8,
+      "duration_ms": 120
+    },
+    {
+      "action": "defeat",
+      "index": 20,
+      "step": 1,
+      "fps": 6,
+      "duration_ms": 170
+    },
+    {
+      "action": "defeat",
+      "index": 21,
+      "step": 2,
+      "fps": 6,
+      "duration_ms": 160
+    },
+    {
+      "action": "defeat",
+      "index": 22,
+      "step": 3,
+      "fps": 6,
+      "duration_ms": 170
+    },
+    {
+      "action": "defeat",
+      "index": 23,
+      "step": 4,
+      "fps": 6,
+      "duration_ms": 170
+    }
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "phase": "idle",
+      "bbox_alpha_gt_8_xyxy": [
+        9,
+        81,
+        247,
+        320
+      ],
+      "height_fraction": 0.679,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "38182f2b6e16e6cc12d812714ec2cce96d13a83d15b083fed91fd0ad5bc771ff",
+      "source": {
+        "source": "generated-idle-walk.png",
+        "source_crop_xyxy": [
+          77,
+          214,
+          539,
+          678
+        ],
+        "scale": 0.528139,
+        "mirrored": false,
+        "placement_xy": [
+          6,
+          78
+        ]
+      }
+    },
+    {
+      "index": 1,
+      "phase": "idle",
+      "bbox_alpha_gt_8_xyxy": [
+        12,
+        74,
+        244,
+        320
+      ],
+      "height_fraction": 0.6989,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "cf11f818d70b55c48cec77d4bb3243b547e16a41331bbadb58aa5ce83f82e851",
+      "source": {
+        "source": "generated-idle-walk.png",
+        "source_crop_xyxy": [
+          649,
+          200,
+          1100,
+          678
+        ],
+        "scale": 0.528139,
+        "mirrored": false,
+        "placement_xy": [
+          9,
+          71
+        ]
+      }
+    },
+    {
+      "index": 2,
+      "phase": "idle",
+      "bbox_alpha_gt_8_xyxy": [
+        9,
+        81,
+        246,
+        320
+      ],
+      "height_fraction": 0.679,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "6117483b01e531a1f333dd9cdd234968a974e519bf8ca21c4bb3e8dbfd4b38ef",
+      "source": {
+        "source": "generated-idle-walk.png",
+        "source_crop_xyxy": [
+          1210,
+          214,
+          1671,
+          678
+        ],
+        "scale": 0.528139,
+        "mirrored": false,
+        "placement_xy": [
+          6,
+          78
+        ]
+      }
+    },
+    {
+      "index": 3,
+      "phase": "idle",
+      "bbox_alpha_gt_8_xyxy": [
+        11,
+        81,
+        245,
+        320
+      ],
+      "height_fraction": 0.679,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "3e5928de8c113242e435297179861aba337c0311bdb4bf0e8b5bb2c1e17251c5",
+      "source": {
+        "source": "generated-idle-walk.png",
+        "source_crop_xyxy": [
+          1777,
+          214,
+          2231,
+          678
+        ],
+        "scale": 0.528139,
+        "mirrored": false,
+        "placement_xy": [
+          8,
+          78
+        ]
+      }
+    },
+    {
+      "index": 4,
+      "phase": "walk",
+      "bbox_alpha_gt_8_xyxy": [
+        10,
+        82,
+        246,
+        320
+      ],
+      "height_fraction": 0.6761,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "8c18b7f91ea917b5d7e8f65ac2c99788eed1ea896574a7be3fb3ab9d1336beb2",
+      "source": {
+        "source": "generated-idle-walk.png",
+        "source_crop_xyxy": [
+          62,
+          877,
+          520,
+          1339
+        ],
+        "scale": 0.528139,
+        "mirrored": false,
+        "placement_xy": [
+          7,
+          79
+        ]
+      }
+    },
+    {
+      "index": 5,
+      "phase": "walk",
+      "bbox_alpha_gt_8_xyxy": [
+        12,
+        85,
+        244,
+        320
+      ],
+      "height_fraction": 0.6676,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "c18fbfd98e8d13079876298010f2db4d659733848e0e845c3512bc3e06b224c3",
+      "source": {
+        "source": "generated-idle-walk.png",
+        "source_crop_xyxy": [
+          650,
+          879,
+          1100,
+          1335
+        ],
+        "scale": 0.528139,
+        "mirrored": false,
+        "placement_xy": [
+          9,
+          82
+        ]
+      }
+    },
+    {
+      "index": 6,
+      "phase": "walk",
+      "bbox_alpha_gt_8_xyxy": [
+        10,
+        82,
+        246,
+        320
+      ],
+      "height_fraction": 0.6761,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "481d61a3a37315682d40b1813bfb6f6ac08009ad557e9b090a4d0b7256db5cbc",
+      "source": {
+        "source": "generated-idle-walk.png",
+        "source_crop_xyxy": [
+          1208,
+          878,
+          1667,
+          1340
+        ],
+        "scale": 0.528139,
+        "mirrored": true,
+        "placement_xy": [
+          7,
+          79
+        ]
+      }
+    },
+    {
+      "index": 7,
+      "phase": "walk",
+      "bbox_alpha_gt_8_xyxy": [
+        11,
+        85,
+        245,
+        320
+      ],
+      "height_fraction": 0.6676,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "163845d4baf060afa2ccfdc384b9810966af1c8cc5eb2ef8bf702e5363200026",
+      "source": {
+        "source": "generated-idle-walk.png",
+        "source_crop_xyxy": [
+          1776,
+          878,
+          2231,
+          1335
+        ],
+        "scale": 0.528139,
+        "mirrored": false,
+        "placement_xy": [
+          8,
+          82
+        ]
+      }
+    },
+    {
+      "index": 8,
+      "phase": "warning",
+      "bbox_alpha_gt_8_xyxy": [
+        17,
+        78,
+        239,
+        320
+      ],
+      "height_fraction": 0.6875,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "5823093f610372a92f7c4940d701391c4b874b76711557cc2f2794f794a777db",
+      "source": {
+        "source": "generated-warning-attack.png",
+        "source_crop_xyxy": [
+          139,
+          338,
+          705,
+          954
+        ],
+        "scale": 0.4,
+        "mirrored": false,
+        "placement_xy": [
+          15,
+          76
+        ]
+      }
+    },
+    {
+      "index": 9,
+      "phase": "warning",
+      "bbox_alpha_gt_8_xyxy": [
+        19,
+        80,
+        237,
+        320
+      ],
+      "height_fraction": 0.6818,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "2d547a0feeebdee33bb6533cac9fe12a9c02ecab12ed58b4ff223e8efe9f9659",
+      "source": {
+        "source": "generated-warning-attack.png",
+        "source_crop_xyxy": [
+          865,
+          344,
+          1421,
+          954
+        ],
+        "scale": 0.4,
+        "mirrored": false,
+        "placement_xy": [
+          17,
+          78
+        ]
+      }
+    },
+    {
+      "index": 10,
+      "phase": "unused-warning",
+      "bbox_alpha_gt_8_xyxy": [
+        11,
+        85,
+        245,
+        320
+      ],
+      "height_fraction": 0.6676,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "ef4560f8216d84476fe29dbca0d1484070d39517a14b1dc44cd23f8251ae0edc",
+      "source": {
+        "source": "/tmp/art-fix-1-new/s8cabinet/sheet.png",
+        "original_frame": 10
+      }
+    },
+    {
+      "index": 11,
+      "phase": "unused-warning",
+      "bbox_alpha_gt_8_xyxy": [
+        10,
+        95,
+        246,
+        320
+      ],
+      "height_fraction": 0.6392,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "67ed7329b501be876cb243131f916a129f636b84d3962ac3e3ccf4a254f475ae",
+      "source": {
+        "source": "/tmp/art-fix-1-new/s8cabinet/sheet.png",
+        "original_frame": 11
+      }
+    },
+    {
+      "index": 12,
+      "phase": "unused-windup",
+      "bbox_alpha_gt_8_xyxy": [
+        12,
+        112,
+        243,
+        320
+      ],
+      "height_fraction": 0.5909,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "bfc5cb4841311d8b34ee011eb71cabba929ca30f46b55d48515e251ac5112864",
+      "source": {
+        "source": "/tmp/art-fix-1-new/s8cabinet/sheet.png",
+        "original_frame": 12
+      }
+    },
+    {
+      "index": 13,
+      "phase": "unused-windup",
+      "bbox_alpha_gt_8_xyxy": [
+        11,
+        120,
+        245,
+        320
+      ],
+      "height_fraction": 0.5682,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "f2a2b214d7f2a26ebf1442df8c1a927b4c20d23435b800210bdd50a996887fb7",
+      "source": {
+        "source": "/tmp/art-fix-1-new/s8cabinet/sheet.png",
+        "original_frame": 13
+      }
+    },
+    {
+      "index": 14,
+      "phase": "attack",
+      "bbox_alpha_gt_8_xyxy": [
+        11,
+        91,
+        244,
+        320
+      ],
+      "height_fraction": 0.6506,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "562392307d115665df0dfb6c9269aece7ae6ddd92a2e4ffd4b3d624c97b714e2",
+      "source": {
+        "source": "generated-warning-attack.png",
+        "source_crop_xyxy": [
+          87,
+          1386,
+          764,
+          2051
+        ],
+        "scale": 0.35,
+        "mirrored": false,
+        "placement_xy": [
+          9,
+          89
+        ]
+      }
+    },
+    {
+      "index": 15,
+      "phase": "attack",
+      "bbox_alpha_gt_8_xyxy": [
+        11,
+        89,
+        245,
+        320
+      ],
+      "height_fraction": 0.6562,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "e29edd59109e415ebfcee8bb96c829477dbc9c20989360e93fc9773419253551",
+      "source": {
+        "source": "generated-warning-attack.png",
+        "source_crop_xyxy": [
+          816,
+          1395,
+          1495,
+          2067
+        ],
+        "scale": 0.35,
+        "mirrored": false,
+        "placement_xy": [
+          9,
+          87
+        ]
+      }
+    },
+    {
+      "index": 16,
+      "phase": "hurt",
+      "bbox_alpha_gt_8_xyxy": [
+        12,
+        80,
+        244,
+        320
+      ],
+      "height_fraction": 0.6818,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "8d3051053c7744eb71ddb5366913f4db851b225d2d386c55892602d3b61c098c",
+      "source": {
+        "source": "/tmp/art-fix-1-new/s8cabinet/sheet.png",
+        "original_frame": 16
+      }
+    },
+    {
+      "index": 17,
+      "phase": "hurt",
+      "bbox_alpha_gt_8_xyxy": [
+        10,
+        114,
+        246,
+        320
+      ],
+      "height_fraction": 0.5852,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "06bb9da782a3e13f9e2177cd3f7bafd29c323198d950cccae1e091d17833c531",
+      "source": {
+        "source": "/tmp/art-fix-1-new/s8cabinet/sheet.png",
+        "original_frame": 17
+      }
+    },
+    {
+      "index": 18,
+      "phase": "hurt",
+      "bbox_alpha_gt_8_xyxy": [
+        11,
+        92,
+        245,
+        320
+      ],
+      "height_fraction": 0.6477,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "4d3d4def5761f204799e3579b93e065f41a52b647fe199f3c9c6c918c8a3cc82",
+      "source": {
+        "source": "/tmp/art-fix-1-new/s8cabinet/sheet.png",
+        "original_frame": 18
+      }
+    },
+    {
+      "index": 19,
+      "phase": "hurt",
+      "bbox_alpha_gt_8_xyxy": [
+        20,
+        93,
+        235,
+        320
+      ],
+      "height_fraction": 0.6449,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "fd31c2fb58fb8ca3c185aef085f1c6842b92d2978fa2465c03fa4a5dccb6e1d4",
+      "source": {
+        "source": "/tmp/art-fix-1-new/s8cabinet/sheet.png",
+        "original_frame": 19
+      }
+    },
+    {
+      "index": 20,
+      "phase": "defeat",
+      "bbox_alpha_gt_8_xyxy": [
+        24,
+        95,
+        232,
+        320
+      ],
+      "height_fraction": 0.6392,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "f9206c8186c8fe17d166cfb0c83a1162ea5a2500dd48d0c1f611b5d7f26e1602",
+      "source": {
+        "source": "/tmp/art-fix-1-new/s8cabinet/sheet.png",
+        "original_frame": 20
+      }
+    },
+    {
+      "index": 21,
+      "phase": "defeat",
+      "bbox_alpha_gt_8_xyxy": [
+        10,
+        155,
+        246,
+        320
+      ],
+      "height_fraction": 0.4688,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "d7dc2982d123c008d47d4f5981babc36544b93d440f55ff917a242252ac1eb52",
+      "source": {
+        "source": "/tmp/art-fix-1-new/s8cabinet/sheet.png",
+        "original_frame": 21
+      }
+    },
+    {
+      "index": 22,
+      "phase": "defeat",
+      "bbox_alpha_gt_8_xyxy": [
+        10,
+        137,
+        246,
+        320
+      ],
+      "height_fraction": 0.5199,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "1a27a29697da004db4c3212cb7dc4d8b4c88c03e3a4c3d25c0c01828441c7793",
+      "source": {
+        "source": "/tmp/art-fix-1-new/s8cabinet/sheet.png",
+        "original_frame": 22
+      }
+    },
+    {
+      "index": 23,
+      "phase": "defeat",
+      "bbox_alpha_gt_8_xyxy": [
+        10,
+        189,
+        246,
+        320
+      ],
+      "height_fraction": 0.3722,
+      "baseline_y_exclusive": 320,
+      "edge_nonzero_pixels": 0,
+      "sha256": "5bb243860f4b6dc006c007c2cae15ba05f383db05fc68d0f39f8b7ce7e01edfe",
+      "source": {
+        "source": "/tmp/art-fix-1-new/s8cabinet/sheet.png",
+        "original_frame": 23
+      }
+    }
+  ],
+  "checks": {
+    "format": "RGBA",
+    "alpha_min": 0,
+    "alpha_max": 255,
+    "alpha_zero_pixels": 1254560,
+    "alpha_nonzero_low_1_to_8_pixels": 37882,
+    "all_nonempty": true,
+    "all_cell_edges_alpha_zero": true,
+    "duplicate_rgba_cells": [],
+    "idle_height_px": [
+      239,
+      246,
+      239,
+      239
+    ],
+    "idle_height_fraction": [
+      0.679,
+      0.6989,
+      0.679,
+      0.679
+    ],
+    "bottom_y_exclusive": [
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320,
+      320
+    ],
+    "sheet_sha256": "77ec0ca1191c6e1062fdea169893f06e3502169a4b90e3a0da058fbe089d5ed0",
+    "gif_frames": 24,
+    "gif_duration_ms": 4340
+  },
+  "issues": [
+    "待機本體約佔格高 67.9–69.9%，仍未達約 80%，主要由整體寬度限制。",
+    "行走雖可辨左右交替抬腳（第 6 格由獨立生成圖鏡像），仍偏正面踏步、軀幹動作弱，實際方向感不足。",
+    "衝撞 14、15 的高度差已收窄，但兩姿勢相近，衝刺力度不足；待機／走路至預警的視角仍有跳變。",
+    "受傷和倒地沿用上輪，部分比例跳動；第 18 格有額外黃點，第 23 格肢體含糊。",
+    "未在 Phaser 或遊戲內驗證 1.55 倍縮放、定位、碰撞或真機效果。"
+  ],
+  "summary_zh": "部分完成：保留原 JSON 的動作索引及重複格；待機佔高 67.9–69.9%，較舊稿 59.7–60.5% 改善但仍未達約 80%；故不可當成合格交付。",
+  "visual_review": {
+    "method": "按原 JSON 逐項製成 24-step GIF 並於瀏覽器開啟播放、擷取到不同時間的 walk 4 與 attack 15 畫面；另看 24 格接觸圖及 4 倍減慢複查影片。影片工具以稀疏抽樣檢視，會漏報短格，不能當作連續人工逐幀播放證明；最終 GIF 逐格讀回、索引及持續時間已另以程式核對。非 Phaser 實測。",
+    "idle": "紫色方櫃及金色抽屜把手辨識清楚，0–3 只有微幅變化；高度 239、246、239、239 像素，不達約 282 像素目標。",
+    "walk": "4 是畫面右腳抬起，5 雙腳落地，6（橫向鏡像）左腳抬起，7 雙腳落地；同體比例與前向角度較上輪一致，但仍像正面原地踏步，手及身體的走路動作較弱。",
+    "warning": "8 開始露出牙齒，9 門板打開更明顯且露出牙齒；[8,9,9,9] 保留原始停留設計，不是漏格。與正面待機相比視角轉到三分之四側視。",
+    "attack": "14、15 都有開門露牙及跨步；兩格外接高度 229、231 像素，相比舊稿 198、140 像素的突然縮小已改善，但兩姿勢相近、前衝力度有限，更像邁步，9 到 14 仍有原設計本來就有的跳接。",
+    "hurt": "16–19 使用上輪稿，受傷及回復可辨；16 到 17 尺寸及角度有明顯變化，18 下方可見兩個額外黃點。",
+    "defeat": "20–23 沿用上輪稿，由垂身、跪倒、側翻至倒地可辨；比例仍有跳變，23 手腳細節含糊。",
+    "non_runtime_indices": "10–13 保留上輪稿，放在總覽；原 JSON 沒有引用它們。",
+    "palette": "與所提供上輪其他第八關參考比較：紫色文件櫃、青橙無人機、黃綠試管怪主色不同。",
+    "acceptance": "partial；輪廓與動作不是單靠 bbox 或 hash 判定。"
+  }
+}

@@ -1,0 +1,467 @@
+{
+  "id": "s8cabinet",
+  "status": "candidate_for_Alan_Claude_review_not_integrated",
+  "selection": "Retained previous candidate sheet, preview and GIF unchanged.",
+  "revision": {
+    "attempts": 1,
+    "target": "walking poses weakly convey directional stepping",
+    "generation": "succeeded",
+    "adopted": false,
+    "reason": "The new four-pose output does not clearly improve stepping or arm swing over the existing candidate; preserve previous sheet rather than replace it.",
+    "generated_original": "/tmp/art-fix-1-final/s8cabinet/generated-walk-revision.png",
+    "reference": "/tmp/art-fix-1-final/s8cabinet/walk-reference.png"
+  },
+  "paths": {
+    "sheet": "/tmp/art-fix-1-final/s8cabinet/sheet.png",
+    "preview": "/tmp/art-fix-1-final/s8cabinet/preview.png",
+    "gif": "/tmp/art-fix-1-final/s8cabinet/preview.gif",
+    "prior_generated_originals": [
+      "/tmp/art-fix-1-final/s8cabinet/prior-generated-idle-walk.png",
+      "/tmp/art-fix-1-final/s8cabinet/prior-generated-warning-attack.png"
+    ]
+  },
+  "specification": {
+    "original_sheet": "/tmp/salmon-art-fix-1-2611/public/art/stage8/enemies/s8cabinet-draft.png",
+    "sheet_size_px": [
+      3072,
+      704
+    ],
+    "cell_size_px": [
+      256,
+      352
+    ],
+    "columns": 12,
+    "rows": 2,
+    "frame_count": 24,
+    "order": "row-major, zero-based",
+    "res": 4,
+    "animation_map": "/tmp/salmon-art-fix-1-2611/data/anim/s8cabinet.json",
+    "animation_map_modified": false,
+    "animations": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 4,
+        "loop": true
+      },
+      "walk": {
+        "frames": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "fps": 6,
+        "loop": true
+      },
+      "warning": {
+        "frames": [
+          8,
+          9,
+          9,
+          9
+        ],
+        "fps": 4,
+        "loop": false
+      },
+      "attack": {
+        "frames": [
+          14,
+          15,
+          15,
+          15
+        ],
+        "fps": 8,
+        "loop": false
+      },
+      "hurt": {
+        "frames": [
+          16,
+          17,
+          18,
+          19
+        ],
+        "fps": 8,
+        "loop": false
+      },
+      "defeat": {
+        "frames": [
+          20,
+          21,
+          22,
+          23
+        ],
+        "fps": 6,
+        "loop": false
+      }
+    },
+    "non_runtime_indices": [
+      10,
+      11,
+      12,
+      13
+    ]
+  },
+  "mechanical_checks": {
+    "original_size_matches": true,
+    "sheet_format": "RGBA PNG",
+    "alpha_min": 0,
+    "alpha_max": 255,
+    "alpha_zero_pixels": 1254560,
+    "alpha_1_to_8_pixels": 37882,
+    "all_24_cells_nonempty_alpha_gt_8": true,
+    "all_cell_edges_alpha_zero": true,
+    "idle_height_px": [
+      239,
+      246,
+      239,
+      239
+    ],
+    "idle_height_fraction": [
+      0.679,
+      0.6989,
+      0.679,
+      0.679
+    ],
+    "sheet_sha256": "77ec0ca1191c6e1062fdea169893f06e3502169a4b90e3a0da058fbe089d5ed0",
+    "sheet_identical_to_previous_candidate": true,
+    "preview_gif_frames": 24,
+    "preview_gif_duration_ms": [
+      250,
+      250,
+      250,
+      250,
+      170,
+      160,
+      170,
+      170,
+      250,
+      250,
+      250,
+      250,
+      120,
+      130,
+      130,
+      120,
+      120,
+      130,
+      130,
+      120,
+      170,
+      160,
+      170,
+      170
+    ],
+    "gif_step_index_sequence": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      9,
+      9,
+      14,
+      15,
+      15,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "gif_index_check": "Compared each GIF step by per-pixel color distance to all 24 source cells after alpha compositing; every expected source cell was the closest match. This checks the mapping, not motion quality.",
+    "gif_timing_note": "GIF times are quantized to 10 ms, so 6 fps and 8 fps use neighboring 160/170 ms and 120/130 ms durations. One full montage is 4340 ms versus ideal about 4333 ms. Whole montage loops; individual animation state looping is not simulated."
+  },
+  "known_issues_zh": [
+    "待機高度約67.9–69.9%，未達約80%；為維持方形矮胖與完整輪廓受寬度限制。",
+    "行走仍偏正面原地踏步、肢體擺動弱；本輪新稿無明顯改善所以未採用。",
+    "預警由待機的正面轉為三分之四視角；衝撞兩格姿勢相近。原 JSON 特意由9跳到14，且9、15重複，不能修改。",
+    "受傷及倒地沿用前一輪候選，部分比例有跳變；18格下方可見額外黃點，23格肢體較含糊。",
+    "透明圖集的格邊均為全透明；原有圖集內仍有37882個alpha 1–8的低透明像素。"
+  ],
+  "unverified_zh": [
+    "本輪沒有以原速作連續視覺播放審查；不能聲稱真人已驗證或動作已獲批准。",
+    "未在 Phaser 或遊戲內驗證比例（原本1.55倍放大）、定位、碰撞及實機表現；僅素材交接，未接入。",
+    "預覽灰底及格號／動作名稱只是預覽註記；可用圖集沒有新增文字或品牌。"
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "bbox_alpha_gt_8": [
+        9,
+        81,
+        247,
+        320
+      ],
+      "height_px": 239,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 1,
+      "bbox_alpha_gt_8": [
+        12,
+        74,
+        244,
+        320
+      ],
+      "height_px": 246,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 2,
+      "bbox_alpha_gt_8": [
+        9,
+        81,
+        246,
+        320
+      ],
+      "height_px": 239,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 3,
+      "bbox_alpha_gt_8": [
+        11,
+        81,
+        245,
+        320
+      ],
+      "height_px": 239,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 4,
+      "bbox_alpha_gt_8": [
+        10,
+        82,
+        246,
+        320
+      ],
+      "height_px": 238,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 5,
+      "bbox_alpha_gt_8": [
+        12,
+        85,
+        244,
+        320
+      ],
+      "height_px": 235,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 6,
+      "bbox_alpha_gt_8": [
+        10,
+        82,
+        246,
+        320
+      ],
+      "height_px": 238,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 7,
+      "bbox_alpha_gt_8": [
+        11,
+        85,
+        245,
+        320
+      ],
+      "height_px": 235,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 8,
+      "bbox_alpha_gt_8": [
+        17,
+        78,
+        239,
+        320
+      ],
+      "height_px": 242,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 9,
+      "bbox_alpha_gt_8": [
+        19,
+        80,
+        237,
+        320
+      ],
+      "height_px": 240,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 10,
+      "bbox_alpha_gt_8": [
+        11,
+        85,
+        245,
+        320
+      ],
+      "height_px": 235,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 11,
+      "bbox_alpha_gt_8": [
+        10,
+        95,
+        246,
+        320
+      ],
+      "height_px": 225,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 12,
+      "bbox_alpha_gt_8": [
+        12,
+        112,
+        243,
+        320
+      ],
+      "height_px": 208,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 13,
+      "bbox_alpha_gt_8": [
+        11,
+        120,
+        245,
+        320
+      ],
+      "height_px": 200,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 14,
+      "bbox_alpha_gt_8": [
+        11,
+        91,
+        244,
+        320
+      ],
+      "height_px": 229,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 15,
+      "bbox_alpha_gt_8": [
+        11,
+        89,
+        245,
+        320
+      ],
+      "height_px": 231,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 16,
+      "bbox_alpha_gt_8": [
+        12,
+        80,
+        244,
+        320
+      ],
+      "height_px": 240,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 17,
+      "bbox_alpha_gt_8": [
+        10,
+        114,
+        246,
+        320
+      ],
+      "height_px": 206,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 18,
+      "bbox_alpha_gt_8": [
+        11,
+        92,
+        245,
+        320
+      ],
+      "height_px": 228,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 19,
+      "bbox_alpha_gt_8": [
+        20,
+        93,
+        235,
+        320
+      ],
+      "height_px": 227,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 20,
+      "bbox_alpha_gt_8": [
+        24,
+        95,
+        232,
+        320
+      ],
+      "height_px": 225,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 21,
+      "bbox_alpha_gt_8": [
+        10,
+        155,
+        246,
+        320
+      ],
+      "height_px": 165,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 22,
+      "bbox_alpha_gt_8": [
+        10,
+        137,
+        246,
+        320
+      ],
+      "height_px": 183,
+      "edge_alpha_nonzero": 0
+    },
+    {
+      "index": 23,
+      "bbox_alpha_gt_8": [
+        10,
+        189,
+        246,
+        320
+      ],
+      "height_px": 131,
+      "edge_alpha_nonzero": 0
+    }
+  ],
+  "source_of_previous_review": "/tmp/art-fix-1-next/s8cabinet/report.json"
+}

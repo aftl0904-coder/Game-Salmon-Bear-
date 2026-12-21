@@ -1,0 +1,928 @@
+{
+  "id": "s9lockbot",
+  "status": "partial",
+  "files": {
+    "sheet": "/tmp/art-fix-1-next/s9lockbot/sheet.png",
+    "preview": "/tmp/art-fix-1-next/s9lockbot/preview.png",
+    "preview_gif": "/tmp/art-fix-1-next/s9lockbot/preview.gif",
+    "raw_generated": "/tmp/art-fix-1-next/s9lockbot/generated_walk.png"
+  },
+  "provenance": {
+    "previous_draft": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+    "previous_draft_sha256": "8609ace932ddd75dc50c353e635ec282ee5c5fbff58118614dc6d238d02e2708",
+    "animation_spec": "/tmp/salmon-art-fix-1-2611/data/anim/s9lockbot.json",
+    "animation_spec_sha256": "d0a197b6ef8319090887caafee3acfc3ade44da3c967a59ef2a67caff169aa3f",
+    "raw_generated_file": "/tmp/art-fix-1-next/s9lockbot/generated_walk.png",
+    "raw_generated_sha256": "e6d7938d05db6ff2a8918b7bf55c84b400578a27bef648624ae753f3c06348b5",
+    "generation": "manus-tools gpt-image-2.5 high image variation, native-alpha four-pose 2x2 walk; single focused correction",
+    "identity_reference": "/tmp/art-fix-1-next/s9lockbot/reference_idle.png",
+    "method": "Reuse the preceding 20 packed frames unchanged; replace only frames 4–7 with original AI 2x2 quadrants. Crop per quadrant to alpha>=4 bounds with 8px safety margin, retaining native alpha inside crop; preserve raw. Resize nearest-neighbor with one nominal common scale, align head x and visible bottom. Low-alpha pixels outside the crop omitted; counts recorded per frame. No character painted by program and no static frame duplication.",
+    "previous_raw_limit": "The prior report says original generation for 16 older frames was unavailable in the supplied recovery folder; this task preserves its newly generated source, and uses the provided packed predecessor as source."
+  },
+  "layout": {
+    "width": 4224,
+    "height": 704,
+    "mode": "RGBA",
+    "columns": 12,
+    "rows": 2,
+    "frame_width": 352,
+    "frame_height": 352,
+    "frame_count": 24,
+    "res": 4,
+    "order": "zero-based row-major"
+  },
+  "animations": {
+    "idle": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 6,
+      "loop": true
+    },
+    "warning": {
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "fps": 4,
+      "loop": false
+    },
+    "attack": {
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "hurt": {
+      "frames": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "fps": 8,
+      "loop": false
+    },
+    "defeat": {
+      "frames": [
+        20,
+        21,
+        22,
+        23
+      ],
+      "fps": 6,
+      "loop": false
+    }
+  },
+  "checks": {
+    "atlas_sha256": "bb76984021fbcde6ab7234cc6920b33f7a394127627691c5ac4c89a73fb01148",
+    "frames_populated": true,
+    "all_cell_edges_alpha_zero": true,
+    "minimum_nonzero_alpha_edge_clearance": 6,
+    "standing_idle_heights_px": [
+      282,
+      282,
+      282,
+      282
+    ],
+    "new_walk_heights_px": [
+      279,
+      280,
+      282,
+      282
+    ],
+    "baseline_y_alpha_ge_16": [
+      310,
+      310,
+      310,
+      310,
+      309,
+      309,
+      309,
+      309,
+      310,
+      310,
+      310,
+      310,
+      310,
+      310,
+      310,
+      310,
+      309,
+      310,
+      310,
+      309,
+      310,
+      310,
+      310,
+      310
+    ],
+    "exact_duplicate_pairs": [],
+    "alpha_statistics": {
+      "min": 0,
+      "max": 254,
+      "alpha_0_pixels": 2162802,
+      "alpha_1_to_254_pixels": 810894,
+      "alpha_255_pixels": 0
+    },
+    "native_alpha_used": true,
+    "json_playback": "preview.gif sequentially demonstrates all six JSON actions for 2 seconds each, sampled at 24 fps average; JSON frame order and fps, and loop versus final hold preserved. GIF durations quantized to 10ms. Display restarts after all six actions; it is not a Phaser test.",
+    "not_game_integrated": "No game code, animation JSON or repository modified. No commit/push/merge/deploy; Phaser scale, collision and anchors not tested.",
+    "reused_frames_pixel_identical": [
+      0,
+      1,
+      2,
+      3,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "gif_actual_image_frame_count": 36,
+    "gif_actual_duration_ms": 12000,
+    "gif_all_source_frame_indices_verified": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "gif_sequence_verified": "Decoded GIF frames matched against all composited sheet frames; order: 0–3 twice, 4–7 three times, then 8–11, 12–15, 16–19, 20–23; non-loop last frames held. Per-frame 10ms quantization applies.",
+    "json_special_case_review": "The supplied JSON contains six contiguous, non-repeated index lists, so no non-contiguous/repeated-index exception exists for this character. All four non-loop groups hold their final pose within the demonstration.",
+    "palette_reference": "Lockbot muted cyan/teal; recovery candidate s9jailguard is predominantly orange. This is a candidate-to-candidate style comparison, not in-game integration.",
+    "visual_review": {
+      "method": "All 24 frame preview visually inspected, GIF decoded and checked against actual JSON indices, normal-speed playback reviewed, then a 4x slow nearest-neighbor video reviewed to make short actions and frame labels readable. The slow video is only an inspection aid; the GIF remains at specified fps.",
+      "idle": "鎖頭和手臂有小幅變化，短鏈大致可辨。",
+      "walk": "四格手持短鏈清楚可見；4和6都用非常相近的跨步，前後腿並未清楚交換；5和7有抬腳但未形成可確認的完整交替，仍似滑步或跛步。",
+      "warning": "手及鏈逐步舉起／後拉；8較像待機。",
+      "attack": "鏈向右打出；12–13後臂局部不清，鏈的形狀跨格變化較大。",
+      "hurt": "身體後仰再恢復，兩臂和短鏈可見；與舊動作亮度、細節存在差異。",
+      "defeat": "先下跪再倒地，22、23姿態相近，末格保持。",
+      "automated_video_review_caveat": "First full-speed automated review incorrectly claimed the chain was absent during walk and idle/hurt were static, contradicted by decoded GIF frames and the slower review; those claims are not used for judgement. The slower video review confirmed handheld chain present in all walk frames and no true leg exchange. Tool output is auxiliary, not a substitute for visual inspection.",
+      "normal_speed_review_output": "/tmp/art-fix-1-next/s9lockbot/video_model_raw.md",
+      "slow_review_video": "/tmp/art-fix-1-next/s9lockbot/slow_review.mp4",
+      "slow_review_output": "/tmp/art-fix-1-next/s9lockbot/video_slow_model_raw.md"
+    }
+  },
+  "packing": [
+    {
+      "index": 4,
+      "source": "/tmp/art-fix-1-next/s9lockbot/generated_walk.png",
+      "source_quadrant_row_major": 0,
+      "crop_xyxy_exclusive": [
+        248,
+        59,
+        820,
+        925
+      ],
+      "outside_crop_nonzero_count": 502,
+      "outside_crop_max_alpha": 1,
+      "resample": "nearest-neighbor",
+      "nominal_uniform_scale": 0.32943925,
+      "resized_wh": [
+        188,
+        285
+      ],
+      "head_anchor_source_x": 528.0,
+      "head_anchor_target_x": 135,
+      "destination_xy": [
+        43,
+        28
+      ]
+    },
+    {
+      "index": 5,
+      "source": "/tmp/art-fix-1-next/s9lockbot/generated_walk.png",
+      "source_quadrant_row_major": 1,
+      "crop_xyxy_exclusive": [
+        213,
+        57,
+        765,
+        925
+      ],
+      "outside_crop_nonzero_count": 445,
+      "outside_crop_max_alpha": 1,
+      "resample": "nearest-neighbor",
+      "nominal_uniform_scale": 0.32943925,
+      "resized_wh": [
+        182,
+        286
+      ],
+      "head_anchor_source_x": 454.0,
+      "head_anchor_target_x": 135,
+      "destination_xy": [
+        56,
+        27
+      ]
+    },
+    {
+      "index": 6,
+      "source": "/tmp/art-fix-1-next/s9lockbot/generated_walk.png",
+      "source_quadrant_row_major": 2,
+      "crop_xyxy_exclusive": [
+        241,
+        30,
+        833,
+        905
+      ],
+      "outside_crop_nonzero_count": 366,
+      "outside_crop_max_alpha": 1,
+      "resample": "nearest-neighbor",
+      "nominal_uniform_scale": 0.32943925,
+      "resized_wh": [
+        195,
+        288
+      ],
+      "head_anchor_source_x": 525.0,
+      "head_anchor_target_x": 135,
+      "destination_xy": [
+        41,
+        25
+      ]
+    },
+    {
+      "index": 7,
+      "source": "/tmp/art-fix-1-next/s9lockbot/generated_walk.png",
+      "source_quadrant_row_major": 3,
+      "crop_xyxy_exclusive": [
+        199,
+        30,
+        765,
+        905
+      ],
+      "outside_crop_nonzero_count": 862,
+      "outside_crop_max_alpha": 1,
+      "resample": "nearest-neighbor",
+      "nominal_uniform_scale": 0.32943925,
+      "resized_wh": [
+        186,
+        288
+      ],
+      "head_anchor_source_x": 456.0,
+      "head_anchor_target_x": 135,
+      "destination_xy": [
+        50,
+        25
+      ]
+    }
+  ],
+  "frames": [
+    {
+      "index": 0,
+      "action": "idle",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "站立、鎖頭微正，右手垂鏈。",
+      "bbox_alpha_ge_16_inclusive": [
+        59,
+        29,
+        220,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        54,
+        26,
+        227,
+        314
+      ],
+      "visible_height_px_alpha_ge_16": 282,
+      "visible_height_pct": 80.1,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 26,
+      "alpha_nonzero_count": 34172,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "2cb2bbec30b71d7e22449220670f88c7fa2877287d317ab13ee81c6981c59438"
+    },
+    {
+      "index": 1,
+      "action": "idle",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "站立、鎖頭側傾、抬手；短鏈可見。",
+      "bbox_alpha_ge_16_inclusive": [
+        57,
+        29,
+        202,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        47,
+        26,
+        208,
+        315
+      ],
+      "visible_height_px_alpha_ge_16": 282,
+      "visible_height_pct": 80.1,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 26,
+      "alpha_nonzero_count": 32966,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "a43f7b5422fc552113c2f241e17ec2ee50c1e7af20b3e87c206356e927e18a73"
+    },
+    {
+      "index": 2,
+      "action": "idle",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "站立、鎖頭傾斜，鏈在手邊。",
+      "bbox_alpha_ge_16_inclusive": [
+        67,
+        29,
+        227,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        60,
+        26,
+        234,
+        314
+      ],
+      "visible_height_px_alpha_ge_16": 282,
+      "visible_height_pct": 80.1,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 26,
+      "alpha_nonzero_count": 33793,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "6373b1aa031098a9adc1a968f5eb0afa12153cd93a4d4ff97c89f8f9193e2d9f"
+    },
+    {
+      "index": 3,
+      "action": "idle",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "站立、彎臂，右手垂鏈。",
+      "bbox_alpha_ge_16_inclusive": [
+        51,
+        29,
+        218,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        46,
+        25,
+        225,
+        315
+      ],
+      "visible_height_px_alpha_ge_16": 282,
+      "visible_height_pct": 80.1,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 25,
+      "alpha_nonzero_count": 33088,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "e92b70195fac13a120db63f1050ca14280b899a4fc0a126b0efcb098acc816a4"
+    },
+    {
+      "index": 4,
+      "action": "walk",
+      "source": "generated_walk.png",
+      "observation": "步行跨步；手持鏈可見。",
+      "bbox_alpha_ge_16_inclusive": [
+        46,
+        31,
+        226,
+        309
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        43,
+        30,
+        229,
+        312
+      ],
+      "visible_height_px_alpha_ge_16": 279,
+      "visible_height_pct": 79.3,
+      "baseline_y_alpha_ge_16": 309,
+      "nearest_edge_px_alpha_gt_0": 30,
+      "alpha_nonzero_count": 27737,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "d74932dfcd4e26f937c69fd44bb63896376f890759a8747ac00122d8fe28abcf"
+    },
+    {
+      "index": 5,
+      "action": "walk",
+      "source": "generated_walk.png",
+      "observation": "一腳承重、另一腳彎起；手持鏈可見。",
+      "bbox_alpha_ge_16_inclusive": [
+        59,
+        30,
+        234,
+        309
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        57,
+        29,
+        235,
+        311
+      ],
+      "visible_height_px_alpha_ge_16": 280,
+      "visible_height_pct": 79.5,
+      "baseline_y_alpha_ge_16": 309,
+      "nearest_edge_px_alpha_gt_0": 29,
+      "alpha_nonzero_count": 26591,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "3df0a8e39d014f932042368e83b83e31ab74fec3dd39e494e66b437d262f2ef2"
+    },
+    {
+      "index": 6,
+      "action": "walk",
+      "source": "generated_walk.png",
+      "observation": "另一跨步格；輪廓和前後腿與4相近，手持鏈可見。",
+      "bbox_alpha_ge_16_inclusive": [
+        44,
+        28,
+        232,
+        309
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        42,
+        27,
+        235,
+        310
+      ],
+      "visible_height_px_alpha_ge_16": 282,
+      "visible_height_pct": 80.1,
+      "baseline_y_alpha_ge_16": 309,
+      "nearest_edge_px_alpha_gt_0": 27,
+      "alpha_nonzero_count": 28167,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "c0fe3a3b169e1dcda0c49983574f82d365bb4f9268f6a79984e1b0253ee48d02"
+    },
+    {
+      "index": 7,
+      "action": "walk",
+      "source": "generated_walk.png",
+      "observation": "另一抬腳格；輪廓和5相近，手持鏈可見。",
+      "bbox_alpha_ge_16_inclusive": [
+        53,
+        28,
+        232,
+        309
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        52,
+        27,
+        233,
+        310
+      ],
+      "visible_height_px_alpha_ge_16": 282,
+      "visible_height_pct": 80.1,
+      "baseline_y_alpha_ge_16": 309,
+      "nearest_edge_px_alpha_gt_0": 27,
+      "alpha_nonzero_count": 25889,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "96de7865a420d4c8b64e980ac3e37058a0a31ceff3c51488f3a9d83e4b73750d"
+    },
+    {
+      "index": 8,
+      "action": "warning",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "站立、右手持垂鏈，較似待機。",
+      "bbox_alpha_ge_16_inclusive": [
+        39,
+        29,
+        224,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        30,
+        28,
+        227,
+        314
+      ],
+      "visible_height_px_alpha_ge_16": 282,
+      "visible_height_pct": 80.1,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 28,
+      "alpha_nonzero_count": 37864,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "2756091bc9abc0b4da745020e683faa73268f03d5e911d88d69d6190c621db3d"
+    },
+    {
+      "index": 9,
+      "action": "warning",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "抬高持鏈手。",
+      "bbox_alpha_ge_16_inclusive": [
+        12,
+        29,
+        222,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        6,
+        20,
+        227,
+        313
+      ],
+      "visible_height_px_alpha_ge_16": 282,
+      "visible_height_pct": 80.1,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 6,
+      "alpha_nonzero_count": 38935,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "f1c17307f943bdb26ee7f4fda2da58bf3df3eabb88c064a828199fc356a7a8e1"
+    },
+    {
+      "index": 10,
+      "action": "warning",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "鏈圈後拉。",
+      "bbox_alpha_ge_16_inclusive": [
+        15,
+        29,
+        287,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        6,
+        26,
+        290,
+        314
+      ],
+      "visible_height_px_alpha_ge_16": 282,
+      "visible_height_pct": 80.1,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 6,
+      "alpha_nonzero_count": 46027,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "75db4b9f85c2ad433695ea260ef10e3d969bc104326576f434d7b439728de36a"
+    },
+    {
+      "index": 11,
+      "action": "warning",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "鏈圈後拉、另一手前伸。",
+      "bbox_alpha_ge_16_inclusive": [
+        12,
+        29,
+        280,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        6,
+        19,
+        288,
+        313
+      ],
+      "visible_height_px_alpha_ge_16": 282,
+      "visible_height_pct": 80.1,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 6,
+      "alpha_nonzero_count": 46183,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "4400907e890af01a512dd754384604630ac97a90c2dd1f20562985ce19eedcff"
+    },
+    {
+      "index": 12,
+      "action": "attack",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "手臂向右伸、鏈平伸；後臂局部遮擋。",
+      "bbox_alpha_ge_16_inclusive": [
+        16,
+        44,
+        343,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        6,
+        34,
+        345,
+        318
+      ],
+      "visible_height_px_alpha_ge_16": 267,
+      "visible_height_pct": 75.9,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 6,
+      "alpha_nonzero_count": 37122,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "236f1581188ec46e0486563b66c4b212f4db58c7d606ec4f9fd9efc04e5e43a2"
+    },
+    {
+      "index": 13,
+      "action": "attack",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "前伸手臂、鏈向上彎；另一臂不易辨認。",
+      "bbox_alpha_ge_16_inclusive": [
+        9,
+        40,
+        342,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        6,
+        28,
+        345,
+        317
+      ],
+      "visible_height_px_alpha_ge_16": 271,
+      "visible_height_pct": 77.0,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 6,
+      "alpha_nonzero_count": 37918,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "7c472112f74b549b35b5e53b6f9cc664b1feb6d2dcdbe759775242f899bbff1f"
+    },
+    {
+      "index": 14,
+      "action": "attack",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "前伸手臂及上揚鏈。",
+      "bbox_alpha_ge_16_inclusive": [
+        11,
+        39,
+        343,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        6,
+        28,
+        345,
+        320
+      ],
+      "visible_height_px_alpha_ge_16": 272,
+      "visible_height_pct": 77.3,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 6,
+      "alpha_nonzero_count": 42857,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "f73d98926c901e91e8756c386365364e5dd2463a1c5aa731e0a138ece8d346b0"
+    },
+    {
+      "index": 15,
+      "action": "attack",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "前伸手臂、鏈向下彎。",
+      "bbox_alpha_ge_16_inclusive": [
+        35,
+        29,
+        343,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        31,
+        20,
+        345,
+        321
+      ],
+      "visible_height_px_alpha_ge_16": 282,
+      "visible_height_pct": 80.1,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 6,
+      "alpha_nonzero_count": 43481,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "8dda4a87d537b9e4f815e9d5e46e953fa2a265de6a2999b1c9d9993478ced2ec"
+    },
+    {
+      "index": 16,
+      "action": "hurt",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "後仰，雙腳着地，鏈可見。",
+      "bbox_alpha_ge_16_inclusive": [
+        51,
+        37,
+        236,
+        309
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        47,
+        34,
+        239,
+        312
+      ],
+      "visible_height_px_alpha_ge_16": 273,
+      "visible_height_pct": 77.6,
+      "baseline_y_alpha_ge_16": 309,
+      "nearest_edge_px_alpha_gt_0": 34,
+      "alpha_nonzero_count": 30352,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "2ca65caaa8e071b9c2429af2d735b763331af27166b7d6e6b3a6250100b8ebe2"
+    },
+    {
+      "index": 17,
+      "action": "hurt",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "後仰增加，持鏈。",
+      "bbox_alpha_ge_16_inclusive": [
+        47,
+        40,
+        261,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        43,
+        39,
+        262,
+        313
+      ],
+      "visible_height_px_alpha_ge_16": 271,
+      "visible_height_pct": 77.0,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 38,
+      "alpha_nonzero_count": 30722,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "9a16b3202232f5d1601a4a9f8a613de4874ffe3e484425b29e5de955c125df9a"
+    },
+    {
+      "index": 18,
+      "action": "hurt",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "較大後仰、兩臂分開、鏈可見。",
+      "bbox_alpha_ge_16_inclusive": [
+        10,
+        52,
+        263,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        6,
+        49,
+        266,
+        313
+      ],
+      "visible_height_px_alpha_ge_16": 259,
+      "visible_height_pct": 73.6,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 6,
+      "alpha_nonzero_count": 32475,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "ac42f1dc4f1e3d5cff25ebb10a022e195e44da6e913be089ae9de9bf7b80216e"
+    },
+    {
+      "index": 19,
+      "action": "hurt",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "回復站立、垂鏈。",
+      "bbox_alpha_ge_16_inclusive": [
+        65,
+        42,
+        240,
+        309
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        62,
+        38,
+        242,
+        310
+      ],
+      "visible_height_px_alpha_ge_16": 268,
+      "visible_height_pct": 76.1,
+      "baseline_y_alpha_ge_16": 309,
+      "nearest_edge_px_alpha_gt_0": 38,
+      "alpha_nonzero_count": 29242,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "b717ad52a125d9495e8240a4a9df33601017d6bd7bf245751678a4856fe1e6b9"
+    },
+    {
+      "index": 20,
+      "action": "defeat",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "單膝下落。",
+      "bbox_alpha_ge_16_inclusive": [
+        35,
+        109,
+        321,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        27,
+        106,
+        323,
+        319
+      ],
+      "visible_height_px_alpha_ge_16": 202,
+      "visible_height_pct": 57.4,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 27,
+      "alpha_nonzero_count": 33777,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "1ac63bb328d5110bceea2c0d4962268c7f622cf5455bb0e65927b73f8f6aacb3"
+    },
+    {
+      "index": 21,
+      "action": "defeat",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "雙手雙膝伏地。",
+      "bbox_alpha_ge_16_inclusive": [
+        41,
+        138,
+        315,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        33,
+        130,
+        318,
+        320
+      ],
+      "visible_height_px_alpha_ge_16": 173,
+      "visible_height_pct": 49.1,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 31,
+      "alpha_nonzero_count": 32581,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "016b75598805e308bbeefab51ed15aa799e086a3911bcbc8700ab47f36d5ab0b"
+    },
+    {
+      "index": 22,
+      "action": "defeat",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "身體側躺。",
+      "bbox_alpha_ge_16_inclusive": [
+        34,
+        205,
+        327,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        20,
+        196,
+        331,
+        318
+      ],
+      "visible_height_px_alpha_ge_16": 106,
+      "visible_height_pct": 30.1,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 20,
+      "alpha_nonzero_count": 24868,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "7bad4b61e6e0e33f2133b24a4b0abd78f8ea2079b10a570d5256e50f97bd9b7f"
+    },
+    {
+      "index": 23,
+      "action": "defeat",
+      "source": "/tmp/art-fix-1-new/s9lockbot/sheet.png",
+      "observation": "近乎平躺，與22姿態接近。",
+      "bbox_alpha_ge_16_inclusive": [
+        29,
+        211,
+        325,
+        310
+      ],
+      "bbox_alpha_gt_0_inclusive": [
+        19,
+        202,
+        332,
+        313
+      ],
+      "visible_height_px_alpha_ge_16": 100,
+      "visible_height_pct": 28.4,
+      "baseline_y_alpha_ge_16": 310,
+      "nearest_edge_px_alpha_gt_0": 19,
+      "alpha_nonzero_count": 24087,
+      "cell_edges_transparent": true,
+      "rgba_sha256": "2bb96195acbe89a9932abcd6016ae1ee9e4d47b1abc3577dfd20c5efd67068ca"
+    }
+  ],
+  "issues": [
+    "新走路4–7四格有手持鏈，但4和6都是同一條亮色腿在前，5和7也近似；實際播放未能證實左右腿交替，仍似滑步，因此不能交收。",
+    "行走及受傷格比沿用的舊動作更亮、更簡化；身上的纏繞物有部分更似粗繩而非清晰鏈環，與舊動作鏈條細節有落差。",
+    "沿用的攻擊12–13另一手臂不易辨認，鏈形相互變化；預警8偏待機，倒地22和23相近。",
+    "舊稿及新生圖均有低alpha柔邊／零星雜點；新稿裁框外被省略的低alpha像素數及最大alpha見packing。",
+    "未在Phaser實機測試，接入時仍須核對1.55倍率、角色錨點、腳底及碰撞。"
+  ]
+}

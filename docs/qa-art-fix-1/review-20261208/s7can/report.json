@@ -1,0 +1,191 @@
+{
+  "id": "s7can",
+  "status": "candidate; art handoff proposal only; not integrated",
+  "selection": "沿用 /tmp/art-fix-1-next/s7can/sheet.png 候選；最終 sheet 與舊候選 SHA-256 完全相同，沒有換入任何新格。",
+  "revision": {
+    "attempts": 1,
+    "target": "第8至9格擲罐中間動作銜接；只試生成第9格",
+    "generation": "成功；原稿 generated-throw-inbetween.png 已保留",
+    "decision": "不採用：新稿的袋與身體／腿部輪廓跟相鄰格有差異，擲罐銜接未見明確改善；保留舊候選，不再重試。",
+    "comparison": "曾將原稿依角色高度等比近鄰縮放，與原第8、9、10格並排比較；沒有把試排稿寫入最終 sheet。"
+  },
+  "art_direction": "細粒紅帽紅衣角色，背棕色罐頭袋，側面擲罐；與第七關跳籠青色、盾兵金色作區分。無文字／品牌的原創美術素材候選。",
+  "files": {
+    "sheet": "sheet.png",
+    "preview_all": "preview.png",
+    "preview_gif": "preview.gif",
+    "metadata": "metadata.json",
+    "this_revision_original": "generated-throw-inbetween.png",
+    "prior_walk_original": "prior-generated-walk-revision.png",
+    "prior_generation_originals_directory": "source/"
+  },
+  "mechanical": {
+    "sheet_size": [
+      4640,
+      114
+    ],
+    "frame_size": [
+      232,
+      114
+    ],
+    "columns": 20,
+    "rows": 1,
+    "frame_count": 20,
+    "index_base": 0,
+    "order": "row-major",
+    "res": 2,
+    "mode": "RGBA",
+    "alpha_min": 0,
+    "alpha_max": 254,
+    "alpha_zero_pixels": 418194,
+    "alpha_1_to_20_pixels": 14678,
+    "all_cell_edges_zero_alpha": true,
+    "walk_alpha_gt20_body_bbox_heights_pixels": [
+      88,
+      88,
+      88,
+      88
+    ],
+    "walk_alpha_gt20_height_fraction": [
+      0.7719,
+      0.7719,
+      0.7719,
+      0.7719
+    ],
+    "sheet_sha256": "9d0826e30af9031e96d9881ee5cd974b7d5484faf2dd1c33d7ffb7320e208f71",
+    "source_candidate_sha256": "9d0826e30af9031e96d9881ee5cd974b7d5484faf2dd1c33d7ffb7320e208f71",
+    "note": "逐格邊界及 alpha 為機械檢查；像素不同或 hash 並非動作合格證明。"
+  },
+  "animation_mapping": {
+    "walk": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 5,
+      "loop": true
+    },
+    "warning": {
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "attack": {
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "fps": 6,
+      "loop": false
+    },
+    "hurt": {
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "fps": 10,
+      "loop": false
+    },
+    "defeat": {
+      "frames": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "fps": 7,
+      "loop": false
+    }
+  },
+  "gif": {
+    "decoded_frames": 28,
+    "index_order": [
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19
+    ],
+    "durations_ms": [
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      200,
+      170,
+      160,
+      170,
+      170,
+      170,
+      160,
+      170,
+      170,
+      100,
+      100,
+      100,
+      100,
+      140,
+      150,
+      140,
+      140
+    ],
+    "matching_decoded_frames": 28,
+    "max_mean_absolute_rgb_error_after_gif_quantization": 0.4455,
+    "construction": "按 metadata 原索引；walk 連播3次，其餘各一次；全 GIF 循環以便檢閱，非聲稱各非循環動畫循環。無額外末格停頓。",
+    "timing": "GIF 只支援10毫秒單位：6fps 在160／170ms、7fps 在140／150ms分配，累積時長近似原fps；5fps=200ms，10fps=100ms。",
+    "background": "深色預覽底；最終 sheet 才是透明交付檔。"
+  },
+  "known_issues": [
+    "擲罐8→9格姿勢變化大，中間揮擲銜接未明確；此輪新稿未改善到足以替代原格。",
+    "背袋輪廓及可見罐數跨動作有變化，部分可能是遮擋；走路與其他動作來自不同生成來源，跨動作比例及線條一致性需審核。",
+    "保留原生 alpha，仍有低透明度雜點及細橫拖線；最高 alpha 為254。",
+    "第10格已有離手罐；遊戲接線時要避免與獨立投射物重複。"
+  ],
+  "unverified": [
+    "未由真人 Alan／Claude 驗收。未於遊戲或真機實測；錨點、碰撞、顯示比例、投射物和 fps 接線待驗。",
+    "先前自動原速與慢速分析對步行跳動有分歧，原速動作流暢度未確證；逐格像素及 hash 不證明動作。",
+    "第七關屬20格交接提案，並非已接入 runtime 的動畫索引；由接入者決定如何接線。"
+  ],
+  "scope": "僅素材交接；沒有改 repo、遊戲程式或既有 animation JSON，沒有 commit、push 或 deploy。"
+}

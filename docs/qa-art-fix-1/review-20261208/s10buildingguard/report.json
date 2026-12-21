@@ -1,0 +1,65 @@
+{
+  "id": "s10buildingguard",
+  "status": "候選，待 Alan／Claude 審核；未接入遊戲",
+  "selection": {
+    "sheet_source": "沿用 /tmp/art-fix-1-next/s10buildingguard/sheet.png，原有候選位元組不變",
+    "revision": "本輪僅發出一次 AI 圖片編修請求，目標改善第15格推盾時角色相對第14格縮細的問題。服務成功生成，但新圖將盾收近身體，動作與第14格蓄力姿勢過於相近，向前推盾不夠清楚；為保留原有攻擊動作，未採用新圖，沒有重試。",
+    "new_generation_raw": "generated-attack-repair.png",
+    "previous_generation_raw": "previous-generated-repair.png",
+    "previous_report": "/tmp/art-fix-1-next/s10buildingguard/report.json",
+    "creative_method": "原創 AI 像素角色；本輪生成原稿僅供審閱，最終圖集沒有本輪修改；參考圖只從原圖切格並作等比 nearest-neighbor 放大。"
+  },
+  "files": {
+    "sheet": "sheet.png",
+    "preview": "preview.png",
+    "gif": "preview.gif",
+    "metadata": ""
+  },
+  "mechanical": {
+    "sheet_size_px": [3072, 704],
+    "original_runtime_sheet_size_px": [3072, 704],
+    "mode": "RGBA",
+    "frame_size_px": [256, 352],
+    "columns": 12,
+    "rows": 2,
+    "frame_count": 24,
+    "order": "0-based row-major",
+    "alpha_range": [0, 254],
+    "transparent_zero_alpha_pixels": 1205575,
+    "partial_alpha_pixels": 957113,
+    "fully_opaque_alpha_255_pixels": 0,
+    "alpha_1_to_7_pixels": 106303,
+    "alpha_note": "有真正透明背景，並保留原生半透明邊緣及低 alpha 像素；全圖最高 alpha 為254，沒有完全不透明像素。",
+    "frame_edge_nonzero_alpha_indices": [],
+    "standing_alpha_ge_8_height_fraction": {"0": 0.804, "1": 0.7983, "2": 0.8011, "3": 0.804},
+    "attack_alpha_ge_8_height_fraction": {"14": 0.7955, "15": 0.6506},
+    "sheet_sha256": "227551416a8fa09a297110dadae84c2b05558c8533cb331f527506ce87e5cda0",
+    "animation_json_sha256": "0c0520b1c8b160a2f0cad7db920929010bb1406b0f0eecdcaaf42cdf0e7c127d"
+  },
+  "animation_mapping": {
+    "source": "/tmp/salmon-art-fix-1-2611/data/anim/s10buildingguard.json",
+    "unchanged": true,
+    "idle": {"frames": [0, 1, 2, 3], "fps": 4, "loop": true},
+    "walk": {"frames": [4, 5, 6, 7], "fps": 6, "loop": true},
+    "warning": {"frames": [8, 9, 9, 11], "fps": 4, "loop": false},
+    "attack": {"frames": [14, 15, 15], "fps": 8, "loop": false},
+    "hurt": {"frames": [16, 17, 18, 19], "fps": 8, "loop": false},
+    "defeat": {"frames": [20, 21, 22, 23], "fps": 6, "loop": false},
+    "unused_indices": [10, 12, 13],
+    "fps_scope": "以上 fps 為原 JSON 提供的預覽建議，並非已驗證的遊戲實際 timing。"
+  },
+  "preview_note": "PNG 為原有24格逐格總覽，包含 JSON 未使用的10、12、13格；圖中的 PRIOR／REPAIR 為上一輪來源註記，並非本輪改動。GIF 沿用原候選的46格預覽，每組依 JSON 索引順序作兩次 QA 播放；非循環動作重播只供檢查，不代表 runtime 循環。GIF 以10ms計時，6fps以160／170ms、8fps以120／130ms近似；已抽樣核對圖片中的動作標籤、索引及格時長，未在本輪觀看原速完整動態。預覽內文字不是圖集內容。",
+  "known_issues": [
+    "攻擊第15格推盾整體較第14格縮小，alpha≥8高度為65.06%對79.55%，頭身及位置跳變仍在。",
+    "走路4至7格可見跨步和抬腳，但4／6及5／7姿勢相近，左右交替不夠清楚；不能以逐格 hash 不同證明動作成立。",
+    "預警8、9格手碰對講機，重複9後轉11時手的位置跳變；局部對講機被手遮擋。",
+    "新舊格的盾色及畫法略異，部分邊緣偏軟；idle變化較輕微，hurt 17至19及defeat 22至23各自相近。",
+    "RGBA雖有透明底，最大 alpha 為254；存在半透明及少量低 alpha 像素，接入時須核對實際合成效果。"
+  ],
+  "unverified": [
+    "本輪未觀看完整GIF的原速動態，實際觀感未確證。",
+    "未經 Alan／Claude 或其他真人審核。",
+    "未作 Phaser 接線、原有1.55倍顯示放大、錨點、命中框、遊戲內效果或真機驗證。"
+  ],
+  "scope": "素材交接，不改 repo／動畫 JSON、沒有 commit、push、deploy，也沒有操作瀏覽器遊戲。"
+}

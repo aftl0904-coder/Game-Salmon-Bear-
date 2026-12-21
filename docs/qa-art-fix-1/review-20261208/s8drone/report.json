@@ -1,0 +1,669 @@
+{
+  "id": "s8drone",
+  "status": "candidate_for_Alan_Claude_review_not_integrated",
+  "selected": "existing candidate /tmp/art-fix-1-next/s8drone/sheet.png; final sheet is byte-identical",
+  "revision": {
+    "attempts": 1,
+    "service_result": "success",
+    "target": "Smooth patrol frames 4–7; especially the abrupt switch between frames 5 and 6.",
+    "adopted": false,
+    "reason": "The newly generated four-frame preview is noticeably smoother/vector-like than the rest of the existing sprite artwork, and the second and third images still tilt in opposing directions; an improvement in temporal smoothness is not established. Existing sheet retained without any modification.",
+    "raw_generated": "raw_patrol_revision.png",
+    "reference_input": "patrol_reference.png",
+    "previous_generated_originals": [
+      "raw_idle_fly_warning.png",
+      "raw_idle_fly.png",
+      "raw_idle_fly_corrected.png",
+      "raw_warning_attack.png",
+      "raw_hurt_defeat.png"
+    ]
+  },
+  "design": "Flattened teal/copper drone, four rotors and a large underslung lamp; warning lights the lamp. Same-stage earlier candidates reviewed: lime-green s8tube and purple s8cabinet.",
+  "sheet": {
+    "file": "sheet.png",
+    "size_px": [
+      3072,
+      704
+    ],
+    "same_dimensions_as_original": true,
+    "cell_size_px": [
+      256,
+      352
+    ],
+    "columns": 12,
+    "rows": 2,
+    "frame_count": 24,
+    "row_major": true,
+    "res": 4,
+    "mode": "RGBA",
+    "alpha_min": 0,
+    "alpha_max": 254,
+    "fully_transparent_pixels": 1324695,
+    "all_cell_edges_clear": true,
+    "frame_metrics": [
+      {
+        "index": 0,
+        "bbox_alpha_gt_128_exclusive": [
+          8,
+          37,
+          247,
+          272
+        ],
+        "height_px": 235,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 1,
+        "bbox_alpha_gt_128_exclusive": [
+          12,
+          44,
+          243,
+          271
+        ],
+        "height_px": 227,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 2,
+        "bbox_alpha_gt_128_exclusive": [
+          11,
+          38,
+          244,
+          272
+        ],
+        "height_px": 234,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 3,
+        "bbox_alpha_gt_128_exclusive": [
+          8,
+          38,
+          248,
+          272
+        ],
+        "height_px": 234,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 4,
+        "bbox_alpha_gt_128_exclusive": [
+          8,
+          44,
+          248,
+          273
+        ],
+        "height_px": 229,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 5,
+        "bbox_alpha_gt_128_exclusive": [
+          4,
+          34,
+          252,
+          273
+        ],
+        "height_px": 239,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 6,
+        "bbox_alpha_gt_128_exclusive": [
+          6,
+          44,
+          249,
+          272
+        ],
+        "height_px": 228,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 7,
+        "bbox_alpha_gt_128_exclusive": [
+          11,
+          42,
+          244,
+          273
+        ],
+        "height_px": 231,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 8,
+        "bbox_alpha_gt_128_exclusive": [
+          10,
+          47,
+          246,
+          273
+        ],
+        "height_px": 226,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 9,
+        "bbox_alpha_gt_128_exclusive": [
+          8,
+          45,
+          248,
+          273
+        ],
+        "height_px": 228,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 10,
+        "bbox_alpha_gt_128_exclusive": [
+          8,
+          47,
+          248,
+          273
+        ],
+        "height_px": 226,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 11,
+        "bbox_alpha_gt_128_exclusive": [
+          9,
+          43,
+          246,
+          272
+        ],
+        "height_px": 229,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 12,
+        "bbox_alpha_gt_128_exclusive": [
+          12,
+          51,
+          245,
+          273
+        ],
+        "height_px": 222,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 13,
+        "bbox_alpha_gt_128_exclusive": [
+          10,
+          52,
+          244,
+          307
+        ],
+        "height_px": 255,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 14,
+        "bbox_alpha_gt_128_exclusive": [
+          9,
+          53,
+          246,
+          336
+        ],
+        "height_px": 283,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 15,
+        "bbox_alpha_gt_128_exclusive": [
+          13,
+          43,
+          244,
+          273
+        ],
+        "height_px": 230,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 16,
+        "bbox_alpha_gt_128_exclusive": [
+          12,
+          45,
+          245,
+          273
+        ],
+        "height_px": 228,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 17,
+        "bbox_alpha_gt_128_exclusive": [
+          13,
+          28,
+          242,
+          272
+        ],
+        "height_px": 244,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 18,
+        "bbox_alpha_gt_128_exclusive": [
+          16,
+          31,
+          240,
+          274
+        ],
+        "height_px": 243,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 19,
+        "bbox_alpha_gt_128_exclusive": [
+          12,
+          47,
+          245,
+          272
+        ],
+        "height_px": 225,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 20,
+        "bbox_alpha_gt_128_exclusive": [
+          10,
+          53,
+          246,
+          272
+        ],
+        "height_px": 219,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 21,
+        "bbox_alpha_gt_128_exclusive": [
+          19,
+          38,
+          237,
+          288
+        ],
+        "height_px": 250,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 22,
+        "bbox_alpha_gt_128_exclusive": [
+          24,
+          112,
+          230,
+          309
+        ],
+        "height_px": 197,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "index": 23,
+        "bbox_alpha_gt_128_exclusive": [
+          19,
+          196,
+          236,
+          332
+        ],
+        "height_px": 136,
+        "edge_nonzero": [
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "animation_source": "/tmp/salmon-art-fix-1-2611/data/anim/s8drone.json",
+  "animation_source_sha256": "4f7f3159fa974b4b54db149a1e4b992e30e2e3999947e6ddb3ca94427b35e4c5",
+  "animation_index": {
+    "idle": {
+      "start": 0,
+      "count": 4,
+      "fps": 4,
+      "loop": true
+    },
+    "walk": {
+      "start": 4,
+      "count": 4,
+      "fps": 6,
+      "loop": true
+    },
+    "warning": {
+      "start": 8,
+      "count": 4,
+      "fps": 4,
+      "loop": false
+    },
+    "attack": {
+      "start": 12,
+      "count": 4,
+      "fps": 8,
+      "loop": false
+    },
+    "hurt": {
+      "start": 16,
+      "count": 4,
+      "fps": 8,
+      "loop": false
+    },
+    "defeat": {
+      "start": 20,
+      "count": 4,
+      "fps": 6,
+      "loop": false
+    }
+  },
+  "preview": {
+    "file": "preview.png",
+    "layout": "4 columns x 6 rows; idle, walk, warning, attack, hurt, defeat; four actual cells per row.",
+    "source": "existing candidate preview, unchanged"
+  },
+  "gif": {
+    "file": "preview.gif",
+    "background": "opaque neutral review background; production PNG remains transparent",
+    "sequence": [
+      {
+        "action": "idle",
+        "index": 0,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "index": 1,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "index": 2,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "index": 3,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "index": 0,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "index": 1,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "index": 2,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "index": 3,
+        "duration_ms": 250
+      },
+      {
+        "action": "walk",
+        "index": 4,
+        "duration_ms": 170
+      },
+      {
+        "action": "walk",
+        "index": 5,
+        "duration_ms": 160
+      },
+      {
+        "action": "walk",
+        "index": 6,
+        "duration_ms": 170
+      },
+      {
+        "action": "walk",
+        "index": 7,
+        "duration_ms": 170
+      },
+      {
+        "action": "walk",
+        "index": 4,
+        "duration_ms": 160
+      },
+      {
+        "action": "walk",
+        "index": 5,
+        "duration_ms": 170
+      },
+      {
+        "action": "walk",
+        "index": 6,
+        "duration_ms": 170
+      },
+      {
+        "action": "walk",
+        "index": 7,
+        "duration_ms": 160
+      },
+      {
+        "action": "warning",
+        "index": 8,
+        "duration_ms": 250
+      },
+      {
+        "action": "warning",
+        "index": 9,
+        "duration_ms": 250
+      },
+      {
+        "action": "warning",
+        "index": 10,
+        "duration_ms": 250
+      },
+      {
+        "action": "warning",
+        "index": 11,
+        "duration_ms": 250
+      },
+      {
+        "action": "attack",
+        "index": 12,
+        "duration_ms": 120
+      },
+      {
+        "action": "attack",
+        "index": 13,
+        "duration_ms": 130
+      },
+      {
+        "action": "attack",
+        "index": 14,
+        "duration_ms": 130
+      },
+      {
+        "action": "attack",
+        "index": 15,
+        "duration_ms": 120
+      },
+      {
+        "action": "hurt",
+        "index": 16,
+        "duration_ms": 120
+      },
+      {
+        "action": "hurt",
+        "index": 17,
+        "duration_ms": 130
+      },
+      {
+        "action": "hurt",
+        "index": 18,
+        "duration_ms": 130
+      },
+      {
+        "action": "hurt",
+        "index": 19,
+        "duration_ms": 120
+      },
+      {
+        "action": "defeat",
+        "index": 20,
+        "duration_ms": 170
+      },
+      {
+        "action": "defeat",
+        "index": 21,
+        "duration_ms": 160
+      },
+      {
+        "action": "defeat",
+        "index": 22,
+        "duration_ms": 170
+      },
+      {
+        "action": "defeat",
+        "index": 23,
+        "duration_ms": 170
+      }
+    ],
+    "fps_source": "data/anim/s8drone.json (labelled FPS proposals, not runtime-confirmed)",
+    "timing_note": "GIF uses 10 ms increments: 6 and 8 fps durations are rounded/distributed; no extra hold on last frame. Idle and walk are each shown twice, non-looping actions once; the whole preview then repeats.",
+    "decoded_frame_count": 32,
+    "max_mean_rgb_quantization_error": 1.0582,
+    "indices_verified_by_comparing_decoded frames with corresponding atlas cells": true
+  },
+  "issues": [
+    "Normal idle/walk alpha>128 complete silhouette height is 227–239 px of 352 px (64.5–67.9%), below the approximate 80% target. Width already reaches 231–248px of 256px, so uniform enlargement to 80% would clip a rotor; no stretching or cropping applied.",
+    "Prior review records the quick walk tilt change, action-to-action drawing variation, and defeat frames 22–23 with clustered/occluded rotor units. These are retained in the existing candidate.",
+    "Edges are softer and more gradient-shaded than the pixel-art reference."
+  ],
+  "unverified": [
+    "Real-speed playback of this final GIF has not yet been independently visually verified in this handoff; frame correspondence and coded timing are mechanical checks, not proof of animation quality.",
+    "No human Alan/Claude review, Phaser/runtime integration, in-game display size, placement, collision, or hitbox test was performed. Existing 1.55x game scaling may require integration review.",
+    "This deliverable uses the unchanged animation JSON; it does not establish that its FPS proposals reflect actual runtime behavior."
+  ],
+  "outputs": {
+    "sheet": "sheet.png",
+    "preview": "preview.png",
+    "gif": "preview.gif",
+    "raw_new_generation": "raw_patrol_revision.png",
+    "prior_generation": "raw_idle_fly_warning.png"
+  },
+  "sha256": {
+    "sheet.png": "1df944242926fb297ba1a5725ad5eadcfaa4637297ae9c598ba0e39f79196a07",
+    "preview.png": "38761b1e5f408f707aa73269f7782714c9411357c0eb8cae44fb95353c07bd02",
+    "preview.gif": "23bdd2c3578114bc4fa74ac2a45d8e336fd08422119a07df1a05232cb6748cee",
+    "raw_patrol_revision.png": "f57b92f6c0c6b9fe6f6eb5968a2b66d9de59c8b863e6498e986696dfd371a4cc"
+  }
+}

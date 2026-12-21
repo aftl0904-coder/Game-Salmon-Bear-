@@ -1,0 +1,984 @@
+{
+  "id": "s9jailguard",
+  "status": "partial",
+  "created_utc": "2026-12-08T04:25:43.319252+00:00",
+  "reason": "攻擊 14／15 鄰格碎片及極端縮小已改善，但走路交替和警棍持手連續性仍不合格，不能以機械檢查或新圖存在宣稱驗收。",
+  "issues": [
+    "行走 4–7 仍是同一腳向前與收步反覆，左右腳交替不可辨；本輪新生行走原稿亦失敗，沒有混入圖集。",
+    "警棍在待機、預警及攻擊等姿勢之間有握手／左右側跳變；特別 14→15 不連貫。",
+    "待機變化很小；預警 8–9 較站姿小，受擊及倒地部分動作本體比例／位置有跳動，23 格橫倒後明顯縮小。",
+    "與已收貨跳籠及盾兵相比輪廓有厚描邊像素風，但候選較平滑，未經美術驗收；圖集有 1–15 低 alpha 雜點及少量淡條紋殘影。",
+    "GIF 僅依原 JSON 次序和 fps 建立完整循環，不能同時表達 idle/walk 分別循環及其餘動作非循環；未在 Phaser 或遊戲內驗證比例、碰撞和鏡像。"
+  ],
+  "outputs": {
+    "sheet": "/tmp/art-fix-1-next/s9jailguard/sheet.png",
+    "preview": "/tmp/art-fix-1-next/s9jailguard/preview.png",
+    "gif": "/tmp/art-fix-1-next/s9jailguard/preview.gif",
+    "report": "/tmp/art-fix-1-next/s9jailguard/report.json",
+    "new_ai_original_walk_unused": "/tmp/art-fix-1-next/s9jailguard/raw_walk_next.png",
+    "new_ai_original_attack_used_for_14_15": "/tmp/art-fix-1-next/s9jailguard/raw_attack_next.png",
+    "metadata": "此第9關角色不需第7關 metadata.json"
+  },
+  "input": {
+    "confirmed_design": "/tmp/salmon-art-fix-1-2611/docs/bible/art-fix-1-decisions.md",
+    "previous_sheet": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+    "previous_report": "/tmp/art-fix-1-jailguard-retry/report.json",
+    "original_animation_json": "/tmp/salmon-art-fix-1-2611/data/anim/s9jailguard.json",
+    "animation_json_sha256": "343e13ef5c0260fcdd26710023608b5f2dbbb283f26f56b572dc53f398f016fb",
+    "accepted_style": [
+      "/tmp/salmon-art-fix-1-2611/public/art/stage7/enemies/s7hop.png",
+      "/tmp/salmon-art-fix-1-2611/public/art/stage7/enemies/s7shield.png"
+    ],
+    "style_refs": [
+      "/tmp/art-fix-1-assets/refs/hatsoldier.png",
+      "/tmp/art-fix-1-assets/refs/mechpig.png"
+    ],
+    "stage9_color_reference": "/tmp/art-fix-1-assets/refs/s9lockbot.png"
+  },
+  "production": {
+    "model": "manus-tools generate_image / gpt-image-2.5 high",
+    "native_transparent_parameter": "#000000",
+    "new_generations": "先順序生成 walk 四格，再順序生成 attack 兩格，各一次，無 rate limit；新步態沒有實質改善故未使用。",
+    "preserved_old_frames": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23
+    ],
+    "replaced_frames": [
+      14,
+      15
+    ],
+    "new_attack_crops": [
+      {
+        "index": 14,
+        "source_crop_xyxy": [
+          159,
+          197,
+          1136,
+          1311
+        ],
+        "uniform_scale": 0.24564994882292732,
+        "placement_xy": [
+          8,
+          56
+        ],
+        "size": [
+          240,
+          274
+        ]
+      },
+      {
+        "index": 15,
+        "source_crop_xyxy": [
+          1339,
+          196,
+          2216,
+          1311
+        ],
+        "uniform_scale": 0.24564994882292732,
+        "placement_xy": [
+          20,
+          56
+        ],
+        "size": [
+          215,
+          274
+        ]
+      }
+    ],
+    "processing": "保留舊圖各格 RGBA；新攻擊原圖以 alpha>128 主體 bbox 尋找裁切框，留原圖12px邊距，兩格同一等比 nearest-neighbor 縮放後貼進透明格。不繪製角色、不合成角色部件；低透明度極淡邊緣在裁切框外可能被截。",
+    "native_alpha": "PNG 直接保留來源 RGBA 樣本並做最近鄰縮放；未假裝棋盤格透明及未以背景消除器去背。"
+  },
+  "specification": {
+    "canvas_px": [
+      3072,
+      704
+    ],
+    "grid": [
+      12,
+      2
+    ],
+    "frame_px": [
+      256,
+      352
+    ],
+    "frame_count": 24,
+    "res": 4,
+    "order": "0-based row-major",
+    "animation_sequences": {
+      "idle": {
+        "frames": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "fps": 4,
+        "loop": true
+      },
+      "walk": {
+        "frames": [
+          4,
+          5,
+          6,
+          7
+        ],
+        "fps": 6,
+        "loop": true
+      },
+      "warning": {
+        "frames": [
+          8,
+          9,
+          10,
+          11
+        ],
+        "fps": 4,
+        "loop": false
+      },
+      "attack": {
+        "frames": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "fps": 8,
+        "loop": false
+      },
+      "hurt": {
+        "frames": [
+          16,
+          17,
+          18,
+          19
+        ],
+        "fps": 8,
+        "loop": false
+      },
+      "defeat": {
+        "frames": [
+          20,
+          21,
+          22,
+          23
+        ],
+        "fps": 6,
+        "loop": false
+      }
+    },
+    "noncontiguous_or_repeat_frame_exceptions": "此角色原 JSON 的六組皆為連續四格，沒有非連續或重複索引；保留原 JSON 沒有改索引。"
+  },
+  "verification": {
+    "sheet_mode": "RGBA",
+    "sheet_size": [
+      3072,
+      704
+    ],
+    "all_24_nonblank": true,
+    "all_24_cell_edges_alpha_zero": true,
+    "all_24_pixel_hashes_unique": true,
+    "uniqueness_caveat": "不同像素雜湊不代表動作有足夠變化，4/6、5/7 仍視覺近似。",
+    "alpha_min": 0,
+    "alpha_max": 254,
+    "transparent_pixel_count": 1361120,
+    "low_alpha_1_to_15_pixel_count": 63368,
+    "alpha_note": "含低 alpha 雜點與邊緣軟化；最大 alpha 254，無 alpha=255；仍是 RGBA 真透明。",
+    "idle_height_alpha_gt128_px": [
+      274,
+      274,
+      270,
+      272
+    ],
+    "idle_height_fraction": [
+      0.7784,
+      0.7784,
+      0.767,
+      0.7727
+    ],
+    "attack_14_15_height_alpha_gt128_px": [
+      268,
+      268
+    ],
+    "height_caveat": "bbox 包含道具；站姿約77–78%格高接近80%，非精確身體量度。倒地及舉棍的bbox不代表直立身高。",
+    "baseline": "所有 alpha>128 bbox 最底排為 y=326–327（exclusive 327–328）；這包括棍及倒地姿勢，並非腳接地點或遊戲錨點的實測。",
+    "comparison": "獄卒橙紅色、厚肩、警棍和金色腰鎖匙與灰藍鎖匠機械人有區別；按原創及無字提示生成，目視未見明顯商標或可辨識文字，不保證與所有現存作品完全無相似。"
+  },
+  "playback": {
+    "method": "以 Chromium 原生播放交付 GIF，多次抽取實際螢幕幀並與 GIF 解碼幀逐像素配對；依 0–23 次序實際觀察一遍，並目視每個動作；另以整段影片視覺分析交叉檢查。GIF 全局循環而非分別套用 loop flag。",
+    "chromium_unique_frames_observed": 24,
+    "missing_frame_indices": [],
+    "screenshot_samples": 66,
+    "observed_frame_transitions": [
+      {
+        "time_s": 0.03,
+        "frame": 0
+      },
+      {
+        "time_s": 0.245,
+        "frame": 1
+      },
+      {
+        "time_s": 0.496,
+        "frame": 2
+      },
+      {
+        "time_s": 0.762,
+        "frame": 3
+      },
+      {
+        "time_s": 0.961,
+        "frame": 4
+      },
+      {
+        "time_s": 1.161,
+        "frame": 5
+      },
+      {
+        "time_s": 1.295,
+        "frame": 6
+      },
+      {
+        "time_s": 1.495,
+        "frame": 7
+      },
+      {
+        "time_s": 1.627,
+        "frame": 8
+      },
+      {
+        "time_s": 1.892,
+        "frame": 9
+      },
+      {
+        "time_s": 2.16,
+        "frame": 10
+      },
+      {
+        "time_s": 2.427,
+        "frame": 11
+      },
+      {
+        "time_s": 2.629,
+        "frame": 12
+      },
+      {
+        "time_s": 2.762,
+        "frame": 13
+      },
+      {
+        "time_s": 2.893,
+        "frame": 14
+      },
+      {
+        "time_s": 3.028,
+        "frame": 15
+      },
+      {
+        "time_s": 3.16,
+        "frame": 16
+      },
+      {
+        "time_s": 3.292,
+        "frame": 17
+      },
+      {
+        "time_s": 3.426,
+        "frame": 18
+      },
+      {
+        "time_s": 3.561,
+        "frame": 19
+      },
+      {
+        "time_s": 3.629,
+        "frame": 20
+      },
+      {
+        "time_s": 3.826,
+        "frame": 21
+      },
+      {
+        "time_s": 3.959,
+        "frame": 22
+      },
+      {
+        "time_s": 4.154,
+        "frame": 23
+      },
+      {
+        "time_s": 4.311,
+        "frame": 0
+      }
+    ],
+    "gif_frame_count": 24,
+    "gif_durations_ms": [
+      250,
+      250,
+      250,
+      250,
+      170,
+      160,
+      170,
+      170,
+      250,
+      250,
+      250,
+      250,
+      120,
+      130,
+      130,
+      120,
+      120,
+      130,
+      130,
+      120,
+      170,
+      160,
+      170,
+      170
+    ],
+    "gif_frame_order": [
+      [
+        "idle",
+        0
+      ],
+      [
+        "idle",
+        1
+      ],
+      [
+        "idle",
+        2
+      ],
+      [
+        "idle",
+        3
+      ],
+      [
+        "walk",
+        4
+      ],
+      [
+        "walk",
+        5
+      ],
+      [
+        "walk",
+        6
+      ],
+      [
+        "walk",
+        7
+      ],
+      [
+        "warning",
+        8
+      ],
+      [
+        "warning",
+        9
+      ],
+      [
+        "warning",
+        10
+      ],
+      [
+        "warning",
+        11
+      ],
+      [
+        "attack",
+        12
+      ],
+      [
+        "attack",
+        13
+      ],
+      [
+        "attack",
+        14
+      ],
+      [
+        "attack",
+        15
+      ],
+      [
+        "hurt",
+        16
+      ],
+      [
+        "hurt",
+        17
+      ],
+      [
+        "hurt",
+        18
+      ],
+      [
+        "hurt",
+        19
+      ],
+      [
+        "defeat",
+        20
+      ],
+      [
+        "defeat",
+        21
+      ],
+      [
+        "defeat",
+        22
+      ],
+      [
+        "defeat",
+        23
+      ]
+    ],
+    "gif_background": "供觀看的淺灰實底、GIF 調色量化；不是原生 alpha 的替代品，sheet.png 才是透明資產。",
+    "time_precision": "GIF delay 以 10ms 為單位，6fps及8fps以160/170ms或120/130ms近似。",
+    "action_observations": {
+      "idle": "4 格變化較小，像輕微姿勢變化。",
+      "walk": "抬腿／伸腿交替但似同一腳在踏步，不能確認左右腳互換；未達要求。",
+      "warning": "棍先放低再舉高，可辨預警；手側及尺寸有跳位。",
+      "attack": "由舉棍、前揮至下放可辨；14/15 無原先碎片，尺寸明顯改善，但換手／姿勢連續性不足。",
+      "hurt": "向後、彎腰、回復可讀；軀幹尺寸／頭部有跳動。",
+      "defeat": "站、跪、坐／橫倒、趴倒可讀；最後一格收縮明顯。"
+    }
+  },
+  "frame_details": [
+    {
+      "index": 0,
+      "bbox_alpha_gt128": [
+        16,
+        53,
+        240,
+        327
+      ],
+      "height_alpha_gt128": 274,
+      "height_fraction": 0.7784,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2693,
+      "hash": "ab83e985ddc87148eed037eac0792401392b5a74da7a94fa1320f52311e628c3",
+      "action": "idle",
+      "action_step_zero_based": 0,
+      "fps": 4,
+      "loop": true,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "姿勢基本成立，但待機變化很輕微。"
+    },
+    {
+      "index": 1,
+      "bbox_alpha_gt128": [
+        15,
+        53,
+        240,
+        327
+      ],
+      "height_alpha_gt128": 274,
+      "height_fraction": 0.7784,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2870,
+      "hash": "7365403405b4e7b10fa0946733be016b37456c1d66e114b0f63301ebddf0739c",
+      "action": "idle",
+      "action_step_zero_based": 1,
+      "fps": 4,
+      "loop": true,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "與 0 極似，未見清晰呼吸動作。"
+    },
+    {
+      "index": 2,
+      "bbox_alpha_gt128": [
+        11,
+        57,
+        244,
+        327
+      ],
+      "height_alpha_gt128": 270,
+      "height_fraction": 0.767,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 3072,
+      "hash": "c6ee780400acd469610b0ccb12c7db4c620fbadb8f0c2c752cb320d94432364d",
+      "action": "idle",
+      "action_step_zero_based": 2,
+      "fps": 4,
+      "loop": true,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "與 0–1 只見輕微 redraw，動作幅度不足。"
+    },
+    {
+      "index": 3,
+      "bbox_alpha_gt128": [
+        12,
+        55,
+        244,
+        327
+      ],
+      "height_alpha_gt128": 272,
+      "height_fraction": 0.7727,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 3137,
+      "hash": "59abffed04abe138b35ee3754f0ac06db9d0e3e7f535ea88e75a3a79865fdd31",
+      "action": "idle",
+      "action_step_zero_based": 3,
+      "fps": 4,
+      "loop": true,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "與 2 近似，待機循環弱。"
+    },
+    {
+      "index": 4,
+      "bbox_alpha_gt128": [
+        22,
+        48,
+        234,
+        327
+      ],
+      "height_alpha_gt128": 279,
+      "height_fraction": 0.7926,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 3060,
+      "hash": "acf5786525bb2c98ddb4de182cc9c13da914183aeaba82d64279372cdb8e3e4c",
+      "action": "walk",
+      "action_step_zero_based": 0,
+      "fps": 6,
+      "loop": true,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "與 6 幾乎同一隻腳向前，非清楚交替。"
+    },
+    {
+      "index": 5,
+      "bbox_alpha_gt128": [
+        31,
+        47,
+        224,
+        327
+      ],
+      "height_alpha_gt128": 280,
+      "height_fraction": 0.7955,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2693,
+      "hash": "09476db2b39283bb5b8faa662ea5b307b20b2614ed3f13bacf3aabf8583a860f",
+      "action": "walk",
+      "action_step_zero_based": 1,
+      "fps": 6,
+      "loop": true,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "似轉步但沒有清楚抬起另一隻腳。"
+    },
+    {
+      "index": 6,
+      "bbox_alpha_gt128": [
+        21,
+        49,
+        235,
+        327
+      ],
+      "height_alpha_gt128": 278,
+      "height_fraction": 0.7898,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 3309,
+      "hash": "4d8fda60c3ac84efe032a5dc1e4608eee25c395a221a9daa0a51a267fbe30298",
+      "action": "walk",
+      "action_step_zero_based": 2,
+      "fps": 6,
+      "loop": true,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "與 4 近似，未見相反腳向前。"
+    },
+    {
+      "index": 7,
+      "bbox_alpha_gt128": [
+        22,
+        47,
+        233,
+        327
+      ],
+      "height_alpha_gt128": 280,
+      "height_fraction": 0.7955,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2704,
+      "hash": "8ada0332712dd1a9f70d21565b7c6c02980c0c57b1e6dbc8fbffd52aca33bc0c",
+      "action": "walk",
+      "action_step_zero_based": 3,
+      "fps": 6,
+      "loop": true,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "與 5 近似，另一隻腳的通過姿勢不清楚。"
+    },
+    {
+      "index": 8,
+      "bbox_alpha_gt128": [
+        36,
+        73,
+        219,
+        327
+      ],
+      "height_alpha_gt128": 254,
+      "height_fraction": 0.7216,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2374,
+      "hash": "1984a017e69a521802dc357e0b50a60de450041961198906cf91c076d6aa593b",
+      "action": "warning",
+      "action_step_zero_based": 0,
+      "fps": 4,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "舉棍預警起始可讀，但較待機人物小。"
+    },
+    {
+      "index": 9,
+      "bbox_alpha_gt128": [
+        45,
+        79,
+        211,
+        327
+      ],
+      "height_alpha_gt128": 248,
+      "height_fraction": 0.7045,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2266,
+      "hash": "61b53bc23c42770f07a59f6c48cec731df17e1b827d1df81b7dbdbb0c1f05248",
+      "action": "warning",
+      "action_step_zero_based": 1,
+      "fps": 4,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "相對第 8 格握棍位置跨過身體，接續不自然。"
+    },
+    {
+      "index": 10,
+      "bbox_alpha_gt128": [
+        24,
+        30,
+        232,
+        327
+      ],
+      "height_alpha_gt128": 297,
+      "height_fraction": 0.8438,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2929,
+      "hash": "36cc7cf5004e9663af088d7cacdf4667246e894064afb19d7586dae2edc8613d",
+      "action": "warning",
+      "action_step_zero_based": 2,
+      "fps": 4,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "預警可讀，但握棍手側相對前格似切換。"
+    },
+    {
+      "index": 11,
+      "bbox_alpha_gt128": [
+        24,
+        25,
+        231,
+        327
+      ],
+      "height_alpha_gt128": 302,
+      "height_fraction": 0.858,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 3020,
+      "hash": "00e20cc96e25bb909c28ac7243361b0c13b45602c43d2a5fb7536b5f729d0fde",
+      "action": "warning",
+      "action_step_zero_based": 3,
+      "fps": 4,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "預警清晰，但由 9 至 10 的手和棒跳位。"
+    },
+    {
+      "index": 12,
+      "bbox_alpha_gt128": [
+        11,
+        33,
+        245,
+        327
+      ],
+      "height_alpha_gt128": 294,
+      "height_fraction": 0.8352,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 3173,
+      "hash": "8c34d50acb8b82db79358e1ab33bb371c32d91b97d8e37bcc74e62f729d4305a",
+      "action": "attack",
+      "action_step_zero_based": 0,
+      "fps": 8,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "攻擊蓄力可讀，但與前一動作的體型有跳動。"
+    },
+    {
+      "index": 13,
+      "bbox_alpha_gt128": [
+        11,
+        57,
+        245,
+        327
+      ],
+      "height_alpha_gt128": 270,
+      "height_fraction": 0.767,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2985,
+      "hash": "cf0bce7d0bb833b85f23ac38f174f800899bdfb69ee02192f75ba420569b9a62",
+      "action": "attack",
+      "action_step_zero_based": 1,
+      "fps": 8,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "揮動方向可讀，但手臂的連續性仍不理想。"
+    },
+    {
+      "index": 14,
+      "bbox_alpha_gt128": [
+        11,
+        59,
+        245,
+        327
+      ],
+      "height_alpha_gt128": 268,
+      "height_fraction": 0.7614,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 1801,
+      "hash": "15160c9658e2dfba72903626132c633a7966acdd9ab2efc0587166a526023b1b",
+      "action": "attack",
+      "action_step_zero_based": 2,
+      "fps": 8,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-next/s9jailguard/raw_attack_next.png",
+      "visual_check": "新生成的收勢姿勢完整，一棍及鎖匙可見；無上一輪鄰格鞋碎片，主體高度不再驟縮。"
+    },
+    {
+      "index": 15,
+      "bbox_alpha_gt128": [
+        23,
+        59,
+        232,
+        327
+      ],
+      "height_alpha_gt128": 268,
+      "height_fraction": 0.7614,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2139,
+      "hash": "339dea68833ecdf667f8133534c08df00141a6977ed360fa80ed245418ac6bfe",
+      "action": "attack",
+      "action_step_zero_based": 3,
+      "fps": 8,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-next/s9jailguard/raw_attack_next.png",
+      "visual_check": "新生成的回復站姿完整，無上一輪棍尖碎片；與 14 相比棍由前方手臂跳至另一側手，持棍連續性仍有問題。"
+    },
+    {
+      "index": 16,
+      "bbox_alpha_gt128": [
+        10,
+        70,
+        246,
+        328
+      ],
+      "height_alpha_gt128": 258,
+      "height_fraction": 0.733,
+      "bbox_bottom_exclusive": 328,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2458,
+      "hash": "57e6d11a9d7be9273eaa96d5bdd70b338871e93afc548b4d6f9f1d340d509581",
+      "action": "hurt",
+      "action_step_zero_based": 0,
+      "fps": 8,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "可讀作受擊。"
+    },
+    {
+      "index": 17,
+      "bbox_alpha_gt128": [
+        10,
+        83,
+        246,
+        328
+      ],
+      "height_alpha_gt128": 245,
+      "height_fraction": 0.696,
+      "bbox_bottom_exclusive": 328,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2484,
+      "hash": "b0bad63ea72c915868fe49d54af4b728c48b60118a175c6dca13a6386e95ad76",
+      "action": "hurt",
+      "action_step_zero_based": 1,
+      "fps": 8,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "受擊可讀，人物較待機縮小。"
+    },
+    {
+      "index": 18,
+      "bbox_alpha_gt128": [
+        11,
+        94,
+        245,
+        327
+      ],
+      "height_alpha_gt128": 233,
+      "height_fraction": 0.6619,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2897,
+      "hash": "df9058e4d1912145cc1a353da3b5c8fe94aff7f267fa657aeb5ba9761c1b500b",
+      "action": "hurt",
+      "action_step_zero_based": 2,
+      "fps": 8,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "痛楚可讀，頭部向右移；較相鄰格有跳位。"
+    },
+    {
+      "index": 19,
+      "bbox_alpha_gt128": [
+        11,
+        74,
+        245,
+        327
+      ],
+      "height_alpha_gt128": 253,
+      "height_fraction": 0.7188,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2786,
+      "hash": "96a3f8d4291bef8c294f0f915c2d9d142fd553f3d5ffb17e31cf4598b4d9c331",
+      "action": "hurt",
+      "action_step_zero_based": 3,
+      "fps": 8,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "恢復姿勢可讀；角色與 18 的頭部位置跳動。"
+    },
+    {
+      "index": 20,
+      "bbox_alpha_gt128": [
+        11,
+        59,
+        244,
+        327
+      ],
+      "height_alpha_gt128": 268,
+      "height_fraction": 0.7614,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 3018,
+      "hash": "a6df9934d957c51caa9b6dcbc850a5bcc04fc2677cb066622a50e12b6a74aa08",
+      "action": "defeat",
+      "action_step_zero_based": 0,
+      "fps": 6,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "倒地起始像站姿，這四格來自上輪已保留倒地原稿。"
+    },
+    {
+      "index": 21,
+      "bbox_alpha_gt128": [
+        11,
+        120,
+        245,
+        327
+      ],
+      "height_alpha_gt128": 207,
+      "height_fraction": 0.5881,
+      "bbox_bottom_exclusive": 327,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 1870,
+      "hash": "9fa6b9ddbd7fa9421eff8377d3f8dcf570215dff7b253f9e52753be1c9f245c2",
+      "action": "defeat",
+      "action_step_zero_based": 1,
+      "fps": 6,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "動作可讀，角色開始縮小；原稿沿用上輪。"
+    },
+    {
+      "index": 22,
+      "bbox_alpha_gt128": [
+        10,
+        148,
+        246,
+        328
+      ],
+      "height_alpha_gt128": 180,
+      "height_fraction": 0.5114,
+      "bbox_bottom_exclusive": 328,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 2478,
+      "hash": "389464f69ab4413ae1d6f44ef753428ba4980a85cc69bfaf8ead940b50bcffbd",
+      "action": "defeat",
+      "action_step_zero_based": 2,
+      "fps": 6,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "橫向姿勢可讀，但比例有變，原稿沿用上輪。"
+    },
+    {
+      "index": 23,
+      "bbox_alpha_gt128": [
+        10,
+        236,
+        246,
+        328
+      ],
+      "height_alpha_gt128": 92,
+      "height_fraction": 0.2614,
+      "bbox_bottom_exclusive": 328,
+      "edge_nonzero": 0,
+      "low_alpha_1_to_15": 1152,
+      "hash": "5d87fb6bf17bac8dd9054372302ac2b7582b41c6fd4cc7f87950db03e3d8af4b",
+      "action": "defeat",
+      "action_step_zero_based": 3,
+      "fps": 6,
+      "loop": false,
+      "origin": "/tmp/art-fix-1-jailguard-retry/sheet.png",
+      "visual_check": "為適應格寬而明顯縮小，與前格尺寸不連貫；原稿沿用上輪。"
+    }
+  ],
+  "sha256": {
+    "sheet.png": "9389dfab0387c291cb30f0e9b75ce667a3716c7f36e05553db060fdeabe50f52",
+    "preview.png": "e5edc28d9740a940e21ce0a1c57a0082dd9b06b35f2d9c9af68821e3b615389a",
+    "preview.gif": "ba103e90deec797b61e3b1ded22ccb83cbac6103c2ec9c27848ca834240eef07",
+    "raw_walk_next.png": "3f15f22331f257b435382115b66cf1180165a39da238c513d94a7138c540541c",
+    "raw_attack_next.png": "4ba5debea3cd49209d903a4981a7171156ab8debe36eb94d460a8578f169164a"
+  },
+  "scope": "只修改 /tmp/art-fix-1-next/s9jailguard/ 中的自產物；沒有修改 repo、原動畫 JSON、其他角色，沒有 commit/push/merge/deploy。",
+  "free_mib_at_report": 460
+}

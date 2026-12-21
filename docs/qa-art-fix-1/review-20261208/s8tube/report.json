@@ -1,0 +1,651 @@
+{
+  "id": "s8tube",
+  "status": "候選，待 Alan／Claude 審核；未接入",
+  "revision": {
+    "chosen": "新生成修圖；只替換倒地首格 index 20",
+    "target_issue": "前一輪報告指出受傷 19 接倒地 20 頭身明顯縮細；今輪僅針對此問題生成一次。",
+    "ai_requests_this_round": 1,
+    "generated_original": "raw_transition_fix.png",
+    "source_references": [
+      "ref_frame20.png",
+      "ref_frame19.png",
+      "ref_frame21.png"
+    ],
+    "prior_generated_originals_retained": [
+      "raw_walk_fix.png",
+      "raw_attack_fix.png",
+      "raw_defeat_fix.png"
+    ],
+    "processing": "完整主體裁切（框外僅丟棄 alpha≤1 雜點），等比近鄰縮放並置於原格內；其餘 23 格像素完全保留。",
+    "crop_box_xyxy_exclusive": [
+      239,
+      304,
+      1531,
+      2002
+    ],
+    "requested_scale": 0.13954869358669833,
+    "scaled_size_px": [
+      180,
+      237
+    ],
+    "placed_xy_px": [
+      45,
+      81
+    ]
+  },
+  "spec": {
+    "sheet_px": [
+      3072,
+      704
+    ],
+    "cell_px": [
+      256,
+      352
+    ],
+    "columns": 12,
+    "rows": 2,
+    "frames": 24,
+    "res": 4,
+    "indexing": "zero-based, row-major",
+    "source_animation_json": "/tmp/salmon-art-fix-1-2611/data/anim/s8tube.json",
+    "animation_mapping": {
+      "idle": {
+        "start": 0,
+        "count": 4,
+        "fps": 4,
+        "loop": true
+      },
+      "walk": {
+        "start": 4,
+        "count": 4,
+        "fps": 6,
+        "loop": true
+      },
+      "warning": {
+        "start": 8,
+        "count": 4,
+        "fps": 4,
+        "loop": false
+      },
+      "attack": {
+        "start": 12,
+        "count": 4,
+        "fps": 8,
+        "loop": false
+      },
+      "hurt": {
+        "start": 16,
+        "count": 4,
+        "fps": 8,
+        "loop": false
+      },
+      "defeat": {
+        "start": 20,
+        "count": 4,
+        "fps": 6,
+        "loop": false
+      }
+    },
+    "animation_json_changed": false
+  },
+  "files": {
+    "sheet": "sheet.png",
+    "preview": "preview.png",
+    "gif": "preview.gif"
+  },
+  "preview": {
+    "png": "四欄六行；每行四格，依 idle、walk、warning、attack、hurt、defeat 及索引順序排列；炭色僅為預覽底色。",
+    "gif": "idle 兩次、walk 三次、warning、attack、hurt、defeat 各一次；每段照原索引和 FPS。GIF 的 10ms 時基令 6fps 在 160/170ms 間交替、8fps 在 120/130ms 間交替，為最接近的時間近似；動作間連播不代表遊戲狀態機。",
+    "timeline": [
+      {
+        "action": "idle",
+        "cycle": 0,
+        "index": 0,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "cycle": 0,
+        "index": 1,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "cycle": 0,
+        "index": 2,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "cycle": 0,
+        "index": 3,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "cycle": 1,
+        "index": 0,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "cycle": 1,
+        "index": 1,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "cycle": 1,
+        "index": 2,
+        "duration_ms": 250
+      },
+      {
+        "action": "idle",
+        "cycle": 1,
+        "index": 3,
+        "duration_ms": 250
+      },
+      {
+        "action": "walk",
+        "cycle": 0,
+        "index": 4,
+        "duration_ms": 170
+      },
+      {
+        "action": "walk",
+        "cycle": 0,
+        "index": 5,
+        "duration_ms": 160
+      },
+      {
+        "action": "walk",
+        "cycle": 0,
+        "index": 6,
+        "duration_ms": 170
+      },
+      {
+        "action": "walk",
+        "cycle": 0,
+        "index": 7,
+        "duration_ms": 170
+      },
+      {
+        "action": "walk",
+        "cycle": 1,
+        "index": 4,
+        "duration_ms": 160
+      },
+      {
+        "action": "walk",
+        "cycle": 1,
+        "index": 5,
+        "duration_ms": 170
+      },
+      {
+        "action": "walk",
+        "cycle": 1,
+        "index": 6,
+        "duration_ms": 170
+      },
+      {
+        "action": "walk",
+        "cycle": 1,
+        "index": 7,
+        "duration_ms": 160
+      },
+      {
+        "action": "walk",
+        "cycle": 2,
+        "index": 4,
+        "duration_ms": 170
+      },
+      {
+        "action": "walk",
+        "cycle": 2,
+        "index": 5,
+        "duration_ms": 170
+      },
+      {
+        "action": "walk",
+        "cycle": 2,
+        "index": 6,
+        "duration_ms": 160
+      },
+      {
+        "action": "walk",
+        "cycle": 2,
+        "index": 7,
+        "duration_ms": 170
+      },
+      {
+        "action": "warning",
+        "cycle": 0,
+        "index": 8,
+        "duration_ms": 250
+      },
+      {
+        "action": "warning",
+        "cycle": 0,
+        "index": 9,
+        "duration_ms": 250
+      },
+      {
+        "action": "warning",
+        "cycle": 0,
+        "index": 10,
+        "duration_ms": 250
+      },
+      {
+        "action": "warning",
+        "cycle": 0,
+        "index": 11,
+        "duration_ms": 250
+      },
+      {
+        "action": "attack",
+        "cycle": 0,
+        "index": 12,
+        "duration_ms": 120
+      },
+      {
+        "action": "attack",
+        "cycle": 0,
+        "index": 13,
+        "duration_ms": 130
+      },
+      {
+        "action": "attack",
+        "cycle": 0,
+        "index": 14,
+        "duration_ms": 130
+      },
+      {
+        "action": "attack",
+        "cycle": 0,
+        "index": 15,
+        "duration_ms": 120
+      },
+      {
+        "action": "hurt",
+        "cycle": 0,
+        "index": 16,
+        "duration_ms": 120
+      },
+      {
+        "action": "hurt",
+        "cycle": 0,
+        "index": 17,
+        "duration_ms": 130
+      },
+      {
+        "action": "hurt",
+        "cycle": 0,
+        "index": 18,
+        "duration_ms": 130
+      },
+      {
+        "action": "hurt",
+        "cycle": 0,
+        "index": 19,
+        "duration_ms": 120
+      },
+      {
+        "action": "defeat",
+        "cycle": 0,
+        "index": 20,
+        "duration_ms": 170
+      },
+      {
+        "action": "defeat",
+        "cycle": 0,
+        "index": 21,
+        "duration_ms": 160
+      },
+      {
+        "action": "defeat",
+        "cycle": 0,
+        "index": 22,
+        "duration_ms": 170
+      },
+      {
+        "action": "defeat",
+        "cycle": 0,
+        "index": 23,
+        "duration_ms": 170
+      }
+    ]
+  },
+  "mechanical": {
+    "image_mode": "RGBA",
+    "size_px": [
+      3072,
+      704
+    ],
+    "cell_count": 24,
+    "nonempty_cell_count": 24,
+    "alpha_zero_pixel_count": 1563687,
+    "alpha_partial_pixel_count": 599001,
+    "alpha_max": 254,
+    "all_cell_edges_alpha_zero": true,
+    "idle_height_px_minmax": [
+      276,
+      279
+    ],
+    "idle_height_fraction_minmax": [
+      0.7841,
+      0.7926
+    ],
+    "changed_frame_indices": [
+      20
+    ],
+    "unchanged_frame_indices": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      21,
+      22,
+      23
+    ],
+    "gif_frames": 36,
+    "gif_total_duration_ms": 6670
+  },
+  "known_issues_and_unverified": [
+    "新第20格較舊稿放大，與第19格比例更接近；仍可能有新舊筆觸及比例差異，19→20→21 在原速是否自然未確證。",
+    "前一輪逐格觀察：行走 5→6、6→7 腳部跨距較大，第 7 格抬腿偏直；流暢度未確證。",
+    "末格 23 手持試管靠近前臂和頭部，遊戲尺寸下可辨性未確證。",
+    "只作素材交接，未接入遊戲；未驗證 1.55 倍縮放、定位、碰撞、狀態機或真人原速審核；不以逐格 hash 不同證明動作合格。"
+  ],
+  "frame_checks": [
+    {
+      "index": 0,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        73,
+        39,
+        229,
+        317
+      ],
+      "height_px": 278,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 1,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        80,
+        38,
+        218,
+        317
+      ],
+      "height_px": 279,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 2,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        73,
+        41,
+        218,
+        317
+      ],
+      "height_px": 276,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 3,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        68,
+        38,
+        214,
+        317
+      ],
+      "height_px": 279,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 4,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        49,
+        39,
+        220,
+        317
+      ],
+      "height_px": 278,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 5,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        50,
+        39,
+        219,
+        317
+      ],
+      "height_px": 278,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 6,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        46,
+        43,
+        224,
+        317
+      ],
+      "height_px": 274,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 7,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        49,
+        43,
+        220,
+        317
+      ],
+      "height_px": 274,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 8,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        78,
+        35,
+        224,
+        320
+      ],
+      "height_px": 285,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 9,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        79,
+        42,
+        225,
+        318
+      ],
+      "height_px": 276,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 10,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        82,
+        17,
+        224,
+        318
+      ],
+      "height_px": 301,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 11,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        68,
+        15,
+        211,
+        318
+      ],
+      "height_px": 303,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 12,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        67,
+        62,
+        241,
+        318
+      ],
+      "height_px": 256,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 13,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        21,
+        69,
+        247,
+        318
+      ],
+      "height_px": 249,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 14,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        27,
+        69,
+        242,
+        318
+      ],
+      "height_px": 249,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 15,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        86,
+        58,
+        241,
+        319
+      ],
+      "height_px": 261,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 16,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        77,
+        64,
+        248,
+        318
+      ],
+      "height_px": 254,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 17,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        91,
+        68,
+        227,
+        317
+      ],
+      "height_px": 249,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 18,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        56,
+        62,
+        248,
+        318
+      ],
+      "height_px": 256,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 19,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        47,
+        61,
+        248,
+        317
+      ],
+      "height_px": 256,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 20,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        46,
+        82,
+        224,
+        317
+      ],
+      "height_px": 235,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 21,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        39,
+        189,
+        230,
+        317
+      ],
+      "height_px": 128,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 22,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        21,
+        211,
+        249,
+        317
+      ],
+      "height_px": 106,
+      "edge_nonzero_alpha": 0
+    },
+    {
+      "index": 23,
+      "bbox_alpha_gt8_xyxy_exclusive": [
+        11,
+        226,
+        252,
+        317
+      ],
+      "height_px": 91,
+      "edge_nonzero_alpha": 0
+    }
+  ],
+  "references": {
+    "confirmed_design": "/tmp/salmon-art-fix-1-2611/docs/bible/art-fix-1-decisions.md",
+    "previous_candidate_report": "/tmp/art-fix-1-next/s8tube/report.json"
+  },
+  "sha256": {
+    "sheet.png": "687ffad5b960a418d4b255e23c13ff1789b8e148583c3945dcb6dc21c6d13ac1",
+    "preview.png": "889d16df681608d7674228c614956edadff7c29d7563d42d2572e74407134fb8",
+    "preview.gif": "e99616b713903f92859f3d5eb8791057ff5a79b2afa3f0753ab5e9cb6740a01f",
+    "raw_transition_fix.png": "e286440aec3eb86cf111ea2699d9807a43c059cb329a3d0d96d3fb8c69608818"
+  }
+}

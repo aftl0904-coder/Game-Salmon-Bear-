@@ -1,0 +1,873 @@
+{
+  "id": "s7can",
+  "status": "partial",
+  "scope": "只修訂第7關罐頭兵素材提案；未改 repo、遊戲程式、既有 animation JSON、已收貨素材，未 commit/push/merge/deploy。",
+  "outputs": {
+    "sheet": "/tmp/art-fix-1-next/s7can/sheet.png",
+    "preview_all_20": "/tmp/art-fix-1-next/s7can/preview.png",
+    "preview_animation": "/tmp/art-fix-1-next/s7can/preview.gif",
+    "metadata": "/tmp/art-fix-1-next/s7can/metadata.json",
+    "report": "/tmp/art-fix-1-next/s7can/report.json",
+    "new_ai_source": "/tmp/art-fix-1-next/s7can/generated-walk-revision.png",
+    "playback_actual": "/tmp/art-fix-1-next/s7can/playback.mp4",
+    "playback_actual_ai_review": "/tmp/art-fix-1-next/s7can/playback-analysis.md",
+    "playback_slow_2_5x": "/tmp/art-fix-1-next/s7can/playback-slow.mp4",
+    "playback_slow_ai_review": "/tmp/art-fix-1-next/s7can/playback-slow-analysis.md"
+  },
+  "originals_preserved": {
+    "last_sheet": "/tmp/art-fix-1-new/s7can/sheet.png",
+    "last_report": "/tmp/art-fix-1-new/s7can/report.json",
+    "last_metadata": "/tmp/art-fix-1-new/s7can/metadata.json",
+    "prior_generation_sources": [
+      "/tmp/art-fix-1-new/s7can/generated-walk.png",
+      "/tmp/art-fix-1-new/s7can/generated-throw.png",
+      "/tmp/art-fix-1-new/s7can/corrected-throw.png",
+      "/tmp/art-fix-1-new/s7can/original-source.png",
+      "/tmp/art-fix-1-new/s7can/original-source-retry.png"
+    ]
+  },
+  "method": {
+    "revision": "只一次 AI 修訂，gpt-image-2.5 high；原生透明 2x2 四格步行，源圖保留；提示固定紅衣尖帽、棕袋兩罐及兩種深淺腿，修正交替及重心。",
+    "assembly": "0–3取新 AI 2x2 對應象限；每格按 alpha>20 主體框各邊擴15源像素裁出，固定約 0.19 倍等比 nearest-neighbor，放在 232x114 透明格內，四格主體最後一行對齊 y=108。只用閾值定位裁切，不以閾值改 alpha；裁切框外低 alpha 雜訊不保留。4–19為上一輪 sheet 同索引逐格原像素拷貝。",
+    "reference": "跳籠青色、盾兵金色；罐頭兵紅帽紅衣、棕色罐頭袋、金色鼻及手，保持角色較細及不同剪影；未見品牌或文字。",
+    "frame_contract": "20x1、232x114、res 2；新素材提案沿用上輪 metadata 的20格索引，而非 honeyzombie 既有13格映射；原 JSON 沒有修改。"
+  },
+  "animation_review": {
+    "source": "metadata.json anims；本提案各組索引連續，沒有跳格／重複索引等特例可測；不以 honeyzombie 的13格動作替代此新提案。",
+    "walk": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 5,
+      "loop": true,
+      "visual": "0 亮腿在前、暗腿在後；2 暗腿在前、亮腿在後；1／3 為抬腳過渡。減速播放自動視覺觀察認為有交替且上身穩定；原速同樣辨交替但稱跳動，結論矛盾，故只算改善、不宣稱合格。"
+    },
+    "warning": {
+      "frames": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "fps": 6,
+      "loop": false,
+      "visual": "從低身戒備到向後舉罐預備；袋形與罐數跨到4格有變動。"
+    },
+    "attack": {
+      "frames": [
+        8,
+        9,
+        10,
+        11
+      ],
+      "fps": 6,
+      "loop": false,
+      "visual": "後舉→罐到頭前高位→手前有離手罐→收勢；9格仍是突變姿勢、連續揮擲中段不清楚。10格飛行罐已畫入格。"
+    },
+    "hurt": {
+      "frames": [
+        12,
+        13,
+        14,
+        15
+      ],
+      "fps": 10,
+      "loop": false,
+      "visual": "逐格見低身、後仰、失衡、低身支撐；原速分析誤將之稱作趴地，與逐格內容不符，不採信該部分結論。"
+    },
+    "defeat": {
+      "frames": [
+        16,
+        17,
+        18,
+        19
+      ],
+      "fps": 7,
+      "loop": false,
+      "visual": "膝下沉、手膝撐地、側塌、趴地，為上輪原格。"
+    },
+    "playback_method": "GIF 根據 metadata 的 frames、fps 及 loop 組合；walk 連播三次，其他各播一次，最後19格額外停留800ms；其餘 6fps 以170ms、7fps 以140ms近似。GIF 共28格、總長5520ms，解碼逐格與圖集比對最近圖像，28/28 對應正確。GIF 整段再循環以供觀看。另有依 GIF 導出的原速 MP4 及2.5倍減速輔助檢視；非遊戲錄影。",
+    "caveat": "AI影片觀察並非真人驗收；其原速報告在受傷／倒地分組及飛行罐連續飛行上有事實錯誤，與減速版對跳動亦有分歧，故結合逐格檢視後保留不確定性，不以其聲稱單獨作合格依據。"
+  },
+  "checks": {
+    "sheet_sha256": "9d0826e30af9031e96d9881ee5cd974b7d5484faf2dd1c33d7ffb7320e208f71",
+    "sheet_size": [
+      4640,
+      114
+    ],
+    "frame_size": [
+      232,
+      114
+    ],
+    "columns": 20,
+    "rows": 1,
+    "res": 2,
+    "mode": "RGBA",
+    "alpha_min": 0,
+    "alpha_max": 254,
+    "transparent_pixels": 418194,
+    "low_alpha_1_to_20": 14678,
+    "fully_opaque_alpha255_pixels": 0,
+    "all_20_cell_edges_alpha_zero": true,
+    "distinct_rgba_hashes": 20,
+    "hash_caveat": "獨特 hash 與邊界檢查只證明像素不同及不越格，不代表動畫動作合格。",
+    "baseline": "20格 alpha>20 最後有內容一行均為 y=108，低 alpha 雜訊可更低；這是整體主體 bounds，不代表全部腳底幾何完全一致。",
+    "height": "新走路四格 alpha>20 總包圍盒高88px（77.2%），屬約80%目標；動作伸展和倒地的包圍盒不等同身體站高。",
+    "unchanged_indices": "4–19每格與上輪 sheet 原始 RGBA bytes 相同。",
+    "gif_decoded_frame_count": 28,
+    "gif_correct_index_count": 28,
+    "frames": [
+      {
+        "index": 0,
+        "action": "walk",
+        "pose": "near bright leg forward, far darker leg back",
+        "alpha_gt0_bbox": [
+          76,
+          20,
+          157,
+          110
+        ],
+        "alpha_gt20_bbox": [
+          77,
+          21,
+          156,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7719,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 21826,
+        "alpha_1_to_20": 378,
+        "alpha_max": 254,
+        "sha256_rgba": "93ce3f2d00446736a6a3f0aa016630dfcbb15d8df8801c131cc6b4d42bf8db87",
+        "source_transform": {
+          "source": "generated-walk-revision.png",
+          "quadrant": 0,
+          "crop_local_ltrb": [
+            511,
+            211,
+            958,
+            705
+          ],
+          "source_alpha_gt20_bbox": [
+            526,
+            226,
+            943,
+            690
+          ],
+          "scale": 0.19,
+          "actual_scale_xy": [
+            0.19015659955257272,
+            0.1902834008097166
+          ],
+          "paste_xy": [
+            74,
+            18
+          ]
+        }
+      },
+      {
+        "index": 1,
+        "action": "walk",
+        "pose": "near bright leg planted, far darker leg lifted forward",
+        "alpha_gt0_bbox": [
+          75,
+          20,
+          157,
+          111
+        ],
+        "alpha_gt20_bbox": [
+          76,
+          21,
+          156,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7719,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 22069,
+        "alpha_1_to_20": 327,
+        "alpha_max": 254,
+        "sha256_rgba": "50066f7182e56c9d623f7d48a750c1575e2fbc8674f8e222654d86233bd7b798",
+        "source_transform": {
+          "source": "generated-walk-revision.png",
+          "quadrant": 1,
+          "crop_local_ltrb": [
+            196,
+            211,
+            646,
+            705
+          ],
+          "source_alpha_gt20_bbox": [
+            211,
+            226,
+            631,
+            690
+          ],
+          "scale": 0.19,
+          "actual_scale_xy": [
+            0.19111111111111112,
+            0.1902834008097166
+          ],
+          "paste_xy": [
+            73,
+            18
+          ]
+        }
+      },
+      {
+        "index": 2,
+        "action": "walk",
+        "pose": "far darker leg forward, near bright leg back",
+        "alpha_gt0_bbox": [
+          75,
+          18,
+          159,
+          110
+        ],
+        "alpha_gt20_bbox": [
+          76,
+          21,
+          156,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7719,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 21786,
+        "alpha_1_to_20": 439,
+        "alpha_max": 254,
+        "sha256_rgba": "3397e5add26f279f762378307bb56d15f66b992c26c032c1bba06bb4c7c5c41b",
+        "source_transform": {
+          "source": "generated-walk-revision.png",
+          "quadrant": 2,
+          "crop_local_ltrb": [
+            508,
+            69,
+            958,
+            564
+          ],
+          "source_alpha_gt20_bbox": [
+            523,
+            84,
+            943,
+            549
+          ],
+          "scale": 0.19,
+          "actual_scale_xy": [
+            0.19111111111111112,
+            0.1898989898989899
+          ],
+          "paste_xy": [
+            73,
+            18
+          ]
+        }
+      },
+      {
+        "index": 3,
+        "action": "walk",
+        "pose": "far darker leg planted, near bright leg lifted forward",
+        "alpha_gt0_bbox": [
+          74,
+          20,
+          157,
+          110
+        ],
+        "alpha_gt20_bbox": [
+          76,
+          21,
+          156,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7719,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 21992,
+        "alpha_1_to_20": 365,
+        "alpha_max": 254,
+        "sha256_rgba": "096a4d5a761404a7cafca25decc688beb3e85b9c8c53e460598956faec49c01d",
+        "source_transform": {
+          "source": "generated-walk-revision.png",
+          "quadrant": 3,
+          "crop_local_ltrb": [
+            196,
+            69,
+            646,
+            563
+          ],
+          "source_alpha_gt20_bbox": [
+            211,
+            84,
+            631,
+            548
+          ],
+          "scale": 0.19,
+          "actual_scale_xy": [
+            0.19111111111111112,
+            0.1902834008097166
+          ],
+          "paste_xy": [
+            73,
+            18
+          ]
+        }
+      },
+      {
+        "index": 4,
+        "action": "warning",
+        "pose": "crouched alert",
+        "alpha_gt0_bbox": [
+          66,
+          28,
+          166,
+          111
+        ],
+        "alpha_gt20_bbox": [
+          68,
+          30,
+          165,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.693,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20540,
+        "alpha_1_to_20": 1028,
+        "alpha_max": 254,
+        "sha256_rgba": "e932cffbcbf77c9941e97e2a66121238e0d8c281d4d82c02f7a0f2a01a4280da",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 4,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 5,
+        "action": "warning",
+        "pose": "reaching back to sack",
+        "alpha_gt0_bbox": [
+          68,
+          19,
+          163,
+          111
+        ],
+        "alpha_gt20_bbox": [
+          70,
+          20,
+          161,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7807,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20492,
+        "alpha_1_to_20": 1018,
+        "alpha_max": 254,
+        "sha256_rgba": "86b68500e63945f9caaad99efcc14b54f8df9c3ec291d9f9c475a9e68950e73f",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 5,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 6,
+        "action": "warning",
+        "pose": "can lifted at shoulder",
+        "alpha_gt0_bbox": [
+          69,
+          20,
+          162,
+          111
+        ],
+        "alpha_gt20_bbox": [
+          71,
+          21,
+          161,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7719,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20473,
+        "alpha_1_to_20": 907,
+        "alpha_max": 253,
+        "sha256_rgba": "cd446737fd1f510da1bd1973806ca19562beeaf64a6f938396c161fda208fb5b",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 6,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 7,
+        "action": "warning",
+        "pose": "can held far back",
+        "alpha_gt0_bbox": [
+          64,
+          20,
+          168,
+          111
+        ],
+        "alpha_gt20_bbox": [
+          66,
+          21,
+          166,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7719,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20279,
+        "alpha_1_to_20": 1059,
+        "alpha_max": 254,
+        "sha256_rgba": "135776097c7bf68ae826f054f39c50825c846ce191ee3086660f0584f78015ee",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 7,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 8,
+        "action": "attack",
+        "pose": "windup holding can back and high",
+        "alpha_gt0_bbox": [
+          71,
+          18,
+          160,
+          109
+        ],
+        "alpha_gt20_bbox": [
+          72,
+          18,
+          160,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7982,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20979,
+        "alpha_1_to_20": 509,
+        "alpha_max": 254,
+        "sha256_rgba": "70faec0ac5a04a966af98f908696d40de3c31a956bcb47dd9b6101d9863f6ef1",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 8,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 9,
+        "action": "attack",
+        "pose": "mid-swing with the can still gripped in front of face",
+        "alpha_gt0_bbox": [
+          66,
+          22,
+          164,
+          110
+        ],
+        "alpha_gt20_bbox": [
+          68,
+          23,
+          164,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7544,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20935,
+        "alpha_1_to_20": 469,
+        "alpha_max": 254,
+        "sha256_rgba": "12f307b5781cd5c1c303a4b0f32dfd7ae8d5d431c250f58f670d1c8c34d00e79",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 9,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 10,
+        "action": "attack",
+        "pose": "outstretched arm and separated released can",
+        "alpha_gt0_bbox": [
+          59,
+          22,
+          210,
+          109
+        ],
+        "alpha_gt20_bbox": [
+          60,
+          23,
+          208,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7544,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20688,
+        "alpha_1_to_20": 565,
+        "alpha_max": 254,
+        "sha256_rgba": "6d4a05644bde05faf7795384648191f01dfa44b718685f31b5e131606658b27d",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 10,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 11,
+        "action": "attack",
+        "pose": "empty hand lowered in follow-through",
+        "alpha_gt0_bbox": [
+          68,
+          33,
+          162,
+          110
+        ],
+        "alpha_gt20_bbox": [
+          69,
+          34,
+          162,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.6579,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 21511,
+        "alpha_1_to_20": 464,
+        "alpha_max": 254,
+        "sha256_rgba": "736fe00829b6870be16a7225023319485356afd426e7994e9eadc05ddcf7dd1d",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 11,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 12,
+        "action": "hurt",
+        "pose": "crouching flinch",
+        "alpha_gt0_bbox": [
+          69,
+          27,
+          162,
+          111
+        ],
+        "alpha_gt20_bbox": [
+          71,
+          29,
+          161,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7018,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20772,
+        "alpha_1_to_20": 852,
+        "alpha_max": 254,
+        "sha256_rgba": "922a7d51cb04b3a6af97b65f137d88d59e6b77f40538fe297bdab21495c9d8d4",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 12,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 13,
+        "action": "hurt",
+        "pose": "backward recoil",
+        "alpha_gt0_bbox": [
+          70,
+          19,
+          162,
+          111
+        ],
+        "alpha_gt20_bbox": [
+          72,
+          21,
+          161,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7719,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20142,
+        "alpha_1_to_20": 1091,
+        "alpha_max": 254,
+        "sha256_rgba": "476cc3899ac84c95fccd1e62cdfe502ac0a2fc0f2852c2010a7bf03d82b482dd",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 13,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 14,
+        "action": "hurt",
+        "pose": "off balance with one foot raised",
+        "alpha_gt0_bbox": [
+          66,
+          20,
+          164,
+          111
+        ],
+        "alpha_gt20_bbox": [
+          68,
+          21,
+          163,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7719,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20363,
+        "alpha_1_to_20": 912,
+        "alpha_max": 254,
+        "sha256_rgba": "8064c2b985101433d5ccef4954d03aa92adfb07b8ac535228870cffa97b7af2e",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 14,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 15,
+        "action": "hurt",
+        "pose": "braced recovery",
+        "alpha_gt0_bbox": [
+          68,
+          25,
+          163,
+          111
+        ],
+        "alpha_gt20_bbox": [
+          70,
+          27,
+          161,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.7193,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20688,
+        "alpha_1_to_20": 907,
+        "alpha_max": 254,
+        "sha256_rgba": "4d6ea2b703b2acba6ac862dbf0303b38d84ec8da12eb36ea2beb2958427d5775",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 15,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 16,
+        "action": "defeat",
+        "pose": "knees buckle",
+        "alpha_gt0_bbox": [
+          70,
+          32,
+          161,
+          111
+        ],
+        "alpha_gt20_bbox": [
+          72,
+          34,
+          159,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.6579,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20672,
+        "alpha_1_to_20": 839,
+        "alpha_max": 253,
+        "sha256_rgba": "3e24e7d3811a108e21fa75a5acab3789d7351fb653af41d8466c8f993dc98646",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 16,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 17,
+        "action": "defeat",
+        "pose": "on hands and knees",
+        "alpha_gt0_bbox": [
+          67,
+          39,
+          166,
+          111
+        ],
+        "alpha_gt20_bbox": [
+          68,
+          41,
+          165,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.5965,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20560,
+        "alpha_1_to_20": 768,
+        "alpha_max": 253,
+        "sha256_rgba": "0a031041084fff53baf5f9e3b8be33fb017b29162ea14a8ed0fa5b4dcdd0850d",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 17,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 18,
+        "action": "defeat",
+        "pose": "slumped",
+        "alpha_gt0_bbox": [
+          53,
+          52,
+          178,
+          111
+        ],
+        "alpha_gt20_bbox": [
+          55,
+          54,
+          177,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.4825,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20781,
+        "alpha_1_to_20": 796,
+        "alpha_max": 254,
+        "sha256_rgba": "2564cd6cc849bc52e0692ddb6f36d4a909bc6c260014ab502281e9f95615b295",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 18,
+          "method": "lossless cell copy"
+        }
+      },
+      {
+        "index": 19,
+        "action": "defeat",
+        "pose": "lying prone",
+        "alpha_gt0_bbox": [
+          41,
+          54,
+          191,
+          111
+        ],
+        "alpha_gt20_bbox": [
+          43,
+          55,
+          189,
+          109
+        ],
+        "alpha_gt20_height_fraction": 0.4737,
+        "edges_alpha_gt0": {
+          "top": 0,
+          "bottom": 0,
+          "left": 0,
+          "right": 0
+        },
+        "alpha_zero": 20646,
+        "alpha_1_to_20": 985,
+        "alpha_max": 254,
+        "sha256_rgba": "6642331482404d93b75fa2deed7904609bef54c18a5d67e493c58e404d8b63f9",
+        "source_transform": {
+          "source": "/tmp/art-fix-1-new/s7can/sheet.png",
+          "source_index": 19,
+          "method": "lossless cell copy"
+        }
+      }
+    ]
+  },
+  "issues": [
+    "步行 0／2 格的亮、暗腿前後互換，1／3 為抬腳過渡；減速觀察可辨交替且上身較穩，但原速自動視覺觀察稱仍有跳動，與減速判讀不一致。平順落腳及循環銜接仍須人工確認，不能宣稱已驗收。",
+    "擲罐 8–11 格沿用上輪；8 在後方持罐、9 手與罐已抬至頭前、10 罐已離手、11 收勢。減速播放顯示 8→9 有明顯突變，原速中段不夠明確，仍需重畫或人工驗收。",
+    "背袋跨動作輪廓與可見罐數仍有明顯跳變：走路見兩罐；預警4約三罐；攻擊8及受傷14僅一罐清楚；倒地19約三罐。部分差異可能由遮擋造成，但不能排除視覺不連貫。",
+    "新步行及沿用動作屬不同生成來源，部分動作切換有袋形、比例及線條變化；這一輪只集中修步行，沒有重新生成其餘動作。",
+    "素材保留原生 alpha，存在低透明度雜點／細橫拖線；最大 alpha 為254。圖集不是已接入版本，投擲10格已畫飛行罐，接線時避免與遊戲投射物重複；比例、碰撞、錨點、fps、真機效果未測。"
+  ],
+  "integration": "未接線；metadata 為交接提案。由接入者核對 Phaser 尺寸、錨點、碰撞、投射物歸屬及時序。"
+}
