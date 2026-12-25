@@ -40,6 +40,9 @@ export function mountMinigamePads(
     /** Override confirm pad position (fix-play-7 pour: keep clear of mould). */
     confirmX?: number
     confirmY?: number
+    /** Override left-stick cluster (umbrella-scroll-1b: keep clear of 琪寶寶). */
+    leftX?: number
+    leftY?: number
   },
 ): Phaser.GameObjects.Container | null {
   if (!opts?.force && !isPhonePlay()) return null
@@ -85,8 +88,8 @@ export function mountMinigamePads(
     bg.on('pointerupoutside', () => setDown(false))
   }
 
-  const lx = 64
-  const ly = GAME_H - 48
+  const lx = opts?.leftX ?? 64
+  const ly = opts?.leftY ?? GAME_H - 48
   const rx = opts?.confirmX ?? GAME_W - 58
   const ry = opts?.confirmY ?? GAME_H - 46
   const confirmLabel = opts?.confirmLabel ?? '確定'

@@ -1,0 +1,218 @@
+{
+  "trials": [
+    {
+      "id": "A",
+      "finished": true,
+      "timedOut": false,
+      "wetFail": false,
+      "elapsedSec": 103,
+      "wet": 2,
+      "progress": 1,
+      "layout": {
+        "feetY": 277.6,
+        "girlSoleY": 277.05138888888894,
+        "girlVisW": 34.01388888888889,
+        "girlVisH": 79,
+        "umbCanopyW": 61.22500000000001,
+        "canopyRatio": 1.8,
+        "canopyAboveHead": 10,
+        "girlBox": {
+          "x": 193.44444444444446,
+          "y": 198.0513888888889,
+          "w": 34.01388888888889,
+          "h": 79
+        },
+        "umbCanopyBox": {
+          "x": 164.14855296613,
+          "y": 165.39981344440534,
+          "w": 61.22500000000001,
+          "h": 45.30315088896715
+        },
+        "handX": 213.74305555555554,
+        "handY": 237.55138888888888,
+        "puddleY": 277.6
+      }
+    },
+    {
+      "id": "B",
+      "finished": false,
+      "wetFail": true,
+      "elapsedSec": 23.3,
+      "wet": 20
+    },
+    {
+      "id": "C",
+      "finished": false,
+      "wetFail": true,
+      "elapsedSec": 60.6,
+      "wet": 20,
+      "progress": 0.72336846153846
+    },
+    {
+      "id": "D1",
+      "finished": true,
+      "wetFail": false,
+      "elapsedSec": 79,
+      "wet": 15,
+      "progress": 1
+    },
+    {
+      "id": "D2",
+      "finished": true,
+      "wetFail": false,
+      "elapsedSec": 82,
+      "wet": 19,
+      "progress": 1
+    },
+    {
+      "id": "D3",
+      "finished": false,
+      "wetFail": true,
+      "elapsedSec": 78.8,
+      "wet": 20,
+      "progress": 0.9941906410256356
+    }
+  ],
+  "checks": {
+    "A_ok": true,
+    "B_ok": true,
+    "C_ok": true,
+    "D_ok": true,
+    "dClears": 2
+  },
+  "log": [
+    {
+      "kind": "shot",
+      "name": "01-start",
+      "size": 270360
+    },
+    {
+      "kind": "shot",
+      "name": "02-puddle-jump",
+      "size": 265935,
+      "note": "recaptured with soles and puddle top on the same dirt line"
+    },
+    {
+      "kind": "shot",
+      "name": "03-wind",
+      "size": 262013
+    },
+    {
+      "kind": "shot",
+      "name": "04-finish",
+      "size": 282976
+    },
+    {
+      "id": "A",
+      "finished": true,
+      "timedOut": false,
+      "wetFail": false,
+      "elapsedSec": 103,
+      "wet": 2,
+      "progress": 1,
+      "layout": {
+        "feetY": 277.6,
+        "girlSoleY": 277.05138888888894,
+        "girlVisW": 34.01388888888889,
+        "girlVisH": 79,
+        "umbCanopyW": 61.22500000000001,
+        "canopyRatio": 1.8,
+        "canopyAboveHead": 10,
+        "girlBox": {
+          "x": 193.44444444444446,
+          "y": 198.0513888888889,
+          "w": 34.01388888888889,
+          "h": 79
+        },
+        "umbCanopyBox": {
+          "x": 164.14855296613,
+          "y": 165.39981344440534,
+          "w": 61.22500000000001,
+          "h": 45.30315088896715
+        },
+        "handX": 213.74305555555554,
+        "handY": 237.55138888888888,
+        "puddleY": 277.6
+      }
+    },
+    {
+      "id": "B",
+      "finished": false,
+      "wetFail": true,
+      "elapsedSec": 23.3,
+      "wet": 20
+    },
+    {
+      "id": "C",
+      "finished": false,
+      "wetFail": true,
+      "elapsedSec": 60.6,
+      "wet": 20,
+      "progress": 0.72336846153846
+    },
+    {
+      "id": "D1",
+      "finished": true,
+      "wetFail": false,
+      "elapsedSec": 79,
+      "wet": 15,
+      "progress": 1
+    },
+    {
+      "id": "D2",
+      "finished": true,
+      "wetFail": false,
+      "elapsedSec": 82,
+      "wet": 19,
+      "progress": 1
+    },
+    {
+      "id": "D3",
+      "finished": false,
+      "wetFail": true,
+      "elapsedSec": 78.8,
+      "wet": 20,
+      "progress": 0.9941906410256356
+    },
+    {
+      "kind": "checks",
+      "A_ok": true,
+      "B_ok": true,
+      "C_ok": true,
+      "D_ok": true,
+      "dClears": 2
+    }
+  ],
+  "measurements": {
+    "viewH": 360,
+    "girlVisH": 79,
+    "girlVisH_pct": 21.94,
+    "girlVisW": 34.01,
+    "umbCanopyW": 61.23,
+    "canopyRatio": 1.8,
+    "canopyAboveHead": 10,
+    "feetY": 277.6,
+    "girlSoleY": 277.05,
+    "puddleY": 277.6,
+    "screenshotScale": {
+      "w": 693,
+      "h": 390,
+      "sx": 1.0828125,
+      "sy": 1.0833333333333333
+    },
+    "stampedStartPx": {
+      "girlBox": {
+        "x": 209,
+        "y": 214,
+        "w": 38,
+        "h": 87
+      },
+      "canopyBox": {
+        "x": 177,
+        "y": 178,
+        "w": 68,
+        "h": 51
+      }
+    }
+  }
+}

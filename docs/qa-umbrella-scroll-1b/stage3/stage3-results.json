@@ -1,0 +1,710 @@
+{
+  "commit": "180f965",
+  "results": [
+    {
+      "id": "L-844x390",
+      "status": "PASS",
+      "vw": 844,
+      "vh": 390,
+      "qa": {
+        "groundY": 266,
+        "feetY": 272,
+        "mtFootY": 296,
+        "girlH": 79,
+        "girlX": 211,
+        "girlW": 52.14,
+        "umbW": 93.852,
+        "handX": 230.544679,
+        "handY": 238.8335072,
+        "umbHandleX": 230.544679,
+        "umbHandleY": 238.8335072,
+        "umbAngle": 0
+      },
+      "girlOk": true,
+      "layerOk": true,
+      "umbOk": true,
+      "scan": {
+        "width": 693,
+        "height": 390,
+        "black": 0,
+        "ok": true
+      },
+      "shot": "/tmp/qa-stage3-umb-1b/844x390-layout.png"
+    },
+    {
+      "id": "L-1280x720",
+      "status": "PASS",
+      "vw": 1280,
+      "vh": 720,
+      "qa": {
+        "groundY": 266,
+        "feetY": 272,
+        "mtFootY": 296,
+        "girlH": 79,
+        "girlX": 211,
+        "girlW": 52.14,
+        "umbW": 93.852,
+        "handX": 230.544679,
+        "handY": 238.8335072,
+        "umbHandleX": 230.544679,
+        "umbHandleY": 238.8335072,
+        "umbAngle": 0
+      },
+      "girlOk": true,
+      "layerOk": true,
+      "umbOk": true,
+      "scan": {
+        "width": 1280,
+        "height": 720,
+        "black": 0,
+        "ok": true
+      },
+      "shot": "/tmp/qa-stage3-umb-1b/1280x720-layout.png"
+    },
+    {
+      "id": "P-pads-clear",
+      "status": "PASS",
+      "info": {
+        "pads": true,
+        "boxes": [
+          {
+            "x": -6,
+            "y": 324,
+            "w": 54,
+            "h": 50,
+            "label": ""
+          },
+          {
+            "x": -6,
+            "y": 324,
+            "w": 17,
+            "h": 20,
+            "label": "←"
+          },
+          {
+            "x": 102,
+            "y": 324,
+            "w": 54,
+            "h": 50,
+            "label": ""
+          },
+          {
+            "x": 102,
+            "y": 324,
+            "w": 17,
+            "h": 20,
+            "label": "→"
+          },
+          {
+            "x": 582,
+            "y": 320,
+            "w": 64,
+            "h": 56,
+            "label": ""
+          },
+          {
+            "x": 582,
+            "y": 320,
+            "w": 17,
+            "h": 20,
+            "label": "跳"
+          },
+          {
+            "x": 604,
+            "y": 56,
+            "w": 48,
+            "h": 48,
+            "label": ""
+          },
+          {
+            "x": 604,
+            "y": 56,
+            "w": 17,
+            "h": 20,
+            "label": "Ⅱ"
+          }
+        ],
+        "girlX": 211,
+        "girlY": 272,
+        "girlH": 79,
+        "girlW": 52.14
+      },
+      "overlap": false
+    },
+    {
+      "id": "A-normal",
+      "status": "FAIL",
+      "win": false,
+      "elapsedSec": 120,
+      "wet": 17,
+      "progress": 0.9856765054944961,
+      "shots": {
+        "cloud": true,
+        "wind": true,
+        "stun": true,
+        "jump": true
+      }
+    },
+    {
+      "id": "B-idle",
+      "status": "PASS",
+      "wetFail": true,
+      "elapsedSec": 23.382399999999997,
+      "wet": 20
+    },
+    {
+      "id": "C-hold-right",
+      "status": "PASS",
+      "wetFail": true,
+      "win": false,
+      "elapsedSec": 61.5809,
+      "wet": 20,
+      "progress": 0.7350774358974331
+    },
+    {
+      "id": "D-hold-jump",
+      "status": "FAIL",
+      "win": false,
+      "wetFail": true,
+      "elapsedSec": 70.51389999999999,
+      "wet": 20,
+      "progress": 0.8501798717948665
+    },
+    {
+      "id": "J-land-feet",
+      "status": "PASS",
+      "beforeFeet": 272,
+      "afterFeet": 272,
+      "jumpLift": 0
+    },
+    {
+      "id": "X-mash",
+      "status": "PASS",
+      "crashed": false,
+      "qa": {
+        "scrollX": 132.54244999999986,
+        "progress": 0.009710069597069586,
+        "wet": 0,
+        "elapsed": 13.749400000000001,
+        "finished": false,
+        "timedOut": false,
+        "wetFail": false,
+        "win": false,
+        "stunned": false,
+        "windPhase": "idle",
+        "windDir": 1,
+        "cloudCount": 0,
+        "jumpLift": 0,
+        "umbAngle": 0,
+        "moving": 0,
+        "tileSky": 13.254244999999987,
+        "tileMt": 39.76273499999996,
+        "tileRoad": 132.54244999999986,
+        "puddleAhead": null,
+        "branchWarnAhead": false,
+        "bracing": false,
+        "groundY": 266,
+        "feetY": 272,
+        "roadTop": 252,
+        "mtFootY": 296,
+        "girlX": 211,
+        "girlH": 79,
+        "handX": 191.455321,
+        "handY": 238.8335072,
+        "umbHandleX": 191.455321,
+        "umbHandleY": 238.8335072,
+        "girlW": 52.14,
+        "umbW": 93.852,
+        "playing": true,
+        "paused": false
+      }
+    },
+    {
+      "id": "X-hold-all",
+      "status": "PASS",
+      "elapsed": 17.382600000000004,
+      "finished": false
+    },
+    {
+      "id": "R-relaunch",
+      "status": "PASS",
+      "relaunchElapsed": 2.433199999999997
+    },
+    {
+      "id": "R-pause-restart",
+      "status": "PASS",
+      "pauseTexts": [
+        "暫停",
+        "繼續",
+        "重新開始",
+        "睇教學",
+        "退出"
+      ],
+      "afterRestart": {
+        "scrollX": 0,
+        "progress": 0,
+        "wet": 0,
+        "elapsed": 0.8499000000000014,
+        "finished": false,
+        "timedOut": false,
+        "wetFail": false,
+        "win": false,
+        "stunned": false,
+        "windPhase": "idle",
+        "windDir": 1,
+        "cloudCount": 0,
+        "jumpLift": 0,
+        "umbAngle": 0,
+        "moving": 0,
+        "tileSky": 0,
+        "tileMt": 0,
+        "tileRoad": 0,
+        "puddleAhead": null,
+        "branchWarnAhead": false,
+        "bracing": false,
+        "groundY": 266,
+        "feetY": 272,
+        "roadTop": 252,
+        "mtFootY": 296,
+        "girlX": 211,
+        "girlH": 79,
+        "handX": 230.544679,
+        "handY": 238.8335072,
+        "umbHandleX": 230.544679,
+        "umbHandleY": 238.8335072,
+        "girlW": 52.14,
+        "umbW": 93.852,
+        "playing": true,
+        "paused": false
+      }
+    },
+    {
+      "id": "S-10min",
+      "status": "PASS",
+      "crashes": 0,
+      "rounds": 8,
+      "samples": [
+        {
+          "t": 0,
+          "wet": 0,
+          "elapsed": 1.2166000000000021,
+          "progress": 0.00044871794871794877
+        },
+        {
+          "t": 60,
+          "wet": 18,
+          "elapsed": 61.2308,
+          "progress": 0.7298852564102564
+        },
+        {
+          "t": 120,
+          "wet": 12,
+          "elapsed": 38.26509999999999,
+          "progress": 0.47814307692307745
+        },
+        {
+          "t": 180,
+          "wet": 12,
+          "elapsed": 35.39860000000001,
+          "progress": 0.4415633333333329
+        },
+        {
+          "t": 240,
+          "wet": 3,
+          "elapsed": 32.3154,
+          "progress": 0.40201410256410247
+        },
+        {
+          "t": 300,
+          "wet": 0,
+          "elapsed": 12.132899999999966,
+          "progress": 0.14294294871794877
+        },
+        {
+          "t": 363,
+          "wet": 0,
+          "elapsed": 0.9833000000000466,
+          "progress": 0.0004060256410256559
+        },
+        {
+          "t": 423,
+          "wet": 15,
+          "elapsed": 61.0475,
+          "progress": 0.7704175641025601
+        },
+        {
+          "t": 483,
+          "wet": 9,
+          "elapsed": 47.04820000000001,
+          "progress": 0.5910016666666635
+        },
+        {
+          "t": 543,
+          "wet": 6,
+          "elapsed": 23.632400000000022,
+          "progress": 0.29054346153846144
+        }
+      ]
+    }
+  ],
+  "log": [
+    {
+      "kind": "case",
+      "id": "L-844x390",
+      "status": "PASS",
+      "vw": 844,
+      "vh": 390,
+      "qa": {
+        "groundY": 266,
+        "feetY": 272,
+        "mtFootY": 296,
+        "girlH": 79,
+        "girlX": 211,
+        "girlW": 52.14,
+        "umbW": 93.852,
+        "handX": 230.544679,
+        "handY": 238.8335072,
+        "umbHandleX": 230.544679,
+        "umbHandleY": 238.8335072,
+        "umbAngle": 0
+      },
+      "girlOk": true,
+      "layerOk": true,
+      "umbOk": true,
+      "scan": {
+        "width": 693,
+        "height": 390,
+        "black": 0,
+        "ok": true
+      },
+      "shot": "/tmp/qa-stage3-umb-1b/844x390-layout.png"
+    },
+    {
+      "kind": "case",
+      "id": "L-1280x720",
+      "status": "PASS",
+      "vw": 1280,
+      "vh": 720,
+      "qa": {
+        "groundY": 266,
+        "feetY": 272,
+        "mtFootY": 296,
+        "girlH": 79,
+        "girlX": 211,
+        "girlW": 52.14,
+        "umbW": 93.852,
+        "handX": 230.544679,
+        "handY": 238.8335072,
+        "umbHandleX": 230.544679,
+        "umbHandleY": 238.8335072,
+        "umbAngle": 0
+      },
+      "girlOk": true,
+      "layerOk": true,
+      "umbOk": true,
+      "scan": {
+        "width": 1280,
+        "height": 720,
+        "black": 0,
+        "ok": true
+      },
+      "shot": "/tmp/qa-stage3-umb-1b/1280x720-layout.png"
+    },
+    {
+      "kind": "case",
+      "id": "P-pads-clear",
+      "status": "PASS",
+      "info": {
+        "pads": true,
+        "boxes": [
+          {
+            "x": -6,
+            "y": 324,
+            "w": 54,
+            "h": 50,
+            "label": ""
+          },
+          {
+            "x": -6,
+            "y": 324,
+            "w": 17,
+            "h": 20,
+            "label": "←"
+          },
+          {
+            "x": 102,
+            "y": 324,
+            "w": 54,
+            "h": 50,
+            "label": ""
+          },
+          {
+            "x": 102,
+            "y": 324,
+            "w": 17,
+            "h": 20,
+            "label": "→"
+          },
+          {
+            "x": 582,
+            "y": 320,
+            "w": 64,
+            "h": 56,
+            "label": ""
+          },
+          {
+            "x": 582,
+            "y": 320,
+            "w": 17,
+            "h": 20,
+            "label": "跳"
+          },
+          {
+            "x": 604,
+            "y": 56,
+            "w": 48,
+            "h": 48,
+            "label": ""
+          },
+          {
+            "x": 604,
+            "y": 56,
+            "w": 17,
+            "h": 20,
+            "label": "Ⅱ"
+          }
+        ],
+        "girlX": 211,
+        "girlY": 272,
+        "girlH": 79,
+        "girlW": 52.14
+      },
+      "overlap": false
+    },
+    {
+      "kind": "case",
+      "id": "A-normal",
+      "status": "FAIL",
+      "win": false,
+      "elapsedSec": 120,
+      "wet": 17,
+      "progress": 0.9856765054944961,
+      "shots": {
+        "cloud": true,
+        "wind": true,
+        "stun": true,
+        "jump": true
+      }
+    },
+    {
+      "kind": "case",
+      "id": "B-idle",
+      "status": "PASS",
+      "wetFail": true,
+      "elapsedSec": 23.382399999999997,
+      "wet": 20
+    },
+    {
+      "kind": "case",
+      "id": "C-hold-right",
+      "status": "PASS",
+      "wetFail": true,
+      "win": false,
+      "elapsedSec": 61.5809,
+      "wet": 20,
+      "progress": 0.7350774358974331
+    },
+    {
+      "kind": "case",
+      "id": "D-hold-jump",
+      "status": "FAIL",
+      "win": false,
+      "wetFail": true,
+      "elapsedSec": 70.51389999999999,
+      "wet": 20,
+      "progress": 0.8501798717948665
+    },
+    {
+      "kind": "case",
+      "id": "J-land-feet",
+      "status": "PASS",
+      "beforeFeet": 272,
+      "afterFeet": 272,
+      "jumpLift": 0
+    },
+    {
+      "kind": "case",
+      "id": "X-mash",
+      "status": "PASS",
+      "crashed": false,
+      "qa": {
+        "scrollX": 132.54244999999986,
+        "progress": 0.009710069597069586,
+        "wet": 0,
+        "elapsed": 13.749400000000001,
+        "finished": false,
+        "timedOut": false,
+        "wetFail": false,
+        "win": false,
+        "stunned": false,
+        "windPhase": "idle",
+        "windDir": 1,
+        "cloudCount": 0,
+        "jumpLift": 0,
+        "umbAngle": 0,
+        "moving": 0,
+        "tileSky": 13.254244999999987,
+        "tileMt": 39.76273499999996,
+        "tileRoad": 132.54244999999986,
+        "puddleAhead": null,
+        "branchWarnAhead": false,
+        "bracing": false,
+        "groundY": 266,
+        "feetY": 272,
+        "roadTop": 252,
+        "mtFootY": 296,
+        "girlX": 211,
+        "girlH": 79,
+        "handX": 191.455321,
+        "handY": 238.8335072,
+        "umbHandleX": 191.455321,
+        "umbHandleY": 238.8335072,
+        "girlW": 52.14,
+        "umbW": 93.852,
+        "playing": true,
+        "paused": false
+      }
+    },
+    {
+      "kind": "case",
+      "id": "X-hold-all",
+      "status": "PASS",
+      "elapsed": 17.382600000000004,
+      "finished": false
+    },
+    {
+      "kind": "case",
+      "id": "R-relaunch",
+      "status": "PASS",
+      "relaunchElapsed": 2.433199999999997
+    },
+    {
+      "kind": "case",
+      "id": "R-pause-restart",
+      "status": "PASS",
+      "pauseTexts": [
+        "暫停",
+        "繼續",
+        "重新開始",
+        "睇教學",
+        "退出"
+      ],
+      "afterRestart": {
+        "scrollX": 0,
+        "progress": 0,
+        "wet": 0,
+        "elapsed": 0.8499000000000014,
+        "finished": false,
+        "timedOut": false,
+        "wetFail": false,
+        "win": false,
+        "stunned": false,
+        "windPhase": "idle",
+        "windDir": 1,
+        "cloudCount": 0,
+        "jumpLift": 0,
+        "umbAngle": 0,
+        "moving": 0,
+        "tileSky": 0,
+        "tileMt": 0,
+        "tileRoad": 0,
+        "puddleAhead": null,
+        "branchWarnAhead": false,
+        "bracing": false,
+        "groundY": 266,
+        "feetY": 272,
+        "roadTop": 252,
+        "mtFootY": 296,
+        "girlX": 211,
+        "girlH": 79,
+        "handX": 230.544679,
+        "handY": 238.8335072,
+        "umbHandleX": 230.544679,
+        "umbHandleY": 238.8335072,
+        "girlW": 52.14,
+        "umbW": 93.852,
+        "playing": true,
+        "paused": false
+      }
+    },
+    {
+      "kind": "case",
+      "id": "S-10min",
+      "status": "PASS",
+      "crashes": 0,
+      "rounds": 8,
+      "samples": [
+        {
+          "t": 0,
+          "wet": 0,
+          "elapsed": 1.2166000000000021,
+          "progress": 0.00044871794871794877
+        },
+        {
+          "t": 60,
+          "wet": 18,
+          "elapsed": 61.2308,
+          "progress": 0.7298852564102564
+        },
+        {
+          "t": 120,
+          "wet": 12,
+          "elapsed": 38.26509999999999,
+          "progress": 0.47814307692307745
+        },
+        {
+          "t": 180,
+          "wet": 12,
+          "elapsed": 35.39860000000001,
+          "progress": 0.4415633333333329
+        },
+        {
+          "t": 240,
+          "wet": 3,
+          "elapsed": 32.3154,
+          "progress": 0.40201410256410247
+        },
+        {
+          "t": 300,
+          "wet": 0,
+          "elapsed": 12.132899999999966,
+          "progress": 0.14294294871794877
+        },
+        {
+          "t": 363,
+          "wet": 0,
+          "elapsed": 0.9833000000000466,
+          "progress": 0.0004060256410256559
+        },
+        {
+          "t": 423,
+          "wet": 15,
+          "elapsed": 61.0475,
+          "progress": 0.7704175641025601
+        },
+        {
+          "t": 483,
+          "wet": 9,
+          "elapsed": 47.04820000000001,
+          "progress": 0.5910016666666635
+        },
+        {
+          "t": 543,
+          "wet": 6,
+          "elapsed": 23.632400000000022,
+          "progress": 0.29054346153846144
+        }
+      ]
+    }
+  ]
+}

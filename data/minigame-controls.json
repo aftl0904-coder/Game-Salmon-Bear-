@@ -123,23 +123,30 @@
       "medalId": "umbrella",
       "actions": [
         {
-          "action": "左移",
+          "action": "向左行",
           "phone": "左下 ←",
           "keyboard": "A／←",
           "gamepad": "十字 ←",
-          "hold": false
+          "hold": true
         },
         {
-          "action": "右移",
+          "action": "向右行",
           "phone": "左下 →",
           "keyboard": "D／→",
           "gamepad": "十字 →",
+          "hold": true
+        },
+        {
+          "action": "跳",
+          "phone": "右下 跳",
+          "keyboard": "Space／↑",
+          "gamepad": "A",
           "hold": false
         }
       ],
       "twoPlayer": null,
-      "howTo": "左右走收雨點",
-      "demoHint": "left",
+      "howTo": "行到山腳；傘擋雨、跳過水氹；側風要向風頂住",
+      "demoHint": "right",
       "demoArt": "idle"
     },
     {

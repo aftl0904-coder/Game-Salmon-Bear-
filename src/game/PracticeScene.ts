@@ -328,8 +328,14 @@ export class PracticeScene extends Phaser.Scene {
         ? '撳住'
         : entry.id.includes('sashimi')
           ? '落刀'
-          : undefined,
+          : entry.id === 'transit-umbrella'
+            ? '跳'
+            : undefined,
       ...(entry.id === 'stall-pour' ? { confirmX: GAME_W - 58, confirmY: GAME_H - 46 } : {}),
+      // Keep ←→ at far BL so they never cover 琪寶寶 (x≈33%).
+      ...(entry.id === 'transit-umbrella'
+        ? { confirmX: GAME_W - 58, confirmY: GAME_H - 40, leftX: 48, leftY: GAME_H - 36 }
+        : {}),
     })
     setPhoneCombatPadsVisible(this, false)
 
